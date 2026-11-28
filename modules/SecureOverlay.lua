@@ -176,24 +176,47 @@ local function spellPreClick(self, button)
     self:SetAttribute("type1", cast and "spell" or nil)
 end
 
-local function postClick(self, button, down)
-    NS.Debug("Click", "overlay %s PostClick %s down=%s", tostring(self.key), tostring(button), tostring(down))
-    if self.kind == "char" and down then return end
-    if self.kind ~= "char" and (down or not self.row) then return end
-    if self.kind == "char" then
-        -- The release: the panel is open now (the macro ran on the press); the Skills tab last.
-        if button == "LeftButton" and not isShift() and self.switch and self.row then
-            NS.Interact.ShowSkillsTab(self.row.entry.key)
-        end
-        self.switch = nil
-        if not self.row then return end
-    end
-    if button == "LeftButton" and self.kind == "spell" then NS.Debug("Click", "crafting overlay %s cast %s", tostring(self.key), tostring(self:GetAttribute("spell"))) end
-    if button == "RightButton" or (type(IsShiftKeyDown) == "function" and IsShiftKeyDown()) then
+--- A right-click or a shift-click on the release passes through to the overlay's row (a plain left
+--- click is the secure action's alone).
+local function passToRow(self, button)
+    if button == "RightButton" or isShift() then
         -- A row with its own click (the LDB panel's, R7-6: its row menu over the tooltip) takes it.
         local onRow = self.row.overlayClick or NS.Interact.OnRowClick
         onRow(self.row, button)
     end
+end
+
+--- Any overlay's release over its row: the pass-through alone.
+local function rowPostClick(self, button, down)
+    if down or not self.row then return end
+    passToRow(self, button)
+end
+
+--- A "char" overlay's release: the panel is open now (the macro ran on the press); the Skills tab last.
+local function charPostClick(self, button, down)
+    if down then return end
+    if button == "LeftButton" and not isShift() and self.switch and self.row then
+        NS.Interact.ShowSkillsTab(self.row.entry.key)
+    end
+    self.switch = nil
+    rowPostClick(self, button, down)
+end
+
+--- A "spell" overlay's release: the cast's trace on a left click, then the pass-through.
+local function spellPostClick(self, button, down)
+    if not down and self.row and button == "LeftButton" then
+        NS.Debug("Click", "crafting overlay %s cast %s", tostring(self.key), tostring(self:GetAttribute("spell")))
+    end
+    rowPostClick(self, button, down)
+end
+
+--- PostClick per overlay kind, built once (performance-§11 shape 1).
+local POST = { char = charPostClick, spell = spellPostClick }
+
+local function postClick(self, button, down)
+    NS.Debug("Click", "overlay %s PostClick %s down=%s", tostring(self.key), tostring(button), tostring(down))
+    local handler = POST[self.kind] or rowPostClick
+    handler(self, button, down)
 end
 
 local function hover(script)
