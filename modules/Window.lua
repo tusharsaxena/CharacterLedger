@@ -1,6 +1,6 @@
 local addonName, NS = ...
 -- modules/Window.lua — the family window factory (item SMW-04 of
--- docs/superpowers/plans/2026-11-26-characterledger-windows.md; the spec's "Families and windows"). One
+-- docs/superpowers/plans/2026-11-26-skillmaster-windows.md; the spec's "Families and windows"). One
 -- window per family of defaults/Families.lua, each its own instance of what was the one Character Ledger
 -- window: its chrome (title band with lock, journal, settings, one Expand / Collapse all and close), the
 -- optional summary strip (the character's class icon and name, then its level line), its family's

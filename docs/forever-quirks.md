@@ -292,7 +292,7 @@ draft for calling the bare `GetSkillLineInfo` (2026-11-10).
 
 ### Reputations, currencies and Statistics: the Blizzard-source shapes (open probe)
 
-The Reputations, Currencies and Statistics windows (SMW, `docs/superpowers/specs/2026-11-26-characterledger-windows-design.md`)
+The Reputations, Currencies and Statistics windows (SMW, `docs/superpowers/specs/2026-11-26-skillmaster-windows-design.md`)
 are built on the shapes Blizzard's own Forever UI source uses (Gethe/wow-ui-source branch `forever`, the Camelot
 `ReputationFrame`, `TokenFrame` and `Blizzard_Statistics`), behind presence tests. Nothing here is measured in game
 yet: `/cl probe`'s three sections (SMW-01) settle each row, and the owner's run promotes it.
@@ -321,7 +321,7 @@ yet: `/cl probe`'s three sections (SMW-01) settle each row, and the owner's run 
 | `UPDATE_FACTION`, `CURRENCY_DISPLAY_UPDATE` (`currencyType`, nil for a bulk refresh), `CRITERIA_UPDATE` (no payload, noisy) | the refresh events Blizzard's panels use | source, not probed | none (an event is not a one-shot read) |
 
 *Source:* the recon `wf_29cd618e-8fa` of 2026-11-26, recorded in
-`docs/superpowers/specs/2026-11-26-characterledger-windows-recon.md` (its *api* findings).
+`docs/superpowers/specs/2026-11-26-skillmaster-windows-recon.md` (its *api* findings).
 
 What the build does with them (SMW-08..10), so a probe result that differs says what to change:
 

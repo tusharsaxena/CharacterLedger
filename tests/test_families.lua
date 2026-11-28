@@ -1,5 +1,5 @@
 -- tests/test_families.lua — the family registry and the block engine's provider dispatch (item SMW-02 of
--- docs/superpowers/plans/2026-11-26-characterledger-windows.md). No visible change: the eight blocks keep their
+-- docs/superpowers/plans/2026-11-26-skillmaster-windows.md). No visible change: the eight blocks keep their
 -- rows, their titles and their order.
 local T = _G.SKM_TEST
 local NS = T.NS

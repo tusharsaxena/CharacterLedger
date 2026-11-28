@@ -615,7 +615,7 @@ test("round7 filters: both LDB tooltip styles honor every block's filter", funct
 end)
 
 -- ── R7-6: an LDB tooltip row opened from its go icon or the whole row ─────────────────────────
--- Re-pinned by SMW-07 (docs/superpowers/specs/2026-11-26-characterledger-windows-design.md, the owner's ask: in
+-- Re-pinned by SMW-07 (docs/superpowers/specs/2026-11-26-skillmaster-windows-design.md, the owner's ask: in
 -- the LDB tooltip only a section's fold chevron acts): a tooltip row opens, links and menus nothing, arms no
 -- secure overlay, and Tooltips > Open a row from is retired. Engineering is the crafting row: no other suite
 -- arms it, so its overlay (made once, never destroyed) is this file's alone.

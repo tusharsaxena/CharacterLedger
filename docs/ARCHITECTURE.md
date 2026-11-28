@@ -8,7 +8,7 @@ Documentation map lists; this file keeps a summary and one link per topic.
 Ka0s Character Ledger shows a vanilla-era character's weapon skills, professions, Defense, Lockpicking,
 Riding and character stats as skinnable data bars, with bonuses, trainer directions, broker feeds,
 alerts, a session log, an alt overview and gathering helpers. Since the six-windows run
-(`docs/superpowers/specs/2026-11-26-characterledger-windows-design.md`) it also shows the character panel's other
+(`docs/superpowers/specs/2026-11-26-skillmaster-windows-design.md`) it also shows the character panel's other
 tabs: reputations (GitHub issue #6), currencies (#7) and the Statistics tab, in six windows, one per family
 (`defaults/Families.lua`): Professions, Skills, Character Stats, Currencies, Reputations and Statistics, each with
 its own broker feed and up to five pins per feed (#11). The design is
@@ -20,7 +20,7 @@ Defense, level-tied skill caps and weapon-master trainers do not exist on Retail
 professions are a different system, so the addon's core has nothing to show there. The TOC carries
 `## Interface: 16001` with `## AllowLoadGameType: camelot` and `## ExcludeLoadGameType: standard`.
 
-The build (TOC `0.1.0` until the release bump; the README's Version History carries the 1.0.0
+The build (TOC `0.1.0` until the release bump; the README's Version History carries the 0.1.0
 row) holds the whole v1 design: the Ace3 substrate and one LibKa0s setup file per major, each with
 its degradation stub; the data layer (skills, bonuses, stats, trainers, helpers); the display (the
 bar widget, the blocks and rows in one or two columns, the detached frames and the merged windows

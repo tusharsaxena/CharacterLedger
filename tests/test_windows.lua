@@ -1,5 +1,5 @@
 -- tests/test_windows.lua — the six family windows (item SMW-04 of
--- docs/superpowers/plans/2026-11-26-characterledger-windows.md): one window per family, each with its own
+-- docs/superpowers/plans/2026-11-26-skillmaster-windows.md): one window per family, each with its own
 -- frame, blocks, settings and place; the schemaVersion 14 split of the old one window's settings; the
 -- slash verbs, the key bindings and the "Character Stats" labels.
 local T = _G.SKM_TEST

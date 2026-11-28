@@ -1,5 +1,5 @@
 -- tests/test_pins.lua — the pins per broker (GitHub issue #11; item SMW-06 of
--- docs/superpowers/plans/2026-11-26-characterledger-windows.md): char.pins[family], up to five per broker; a
+-- docs/superpowers/plans/2026-11-26-skillmaster-windows.md): char.pins[family], up to five per broker; a
 -- row's menu toggles its own pin and never removes another; {pinned} joins them and {pinned1}..{pinned5}
 -- render one each; the tooltip lists them first; the Broker page's Pins tab orders and removes; the old
 -- one-pin fields are folded in when read.

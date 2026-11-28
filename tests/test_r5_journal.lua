@@ -1,5 +1,5 @@
 -- tests/test_r5_journal.lua — the Journal rework of owner feedback round 5, addendum A1 (Ka0sAddonsCommonTasks
--- docs/2026-11-26-OWNER_FEEDBACK_ROUND5/A1_CHARACTERLEDGER_MORE.md): "Rework the journal: Track reputations, and
+-- docs/2026-11-26-OWNER_FEEDBACK_ROUND5/A1_SKILLMASTER_MORE.md): "Rework the journal: Track reputations, and
 -- currencies gain/loss here as well; add filters for all column headers; Check if any other rework for journal
 -- is required." R5-SM-10: every reputation or currency change is its own Log row, signed, with the standing it
 -- reached when the standing moved; no row for the login baseline. R5-SM-11 and R5-SM-12 follow below.

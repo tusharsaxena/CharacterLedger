@@ -1083,7 +1083,7 @@ Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/R2_SMOKE_FEEDBACK.md`, ite
 
 ## Six windows (SMW-04, 2026-11-26)
 
-`docs/superpowers/specs/2026-11-26-characterledger-windows-design.md`. Record what you see on each Result line;
+`docs/superpowers/specs/2026-11-26-skillmaster-windows-design.md`. Record what you see on each Result line;
 none is passed until you say so.
 
 - **SM-WIN-1** (new, SMW-04) After the upgrade, `/cl toggle`: the window titled "Character Ledger · Professions"

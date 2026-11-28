@@ -1,5 +1,5 @@
 -- tests/test_r5_join_resize.lua — R5-SM-08 (owner feedback round 5, addendum A1, Ka0sAddonsCommonTasks
--- docs/2026-11-26-OWNER_FEEDBACK_ROUND5/A1_CHARACTERLEDGER_MORE.md): "Detached windows, when joined, are no longer
+-- docs/2026-11-26-OWNER_FEEDBACK_ROUND5/A1_SKILLMASTER_MORE.md): "Detached windows, when joined, are no longer
 -- resizable." A merged window carries the same corner grip as a detached one: it sets the window's column
 -- width (layout.groups[gid].width, inside a block's 200..600 on the same step), the drop point kept, hidden
 -- while locked. Unmerged, each block keeps its own width.
