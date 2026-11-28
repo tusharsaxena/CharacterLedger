@@ -1513,8 +1513,14 @@ none is passed until you say so.
   Tailoring) and First Aid; Layout > Window > Open a row from set to Full row. (a) Hover a crafting row and left-click
   it: that profession's window opens. (b) Shift-click the same row with the chat edit box open: the profession link is
   inserted and no profession window opens. (c) Right-click the row: the row menu opens. (d) Hover a weapon row and
-  left-click it: the character panel opens on the Skills tab with that line selected. (e) `/cl debug on`, hover an
-  overlay: the debug console shows the mouse-foci line. No Lua error, no taint message. Result:
+  left-click it: the character panel opens on the Skills tab with that line selected. (e) `SO.MouseFoci` prints only from the
+  plain-row fallback: a left click, out of combat, that reaches a crafting row with no armed overlay (an armed
+  overlay takes the click, and hovering prints nothing), which a normal hover-then-click does not produce. With
+  `/cl debug on` for the steps above, if a crafting click ever fails to open its window, the debug console shows
+  `[Click] no armed crafting overlay under the click: re-synced`, then `before:`, `under the pointer:` (each frame as
+  `tag@strata/level<parent`) and `after:` lines; if no such click happens, record (e) as n/a (the line's format is
+  covered headless, `secure overlay: MouseFoci names each frame under the pointer`). No Lua error, no taint
+  message. Result:
 - **SM-AR-7** (new, F-003, SM-10: combat refusal after the `postClick` refactor) Enter combat (attack a training
   dummy) and click a crafting row: one chat line says why it cannot open, and there is **no** `Interface action failed
   because of an AddOn`. Leave combat and click it again: the profession's window opens. Result:
