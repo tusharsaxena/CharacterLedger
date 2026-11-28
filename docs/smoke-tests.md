@@ -1486,3 +1486,6 @@ none is passed until you say so.
   Statistics window, Pin). With `/cl statistics` open, note the pinned feed text. `/cl disable`, then `/cl enable`,
   and leave the window closed. Kill one mob: within about a second the Statistics feed's pinned text moves, with no
   loading screen in between. Result:
+- **SM-AR-3** (new, F-001) Perf hold: `/cl perf`, start a capture, then finish it. Repeat the SM-AR-1 currency
+  check (change the currency while the capture holds, then `/cl currencies` after it ends): the amount is **current**
+  after the capture ends, with no Lua error and no loading screen needed. Result:
