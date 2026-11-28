@@ -42,7 +42,11 @@ for k, v in pairs(mocks) do
     end
 end
 
+-- One uncounted call first: what a path allocates once (a capture's bucket record on its first Note, a
+-- cache filled on first use) is not a per-iteration cost, and left in it shows as a fraction of a byte
+-- per iteration that hides whether the gated bracket allocates (review F-002, M2).
 local function measure(name, iters, fn)
+    fn()
     collectgarbage("collect")
     local kb0, t0 = collectgarbage("count"), os.clock()
     apiCalls = 0
