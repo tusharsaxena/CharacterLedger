@@ -888,7 +888,7 @@ Total.
 - reputations: a simulation never toggles the client's headers (the seam guards the toggle)
 - reputations: a detached Reputations block draws the same tree, and the Journal's sub-tab draws its standings
 
-### test_currencies.lua (9)
+### test_currencies.lua (10)
 
 - currencies: the first read opens every collapsed header, reads, closes it again, and never reads gold
 - currencies: a capped currency is a bar, one without a cap a plain value; the tooltip says the week's cap
@@ -899,8 +899,9 @@ Total.
 - currencies: the cap alert is off by default; on, it toasts once as a currency reaches its cap
 - currencies: a pin shows its amount; the Alts snapshot and the Journal's Currencies sub-tab
 - currencies: a simulation never toggles the client's headers (the seam guards the toggle)
+- currencies: an amount moved while the addon is down is read again on stand-up (F-001)
 
-### test_statistics.lua (15)
+### test_statistics.lua (16)
 
 - statistics: the category tree is depth first, a parent of -1 or one the list lacks a root, a cycle survives
 - statistics: a value shows as the tab shows it: the number, -- for none, a string verbatim
@@ -917,6 +918,7 @@ Total.
 - statistics: test mode reads nothing of the live tab
 - statistics: about 1000 rows read once each at two calls a row; a re-read costs one a row
 - statistics: the statisticsRead perf bucket is noted while a capture is on, and nothing while off
+- statistics: a pinned statistic's CRITERIA_UPDATE watch is re-armed on stand-up, windows hidden (F-001)
 
 ### test_smw_review.lua (15)
 
@@ -1445,8 +1447,8 @@ Total.
 | test_pins.lua | 8 |
 | test_ldb_tooltip.lua | 6 |
 | test_reputations.lua | 13 |
-| test_currencies.lua | 9 |
-| test_statistics.lua | 15 |
+| test_currencies.lua | 10 |
+| test_statistics.lua | 16 |
 | test_smw_review.lua | 15 |
 | test_r5_feedback.lua | 16 |
 | test_r5_join_resize.lua | 5 |
@@ -1485,4 +1487,4 @@ Total.
 | test_skin_switch.lua | 25 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1087** |
+| **Total** | **1089** |

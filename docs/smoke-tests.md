@@ -1475,3 +1475,14 @@ none is passed until you say so.
 - **SM-10-5** (new) Character Stats, Defense & Resists: each resistance equals the number the character sheet shows for it
   (with a resistance item or buff on, so it is not 0). Base & Combat: Melee and Ranged Hit, and Spell & Regen's Spell Hit,
   match the sheet's hit tooltips; Spell Hit's "vs raid boss" marker sits at **17%**. Result: PASS (owner-waived 2026-11-27: "i dont have a way to smoke test, so just assume it passes")
+
+## Audit and review fixes (AR, 2026-11-28)
+
+- **SM-AR-1** (new, F-001) Note a currency you can change quickly (loot one, or buy or sell for a token currency).
+  `/cl currencies` and note its amount. `/cl disable` (every window closes), change that currency in game, then
+  `/cl enable` and `/cl currencies`: within about half a second the row and the Currencies feed text show the
+  **new** amount, with no Lua error. Result:
+- **SM-AR-2** (new, F-001) Pin a statistic you can move (e.g. Total kills under Combat: right-click its row in the
+  Statistics window, Pin). With `/cl statistics` open, note the pinned feed text. `/cl disable`, then `/cl enable`,
+  and leave the window closed. Kill one mob: within about a second the Statistics feed's pinned text moves, with no
+  loading screen in between. Result:

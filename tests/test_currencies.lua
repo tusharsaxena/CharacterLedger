@@ -293,3 +293,18 @@ test("currencies: a simulation never toggles the client's headers (the seam guar
     M.C_CurrencyInfo = saved
     if not ok then error(err, 0) end
 end)
+
+test("currencies: an amount moved while the addon is down is read again on stand-up (F-001)", function()
+    -- red under: drop the NS.CurrencyData:Request(true) line from NS.StandUp (core/CharacterLedger.lua):
+    -- CURRENCY_DISPLAY_UPDATE was down, so the model keeps the pre-disable amount after re-enabling.
+    withClient(function()
+        local spy = install(currencies())
+        CD:Read()
+        assertEqual(CD:Get(1901).quantity, 1200, "precondition: the baseline amount")
+        NS.SetByPath("enabled", false)
+        spy.nodes[1901].quantity = 1500   -- earned while stood down: no event reaches the addon
+        NS.SetByPath("enabled", true)
+        M.__fireTimers()
+        assertEqual(CD:Get(1901).quantity, 1500, "the stand-up re-reads every currency")
+    end)
+end)

@@ -338,3 +338,26 @@ test("statistics: the statisticsRead perf bucket is noted while a capture is on,
         assertTrue((seen.statisticsRead or 0) >= 1, "statisticsRead was never reached")
     end)
 end)
+
+test("statistics: a pinned statistic's CRITERIA_UPDATE watch is re-armed on stand-up, windows hidden (F-001)", function()
+    -- red under: drop the NS.StatisticsData:Watch() line from NS.StandUp (core/CharacterLedger.lua): the
+    -- stand-down's window hide unregistered CRITERIA_UPDATE while the latch read down, and the Bus replays
+    -- only what is still recorded, so the pin's feed text stops moving.
+    withClient(function()
+        NS.Pins.Toggle("statistics", "130:9001")
+        local W = NS.Windows.Get("statistics")
+        W.Show()
+        assertTrue(SD:IsWatching(), "precondition: watched while the window shows")
+        NS.SetByPath("enabled", false)
+        assertFalse(SD:IsWatching(), "precondition: the stand-down drops the watch")
+        NS.SetByPath("enabled", true)
+        assertFalse(W.IsShown(), "precondition: the stand-up shows no window")
+        assertTrue(SD:IsWatching(), "the pin re-arms the watch on stand-up")
+        local registered = false
+        for _, r in ipairs(M.__registrations()) do
+            if r.target == SD.watch and r.event == SD.EVENT then registered = true end
+        end
+        assertTrue(registered, "CRITERIA_UPDATE is registered on SD.watch by name")
+        NS.Pins.Toggle("statistics", "130:9001")
+    end)
+end)

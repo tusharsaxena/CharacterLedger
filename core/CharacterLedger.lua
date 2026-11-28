@@ -121,6 +121,11 @@ function NS.StandUp()
     if NS.Bonuses then NS.Bonuses.Refresh() end
     if NS.StatData then NS.StatData:Request() end
     if NS.RepData then NS.RepData:Request(false) end   -- SMW-08: by id, or the first full read
+    -- SMW-09: an amount moved while down was never heard (its events were down); read every currency again.
+    if NS.CurrencyData then NS.CurrencyData:Request(true) end
+    -- SMW-10: a window hidden by the stand-down unregistered CRITERIA_UPDATE (the latch read down), and the Bus
+    -- replays only what is still recorded: ask again who shows the Statistics, or holds a pin, now.
+    if NS.StatisticsData then NS.StatisticsData:Watch() end
     if NS.MainWindow then NS.MainWindow.Refresh() end
     if NS.Detached then NS.Detached.Refresh() end
     if NS.Broker then NS.Broker.Refresh() end
