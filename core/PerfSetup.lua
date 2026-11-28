@@ -40,6 +40,8 @@ NS.Perf = lib:New({
         -- (NS.Blocks.RenderBucket(), false at top level); Use and Refresh state none (Refresh is a timer's, Use
         -- also runs first inside Open).
         { key = "statisticsRead", within = "windowRender" },
+        { key = "repRead" },        -- modules/RepData.lua RD:Read / RD:Refresh: the full read, the by-id refresh
+        { key = "currencyRead" },   -- modules/CurrencyData.lua CD:Read / CD:Refresh: the full read, the refresh
     },
     -- statisticsRead nests inside the render buckets (SD:Open, reached from a block's entries while a render's
     -- bracket is open): never sum it with its parent (performance-§3). Every other bracket closes before its

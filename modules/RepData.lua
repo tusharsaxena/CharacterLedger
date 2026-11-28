@@ -25,10 +25,13 @@ local _, NS = ...
 --
 -- NS.RepData:Model() / :Get(key) / .Build(rows) (pure) / :Read() / :Refresh() / :Request(full) / :Reset() /
 -- .BarValues(e) / .ValueText(e)
+--
+-- Perf (performance-§2, Shape A): RD:Read and RD:Refresh note `repRead`, closing before publish sends a message.
 
 NS.RepData = {}
 local RD = NS.RepData
 local L = NS.L
+local Perf = NS.Perf
 
 RD.FAMILY, RD.KIND = "reputations", "reputation"
 RD.DEBOUNCE = 0.2      -- seconds: one read per burst of UPDATE_FACTION
@@ -181,11 +184,14 @@ end
 --- The full read: every header opened, read, closed again (modules/SharedList.lua). Answers the model, or nil
 --- while a read already runs.
 function RD:Read()
+    local t0 = Perf.on and debugprofilestop()
     local rows, complete, why = NS.SharedList.Read(RD.LIST)
-    if not rows then return nil end
+    if not rows then return nil end   -- a read already runs: nothing read, nothing noted
     if why == "panel shown" then retryOnPanelHide() end
     NS.Debug("Reps", "full read: %d rows%s", #rows, complete and "" or (" (partial: " .. tostring(why) .. ")"))
-    return publish(RD.Build(rows, complete))
+    local m = RD.Build(rows, complete)
+    if t0 then Perf.Note("repRead", debugprofilestop() - t0) end
+    return publish(m)
 end
 
 -- The listed rows by id: the freshest answer for a faction under an open header, and whether any is new.
@@ -217,8 +223,9 @@ end
 --- know asks for a full read instead (or, while one is blocked, for one later: see readNow).
 function RD:Refresh()
     if not model.built then return RD:Read() end
+    local t0 = Perf.on and debugprofilestop()
     local byId, unknown = listed()
-    if unknown and readNow() then return RD:Read() end
+    if unknown and readNow() then return RD:Read() end   -- the full read notes its own repRead
     local m = emptyModel()
     for _, e in ipairs(model.order) do
         local d = byId[e.key] or (e.factionID and NS.Compat.FactionDataByID(e.factionID))
@@ -227,6 +234,7 @@ function RD:Refresh()
         m.byKey[fresh.key] = fresh
     end
     m.complete, m.built = model.complete and not unknown, true
+    if t0 then Perf.Note("repRead", debugprofilestop() - t0) end
     return publish(m)
 end
 

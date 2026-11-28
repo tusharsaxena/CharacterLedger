@@ -120,3 +120,29 @@ test("perf: statisticsRead read outside any render notes top level (false), not 
     assertTrue(seen["false"], "statisticsRead at top level was not noted as observed top level")
     assertTrue(not seen.windowRender and not seen.detachedRender, "a top-level read claimed a render parent")
 end)
+
+test("perf: repRead and currencyRead are reached by the full read and the refresh, and nothing while off (SM-06)", function()
+    -- red under: RD:Read / RD:Refresh or CD:Read / CD:Refresh carrying no Shape A bracket (a declared bucket
+    -- nothing reaches, performance-§3), or a bracket noting with capture off (performance-§2)
+    local P = NS.Perf
+    local realNote, seen = P.Note, {}
+    P.Note = function(key) seen[key] = (seen[key] or 0) + 1 end
+    local function drive()
+        NS.RepData:Read()
+        NS.RepData:Refresh()
+        NS.CurrencyData:Read()
+        NS.CurrencyData:Refresh()
+    end
+    P.on = false
+    local ok, err = pcall(drive)
+    local off = next(seen)
+    P.on = true
+    if ok then ok, err = pcall(drive) end
+    P.on = false
+    P.Note = realNote
+    if not ok then error(err, 0) end
+    assertTrue(off == nil, "a bracket noted with capture off: " .. tostring(off))
+    for _, key in ipairs({ "repRead", "currencyRead" }) do
+        assertTrue((seen[key] or 0) >= 2, key .. " was not reached by both the full read and the refresh")
+    end
+end)

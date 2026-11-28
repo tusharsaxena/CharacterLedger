@@ -1493,4 +1493,6 @@ none is passed until you say so.
   window and unfold a category, then detach the Statistics block (or open a merged window holding it) and unfold
   another, then hover the Statistics feed and unfold one in its tooltip. Finish the capture and read the report: its
   nesting lines name `statisticsRead` as declared within `windowRender` and **observed** inside `windowRender`, then
-  `detachedRender` and top level (not "not observed"), with no Lua error. Result:
+  `detachedRender` and top level (not "not observed"), with no Lua error. Also during that capture, change a
+  reputation (kill a mob of a faction) and a currency: the report lists `repRead` and `currencyRead` with calls
+  above 0 (SM-06). Result:

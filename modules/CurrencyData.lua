@@ -24,10 +24,14 @@ local _, NS = ...
 --
 -- NS.CurrencyData:Model() / :Get(key) / .Build(rows, complete) (pure) / :Read() / :Refresh([ids]) /
 -- :Request(full[, id]) / :Reset() / .BarValues(e) / .ValueText(e)
+--
+-- Perf (performance-§2, Shape A): CD:Read and CD:Refresh note `currencyRead`, closing before publish sends a
+-- message.
 
 NS.CurrencyData = {}
 local CD = NS.CurrencyData
 local L = NS.L
+local Perf = NS.Perf
 
 CD.FAMILY, CD.KIND = "currencies", "currency"
 CD.DEBOUNCE = 0.2
@@ -170,11 +174,14 @@ end
 
 --- The full read: every header opened, read, closed again (modules/SharedList.lua). nil while one runs.
 function CD:Read()
+    local t0 = Perf.on and debugprofilestop()
     local rows, complete, why = NS.SharedList.Read(CD.LIST)
-    if not rows then return nil end
+    if not rows then return nil end   -- a read already runs: nothing read, nothing noted
     if why == "panel shown" then retryOnPanelHide() end
     NS.Debug("Currencies", "full read: %d rows%s", #rows, complete and "" or (" (partial: " .. tostring(why) .. ")"))
-    return publish(CD.Build(rows, complete))
+    local m = CD.Build(rows, complete)
+    if t0 then Perf.Note("currencyRead", debugprofilestop() - t0) end
+    return publish(m)
 end
 
 local function listed()
@@ -206,8 +213,9 @@ end
 --- one is blocked, for one later: see readNow).
 function CD:Refresh(ids, changes)
     if not model.built then return CD:Read() end
+    local t0 = Perf.on and debugprofilestop()
     local byKey, unknown = listed()
-    if unknown and readNow() then return CD:Read() end
+    if unknown and readNow() then return CD:Read() end   -- the full read notes its own currencyRead
     local m = emptyModel()
     for _, e in ipairs(model.order) do
         local fresh = e
@@ -219,6 +227,7 @@ function CD:Refresh(ids, changes)
         m.byKey[fresh.key] = fresh
     end
     m.complete, m.built = model.complete and not unknown, true
+    if t0 then Perf.Note("currencyRead", debugprofilestop() - t0) end
     return publish(m, changes)
 end
 

@@ -12,6 +12,8 @@ The harness is LibKa0s-Perf-1.0 (`core/PerfSetup.lua`), with captures in `Charac
 | `statScan` | `modules/StatData.lua` `S:Scan` | reading every stat (the throttled flush, a speed change) | top level |
 | `bonusRefresh` | `modules/Bonuses.lua` `B.Refresh` | the invalidate and live-temp check, before `BONUSES_UPDATED` | top level |
 | `statisticsRead` | `modules/StatisticsData.lua` `SD:Use`, `SD:Open`, `SD:Refresh` | the Statistics category tree's first build, an unfolded category's rows, the debounced re-read (SMW-10); `tests/perf.lua`'s `statisticsFullRead` and `statisticsRefresh` time it on a 1000-row fixture | declared `windowRender`; `SD:Open` passes the parent it observed |
+| `repRead` | `modules/RepData.lua` `RD:Read`, `RD:Refresh` | the reputations' full read (every header opened, read, closed) and the by-id refresh, before `REP_CHANGED` / `REPS_UPDATED` (SM-06) | top level |
+| `currencyRead` | `modules/CurrencyData.lua` `CD:Read`, `CD:Refresh` | the currencies' full read and the refresh, before `CURRENCY_CHANGED` / `CURRENCIES_UPDATED` (SM-06) | top level |
 
 Each bracket closes before its module sends its message, so the displays the message repaints are
 measured by their own buckets. One bucket nests: `statisticsRead` is declared `within = "windowRender"`
