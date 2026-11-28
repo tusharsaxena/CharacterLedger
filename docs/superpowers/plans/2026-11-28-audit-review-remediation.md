@@ -65,13 +65,13 @@
 | 2 | U1–U4 upstream/owner issues | done | WowAddonStandards#22, dev-copilot#2, LibKa0s#114, CharacterLedger#13 |
 | 3 | V1 LibKa0s re-vendor | done | 6bdd800, 53c7006, 081a1ca (declines #14 #15 #16) |
 | 4 | V2 standards re-vendor | done | 201f507 |
-| 5 | R1–R5 rename completion + text | pending | — |
-| 6 | H1–H5 hub + register | pending | — |
-| 7 | C1, C2 correctness + disabled test | pending | — |
-| 8 | P1, P2 perf truth | pending | — |
-| 9 | X1 complexity refactors | pending | — |
-| 10 | S1 smoke checks, X2 automated-tests bundle | pending | — |
-| 11 | Z1 doc sync, push, PR | pending | — |
+| 5 | R1–R5 rename completion + text | done | de2f795, 611d317, e169baf; follow-up 55146ab, #17 |
+| 6 | H1–H5 hub + register | done | 9ef9af0 |
+| 7 | C1, C2 correctness + disabled test | done | 57aab93, 2bd8657, 981fe9e |
+| 8 | P1, P2 perf truth | done | 7b47aa8, ef39ccc, 93ee3be |
+| 9 | X1 complexity refactors | done | AR-09 commits 01d83cc..(T4.1-T4.8); complexity 0 warnings |
+| 10 | S1 smoke checks, X2 automated-tests bundle | done | SM-AR-1..10; docs/automated-tests/20261129-030054/ |
+| 11 | Z1 doc sync, push, PR | in progress | — |
 | 12 | Merge on go-ahead + cleanup | blocked (owner) | — |
 
 Milestone pushes: after steps 4, 6, 8, 10, 11.
