@@ -735,7 +735,7 @@ Total.
 - windows: a broker crafting row routes to the window that docks it
 - windows: a stood-down addon refuses every window
 
-### test_interact.lua (17)
+### test_interact.lua (18)
 
 - test_secure_overlay_deferred_in_combat: crafting overlays are made and moved only out of combat
 - secure overlay: hiding the window hides its overlays; the stand-down takes them down
@@ -751,6 +751,7 @@ Total.
 - trainer popup: the faction's trainers, the selection and the waypoint button
 - test_waypoints_fallback_order: the native pin, then chat
 - interact: shift-click on a profession row inserts its trade link, as the spellbook icon does
+- compat: TradeSkillLink's scan, guards and stops, as shipped (F-003 characterization)
 - panel overlay: a weapon row's mark opens the panel by the micro button, then the Skills tab on its line
 - panel overlay: a stat row's mark opens the paper doll; from another tab it reopens there
 - panel overlay: no micro button, no overlay; a plain mark click in combat says why and opens nothing
@@ -1440,7 +1441,7 @@ Total.
 | test_families.lua | 7 |
 | test_tree.lua | 11 |
 | test_windows.lua | 11 |
-| test_interact.lua | 17 |
+| test_interact.lua | 18 |
 | test_sessionlog.lua | 6 |
 | test_alts.lua | 6 |
 | test_journal.lua | 22 |
@@ -1491,4 +1492,4 @@ Total.
 | test_skin_switch.lua | 25 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1093** |
+| **Total** | **1094** |

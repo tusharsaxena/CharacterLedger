@@ -474,6 +474,111 @@ test("interact: shift-click on a profession row inserts its trade link, as the s
     end)
 end)
 
+--- A C_SpellBook fake for Compat.TradeSkillLink: `names` by slot (a sparse table), `lines` the skill
+--- lines' info rows, `links` the trade links by slot; every name read is logged as { slot, bank }.
+local function fakeBook(names, lines, links)
+    local book = { reads = {} }
+    book.api = {
+        GetNumSpellBookSkillLines = function() return lines and #lines or nil end,
+        GetSpellBookSkillLineInfo = function(i) return lines[i] or nil end,
+        GetSpellBookItemName = function(slot, bank)
+            book.reads[#book.reads + 1] = { slot, bank }
+            return names(slot)
+        end,
+        GetSpellBookItemTradeSkillLink = function(slot) return links[slot] end,
+    }
+    return book
+end
+
+--- Runs `fn` with `api` as C_SpellBook, and C_SpellBook and Enum.SpellBookSpellBank put back after.
+local function withBook(api, fn)
+    local savedSB, savedBank = M.C_SpellBook, M.Enum and M.Enum.SpellBookSpellBank
+    M.C_SpellBook = api
+    local ok, err = pcall(fn)
+    M.C_SpellBook = savedSB
+    if M.Enum then M.Enum.SpellBookSpellBank = savedBank end
+    if not ok then error(err, 0) end
+end
+
+test("compat: TradeSkillLink's scan, guards and stops, as shipped (F-003 characterization)", function()
+    -- red under: any change to the scan's bounds, its API guard, its bank or its skip of a linkless match
+    local C, PAST, MAX = NS.Compat, NS.Compat.PAST_LINES, NS.Compat.MAX_BOOK_SLOT
+    assertEqual(PAST, 8)
+    assertEqual(MAX, 1000)
+    local function at(map) return function(slot) return map[slot] end end
+    -- The guard: no C_SpellBook, a non-table one, or any of the four members missing is nil.
+    withBook(nil, function() assertEqual(C.TradeSkillLink({ "Cooking" }), nil, "no C_SpellBook") end)
+    withBook("book", function() assertEqual(C.TradeSkillLink({ "Cooking" }), nil, "a non-table C_SpellBook") end)
+    for _, member in ipairs({ "GetSpellBookItemTradeSkillLink", "GetNumSpellBookSkillLines",
+                              "GetSpellBookSkillLineInfo", "GetSpellBookItemName" }) do
+        local book = fakeBook(at({ "Cooking" }), {}, { "LINK" })
+        book.api[member] = true
+        withBook(book.api, function()
+            assertEqual(C.TradeSkillLink({ "Cooking" }), nil, member .. " not a function")
+        end)
+    end
+    -- The bank: Enum.SpellBookSpellBank.Player when present, else 0.
+    local book = fakeBook(at({ "Cooking" }), {}, { "LINK" })
+    withBook(book.api, function()
+        M.Enum.SpellBookSpellBank = { Player = 7 }
+        assertEqual(C.TradeSkillLink({ "Cooking" }), "LINK")
+        assertEqual(book.reads[1][2], 7, "the player's bank from the enum")
+        M.Enum.SpellBookSpellBank = nil
+        assertEqual(C.TradeSkillLink({ "Cooking" }), "LINK")
+        assertEqual(book.reads[#book.reads][2], 0, "bank 0 without the enum")
+    end)
+    -- nil names, or a nil skill-line count: nothing wanted, and the scan ends after PAST empty slots.
+    book = fakeBook(at({}), nil, {})
+    withBook(book.api, function()
+        assertEqual(C.TradeSkillLink(nil), nil)
+        assertEqual(#book.reads, PAST, "no lines: slots 1..PAST, all empty, and the scan stops")
+    end)
+    -- A match with no link is skipped and the scan goes on to the next one.
+    book = fakeBook(at({ "Cooking", "Attack", "Cooking" }), {}, { [3] = "LINK3" })
+    withBook(book.api, function()
+        assertEqual(C.TradeSkillLink({ "First Aid", "Cooking" }), "LINK3")
+        assertEqual(#book.reads, 3, "the first linked match returns at once")
+    end)
+    -- The lines' end: the furthest first + n of the lines whose info is numeric (nil info, a
+    -- non-numeric field skipped), and an empty run inside it never ends the scan.
+    local lines = { { itemIndexOffset = 0, numSpellBookItems = 2 }, false,
+                    { itemIndexOffset = "x", numSpellBookItems = 90 },
+                    { itemIndexOffset = "10", numSpellBookItems = "10" },
+                    { itemIndexOffset = 4, numSpellBookItems = 3 } }
+    lines[2] = nil
+    book = fakeBook(at({ [1] = "Attack", [19] = "Cooking" }), lines, { [19] = "LINK19" })
+    book.api.GetNumSpellBookSkillLines = function() return 5 end
+    withBook(book.api, function()
+        assertEqual(C.TradeSkillLink({ "Cooking" }), "LINK19", "slot 19 is inside the lines' end (20)")
+    end)
+    book = fakeBook(at({ [1] = "Attack" }), lines, {})
+    book.api.GetNumSpellBookSkillLines = function() return 5 end
+    withBook(book.api, function()
+        assertEqual(C.TradeSkillLink({ "Cooking" }), nil)
+        assertEqual(#book.reads, 20, "through the lines' end, already PAST empty: the scan stops there")
+    end)
+    -- Past the lines: PAST empty slots in a row end the scan; fewer do not.
+    book = fakeBook(at({ [1] = "Attack", [1 + PAST] = "Cooking" }), {}, { [1 + PAST] = "LINKA" })
+    withBook(book.api, function()
+        assertEqual(C.TradeSkillLink({ "Cooking" }), "LINKA", "PAST - 1 empties: still scanning")
+    end)
+    book = fakeBook(at({ [1] = "Attack", [2 + PAST] = "Cooking" }), {}, { [2 + PAST] = "LINKB" })
+    withBook(book.api, function()
+        assertEqual(C.TradeSkillLink({ "Cooking" }), nil, "PAST empties: the scan ended first")
+        assertEqual(#book.reads, 1 + PAST)
+    end)
+    -- The hard stop: a book that never runs dry is read through MAX_BOOK_SLOT and no further.
+    book = fakeBook(function(slot) return slot > MAX and "Cooking" or "Attack" end, {}, { [MAX + 1] = "LINKZ" })
+    withBook(book.api, function()
+        assertEqual(C.TradeSkillLink({ "Cooking" }), nil, "the match past the hard stop is never read")
+        assertEqual(#book.reads, MAX)
+    end)
+    book = fakeBook(function(slot) return slot == MAX and "Cooking" or "Attack" end, {}, { [MAX] = "LINKM" })
+    withBook(book.api, function()
+        assertEqual(C.TradeSkillLink({ "Cooking" }), "LINKM", "the last slot before the stop is read")
+    end)
+end)
+
 -- ── owner feedback round 4: the character panel through the mark's secure overlay ────────────
 
 --- The Camelot character panel's globals: the micro button, the panel and its two tabs.
