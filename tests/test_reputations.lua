@@ -381,3 +381,44 @@ test("reputations: a detached Reputations block draws the same tree, and the Jou
         NS.Journal.Hide()
     end)
 end)
+
+-- AR-09 (F-003): pins the faction tooltip's lines before lines() is split under CCN 15: the bar's
+-- standing, progress (never when exalted) and bar marker, at war, a description only when a non-empty
+-- string, and the session line by sign, never on an Alts row, never without a log that can sum.
+-- red under: any branch dropped or reordered (the serialized lines differ).
+test("reputations: a faction's tooltip lines: standing, progress, bar, war, description, the session's sign", function()
+    local lines = NS.Tree.Kind(RD.KIND).lines
+    local function ser(out)
+        local parts = {}
+        for i, l in ipairs(out) do
+            parts[i] = l.bar and "[bar]" or ("%s|%s|%s|%s"):format(tostring(l.left), tostring(l.right),
+                tostring(l.tone), tostring(l.rightTone))
+        end
+        return table.concat(parts, "; ")
+    end
+    local savedLog = NS.SessionLog
+    local gains = 0
+    local ok, err = pcall(function()
+        NS.SessionLog = { KindGainsFor = function(_, kind, key)
+            assertEqual(kind, RD.KIND) assertEqual(key, "k") return gains end }
+        local full = { key = "k", name = "Stormwind", hasBar = true, standing = "Honored", value = 3672,
+                       max = 12000, atWar = true, description = "The city." }
+        gains = 1250
+        assertEqual(ser(lines(full)), "Stormwind|nil|heading|nil; Standing|Honored|muted|body; "
+            .. "Progress|3,672 / 12,000|muted|body; [bar]; At war|nil|bad|nil; The city.|nil|muted|nil; "
+            .. "This session|+1,250|muted|good")
+        assertEqual(ser(lines(full, true)), "Stormwind|nil|heading|nil; Standing|Honored|muted|body; "
+            .. "Progress|3,672 / 12,000|muted|body; [bar]; At war|nil|bad|nil; The city.|nil|muted|nil")
+        gains = -40
+        assertEqual(ser(lines({ key = "k", name = "Exalted", hasBar = true, exalted = true, description = "" })),
+            "Exalted|nil|heading|nil; Standing||muted|body; [bar]; This session|-40|muted|bad")
+        gains = 0
+        assertEqual(ser(lines({ key = "k", name = "Other", description = 7 })), "Other|nil|heading|nil")
+        NS.SessionLog = {}
+        assertEqual(ser(lines({ key = "k", name = "NoSum" })), "NoSum|nil|heading|nil")
+        NS.SessionLog = nil
+        assertEqual(ser(lines({ key = "k", name = "NoLog", atWar = true })), "NoLog|nil|heading|nil; At war|nil|bad|nil")
+    end)
+    NS.SessionLog = savedLog
+    if not ok then error(err, 0) end
+end)

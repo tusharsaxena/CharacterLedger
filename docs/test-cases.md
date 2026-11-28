@@ -885,7 +885,7 @@ Total.
 - ldb tooltip: a tree header's tooltip fold is the tooltip's own, never the window's
 - ldb tooltip: a redraw with no tooltip up does nothing
 
-### test_reputations.lua (13)
+### test_reputations.lua (14)
 
 - reputations: the first read opens every collapsed header, reads, and closes them again bottom up
 - reputations: a standing bar runs from the current threshold to the next, labeled and colored by the client
@@ -900,6 +900,7 @@ Total.
 - reputations: the Alts snapshot keeps each standing; the Journal has a Reputations sub-tab
 - reputations: a simulation never toggles the client's headers (the seam guards the toggle)
 - reputations: a detached Reputations block draws the same tree, and the Journal's sub-tab draws its standings
+- reputations: a faction's tooltip lines: standing, progress, bar, war, description, the session's sign
 
 ### test_currencies.lua (10)
 
@@ -1461,7 +1462,7 @@ Total.
 | test_feeds.lua | 12 |
 | test_pins.lua | 8 |
 | test_ldb_tooltip.lua | 6 |
-| test_reputations.lua | 13 |
+| test_reputations.lua | 14 |
 | test_currencies.lua | 10 |
 | test_statistics.lua | 16 |
 | test_smw_review.lua | 15 |
@@ -1502,4 +1503,4 @@ Total.
 | test_skin_switch.lua | 25 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1104** |
+| **Total** | **1105** |
