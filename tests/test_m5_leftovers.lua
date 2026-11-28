@@ -29,8 +29,8 @@ test("skin colors: every HUD color companion defaults on, in the defaults and on
     local bars = NS.defaults.profile.bars
     assertEqual(bars.colors.fromSkin, true, "bars.colors.fromSkin")
     for k, v in pairs(bars) do
-        -- borderStyleFromSkin is the one documented exception (options-ui-§16 deviation,
-        -- docs/ARCHITECTURE.md; tests/test_bars_sizes.lua pins it off).
+        -- borderStyleFromSkin is the one exception, an override the owner named (skinning-§9,
+        -- docs/schema.md; tests/test_bars_sizes.lua pins it off).
         if type(k) == "string" and k:find("FromSkin$") and k ~= "borderStyleFromSkin" then
             assertEqual(v, true, "bars." .. k)
         end

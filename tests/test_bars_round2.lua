@@ -169,7 +169,7 @@ test("bar border: off under the default skin's None; a real skin style wins only
         return style, show, size
     end)
     local ok, err = pcall(withWindow, function()
-        -- The companion defaults OFF (the owner's ruling, an options-ui-§16 deviation).
+        -- The companion defaults OFF (the owner's ruling, an override skinning-§9 allows).
         assertFalse(NS.BarStyle.Resolve("row").border, "the companion off by default: Show border off is off")
         assertFalse(follows, "the companion is off by default")
         set("bars.borderStyleFromSkin", true)

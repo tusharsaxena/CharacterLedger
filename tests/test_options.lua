@@ -26,7 +26,7 @@ local function eachLeaf(t, prefix, fn)
     end
 end
 
--- Named non-setting state (docs/ARCHITECTURE.md): geometry only a drag writes, never a row (the
+-- Named non-setting state (docs/schema.md, Writers): geometry only a drag writes, never a row (the
 -- detached frames' and the Journal's drop point, and the Journal's size from its resize grip).
 local NOT_SETTINGS = { point = true, size = true }
 

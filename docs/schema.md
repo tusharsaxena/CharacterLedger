@@ -144,7 +144,7 @@ CharacterLedgerDB
                                  -- migration, as AceDB stripped a stored true (the old default)
       borderStyle, borderSize, borderColor, useClassColorBorder,
       borderStyleFromSkin = false,   -- Use the skin's border: OFF by default, the one companion that
-                                 -- is (options-ui-§16 deviation, ARCHITECTURE.md); while on, a skin's
+                                 -- is (the owner's override, skinning-§9); while on, a skin's
                                  -- real bar border style wins (skinning-§6); under None, Show border decides
       borderColorFromSkin,
       font, fontColor, useClassColorFont, fontFlags = "@skin", fontShadow, fontFromSkin,
@@ -244,6 +244,21 @@ session-only list (`NS.SessionLog:Override`), alt snapshots stand aside while it
 panel's position is the library's memory, never a key here (preview-mode, H4 and H10).
 The Minimap button row's path is `global.minimap.shown`; its get/set invert onto `global.minimap.hide`.
 
+### Skin companions
+
+HUD colors follow the skin (skinning-§6): every `*FromSkin` companion, the palette's
+`bars.colors.fromSkin` included, defaults true; while the palette follows, the categories and
+bonuses draw the owner tokens `cl.cat.*` and `cl.bonus*` (`core/SkinSetup.lua`). No
+`Skin.FollowOnce` step: the addon was born on LibKa0s v1.94.0 with the companions on, so no stored
+profile predates them (below, under Migrations). From LibKa0s v1.108.0 the waypoint arrow's text
+color and shadow carry companions too (`waypoints.arrowFontColorFromSkin`,
+`arrowFontShadowFromSkin`, on); the arrow has no skin listener of its own, so `core/SkinSetup.lua`'s
+`OnLooksChanged` calls `NS.WaypointArrow.Restyle()` beside its `LAYOUT_CHANGED`. Every option for a
+texture, a font or a color starts on the skin (skinning-§9); the one opt-out is
+`bars.borderStyleFromSkin`, defaulting off: an override the owner named (FB-19, feedback round 2
+follow-up), which skinning-§9's *The opt-out is an override* makes compliant, cited beside the
+default in `defaults/Profile.lua`.
+
 ## Writers
 
 Every row goes through `NS.SetByPath` (`settings/Schema.lua`). The named non-setting state and its
@@ -257,9 +272,117 @@ grip's release); `global.characters`, owned by `modules/Alts.lua` (`Snapshot`, `
 merged window); `profile.layout.groups`, owned by `modules/Groups.lua` (`Merge`, `Split`, `Unmerge`,
 `Leave`, the band drag's `savePoint`, the grip's column width, the normalization on read); `profile.layout.subs`,
 owned by `modules/SubBlocks.lua` (`Detach`, `Dock`, `SetCollapsed`, `SetWidth`; the drop point through
-`modules/Detached.lua`); `char.fold`, owned by `modules/Tree.lua` (`SetFolded`, `Toggle`, `SetAll`; a session store instead while test mode or a simulation runs); `char.pinned` and `char.pinnedStat`, owned by `modules/Interact.lua`
-(the row menu's Pin on a skill and on a stat row, refused while test mode or a simulation runs); `global.minimap.minimapPos`,
+`modules/Detached.lua`); `char.fold`, owned by `modules/Tree.lua` (`SetFolded`, `Toggle`, `SetAll`; a session store instead while test mode or a simulation runs); `char.pins`, owned by `modules/Pins.lua` (`Toggle` from the row menu's Pin, `Remove` and `Move` from
+the Broker page's Pins tab, `Normalize` folding the old one-pin fields `char.pinned` / `char.pinnedStat`
+in when read; the row menu offers no Pin while test mode or a simulation runs); `global.minimap.minimapPos`,
 LibDBIcon's own.
+
+No structural registry exists (architecture-§5).
+
+The sections below are the write paths in detail (spilled from the hub's Settings Schema,
+[ARCHITECTURE.md](ARCHITECTURE.md#settings-schema)).
+
+### Window sizes and the waypoint arrow
+
+A family window's size is not named state: its resize grip (AF-SM-RESIZE, `NS.Chrome.MakeResizable`,
+standalone-windows *Resizing*) writes the two settings the size already comes from, `windows.<family>.width`
+(Window width, one column's: the frame width maps back through `windows.<family>.columns`) and
+`windows.<family>.maxHeight` (Window height), through `NS.SetByPath` in one bulk bracket on the release, so the
+Layout page's sliders follow it and its one coalesced `LAYOUT_CHANGED` is the one full redraw. While
+the grip is dragged only `W.Relayout` runs (the columns and the body take the new width, at most once
+a rendered frame), and a render meanwhile keeps the grip's size. The release snaps both values to their
+rows' step grid (10 px, from each row's minimum), so a slider nudge after a drag never jumps the
+window. The grip's bounds are those rows'
+ranges at the current column count, capped at the screen in the frame's own units (the screen size
+divided by Master scale, re-applied by `W.ApplySettings`), so a scale above 1 never lets the window
+grow past the screen. A grab pins the window by its top-left
+(`NS.Chrome.PinTopLeft`), and the release saves that point with `savePoint`. `locked` hides the grip
+and its `canResize` refuses a grab, so `/cl lock`, `/cl unlock`, the header's lock mark and the
+launcher's Locked all gate it with the drag. The LDB tooltip (`modules/BrokerPanel.lua`) has no grip.
+The waypoint arrow keeps no named non-setting state since round 9 (R9-1): its drop point
+(`profile.waypoints.arrowFrame.point`, round 6) is gone, and a drag, the arrow's Lock and Reset
+position write the `waypoints.arrowX`, `arrowY` and `arrowLock` settings through `NS.SetByPath`
+(the library's `d.set`), so the Position block's sliders follow the drag. The arrow's own Lock is
+its only drag gate; `/cl lock` holds the windows and no longer the arrow ([Documented deviations](ARCHITECTURE.md#documented-deviations), slash-commands-§8).
+
+### Blocks: drop points, docking, order, sort, filters and hidden rows
+
+`profile.layout.blocks[id].point` (T3.2) is named non-setting state, owned by `modules/Detached.lua`:
+its writers are `savePoint` (a detached frame's `OnDragStop`) and `D.StorePoint` (where a section
+split from a merged window, or a window unmerged, lands; called by `modules/Groups.lua`). `docked`, `order` and `collapsed` are
+settings like any other, with schema rows on the Layout page (T5.1), and every actor writes them
+through `NS.SetByPath` (architecture-§5): the block header and the detached frame's buttons
+(`NS.Blocks:Detach` / `:Dock` / `:SetCollapsed`), the Block order drag list (`:Move`, every changed
+`order` inside one bulk bracket, one `LAYOUT_CHANGED`), the window's one Expand / Collapse all control
+(`:SetAllCollapsed`, every docked block's `collapsed` inside one bulk bracket, one `LAYOUT_CHANGED`; in a tree
+window, Reputations, Currencies and Statistics, it folds and opens the tree's headers instead, `NS.Tree.SetAll`, the
+block left open, SMW-REV)
+and `/cl set`. The `docked` and `collapsed`
+rows' `set` (`NS.Blocks.StoreDocked` / `StoreCollapsed`) stores the value and waits out combat;
+`order` stores plainly, its `onChange` `NS.Blocks.OrderChanged`. The seam logs each write
+(debug-logging-§10). `shown`, `scale` and `locked` are plain rows. `sort` (round 3) and each
+block's `filter` (the weapon block's, round 5, R5-10; every block's, round 7, R7-1; each block's set
+in `NS.Blocks.FILTER_SETS`: Primary and Secondary `all`, `belowCap`, `atCap`; Weapon Skills `all`,
+`learned`, `equipped`, `belowCap`; Other skills `all`, `learned`, `belowCap`; each stat section
+`all`, `nonZero`) are plain rows too, each written from its header mark's menu through the seam
+(`NS.Blocks:SetSort` from the sort mark's, round 6, `NS.Blocks:SetFilter` from the filter mark's,
+which refuses a mode outside the block's set); the filter narrows the block in the main window, its
+detached frame, its merged section and both LDB tooltip styles (`NS.Blocks.Entries`). `skills.hidden` /
+`stats.hidden` are sets: one Hide row per catalog skill and per stat (get / set: false clears the
+entry), and one undrawn row per whole set (type `set`, default `{}`), which the row menu's Hide
+writes for a key with no row of its own (an `other:` skill) and the page's Defaults resets. The
+LDB tooltip's own sets (`broker.tooltip.hiddenSkills` / `hiddenStats`) follow the same pattern. All
+four sets live on one page, Rows (`settings/Rows.lua`, round 5, R5-11..R5-13): every skill and stat
+once, one tab per block since round 9 (R9-5: the block's short name, in the default `NS.BLOCKS` order,
+each tab drawing only its own group), one eye per set (Window, LDB tooltip) on `NS.OptionsList`'s two-column rows, and one show-all eye per column on each
+heading (`SetMany`, one act). It replaced the Skills page's Professions and Weapons tabs, the Stats
+page (gone: its General tab held only the undrawn set row) and the Broker page's Tooltip skills and
+Tooltip stats tabs. The paths did not move, so nothing migrated. Every hide write, from any actor
+(the page's eyes, the row menu, a header's restore eye, `/cl set`), goes through `H.RefreshPanel`:
+a page on screen renders at once, a hidden one is owed a render; writes inside a bracket (a
+heading's show-all, the page's Defaults) coalesce into one render on the next frame. A block
+reorder changes the window, not the page's tab strip (round 9).
+
+### Detached sub-categories
+
+`profile.layout.subs` (R5-SM-09) is named non-setting state: the detached sub-categories, each
+`["sub:<family>:<nodeKey>"] = { docked = false, name, collapsed, point, width }`, a row only while one is detached.
+Its one owner is `modules/SubBlocks.lua` (`NS.SubBlocks`: `Detach` from a tree header's detach mark, `Dock` from
+the window's dock mark or Dock all, `SetCollapsed`, `SetWidth` on the grip's release; the drag's drop point goes
+through `NS.Detached` as a block's). The key is the header's fold key (a faction header's factionID, a currency
+header's `<name>#<depth>`, a Statistics categoryID), so it is stable across sessions. A sub-category reads as a
+block everywhere one is read: `NS.BlockDefs[id]` answers `NS.SubBlocks.Def(id)` (a metatable on the defs) and
+`NS.Blocks.Settings(id)` its row, so the detached frame, the merged window, the snap and the grip draw it with no
+branch. Its rows are the header's subtree rebased to depth 0 (the tree provider, `filter` = its node key); a
+window (the window's own folds) leaves out every sub-category detached from it, while the LDB tooltip keeps the
+whole tree. A detached Statistics category reads its rows whatever the window's folds say of it and its parents
+(`NS.SubBlocks.OpenStore`), and its window keeps `CRITERIA_UPDATE` watched (`SD.OnScreen`). The
+schemaVersion 18 step normalizes a stored `layout.subs`. The row is the profile's (shared by every character by
+default) while the trees are the character's, so a sub-category whose header this character's tree, read in full,
+lacks (another faction's header, a currency group never earned, a header another locale names otherwise;
+`NS.SubBlocks.Absent`) shows no window and no merged-window section or title part; its row is kept for the
+character that has it (R5-REV).
+
+### Merged windows
+
+`profile.layout.groups` (round 5, R5-6) is named non-setting state: the merged detached windows, each
+`[gid] = { point, columns = { { id, ... }, ... }, width }`, membership derived from the columns; `width`
+(R5-SM-08, optional) is the column width the merged window's corner grip set, else its widest member's, so a
+block that leaves keeps its own `layout.blocks.<id>.width`. Its one owner
+is `modules/Groups.lua` (`NS.Groups`): `Merge`, `Split`, `Unmerge`, `Leave` (called from
+`NS.Blocks.StoreDocked`, so a block docked by any path leaves its group), the band drag's
+`savePoint`, and the normalization every read runs (`NS.Groups.Model.Normalize`: a member no longer
+detached, a repeat, an empty column and a group of fewer than two blocks go). The pure model
+(`NS.Groups.Model`) works on plain tables and is what the headless suite and the schemaVersion 6
+step drive. A grouped block's own frame hides and its rows draw in the merged window; its own
+`point` is kept for when it leaves. A merge places the group so the target stays where it stood:
+measured before the model moves anything, a left merge moves the group left by the added columns
+and a top merge raises it by the dragged sections' drawn extent (each sub-header and its rows, a
+dragged group flattened into one column). Merges, splits and unmerges wait out combat on
+`SecureOverlay:AfterCombat` as a dock does, one queued merge per dragged window, so two drops in one
+combat both happen when it ends; Collapse all and Dock all write each block through the
+seam inside one bulk bracket (`NS.Blocks:SetCollapsedFor`, `:DockAll`). The merged window takes the
+Detached windows style through `NS.Detached.ApplyStyle`.
 
 ## Migrations
 

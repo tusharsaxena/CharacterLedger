@@ -163,7 +163,7 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
   the window then too; the ones already listed stay meanwhile (SMW-REV).
 - The minimap and broker launcher menu reaches two of the six windows: Show window opens Professions, and the
   Journal has its own row. The spec ("A window factory") gives every family a launcher menu entry, but LibKa0s's
-  Launcher takes at most two host rows (`MAX_EXTRAS`, `libs/LibKa0s/Launcher.lua:179`, minor 11), and Show
+  Launcher takes at most two host rows (`MAX_EXTRAS` in `libs/LibKa0s/Launcher.lua`, minor 11), and Show
   window and the Journal hold them. The Skills, Character Stats, Currencies, Reputations and Statistics windows
   open from their slash verbs (`/cl skills`, `stats`, `currencies`, `reputations`, `statistics`) and their key
   bindings until LibKa0s raises the limit or lets a row open a submenu (not yet filed; the run's lead files it).

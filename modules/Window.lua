@@ -199,7 +199,7 @@ function Windows.New(fid)
     local function savePoint()
         local point, _, relPoint, x, y = frame:GetPoint(1)
         if type(point) ~= "string" then return end
-        -- The window's drag-only geometry: this module is its one writer (docs/ARCHITECTURE.md).
+        -- The window's drag-only geometry: this module is its one writer (docs/schema.md, Writers).
         NS.db.profile.windows[fid].point = { point = point, relPoint = relPoint or point, x = x or 0, y = y or 0 }
     end
 

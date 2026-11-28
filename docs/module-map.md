@@ -114,6 +114,103 @@ probe, run from the shell (`lua tools/trainer_probe.lua <QuestieDB> ...`), check
 QuestieDB's Forever NPC table, cross-checks it with the CMaNGOS 1.12 dump (ItemTree's method), pfQuest and a
 Method.gg names list, and writes `docs/trainer-probe/<run>/` and `defaults/TrainerProvenance_Forever.lua`
 (the modules: `io`, `questiedb`, `cmangos`, `pfquest`, `checks`, `era`, `report`; tests in
-`tests/test_trainer_probe.lua`).
-`libs/` and `tests/_kit/` are vendored from LibKa0s v1.117.0 (the root `CLAUDE.md` provenance line) and never
+`tests/test_trainer_probe.lua`; what it checks and the licensing rule: [trainer-provenance.md](trainer-provenance.md)).
+`libs/` and `tests/_kit/` are vendored from LibKa0s v1.120.0 (the root `CLAUDE.md` provenance line) and never
 edited.
+
+## Window chrome
+
+Spilled from the hub's Module Map ([ARCHITECTURE.md](ARCHITECTURE.md#module-map)): how the windows' title
+bands, title-bar marks and footers are built, the colors written onto `GameTooltip`, and the detached and
+merged windows' style and snap drags.
+
+**Window chrome (LibKa0s v1.105.0 adoption, AD-88-SM and AD-89-SM).** Every window this addon draws
+that shows test or simulated data (the main window, the Journal and the LDB tooltip's Main window
+style) docks its strip with LibKa0s Widgets' TestStrip (`dock = "title"`, Widgets minor 27) under its
+title bar, which is the skin's title band (`NS.Chrome.TitleBar`, `S.Band`). The library anchors the
+strip and places it again on every show, hide and resize. The host never anchors it. Everything
+below the title bar starts at the band's own bottom edge, read from the band where the skin lays it
+(`NS.Chrome.TitleBottom`: its height plus its inset, which is `win.borderSize` for a flat border, as
+`modules/Detached.lua`'s `D.TitleHeight` reads its band). The fixed `NS.Chrome.TITLE_BOTTOM` (31: a
+1 px inset plus `title.height`, 30 px) is used only when no band is measured. A band that moves (a
+skin switch) lays the body out again. The body also moves down by the strip's `BodyOffset` while one
+shows (`NS.Chrome.StripOffset`), as preview-mode's *Where the strip sits* requires.
+
+**Title-bar marks (AD-86-SM, LibKa0s#86).** Every window this addon draws builds its title-bar marks
+with LibKa0s Widgets' `HeaderButtons` through `NS.Chrome.TitleMarks` (standalone-windows, *Title-bar
+controls*): right-aligned, left to right the window's own extras, then settings, then the close in the
+corner, 18 px marks `HEADER.PAD` (6) from the corner and `HEADER.GAP` (6) apart, placed again on the
+skin's band by `S.Header` (the strip's `hb.right`), and recorded as `frame.headerButtons`. The main
+window carries lock, journal and Expand / Collapse all (inward of settings, the rule's order), the
+Journal the lock. The trainer popup is a companion of the skills window (v2.119.0, standalone-windows,
+*A companion window carries no settings mark*; FB-SM-03): `companion = true`, the close alone. The settings mark opens this addon's settings through the
+opener the launcher registers (`core/LauncherSetup.lua`'s `openSettings`, LibKa0s-Core-1.0's
+`OpenSettings`), and the close is built through the one wrapper, `NS.MakeCloseButton` (HeaderButtons'
+`makeClose`). A detached block's band and a merged window's band carry the settings mark in the corner
+and no close (they never had one; docking is their way back), their block-header marks inward of it at
+the same pitch (`NS.Detached.BandMarks`, [Documented deviations](ARCHITECTURE.md#documented-deviations)), `HEADER.GAP` (6 px) between every
+mark with a skin's header or without one (`NS.Detached.PlaceInward`, the no-skin rung). No window opts out of the settings
+mark. The addon builds no LibKa0s `DragHandle`, so no drag-handle settings mark is owed. Without the
+Widgets library the same strip is built from `NS.Chrome`'s own marks at the same pitch.
+
+Window footers are `NS.Chrome.Footer`, which is the library's `Footer`. It has no fill and the skin's
+`divider` hairline, and it is `FOOTER.HEIGHT` (24 px, `NS.Chrome.FooterHeight`) tall across the
+window's bottom edge (standalone-windows, *The footer* and *Window chrome geometry*). Without the
+library it is a bare frame of the same height with its left line and no hairline. There are two:
+
+- **The main window's footer** carries the bonus legend's swatches. The body ends `FOOTER.HEIGHT`
+  plus a 2 px gap above the bottom edge. Its right side clears the resize grip in its corner.
+- **The Journal's Alts footer** carries the hint line ("Snapshots update on login, logout and every
+  skill change..."). Its right side clears the resize grip in its corner. It shows only with the
+  Alts tab. The Alts body ends `FOOTER.HEIGHT` plus 8 px above the bottom edge, which keeps its row
+  count unchanged. The Log tab has no footer, so its body keeps the 12 px pad.
+
+The LDB tooltip's Main window style keeps its own footer, the hint lines from
+`NS.Broker.FooterText`, which wrap and are `textHeight + 8` tall. That footer is inside a tooltip and
+not along a window's bottom edge. The tooltip has no resize grip and no status line, so *The footer*
+does not cover it, and it stays as it is. The launcher is out of this adoption wave's scope.
+
+Lines written onto the stock `GameTooltip` (the row tooltip, a trainer card's, the Journal's column
+header, the arrow's) read the `gtip.*` family (`gtip.title`, `gtip.body`, `gtip.muted`), drawn for
+that frame's dark backing, and keep `sem.*` and `cl.bonus*` where the color is the meaning (the
+owner's U-7, 2026-11-20). A trainer popup card wears the skin's `list.hover` wash while the pointer
+is on it (the owner's U-31, CharacterLedger#9); the Journal's rows are not clicked and take none. The
+settings list's action marks (the Rows page's eyes) take the skin's `icon.tint` through `S.Mark`
+on the panel (`panel = true`), dimmed by alpha, so they keep the client's white while *Ignore
+settings panel* is on.
+
+### Detached and merged windows
+
+`profile.layout.detached` (round 5, R5-7) is one style for every detached window, set on Layout >
+Detached windows. `NS.Detached.ApplyStyle(frame)` paints it on each render: the scale (the frame's
+own `ownScale` times the tab's), the opacity, the background (the skin's `S.Shell` fill while
+`bgFromSkin` is on, else the swatch on a BACKGROUND 2 fill of the frame's own, over the skin's
+gradient and art and under the band), the border (the skin's edge while `borderFromSkin` is on,
+`S.Shell` `noBorder` otherwise, the frame's own edges through `NS.Chrome.PaintBorder`) and the title
+band (`noTopBar` and the frame's `bandParts` hidden for Never; for On hover a 0.1 s `OnUpdate` poll of
+`IsMouseOver` toggles both). `S.Shell` is re-called only when its opts change, and the skin's own
+repaint replays the recorded ones. A merged group's frame takes the same call.
+
+The drags that merge and split (round 5, R5-6b) are `modules/GroupsSnap.lua` (`NS.GroupsSnap`),
+after AuraMaster's container snapping. Its pure core, `Nearest(rect, targets, exclude)`, takes rects in
+UIParent units and answers the nearest target side: the dragged window's facing edge within
+`SNAP_RADIUS` (24) of a side, the two overlapping along the other axis, the window itself (or its own
+group) never a target, and for a top or bottom side the column under the dragged window's center.
+`Classify(dx, dy)` is the section drag's leeway: within `DETACH_RADIUS` (128) of its start it holds,
+past it it is out. The driver starts on a detached window's drag, a merged window's band or frame
+drag (`BeginWindow`) and a section sub-header's drag (`BeginSection`: a ghost of the sub-header
+follows the pointer, edged `sem.good` inside the leeway and `sem.bad` past it). One `OnUpdate`, armed
+only while a drag is on, re-measures at most every 0.05 s and shows a `sem.good` strip on the
+candidate side, a strata above the detached windows. The drop (`Drop`) calls `NS.Groups.Merge` on the
+candidate, or for a section past the leeway with no candidate `NS.Groups.Split` at the ghost's
+top-left; a window with no candidate just keeps its saved drop point. A lock refuses each drag at its
+start; in combat the frame still moves and the merge or split waits on `AfterCombat`. A stand-down
+mid-drag cancels it (`NS.Groups.StandDown`). Secret or unanswered geometry gives no candidate.
+
+## File-size watch
+
+layout-§1's 1000–1500-line on-notice band holds three files as measured on 2026-11-28 (review F-007):
+`modules/Journal.lua` (1445), `modules/Window.lua` (1004) and `tests/test_round6.lua` (1471). None is over
+the cap ([Files over the 1500-line cap](ARCHITECTURE.md#files-over-the-1500-line-cap)). `modules/Journal.lua`
+is 55 lines short of it: when the next Journal feature lands, split the Alts tab out into
+`modules/JournalAlts.lua` along the Log / Alts tab seam, before the feature is added.

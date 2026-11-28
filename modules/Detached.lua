@@ -3,7 +3,7 @@ local _, NS = ...
 -- display (frame-layering-§1 T1, MEDIUM) with a title band (the block's title, its collapse and dock
 -- controls) and the block's rows in the compact bar style, movable unless locked, its drop point
 -- stored in profile.layout.blocks[id].point (geometry only a drag sets; this module is its one
--- writer, docs/ARCHITECTURE.md).
+-- writer, docs/schema.md).
 --
 -- The weapon block is the mockup's compact preset: the equipped weapons carry the marker, and with
 -- profile.layout.blocks.weapon.belowCapOnly only the equipped weapons and the skills below their

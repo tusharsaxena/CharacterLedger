@@ -2,7 +2,7 @@
 -- tooltip rows renamed for the tooltip each one sizes (Main window tooltip, LDB tooltip), a row
 -- height for each tooltip, no Detached bar height (a detached block takes the main window's bar and
 -- row heights, schemaVersion 4 drops the stored key), and the bar border's style companion off by
--- default (a documented options-ui-§16 deviation, docs/ARCHITECTURE.md).
+-- default (the owner's named override, skinning-§9; docs/schema.md).
 local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
@@ -178,7 +178,7 @@ test("bar sizes: schemaVersion 4 drops a stored bars.compactHeight and keeps the
     sv.profiles["Sizes-Custom"], sv.profiles["Sizes-Fresh"] = nil, nil
 end)
 
--- ── the border's style companion: off by default (options-ui-§16 deviation) ─────────────────
+-- ── the border's style companion: off by default (the owner's override, skinning-§9) ─────────
 
 test("bar sizes: Use the skin's border is off by default, so a skin's real style never beats Show border off", function()
     assertFalse(NS.defaults.profile.bars.borderStyleFromSkin, "defaults/Profile.lua")

@@ -224,7 +224,7 @@ J.MakeScrollBar = makeScrollBar   -- the suites read it
 local function savePoint()
     local point, _, relPoint, x, y = frame:GetPoint(1)
     if type(point) ~= "string" then return end
-    -- The Journal's drag-only geometry: this module is its one writer (docs/ARCHITECTURE.md).
+    -- The Journal's drag-only geometry: this module is its one writer (docs/schema.md, Writers).
     NS.db.profile.journal.point = { point = point, relPoint = relPoint or point, x = x or 0, y = y or 0 }
 end
 

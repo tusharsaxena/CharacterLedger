@@ -71,7 +71,7 @@ end
 --- wins over Show border while the companion is on, and the host never gates the stored toggle
 --- ahead of the call (nor after it). Under a skin's None (Ka0s Default, WoW Forever) Show border
 --- off is off; under a real style the companion off hands it back (feedback round 2, FB-10). The
---- style companion defaults OFF here (a documented options-ui-§16 deviation), so Show border off
+--- style companion defaults OFF here (the owner's named override, skinning-§9), so Show border off
 --- is off under every skin until the player opts into the skin's border.
 local function border(p)
     local show, style, size = p.border == true, p.borderStyle or "Solid", tonumber(p.borderSize) or 1
