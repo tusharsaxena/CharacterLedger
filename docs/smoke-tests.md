@@ -1489,10 +1489,14 @@ none is passed until you say so.
 - **SM-AR-3** (new, F-001) Perf hold: `/cl perf`, start a capture, then finish it. Repeat the SM-AR-1 currency
   check (change the currency while the capture holds, then `/cl currencies` after it ends): the amount is **current**
   after the capture ends, with no Lua error and no loading screen needed. Result:
-- **SM-AR-4** (new, F-002) Perf capture nesting: `/cl perf`, start a capture. While it runs, open the Statistics
-  window and unfold a category, then detach the Statistics block (or open a merged window holding it) and unfold
-  another, then hover the Statistics feed and unfold one in its tooltip. Finish the capture and read the report: its
-  nesting lines name `statisticsRead` as declared within `windowRender` and **observed** inside `windowRender`, then
-  `detachedRender` and top level (not "not observed"), with no Lua error. Also during that capture, change a
-  reputation (kill a mob of a faction) and a currency: the report lists `repRead` and `currencyRead` with calls
-  above 0 (SM-06). Result:
+- **SM-AR-4** (new, F-002) Perf capture nesting, three captures, one parent each (the report names only the
+  first two parents a bucket was seen in, so one mixed capture cannot show all three). Every capture: `/cl perf`,
+  start it, do the step, finish it, read the report's nesting lines; no Lua error.
+  (a) Open the Statistics window and unfold a category: the line reads `statisticsRead observed inside
+  windowRender` (not "not observed").
+  (b) Detach the Statistics block (or open a merged window holding it) and unfold a category there: the line reads
+  `statisticsRead declares itself within windowRender but was observed inside detachedRender`.
+  (c) With every Statistics window closed, hover the Statistics feed and unfold a category in its tooltip: the line
+  reads `statisticsRead declares itself within windowRender but was observed at top level`.
+  During any one of them, also change a reputation (kill a mob of a faction) and a currency: the report lists
+  `repRead` and `currencyRead` with calls above 0 (SM-06). Result:

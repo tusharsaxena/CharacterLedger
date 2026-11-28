@@ -24,7 +24,7 @@ position says so beside its TOC line (toc-file-§5).
 | `core/PoolSetup.lua` | `NS.Pool` (LibKa0s-Pool-1.0), for the rows and bars to come | conventional |
 | `core/WidgetsSetup.lua` | `NS.Widgets` (LibKa0s-Widgets-1.0): the test and sim strips (docked under each window's title bar, `dock = "title"`), the main window's `Footer` and `FOOTER.HEIGHT`, every data bar (`Bar`, `BarStyle`, `AcquireBar`, `ReleaseBars`, `BarText`, `BarFormatTimer`; AD-80-SM); the degraded stub answers `Footer` with nil and the published `FOOTER` figures, and draws a text-only bar | before the window |
 | `core/LifecycleSetup.lua` | the stand-down latch, `NS.StoodDownRefusal` (LibKa0s-Lifecycle-1.0) | before PerfSetup, which hands it to Perf |
-| `core/PerfSetup.lua` | `NS.Perf` and its buckets (LibKa0s-Perf-1.0; `statisticsRead`, SMW-10) | before any file taking `NS.Perf` as an upvalue |
+| `core/PerfSetup.lua` | `NS.Perf` and its buckets (LibKa0s-Perf-1.0; `statisticsRead`, SMW-10, declared `within = "windowRender"` and its observed parent passed by `SD:Open`, F-002; `repRead` and `currencyRead`, SM-06) | before any file taking `NS.Perf` as an upvalue |
 | `core/DebugLogSetup.lua` | `NS.DebugLog`, `NS.Debug` and its gates (LibKa0s-DebugLog-1.0) | after Constants, State and CoreSetup |
 | `core/CharacterLedger.lua` | AceAddon registration, `OnInitialize` / `OnEnable`, stand-down and stand-up, test mode | after CoreSetup: reclaims `NS.Print` from AceConsole |
 | `core/Database.lua` | AceDB store and the migration runner | conventional |

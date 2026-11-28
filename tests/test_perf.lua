@@ -51,7 +51,8 @@ end)
 local fxStats = dofile("tests/fixture_statistics.lua")
 
 -- The statistics fixture client, a spy on Perf.Note recording each statisticsRead's parent argument (nil kept
--- as the string "nil"), capture on for `drive` only; everything put back.
+-- as the string "nil"), capture on for `drive` only; everything put back. `drive` gets a `forget` function
+-- that drops what was recorded so far, so a case can observe one call alone.
 local function statisticsParents(drive)
     local P, SD, M = NS.Perf, NS.StatisticsData, T.mocks
     local layout = NS.db.profile.layout
@@ -65,7 +66,7 @@ local function statisticsParents(drive)
         if key == "statisticsRead" then parents[#parents + 1] = parent == nil and "nil" or parent end
     end
     P.on = true
-    local ok, err = pcall(drive)
+    local ok, err = pcall(drive, function() for i = #parents, 1, -1 do parents[i] = nil end end)
     P.on = false
     P.Note = realNote
     layout.groups = {}
@@ -96,21 +97,24 @@ end)
 
 test("perf: statisticsRead read by a detached or merged render notes detachedRender as its observed parent", function()
     -- red under: SD:Open noting statisticsRead with no third argument, or D.Render / G.Render not setting
-    -- the render bucket while their brackets are open
+    -- the render bucket while their brackets are open (the merged half observes G.Render alone: what the
+    -- detaches before it render is forgotten, so D.Render's detachedRender cannot stand in for it)
     local seen = statisticsParents(function()
         NS.Blocks:Detach("statistics")
         NS.Detached.Render("statistics")
         assertTrue(NS.Blocks.RenderBucket() == nil, "the render bucket outlived the detached bracket")
     end)
     assertTrue(seen.detachedRender, "no statisticsRead observed inside a detached render")
-    local merged = statisticsParents(function()
+    local merged = statisticsParents(function(forget)
         NS.Blocks:Detach("statistics")
         NS.Blocks:Detach("reputations")
         local gid = NS.Groups.Merge("statistics", "reputations", "bottom")
+        forget()
         NS.Groups.Render(gid)
         assertTrue(NS.Blocks.RenderBucket() == nil, "the render bucket outlived the merged bracket")
     end)
     assertTrue(merged.detachedRender, "no statisticsRead observed inside a merged render")
+    assertTrue(not merged["false"], "a merged render's statisticsRead was noted at top level")
 end)
 
 test("perf: statisticsRead read outside any render notes top level (false), not an unstated parent", function()
