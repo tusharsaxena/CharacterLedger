@@ -567,6 +567,20 @@ test("round7 filters: a detached stat frame and a merged section carry the mark 
     end)
 end)
 
+--- The entry keys the LDB panel drew, as a set.
+local function panelDrawnKeys(BP)
+    local drawn = {}
+    for _, row in ipairs(BP.Rows()) do if row.entry then drawn[row.entry.key] = true end end
+    return drawn
+end
+
+--- The LDB panel's header for block `id` (the last one drawn, as before).
+local function panelHeader(BP, id)
+    local found
+    for _, h in ipairs(BP.Headers()) do if h.id == id then found = h end end
+    return found
+end
+
 test("round7 filters: both LDB tooltip styles honor every block's filter", function()
     local Br, BP = NS.Broker, NS.BrokerPanel
     withR7(function(skills, stats)
@@ -579,18 +593,14 @@ test("round7 filters: both LDB tooltip styles honor every block's filter", funct
             setF("stats_utility", "nonZero")
             p.style = "window"
             Br.OnEnter(M.UIParent)
-            local drawn = {}
-            for _, row in ipairs(BP.Rows()) do if row.entry then drawn[row.entry.key] = true end end
+            local drawn = panelDrawnKeys(BP)
             assertTrue(drawn.tailoring and not drawn.mining and not drawn.alchemy, "Main window style: Primary at cap")
-            local primary
-            for _, h in ipairs(BP.Headers()) do if h.id == "primary" then primary = h end end
+            local primary = panelHeader(BP, "primary")
             assertFalse(primary.filter:IsShown(), "no funnel on the panel's header (round 8, R8-4)")
             Br.OnEnter(M.UIParent, "stats")
-            drawn = {}
-            for _, row in ipairs(BP.Rows()) do if row.entry then drawn[row.entry.key] = true end end
+            drawn = panelDrawnKeys(BP)
             assertTrue(drawn.mp5 and not drawn.sdmg and not drawn.scrit, "Main window style: Non-zero stats")
-            local util
-            for _, h in ipairs(BP.Headers()) do if h.id == "stats_utility" then util = h end end
+            local util = panelHeader(BP, "stats_utility")
             assertTrue(util ~= nil and util.note:IsShown(), "an emptied stat section keeps its header and muted line")
             p.style = "classic"
             local lines = {}

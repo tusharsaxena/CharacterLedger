@@ -245,25 +245,35 @@ end
 
 local function near(a, b) return type(a) == "number" and math.abs(a - b) < 1e-6 end
 
+--- The C.INK name whose art is `texture` (the last match, as before), or nil.
+local function inkNameOf(texture)
+    local icon
+    for name in pairs(C.INK) do if NS.Icon(name) == texture then icon = name end end
+    return icon
+end
+
+--- Whether `tex` is cropped exactly to ink box `box`, upright or turned a half turn.
+local function croppedToInk(tex, box)
+    local l, r, t, btm = box[1] / 64, box[3] / 64, box[2] / 64, box[4] / 64
+    -- The client's eight-value answer: the corners UL, LL, UR, LR, each x then y.
+    local c = { tex:GetTexCoord() }
+    local upright = near(c[1], l) and near(c[2], t) and near(c[5], r) and near(c[4], btm)
+    local turned = near(c[1], r) and near(c[2], btm) and near(c[5], l) and near(c[4], t)
+    return upright or turned
+end
+
 --- One mark as a header draws it: fitted, its ink cropped exactly, its longer side C.INK_SIZE,
 --- centered on its control.
 local function checkMark(where, b)
     if not (b and b.icon) then return 0 end
     assertTrue(b.fit == true, where .. ": built as a header mark")
-    local icon
-    for name in pairs(C.INK) do if NS.Icon(name) == b.icon:GetTexture() then icon = name end end
+    local icon = inkNameOf(b.icon:GetTexture())
     assertTrue(icon ~= nil, where .. ": its art has an ink box (" .. tostring(b.icon:GetTexture()) .. ")")
     local w, h = b.icon:GetSize()
     assertTrue(near(math.max(w, h), C.INK_SIZE), ("%s: %s's longer side is %d, drew %gx%g"):format(where, icon, C.INK_SIZE, w, h))
     local point, rel, relPoint, x, y = b.icon:GetPoint(1)
     assertTrue(point == "CENTER" and rel == b and relPoint == "CENTER" and x == 0 and y == 0, where .. ": centered on its control")
-    local box = C.INK[icon]
-    local l, r, t, btm = box[1] / 64, box[3] / 64, box[2] / 64, box[4] / 64
-    -- The client's eight-value answer: the corners UL, LL, UR, LR, each x then y.
-    local c = { b.icon:GetTexCoord() }
-    local upright = near(c[1], l) and near(c[2], t) and near(c[5], r) and near(c[4], btm)
-    local turned = near(c[1], r) and near(c[2], btm) and near(c[5], l) and near(c[4], t)
-    assertTrue(upright or turned, where .. ": " .. icon .. " cropped to its ink box")
+    assertTrue(croppedToInk(b.icon, C.INK[icon]), where .. ": " .. icon .. " cropped to its ink box")
     return 1
 end
 

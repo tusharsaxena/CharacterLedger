@@ -105,6 +105,32 @@ local function rowOf(p, key)
     for _, row in ipairs(activeRows(p)) do if row.key == key then return row end end
 end
 
+--- How many catalog skills are primary professions.
+local function primaryCount()
+    local n = 0
+    for _, cat in pairs(NS.SkillCatalog) do if cat.category == "primary" then n = n + 1 end end
+    return n
+end
+
+--- How many distinct weapon skills the classes in `classes` can train (NS.ClassWeapons_Forever).
+local function trainableWeaponCount(classes)
+    local weapons = {}
+    for _, cls in ipairs(classes) do
+        for _, k in ipairs(NS.ClassWeapons_Forever[cls]) do
+            if NS.SkillCatalog[k].category == "weapon" then weapons[k] = true end
+        end
+    end
+    local n = 0
+    for _ in pairs(weapons) do n = n + 1 end
+    return n
+end
+
+--- Whether the alts matrix lists skill `key` as a row.
+local function listsRow(p, key)
+    for _, k in ipairs(p.rows) do if k == key then return true end end
+    return false
+end
+
 test("journal: the alts matrix has a column per character, a row per skill, a mini bar per skill it has", function()
     -- red under: the pre-FB-33 grid, a row per character and a column per skill
     forgetAll()
@@ -114,9 +140,7 @@ test("journal: the alts matrix has a column per character, a row per skill, a mi
     J.SelectFilter("primary")
     local p = J.Frame().altsPanel
     -- Every primary profession shows (owner feedback round 4: unlearned rows too), Bows does not.
-    local primaries = 0
-    for _, cat in pairs(NS.SkillCatalog) do if cat.category == "primary" then primaries = primaries + 1 end end
-    assertEqual(#p.rows, primaries, "Primary lists every profession, learned or not, and not Bows")
+    assertEqual(#p.rows, primaryCount(), "Primary lists every profession, learned or not, and not Bows")
     local c = columnOf(p, "Samplerealm-Samplehunter Mockstride")
     assertTrue(c ~= nil and p.heads[c]:IsShown(), "a column per character")
     local lw, mining = rowOf(p, "leatherworking"), rowOf(p, "mining")
@@ -131,24 +155,12 @@ test("journal: the alts matrix has a column per character, a row per skill, a mi
     assertFalse(lw.cells[3].value:IsShown() or lw.cells[3].dash:IsShown(), "no third character: an empty column")
     J.SelectFilter("weapon")
     -- The hunter's and the warrior's trainable weapons (NS.ClassWeapons_Forever), Riding excluded.
-    local weapons = {}
-    for _, cls in ipairs({ "HUNTER", "WARRIOR" }) do
-        for _, k in ipairs(NS.ClassWeapons_Forever[cls]) do
-            if NS.SkillCatalog[k].category == "weapon" then weapons[k] = true end
-        end
-    end
-    local nWeapons = 0
-    for _ in pairs(weapons) do nWeapons = nWeapons + 1 end
-    assertEqual(#p.rows, nWeapons, "Weapon Skills lists every weapon either character can train")
-    local wands = false
-    for _, k in ipairs(p.rows) do if k == "wands" then wands = true end end
-    assertFalse(wands, "no Wands: neither a hunter nor a warrior trains them")
+    assertEqual(#p.rows, trainableWeaponCount({ "HUNTER", "WARRIOR" }), "Weapon Skills lists every weapon either character can train")
+    assertFalse(listsRow(p, "wands"), "no Wands: neither a hunter nor a warrior trains them")
     local bows, cq = rowOf(p, "bows"), columnOf(p, "Samplerealm-Mockshield Sampleforge")
     assertTrue(bows.cells[cq].unlearned:IsShown(), "the warrior can train Bows: Unlearned")
     J.SelectFilter("other")
-    local lock = false
-    for _, k in ipairs(p.rows) do if k == "lockpicking" then lock = true end end
-    assertFalse(lock, "no Lockpicking without a rogue")
+    assertFalse(listsRow(p, "lockpicking"), "no Lockpicking without a rogue")
     assertFalse(J.SelectFilter("nope"))
     J.SelectFilter("primary")
     J.SelectTab("log")
