@@ -379,6 +379,28 @@ function SO.Describe(key, row)
     return table.concat(parts, " ")
 end
 
+--- A focus frame's tag: its name, else its type, else "?"; "overlay:<key>" for one of ours; a row's
+--- key appended.
+local function focusTag(f)
+    local name = f.GetName and f:GetName() or nil
+    local tag = name or (f.GetObjectType and f:GetObjectType() or "?")
+    for key, b in pairs(overlays) do if b == f then tag = "overlay:" .. key end end
+    if f.entry then tag = tag .. "(row " .. tostring(f.entry.key) .. ")" end
+    return tag
+end
+
+--- A focus frame's parent's name: "anon" for an unnamed parent, "nil" for none.
+local function focusParentName(f)
+    local parent = f.GetParent and f:GetParent()
+    return parent and parent.GetName and parent:GetName() or (parent and "anon" or "nil")
+end
+
+--- One focus frame as tag@strata/level<parent.
+local function describeFocus(f)
+    local tag, pname = focusTag(f), focusParentName(f)
+    return ("%s@%s/%s<%s"):format(tag, call(f, "GetFrameStrata"), call(f, "GetFrameLevel"), tostring(pname))
+end
+
 --- The frames the client has under the pointer now, topmost first (GetMouseFoci), each as
 --- name-or-type@strata/level: the frame that takes a click is the first.
 function SO.MouseFoci()
@@ -387,15 +409,7 @@ function SO.MouseFoci()
     if type(foci) ~= "table" then return tostring(foci) end
     if foci.GetObjectType then foci = { foci } end
     local out = {}
-    for i, f in ipairs(foci) do
-        local name = f.GetName and f:GetName() or nil
-        local tag = name or (f.GetObjectType and f:GetObjectType() or "?")
-        for key, b in pairs(overlays) do if b == f then tag = "overlay:" .. key end end
-        if f.entry then tag = tag .. "(row " .. tostring(f.entry.key) .. ")" end
-        local parent = f.GetParent and f:GetParent()
-        local pname = parent and parent.GetName and parent:GetName() or (parent and "anon" or "nil")
-        out[i] = ("%s@%s/%s<%s"):format(tag, call(f, "GetFrameStrata"), call(f, "GetFrameLevel"), tostring(pname))
-    end
+    for i, f in ipairs(foci) do out[i] = describeFocus(f) end
     return #out > 0 and table.concat(out, " ") or "none"
 end
 
