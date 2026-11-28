@@ -306,22 +306,31 @@ end
 
 -- `alt` (R6-SM-04): another character's snapshot row, from the Journal's Alts tab: no session line, the log
 -- being the player's.
+-- The standing, the progress (an exalted standing has none) and the bar, for a faction with a bar.
+local function barLines(out, e)
+    if not e.hasBar then return end
+    out[#out + 1] = { left = L["Standing"], right = e.standing or "", tone = "muted", rightTone = "body" }
+    if not e.exalted then
+        out[#out + 1] = { left = L["Progress"], right = ("%s / %s"):format(NS.Tree.Number(e.value),
+            NS.Tree.Number(e.max)), tone = "muted", rightTone = "body" }
+    end
+    out[#out + 1] = { bar = true }
+end
+
+-- This session's net gain for the faction: 0 on an Alts row, or with no log that can sum.
+local function sessionGain(e, alt)
+    local log = not alt and NS.SessionLog
+    return log and log.KindGainsFor and log:KindGainsFor(RD.KIND, e.key) or 0
+end
+
 local function lines(e, alt)
     local out = { { left = e.name, tone = "heading" } }
-    if e.hasBar then
-        out[#out + 1] = { left = L["Standing"], right = e.standing or "", tone = "muted", rightTone = "body" }
-        if not e.exalted then
-            out[#out + 1] = { left = L["Progress"], right = ("%s / %s"):format(NS.Tree.Number(e.value),
-                NS.Tree.Number(e.max)), tone = "muted", rightTone = "body" }
-        end
-        out[#out + 1] = { bar = true }
-    end
+    barLines(out, e)
     if e.atWar then out[#out + 1] = { left = L["At war"], tone = "bad" } end
     if type(e.description) == "string" and e.description ~= "" then
         out[#out + 1] = { left = e.description, tone = "muted" }
     end
-    local log = not alt and NS.SessionLog
-    local g = log and log.KindGainsFor and log:KindGainsFor(RD.KIND, e.key) or 0
+    local g = sessionGain(e, alt)
     if g ~= 0 then
         out[#out + 1] = { left = L["This session"], right = (g > 0 and "+" or "") .. NS.Tree.Number(g),
                           tone = "muted", rightTone = g > 0 and "good" or "bad" }
