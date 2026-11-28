@@ -1,6 +1,6 @@
 -- tests/test_diagnostics.lua — this addon's sections of the diagnostics report (debug-logging-§14).
 -- The dispatcher contract is the kit's test_diagnostics_contract.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertTrue, assertEqual = T.test, T.assertTrue, T.assertEqual
 

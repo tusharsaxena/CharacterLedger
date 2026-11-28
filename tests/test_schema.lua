@@ -1,5 +1,5 @@
 -- tests/test_schema.lua — the schema, the single write seam and the minimap row's inversion.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS = T.NS
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 

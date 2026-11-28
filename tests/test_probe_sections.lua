@@ -2,7 +2,7 @@
 -- docs/superpowers/plans/2026-11-26-skillmaster-windows.md; the spec's "The probe and the client notes"). The
 -- fakes follow Blizzard's Forever UI source (the recon's API findings): one FactionData or CurrencyInfo table
 -- per row, an index range that lists only expanded rows, and GetStatistic(categoryID, index).
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 

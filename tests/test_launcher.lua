@@ -1,5 +1,5 @@
 -- tests/test_launcher.lua — one LDB object, registered on enable, its menu onto the verbs' handlers.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 

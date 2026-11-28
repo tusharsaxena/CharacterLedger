@@ -10,7 +10,7 @@
 --   a detached block's band and a merged window's band (their block-header marks, then settings;
 --     no close, as before).
 -- The library-absent rung builds the same strip from this addon's own marks.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 

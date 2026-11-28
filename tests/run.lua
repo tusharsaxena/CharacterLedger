@@ -38,7 +38,7 @@ Kit.setSurfaceSource{
     ["LibKa0s-Schema-1.0"]    = mocks.LibStub("LibKa0s-Schema-1.0", true),
 }
 
-_G.SKM_TEST = Kit.expose{
+_G.CL_TEST = Kit.expose{
     NS = NS, mocks = mocks, Loader = Loader,
     kit = Kit,   -- the secret-value simulator (Kit.secret, Kit.installSecretValue)
     loadedAddonFiles = ADDON_FILES,
@@ -47,7 +47,7 @@ _G.SKM_TEST = Kit.expose{
 
 -- The Professions, Skills and Character Stats windows as one (SMW-04): the cases written against the one
 -- window read their rows and headers through it.
-_G.SKM_TEST.windows = dofile("tests/fixture_windows.lua")(NS)
+_G.CL_TEST.windows = dofile("tests/fixture_windows.lua")(NS)
 
 -- The diagnostics contract's facts (tests/_kit/test_diagnostics_contract.lua).
 Kit.diagnostics = {

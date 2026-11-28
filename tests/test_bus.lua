@@ -1,5 +1,5 @@
 -- tests/test_bus.lua — the message catalog (architecture-§4).
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS = T.NS
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 

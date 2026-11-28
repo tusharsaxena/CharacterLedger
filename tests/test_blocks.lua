@@ -1,6 +1,6 @@
 -- tests/test_blocks.lua — blocks, rows and the main window body (plan Task 3.2): the block list, the
 -- detach/dock round trip, the unlearned row and the persisted collapse.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 local B, R, W, D = NS.Blocks, NS.Rows, T.windows, NS.Detached

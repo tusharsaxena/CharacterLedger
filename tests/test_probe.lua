@@ -1,6 +1,6 @@
 -- tests/test_probe.lua — `/cl probe`: the Forever API report the owner runs once in game
 -- (design §5.4, plan Task 1.2).
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 

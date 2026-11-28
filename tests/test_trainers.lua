@@ -1,6 +1,6 @@
 -- tests/test_trainers.lua — the trainer DB and its lookups: where to learn a skill and where to
 -- train its next rank (plan Task 2.4, design §5.2 Trainers).
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertNil = T.test, T.assertEqual, T.assertTrue, T.assertNil
 

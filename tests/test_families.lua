@@ -1,7 +1,7 @@
 -- tests/test_families.lua — the family registry and the block engine's provider dispatch (item SMW-02 of
 -- docs/superpowers/plans/2026-11-26-skillmaster-windows.md). No visible change: the eight blocks keep their
 -- rows, their titles and their order.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS = T.NS
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 

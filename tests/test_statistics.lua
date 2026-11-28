@@ -3,7 +3,7 @@
 -- category tree in Forever's form GetStatistic(categoryID, index), the lazy fold-driven reads (a category's
 -- rows only once it unfolds), CRITERIA_UPDATE registered only while the Statistics show or one is pinned and
 -- debounced to one re-read, pins, the tooltip's own folds, no Alts sub-tab, and the perf bucket.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 

@@ -1,7 +1,7 @@
 -- tests/test_fb2_chrome.lua — owner feedback round 2, the chrome tasks (plan FB-14..FB-17): the
 -- rows' in-game icons, the attach mark turned from the detach mark, Expand all / Collapse all in the
 -- window's header, and the character's name and class icon on the summary line.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 local B, R, W, D = NS.Blocks, NS.Rows, NS.MainWindow, NS.Detached

@@ -4,7 +4,7 @@
 -- companion is on, whatever "Use the skin's color" says; with the class off the skin's color wins
 -- while its companion is on, else the swatch. Every site here is player-scoped, so the class always
 -- resolves (the stand-in never applies).
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertTrue, assertNear = T.test, T.assertTrue, T.assertNear
 

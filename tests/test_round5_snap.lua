@@ -6,7 +6,7 @@
 -- makes a second column, a drop with no candidate is a plain move, a merged window dragged whole, a
 -- section dragged out past the leeway splits off at its drop and held inside it changes nothing, a
 -- section dragged onto another window merges there, the locks and combat.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 

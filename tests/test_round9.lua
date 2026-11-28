@@ -2,7 +2,7 @@
 -- LibKa0s-WaypointArrow-1.0 version 2.2: the Text and Position blocks on the Waypoint arrow page
 -- (R9-1), the right-click menu with Character Ledger's own items (R9-2), the trainer's name as the label
 -- line and the distance in Character Ledger's words in both units (R9-3).
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 

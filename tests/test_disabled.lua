@@ -1,5 +1,5 @@
 -- tests/test_disabled.lua — slash-commands-§7's ten steps: disabled means not running.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 

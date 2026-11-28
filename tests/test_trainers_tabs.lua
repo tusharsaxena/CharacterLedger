@@ -3,7 +3,7 @@
 -- ("trainers") and its title, and its rows fall into two groups, so RenderTabbedSchema draws two
 -- tabs: Trainers (the trainer data and the trainer popup) first, then Waypoints (the method, the
 -- chat line, and Character Ledger's arrow with its text and position).
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS = T.NS
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 local L = NS.L

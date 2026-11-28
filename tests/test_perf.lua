@@ -1,5 +1,5 @@
 -- tests/test_perf.lua — every declared perf bucket is reached by a real bracket (performance).
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS = T.NS
 local test, assertTrue = T.test, T.assertTrue
 

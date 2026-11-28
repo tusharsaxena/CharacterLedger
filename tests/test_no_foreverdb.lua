@@ -12,7 +12,7 @@
 --
 -- red under: put ForeverDB back in ## OptionalDeps or .pkgmeta; read LibKa0s-ForeverDB-1.0 or the
 -- ForeverDB global from any addon file; restore the trainers.foreverDB default; drop step 13.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 

@@ -3,7 +3,7 @@
 -- vertical center, the sort mark's menu, every block expanded on a new profile, the thresholds'
 -- two switches, the trainer popup's Set waypoint button and its next-rank-and-above trainers, and
 -- Character Ledger's own waypoint arrow (R6-11).
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 

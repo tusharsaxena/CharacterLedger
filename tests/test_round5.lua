@@ -1,7 +1,7 @@
 -- tests/test_round5.lua — the owner's round-5 feedback (2026-11-13): a detached row's action mark
 -- drawn as the main window's, the Journal's table headers on a band of their own, the Journal's lock
 -- mark and test mode's surfaces (the main window, the Journal and one toast of each kind).
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 

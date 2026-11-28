@@ -12,7 +12,7 @@
 -- sort menu (a radio row per order) under Ka0s Default, Obsidian, Azeroth and WoW Forever (the
 -- default skin on Forever, whose tan accent round 2 kept) and check the selected row against a plain
 -- row, the rule and the gold.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 

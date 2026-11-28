@@ -1,6 +1,6 @@
 -- tests/test_template.lua — the broker feed text templates (plan Task 4.1, design §6.7):
 -- every token, and an unknown token rendering empty.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS = T.NS
 local test, assertEqual = T.test, T.assertEqual
 

@@ -11,7 +11,7 @@
 --     (NS.Chrome.TitleBottom, as Detached's D.TitleHeight is; 31 only with no band measured), the
 --     Journal's Alts hint line on a window footer (Widgets' Footer, shown with the Alts tab), and the
 --     library-absent rungs of the title bar and both footers.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 

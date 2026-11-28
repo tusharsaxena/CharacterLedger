@@ -3,7 +3,7 @@
 -- model serves Reputations, Currencies and Statistics: entries carry { depth, header, nodeKey }, and the
 -- children of a folded node are skipped. A fold is this addon's own state, char.fold[family][nodeKey],
 -- and never the client's Expand or Collapse.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 

@@ -1,5 +1,5 @@
 -- tests/test_skinsetup.lua — the skin owner (skinning): registration, the stored choice, the verb.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 

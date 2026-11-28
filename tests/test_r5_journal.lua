@@ -3,7 +3,7 @@
 -- currencies gain/loss here as well; add filters for all column headers; Check if any other rework for journal
 -- is required." R5-SM-10: every reputation or currency change is its own Log row, signed, with the standing it
 -- reached when the standing moved; no row for the login baseline. R5-SM-11 and R5-SM-12 follow below.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 local J, SL = NS.Journal, NS.SessionLog

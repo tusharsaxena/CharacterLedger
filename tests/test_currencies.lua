@@ -2,7 +2,7 @@
 -- docs/superpowers/plans/2026-11-26-skillmaster-windows.md): CurrencyData's panel headers, capped bars and plain
 -- value rows, no gold (the owner's ruling), the expand-read-restore first read, the by-id refresh
 -- CURRENCY_DISPLAY_UPDATE drives, the Journal's session gains, the Alts sub-tab and the optional cap alert.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 

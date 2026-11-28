@@ -6,7 +6,7 @@
 --   ruling 4, at rest every mark paints `icon.tint` and under the pointer `text.link`; the close X
 --     rests in `close.rest` (which follows `icon.tint`) and lights `close.hot`; pinned per skin;
 --   ruling 5, the block header band (`cl.headerBg`) resolves to `list.header.bg` in every skin.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 

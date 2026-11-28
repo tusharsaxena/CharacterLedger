@@ -1,7 +1,7 @@
 -- tests/test_options.lua — the settings pages (plan Task 5.1, design §6.6, mockup "Options"): every
 -- page in order, a row for every display setting, the live apply, the Bars page's preview bar, the
 -- un-hide rows, the per-block rows through NS.Blocks and the library-absent row counts.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 local assertNear = T.assertNear

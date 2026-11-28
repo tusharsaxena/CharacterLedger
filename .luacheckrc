@@ -82,7 +82,7 @@ files["modules/Simulator.lua"] = { read_globals = { "time", "IsInInstance", "IsI
 
 -- The harness global is declared here, not in read_globals, so addon source cannot reach it (lint).
 files["tests/"] = {
-  globals = { "_G.SKM_TEST" },
+  globals = { "_G.CL_TEST" },
 }
 
 -- T2.3: StatData's feature-detected stat readers (modules/StatData.lua, S.APIS).

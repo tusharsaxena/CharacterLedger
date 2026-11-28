@@ -1,7 +1,7 @@
 -- tests/test_journal.lua — the Journal window (design §6.4): its standalone-window chrome, the two
 -- tabs, the Log list with its range picker and side cards (FB-32), the alts matrix with its mini
 -- bars, characters across and a sub-tab per main-window block (FB-33), and `/cl journal`.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 local J, SL = NS.Journal, NS.SessionLog

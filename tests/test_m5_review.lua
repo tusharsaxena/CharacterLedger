@@ -6,7 +6,7 @@
 --   * the Bars page's preview fills in the color the Colors tab picks (the mockup's Fishing bar is
 --     the secondary-skill green), so a palette, mode or flat-color edit shows in it;
 --   * test mode writes nothing of the character's own: a sample row's menu cannot pin it.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS = T.NS
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 

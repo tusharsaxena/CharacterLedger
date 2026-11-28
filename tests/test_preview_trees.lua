@@ -3,7 +3,7 @@
 -- simulator"): the sample character's reputations (the panel's headers), currencies and Statistics tab drawn
 -- through the live builders, their feeds and pins, the Alts record; the simulator's world read through the
 -- seam, a reputation and a currency raised by its steps, and the live state back at the stop.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 local H = NS.SimHost

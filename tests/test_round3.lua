@@ -2,7 +2,7 @@
 -- header mark, its setting, the LDB tooltip following it), the weapon alert's modes and mute list,
 -- the window keeping its height, the broker's unpinned title and its row menu, Skinning's window
 -- and the Skills tab opening on the clicked skill.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 

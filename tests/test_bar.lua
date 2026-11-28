@@ -3,7 +3,7 @@
 -- LibKa0s-Widgets-1.0's Bar, styled from this addon's settings by NS.BarStyle; the cases are kept and
 -- re-pinned onto it (Compute is W.BarCompute, `tiers` the widget's `segments`, FormatTimer
 -- W.BarFormatTimer, the pool W.AcquireBar / W.ReleaseBars, and a resolved color slot is a token name).
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 local assertNear = T.assertNear

@@ -7,7 +7,7 @@
 -- every session through it. One case per path the player has: the bare verb, the typed start, the
 -- panel's Start row and picker, a Restart, the Master controls Sim box and the launcher's Sim mode
 -- entry. Each case closes the panel first, so a panel left open by an earlier case proves nothing.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertTrue, assertFalse = T.test, T.assertTrue, T.assertFalse
 local H = NS.SimHost

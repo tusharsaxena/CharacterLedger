@@ -2,7 +2,7 @@
 -- FB-2): no string row anywhere in the schema renders as LibKa0s's empty dropdown, a preset writes
 -- its template, Custom keeps and edits free text, and a stored string matching no preset reads as
 -- Custom with its text in the box.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 

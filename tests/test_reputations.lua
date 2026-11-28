@@ -3,7 +3,7 @@
 -- expand-read-restore first read (never in combat, never while the panel shows, a re-entry latch), the refresh
 -- by id, the tree rows and their addon-side folds, the tooltip's own folds, the pins, the Journal's session
 -- changes and the Alts sub-tab.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 

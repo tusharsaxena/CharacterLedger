@@ -5,7 +5,7 @@
 -- the chevrons, rows take no click and keep their hover. (The rows' inertness, the overlay and Open a row
 -- from's retirement: tests/test_round7.lua and tests/test_round8.lua; the window-collapse split:
 -- tests/test_round6.lua.)
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 local B, BP = NS.Broker, NS.BrokerPanel

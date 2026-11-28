@@ -3,7 +3,7 @@
 -- resizable." A merged window carries the same corner grip as a detached one: it sets the window's column
 -- width (layout.groups[gid].width, inside a block's 200..600 on the same step), the drop point kept, hidden
 -- while locked. Unmerged, each block keeps its own width.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 

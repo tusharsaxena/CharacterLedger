@@ -5,7 +5,7 @@
 -- detached block (moves, joins, resizes, remembers its place and collapse, survives /reload), its rows the
 -- header's subtree, and it leaves the window it came from while detached. Its key is stable: the faction
 -- header's id, the Statistics categoryID, the currency header's name. Test mode's sample fills every tree.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 

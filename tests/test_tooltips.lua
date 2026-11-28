@@ -14,7 +14,7 @@
 -- Each was owned at a game anchor before (ANCHOR_RIGHT, ANCHOR_TOP, ANCHOR_BOTTOM: a corner or edge
 -- offset of the control, which the rule retires). Without the library, or on unreadable geometry,
 -- the tooltip attaches centered above its element, never at the cursor.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 

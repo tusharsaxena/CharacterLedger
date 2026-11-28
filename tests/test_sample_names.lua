@@ -9,7 +9,7 @@
 -- bundles (docs/audits, reviews, automated-tests, perf-analysis, revendor, superpowers, trainer-probe
 -- and seed-research hold what was true when written) and docs/smoke-tests.md (the owner's checks
 -- name what the client shows, with their results recorded).
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 
 local SKIP = { "^libs/", "^tests/", "^docs/audits/", "^docs/reviews/", "^docs/automated%-tests/",

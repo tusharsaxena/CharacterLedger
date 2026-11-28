@@ -1,6 +1,6 @@
 -- tests/test_alerts.lua — Alerts (plan Task 4.2): the rank-cap toast and chat line, the weapon-gap
 -- toast once per skill per session, the switches, the click that sets a waypoint, the stand-down.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 

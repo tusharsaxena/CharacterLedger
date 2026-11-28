@@ -1,7 +1,7 @@
 -- tests/test_round5_style.lua — the owner's round-5 feedback (2026-11-13), R5-7: Layout > Detached
 -- windows, one style for every detached window. Each row reaches an open detached frame through the
 -- seam (NS.SetByPath, its onChange NS.ApplyLook, LAYOUT_CHANGED, NS.Detached.Refresh).
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS = T.NS
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 

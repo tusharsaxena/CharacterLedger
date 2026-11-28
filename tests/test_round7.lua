@@ -3,7 +3,7 @@
 -- profile (R7-2); no header meta text (R7-3); the LDB tooltips' titles (R7-5); the LDB
 -- panel's scroll bar always drawn (R7-4); a filter on every block (R7-1); an LDB tooltip row opening
 -- from its go icon, the default, or the whole row (R7-6).
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 

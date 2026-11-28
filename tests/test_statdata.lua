@@ -1,6 +1,6 @@
 -- tests/test_statdata.lua — StatData: the four stat groups, each stat scaled against its reference with
 -- its markers (design §6.3, plan Task 2.3), the missing-API rule and the throttled STATS_UPDATED.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertNear = T.test, T.assertEqual, T.assertTrue, T.assertNear
 

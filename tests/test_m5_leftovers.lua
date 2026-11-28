@@ -6,7 +6,7 @@
 --   * a running simulation pins nothing into the character's store;
 --   * test mode's broker {pinned} and {equippedWeapon} read the sample character;
 --   * no display string carries a glyph a shipped skin face cannot draw.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 

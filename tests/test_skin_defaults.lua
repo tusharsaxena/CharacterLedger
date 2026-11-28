@@ -3,7 +3,7 @@
 -- follow the skin (SD-SK-SM.2, SM.3), the settings list's eye marks take the skin's icon tint
 -- (SD-SK-SM.1), lines written onto the stock GameTooltip read the gtip family (the owner's U-7), and
 -- a trainer card takes the skin's hover wash (the owner's U-31, CharacterLedger#9).
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 

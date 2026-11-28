@@ -1,7 +1,7 @@
 -- tests/test_polish.lua — the M3/M4 review leftovers (M5 polish): the broker tooltip's owner check
 -- and footer, the detached weapon block's equipped/below-cap filter and marker, the one-line
 -- gathering hint, the secure overlays following a raise and a drag, and the Journal's resize grip.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 local B, D, W, SO, J, R = NS.Broker, NS.Detached, T.windows, NS.SecureOverlay, NS.Journal, NS.Rows

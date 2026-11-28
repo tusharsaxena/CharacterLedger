@@ -1,7 +1,7 @@
 -- tests/test_broker.lua — the one broker data feed (plan Task 4.1, design §6.7, §6.5; feedback round
 -- 2, FB-12 and FB-13): its object, the template text, the skill-up flash, the tooltip's sections,
 -- rows, bars and own Hide sets, the clicks, the tooltip's skin and the schemaVersion 3 step.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 

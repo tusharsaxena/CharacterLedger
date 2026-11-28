@@ -1,6 +1,6 @@
 -- tests/test_interact.lua — clicks, the secure crafting overlays, the row tooltip, the trainer popup
 -- and the waypoints (plan Task 3.3, design §6.5, Review Focus 3).
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 local B, W, SO, I = NS.Blocks, T.windows, NS.SecureOverlay, NS.Interact
