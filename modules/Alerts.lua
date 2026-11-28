@@ -168,7 +168,7 @@ function A.CheckCap(e)
     shownCap[key] = true
     local p = capPayload(e, nextRank)
     show(p, key)
-    NS.Print(("%s. %s"):format(p.title, p.detail))
+    NS.Print(L["%s. %s"]:format(p.title, p.detail))
     return true
 end
 

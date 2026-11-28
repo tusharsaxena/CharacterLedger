@@ -80,11 +80,12 @@ Total.
 - bus: the catalog is strict, so a misspelled constant raises instead of going silent
 - bus: a subscriber on its own target receives a published message
 
-### test_slash.lua (6)
+### test_slash.lua (7)
 
 - slash: every entry is a positional triple
 - slash: the reserved verbs are all present, `skin` directly after `config`
 - slash: /cl lock and /cl unlock write `locked` through the seam and echo it
+- slash: the lock and unlock help lines say every window
 - slash: /cl test flips test mode, and again turns it off
 - slash: the stub's one library string is pinned to the live major
 - slash: on a library-absent load, /cl enable still lands through writeThrough
@@ -793,9 +794,10 @@ Total.
 - journal: the Log table scrolls by a bar that shows only while it overflows
 - journal: the Alts table scrolls by a bar too
 
-### test_alerts.lua (14)
+### test_alerts.lua (15)
 
 - test_alerts_cap_once: reaching the cap toasts once with the next trainer, and says it in chat
+- alerts: the cap chat line joins title and detail through the L["%s. %s"] template
 - alerts: the cap alert comes back for the next cap, never twice for one
 - alerts: no cap alert below the cap, at the top rank, or when switched off
 - test_alerts_weapon_gap_threshold: a weapon skill weaponGap or more below its cap toasts
@@ -1393,7 +1395,7 @@ Total.
 | test_row_display.lua | 8 |
 | test_database.lua | 3 |
 | test_bus.lua | 3 |
-| test_slash.lua | 6 |
+| test_slash.lua | 7 |
 | test_mainwindow.lua | 9 |
 | test_launcher.lua | 4 |
 | test_keybinds.lua | 4 |
@@ -1436,7 +1438,7 @@ Total.
 | test_sessionlog.lua | 6 |
 | test_alts.lua | 6 |
 | test_journal.lua | 22 |
-| test_alerts.lua | 14 |
+| test_alerts.lua | 15 |
 | test_template.lua | 3 |
 | test_broker.lua | 16 |
 | test_feeds.lua | 12 |
@@ -1483,4 +1485,4 @@ Total.
 | test_skin_switch.lua | 25 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1085** |
+| **Total** | **1087** |

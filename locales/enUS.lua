@@ -77,8 +77,8 @@ L["List available commands"] = true
 L["Open the settings panel"] = true
 L["Choose a skin: open the skin picker"] = true
 L["Show or hide the Journal: the skill-up log and your alts"] = true
-L["Lock the window in place"] = true
-L["Unlock the window so it can be dragged"] = true
+L["Lock every window in place"] = true
+L["Unlock every window so it can be dragged"] = true
 L["Turn test mode on or off"] = true
 L["Turn the addon on"] = true
 L["Turn the addon off \226\128\148 `/cl enable` turns it back on"] = true
@@ -300,6 +300,7 @@ L["Train %s (Lv %d): %s"] = true
 L["Click to set waypoint · right-click to dismiss"] = true
 L["no trainer known"] = true
 L["%s: %s"] = true
+L["%s. %s"] = true
 -- ---- END T4.2 ----
 
 -- The display: bars, rows, blocks, the window body and the detached frames (T3.1, T3.2).
