@@ -373,7 +373,7 @@ Total.
 - FB-SM-06 the Trainers and Waypoints page: two tabs, Trainers then Waypoints
 - FB-SM-06 each row on its tab
 
-### test_detached_width.lua (6)
+### test_detached_width.lua (7)
 
 - FB-SM-04 the width row: Layout > Blocks, beside Block scale, 200 to 600 in steps of 10, 280 by default
 - FB-SM-04 a detached window takes its block's width
@@ -381,6 +381,7 @@ Total.
 - FB-SM-04 the grip: a drag writes the width on its step grid and keeps the drop point
 - FB-SM-04 Locked hides the grip and refuses a grab, the global lock and the block's own
 - FB-SM-04 a merged window's columns take its widest member's width
+- D.Refresh characterized: who shows, who re-anchors, who hides, and the tail calls
 
 ### test_bars_sizes.lua (9)
 
@@ -1429,7 +1430,7 @@ Total.
 | test_bars_round2.lua | 8 |
 | test_class_first.lua | 5 |
 | test_trainers_tabs.lua | 2 |
-| test_detached_width.lua | 6 |
+| test_detached_width.lua | 7 |
 | test_bars_sizes.lua | 9 |
 | test_round2_layout.lua | 7 |
 | test_round2_icons.lua | 10 |
@@ -1499,4 +1500,4 @@ Total.
 | test_skin_switch.lua | 25 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1101** |
+| **Total** | **1102** |
