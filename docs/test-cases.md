@@ -455,7 +455,7 @@ Total.
 - round5 detached style: Title band On hover shows the band while the pointer is over the window
 - round5 detached style: a skin switch keeps the style
 
-### test_round5_groups.lua (30)
+### test_round5_groups.lua (31)
 
 - round5 groups model: two lone windows merged on a side make a group, left and right as columns
 - round5 groups model: top and bottom stack into the target's column
@@ -467,6 +467,7 @@ Total.
 - round5 groups model: Normalize's member, column, point and width rules, as shipped (F-003 characterization)
 - round5 groups: a merge draws one window, the sections' own frames hidden, the title their short names
 - round5 groups: left and right merges make columns, each the detached width, the header spanning them
+- round5 groups: Render's title, icon, columns, heights and lock, as shipped (F-003 characterization)
 - round5 groups: each sub-header carries a chevron, the title, the sort mark and the split mark
 - round5 groups: the split mark pops the section out beside the group, and a group of one dissolves
 - round5 groups: a split at a drop point lands there; a three-section group stays a group
@@ -1431,7 +1432,7 @@ Total.
 | test_round3.lua | 10 |
 | test_round5.lua | 11 |
 | test_round5_style.lua | 9 |
-| test_round5_groups.lua | 30 |
+| test_round5_groups.lua | 31 |
 | test_round5_snap.lua | 19 |
 | test_round5_followups.lua | 27 |
 | test_round6.lua | 53 |
@@ -1494,4 +1495,4 @@ Total.
 | test_skin_switch.lua | 25 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1096** |
+| **Total** | **1097** |

@@ -230,6 +230,77 @@ test("round5 groups: left and right merges make columns, each the detached width
     end)
 end)
 
+test("round5 groups: Render's title, icon, columns, heights and lock, as shipped (F-003 characterization)", function()
+    -- red under: any change to what G.Render draws into the merged window or the order it sizes it in
+    withMerged(function(layout)
+        assertTrue(G.Render("g9") == nil, "no such group: nothing")
+        local gid = G.Merge("secondary", "primary", "bottom")
+        G.Merge("weapon", gid, "right")
+        G.Merge("stats_base", gid, "right")
+        local f = G.Frame(gid)
+        local log, icon = {}, nil
+        local function spy(obj, name, key)
+            rawset(obj, name, function(_, v) log[key] = v end)
+        end
+        spy(f, "SetWidth", "width")
+        spy(f, "SetHeight", "height")
+        spy(f, "SetMovable", "movable")
+        spy(f.title, "SetWidth", "titleWidth")
+        spy(f.body, "SetHeight", "bodyHeight")
+        spy(f.band, "SetHeight", "bandHeight")
+        local realIcon = NS.Chrome.SetIcon
+        NS.Chrome.SetIcon = function(b, name, glyph, ...)
+            if b == f.collapseAll then icon = name .. "/" .. glyph end
+            return realIcon(b, name, glyph, ...)
+        end
+        local ok, err = pcall(function()
+            G.Render(gid)
+            local w = G.Width(gid)
+            assertEqual(log.width, 3 * w, "three columns, one width")
+            assertEqual(f.title:GetText(), G.Title(gid))
+            assertEqual(log.titleWidth, math.max(40, 3 * w - 16 - 2 * (NS.Chrome.SIZE or 18) - 3 * D.PAD),
+                "the title truncated to the band")
+            assertEqual(icon, "chevron-down/v", "a section expanded: collapse all")
+            local tallest = 0
+            for _, id in ipairs({ "primary", "secondary", "weapon", "stats_base" }) do
+                local sec = G.Section(gid, id)
+                tallest = math.max(tallest, sec.y + sec.h)
+            end
+            assertEqual(log.bodyHeight, math.max(tallest, 1), "the body the tallest column")
+            assertEqual(log.bandHeight, f.top, "the band the top")
+            assertEqual(f.top, D.TopHeight(f))
+            assertEqual(log.height, f.top + tallest + D.PAD, "the window: band, tallest column, pad")
+            assertEqual(log.movable, true, "unlocked: movable")
+            assertTrue(f.cols[3]:IsShown(), "three column hosts")
+            -- Every section collapsed: the expand icon; a locked member: not movable, no grip.
+            for _, id in ipairs({ "primary", "secondary", "weapon", "stats_base" }) do
+                layout.blocks[id].collapsed = true
+            end
+            layout.blocks.weapon.locked = true
+            log.width = nil
+            f.sizing = true
+            G.Render(gid)
+            f.sizing = nil
+            assertEqual(icon, "chevron-right/>", "all collapsed: expand all")
+            assertTrue(log.width == nil, "mid-resize: the width left to the grip")
+            assertEqual(log.movable, false, "a locked member locks the window")
+            assertFalse(f.resizeGrip:IsShown(), "and hides the grip")
+            layout.blocks.weapon.locked = nil
+            -- A column gone: its host hides.
+            assertTrue(G.Split(gid, "stats_base"))
+            G.Render(gid)
+            assertEqual(log.width, 2 * G.Width(gid), "two columns")
+            assertFalse(f.cols[3]:IsShown(), "the third host hidden")
+        end)
+        NS.Chrome.SetIcon = realIcon
+        for _, k in ipairs({ "SetWidth", "SetHeight", "SetMovable" }) do rawset(f, k, nil) end
+        rawset(f.title, "SetWidth", nil)
+        rawset(f.body, "SetHeight", nil)
+        rawset(f.band, "SetHeight", nil)
+        if not ok then error(err, 0) end
+    end)
+end)
+
 test("round5 groups: each sub-header carries a chevron, the title, the sort mark and the split mark", function()
     withMerged(function()
         local gid = G.Merge("secondary", "primary", "bottom")
