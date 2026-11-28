@@ -117,37 +117,33 @@ end
 --- add the dragged window's columns before the first or after the last. A dragged group merges whole
 --- and is gone after; a lone target becomes a new group. Answers the target group's id, or nil for a
 --- refusal (an unknown side, a window merged into itself). Normalize afterwards.
-function M.Merge(groups, dragged, target, side, col)
-    if not G.SIDES[side] or dragged == nil or target == nil or dragged == target then return nil end
-    local draggedGroup = type(groups[dragged]) == "table"
-    local targetGid = type(groups[target]) == "table" and target or nil
-    local targetCol
-    if not targetGid then
-        local gid, c = M.Find(groups, target)
-        targetGid, targetCol = gid, c
-    end
-    if draggedGroup and targetGid == dragged then return nil end
-    local cols
-    if draggedGroup then
-        cols = copyColumns(groups[dragged].columns)
+-- The target's group and, for a grouped target block, its column; nil, nil for a lone block.
+local function resolveTarget(groups, target)
+    if type(groups[target]) == "table" then return target, nil end
+    local gid, c = M.Find(groups, target)
+    return gid, c
+end
+
+-- The dragged window's columns, taken out of the model: a group's copied and the group gone, a block
+-- as one column of one (a block already in the target's group moves within it: its old place emptied first).
+local function takeDragged(groups, dragged)
+    if type(groups[dragged]) == "table" then
+        local cols = copyColumns(groups[dragged].columns)
         groups[dragged] = nil
-    else
-        -- A block already in the target's group moves within it (its old place emptied first).
-        M.Remove(groups, dragged)
-        cols = { { dragged } }
+        return cols
     end
-    if not targetGid then
-        targetGid = M.NewId(groups)
-        groups[targetGid] = { point = false, columns = { { target } } }
-        targetCol = 1
-    end
-    local tcols = groups[targetGid].columns
+    M.Remove(groups, dragged)
+    return { { dragged } }
+end
+
+-- `cols` added to `tcols` on `side`: "left" / "right" as columns before the first or after the last,
+-- "top" / "bottom" flattened into column `c` (already clamped) at its top or bottom.
+local function insertColumns(side, tcols, cols, c)
     if side == "left" then
         for i = #cols, 1, -1 do table.insert(tcols, 1, cols[i]) end
     elseif side == "right" then
-        for _, c in ipairs(cols) do tcols[#tcols + 1] = c end
+        for _, col in ipairs(cols) do tcols[#tcols + 1] = col end
     else
-        local c = math.max(1, math.min(tonumber(col) or targetCol or 1, #tcols))
         local flat = M.Members({ columns = cols })
         local into = tcols[c]
         if side == "top" then
@@ -156,6 +152,20 @@ function M.Merge(groups, dragged, target, side, col)
             for _, id in ipairs(flat) do into[#into + 1] = id end
         end
     end
+end
+
+function M.Merge(groups, dragged, target, side, col)
+    if not G.SIDES[side] or dragged == nil or target == nil or dragged == target then return nil end
+    local targetGid, targetCol = resolveTarget(groups, target)
+    if targetGid == dragged and type(groups[dragged]) == "table" then return nil end
+    local cols = takeDragged(groups, dragged)
+    if not targetGid then
+        targetGid = M.NewId(groups)
+        groups[targetGid] = { point = false, columns = { { target } } }
+        targetCol = 1
+    end
+    local tcols = groups[targetGid].columns
+    insertColumns(side, tcols, cols, math.max(1, math.min(tonumber(col) or targetCol or 1, #tcols)))
     return targetGid
 end
 
