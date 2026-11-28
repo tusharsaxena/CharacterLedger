@@ -781,7 +781,7 @@ Total.
 - alts: the snapshot carries the character's stats by key, with each one's block and display
 - alts: no stat model keeps the stats the last snapshot had; an old snapshot has none
 
-### test_journal.lua (22)
+### test_journal.lua (23)
 
 - journal: /cl journal toggles it, through the one toggle handler
 - journal: the chrome is the shared one: the title, the wrapped close control, the window tier
@@ -791,6 +791,7 @@ Total.
 - journal: the alts matrix has a column per character, a row per skill, a mini bar per skill it has
 - journal: the alts sub-tabs are the main window's blocks, in its order
 - journal: a stats sub-tab lists every stat of its block; a snapshot without stats reads a dash
+- journal: characterize bindCell: each Alts cell face per snapshot, learnability and empty column (F-003)
 - journal: a character's name is two lines in its column; the rest is the header's tooltip
 - journal: right-click on a character's name asks before forgetting it
 - journal: an unlocked drag saves the drop point; Reset position forgets it
@@ -1452,7 +1453,7 @@ Total.
 | test_interact.lua | 20 |
 | test_sessionlog.lua | 6 |
 | test_alts.lua | 6 |
-| test_journal.lua | 22 |
+| test_journal.lua | 23 |
 | test_alerts.lua | 15 |
 | test_template.lua | 3 |
 | test_broker.lua | 16 |
@@ -1500,4 +1501,4 @@ Total.
 | test_skin_switch.lua | 25 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1102** |
+| **Total** | **1103** |

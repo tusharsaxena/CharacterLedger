@@ -204,6 +204,66 @@ test("journal: a stats sub-tab lists every stat of its block; a snapshot without
     forgetAll()
 end)
 
+-- One Alts cell as its binder left it: which of its four faces shows, whether its hit frame takes the
+-- mouse, whether it carries a tooltip, and its value text. `EnableMouse` is spied per cell (the mock's is
+-- a no-op), so a binder that stopped arming or disarming the hover reads differently.
+local function cellFace(cell)
+    local function on(b) return b and "1" or "0" end
+    return ("u%s d%s v%s b%s m%s t%s %s"):format(on(cell.unlearned:IsShown()), on(cell.dash:IsShown()),
+        on(cell.value:IsShown()), on(cell.bar:IsShown()), on(cell.hit.__mouse), on(cell.tip ~= nil),
+        cell.value:IsShown() and tostring(cell.value:GetText()) or "-")
+end
+
+local function spyMouse(p)
+    for _, row in ipairs(activeRows(p)) do
+        for _, cell in ipairs(row.cells) do
+            rawset(cell.hit, "EnableMouse", function(self, v) self.__mouse = v and true or false end)
+        end
+    end
+    J.Render()
+end
+
+test("journal: characterize bindCell: each Alts cell face per snapshot, learnability and empty column (F-003)", function()
+    -- red under: a bindCell refactor that moves any branch -- an empty column that shows a face or takes the
+    -- mouse, an unlearned skill that reads as a dash or the reverse, a missing stat snapshot that is not a
+    -- dash, a held row with no bar, value or armed hover, or a tooltip on a cell with no row
+    forgetAll()
+    twoAlts()
+    J.Show()
+    J.SelectTab("alts")
+    J.SelectFilter("primary")
+    local p = J.Frame().altsPanel
+    spyMouse(p)
+    local hunter, warrior = columnOf(p, "Samplerealm-Samplehunter Mockstride"), columnOf(p, "Samplerealm-Mockshield Sampleforge")
+    local lw, mining = rowOf(p, "leatherworking"), rowOf(p, "mining")
+    assertEqual(cellFace(lw.cells[hunter]), "u0 d0 v1 b1 m1 t1 146/150", "a held profession")
+    assertEqual(cellFace(mining.cells[hunter]), "u1 d0 v0 b0 m0 t0 -", "a learnable profession not held")
+    assertEqual(cellFace(mining.cells[warrior]), "u0 d0 v1 b1 m1 t1 212/225", "the warrior's Mining")
+    assertEqual(cellFace(lw.cells[3]), "u0 d0 v0 b0 m0 t0 -", "no third character: an empty column")
+    assertEqual(lw.cells[hunter].tip.kind, "skill", "the tooltip names its kind")
+    J.SelectFilter("weapon")
+    spyMouse(p)
+    local bows = rowOf(p, "bows")
+    assertEqual(cellFace(bows.cells[hunter]), "u0 d0 v1 b1 m1 t1 80/110", "a held weapon")
+    assertEqual(cellFace(bows.cells[warrior]), "u1 d0 v0 b0 m0 t0 -", "a weapon the warrior can train")
+    -- A weapon only the warrior trains: on the hunter's column it is neither held nor learnable, so a dash.
+    local hunterCan = {}
+    for _, k in ipairs(NS.ClassWeapons_Forever.HUNTER) do hunterCan[k] = true end
+    local only
+    for _, k in ipairs(p.rows) do if not hunterCan[k] then only = k break end end
+    assertTrue(only ~= nil, "a weapon row the hunter cannot train")
+    assertEqual(cellFace(rowOf(p, only).cells[hunter]), "u0 d1 v0 b0 m0 t0 -", "not learnable: a dash")
+    J.SelectFilter("stats_base")
+    spyMouse(p)
+    local str = rowOf(p, "strength")
+    assertEqual(cellFace(str.cells[hunter]), "u0 d1 v0 b0 m0 t0 -", "a snapshot with no stats: a dash")
+    assertEqual(cellFace(str.cells[3]), "u0 d0 v0 b0 m0 t0 -", "and nothing in an empty column")
+    J.SelectFilter("primary")
+    J.SelectTab("log")
+    J.Hide()
+    forgetAll()
+end)
+
 test("journal: a character's name is two lines in its column; the rest is the header's tooltip", function()
     -- red under: the whole name on one line wider than the column, or no header tooltip
     assertEqual(select(1, J.NameLines("Samplehunter Mockstride", "Samplerealm")), "Samplehunter")
