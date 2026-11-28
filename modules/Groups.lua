@@ -188,26 +188,38 @@ end
 --- Make `groups` well formed, in place: a malformed group goes; a member `valid(id)` refuses (an
 --- unknown or docked block), or already seen in an earlier group, is dropped; an empty column goes;
 --- a group left with fewer than two blocks dissolves. Answers `groups`.
+-- Column `col`'s members kept: a string `valid` takes (any string without `valid`) and not `seen` in
+-- an earlier column or group, marked seen. Answers them and whether anything went.
+local function keepMembers(col, seen, valid)
+    local keep, dropped = {}, false
+    for _, id in ipairs(type(col) == "table" and col or {}) do
+        if type(id) == "string" and not seen[id] and (not valid or valid(id)) then
+            seen[id] = true
+            keep[#keep + 1] = id
+        else
+            dropped = true
+        end
+    end
+    return keep, dropped
+end
+
+-- Group `g`'s kept columns (an empty one goes), its kept member count and whether anything went.
+local function normalizeGroup(g, seen, valid)
+    local cols, n, dropped = {}, 0, false
+    if not (type(g) == "table" and type(g.columns) == "table") then return cols, n, dropped end
+    for _, col in ipairs(g.columns) do
+        local keep, lost = keepMembers(col, seen, valid)
+        if #keep > 0 then cols[#cols + 1] = keep; n = n + #keep end
+        if lost or #keep == 0 or type(col) ~= "table" or #keep ~= #col then dropped = true end
+    end
+    return cols, n, dropped
+end
+
 function M.Normalize(groups, valid)
     local seen = {}
     for _, gid in ipairs(M.Ids(groups)) do
         local g = groups[gid]
-        local cols, n, dropped = {}, 0, false
-        if type(g) == "table" and type(g.columns) == "table" then
-            for _, col in ipairs(g.columns) do
-                local keep = {}
-                for _, id in ipairs(type(col) == "table" and col or {}) do
-                    if type(id) == "string" and not seen[id] and (not valid or valid(id)) then
-                        seen[id] = true
-                        keep[#keep + 1] = id
-                    else
-                        dropped = true
-                    end
-                end
-                if #keep > 0 then cols[#cols + 1] = keep; n = n + #keep else dropped = true end
-                if type(col) ~= "table" or #keep ~= #col then dropped = true end
-            end
-        end
+        local cols, n, dropped = normalizeGroup(g, seen, valid)
         if n < 2 then
             groups[gid] = nil
         else
