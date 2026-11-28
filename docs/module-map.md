@@ -210,7 +210,7 @@ mid-drag cancels it (`NS.Groups.StandDown`). Secret or unanswered geometry gives
 ## File-size watch
 
 layout-§1's 1000–1500-line on-notice band holds three files as measured on 2026-11-29 (review F-007):
-`modules/Journal.lua` (1458), `modules/Window.lua` (1008) and `tests/test_round6.lua` (1471). None is over
+`modules/Journal.lua` (1458), `modules/Window.lua` (1008) and `tests/test_round6.lua` (1481). None is over
 the cap ([Files over the 1500-line cap](ARCHITECTURE.md#files-over-the-1500-line-cap)). `modules/Journal.lua`
 is 42 lines short of it: when the next Journal feature lands, split the Alts tab out into
 `modules/JournalAlts.lua` along the Log / Alts tab seam, before the feature is added.
