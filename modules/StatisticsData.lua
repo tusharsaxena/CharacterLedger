@@ -304,7 +304,8 @@ function SD:Open(store)
         end
     end
     if n > 0 then rebuild() end
-    if t0 then Perf.Note("statisticsRead", debugprofilestop() - t0) end
+    -- The observed parent (performance-§3): the render bucket this read ran inside, or false at top level.
+    if t0 then Perf.Note("statisticsRead", debugprofilestop() - t0, NS.Blocks.RenderBucket() or false) end
     SD:Watch()
     return model
 end

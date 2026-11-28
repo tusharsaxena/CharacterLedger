@@ -45,3 +45,78 @@ test("perf: every event-path bucket (detachedRender, skillScan, statScan, bonusR
         assertTrue((seen[key] or 0) >= 1, key .. " was never reached")
     end
 end)
+
+-- ── statisticsRead's observed parent (F-002, performance-§3) ───────────────────────────────
+
+local fxStats = dofile("tests/fixture_statistics.lua")
+
+-- The statistics fixture client, a spy on Perf.Note recording each statisticsRead's parent argument (nil kept
+-- as the string "nil"), capture on for `drive` only; everything put back.
+local function statisticsParents(drive)
+    local P, SD, M = NS.Perf, NS.StatisticsData, T.mocks
+    local layout = NS.db.profile.layout
+    local savedFold, savedPins = NS.db.char.fold, NS.db.char.pins
+    NS.db.char.fold, NS.db.char.pins = {}, {}
+    SD:Reset()
+    M.__fireTimers()
+    local _, restore = fxStats.install(M)
+    local realNote, parents = P.Note, {}
+    P.Note = function(key, _, parent)
+        if key == "statisticsRead" then parents[#parents + 1] = parent == nil and "nil" or parent end
+    end
+    P.on = true
+    local ok, err = pcall(drive)
+    P.on = false
+    P.Note = realNote
+    layout.groups = {}
+    layout.blocks.statistics.docked, layout.blocks.reputations.docked = true, true
+    NS.Detached.Refresh()
+    NS.Windows.HideAll()
+    restore()
+    NS.db.char.fold, NS.db.char.pins = savedFold, savedPins
+    SD:Reset()
+    M.__fireTimers()
+    if not ok then error(err, 0) end
+    local seen = {}
+    for _, p in ipairs(parents) do seen[tostring(p)] = true end
+    return seen
+end
+
+test("perf: statisticsRead read by the family window's render notes windowRender as its observed parent", function()
+    -- red under: SD:Open noting statisticsRead with no third argument (the parent never passed), or
+    -- W.Render not setting the render bucket while its bracket is open
+    local seen = statisticsParents(function()
+        local W = NS.Windows.Get("statistics")
+        W.Show()
+        W.Render()
+        assertTrue(NS.Blocks.RenderBucket() == nil, "the render bucket outlived the window's bracket")
+    end)
+    assertTrue(seen.windowRender, "no statisticsRead observed inside windowRender")
+end)
+
+test("perf: statisticsRead read by a detached or merged render notes detachedRender as its observed parent", function()
+    -- red under: SD:Open noting statisticsRead with no third argument, or D.Render / G.Render not setting
+    -- the render bucket while their brackets are open
+    local seen = statisticsParents(function()
+        NS.Blocks:Detach("statistics")
+        NS.Detached.Render("statistics")
+        assertTrue(NS.Blocks.RenderBucket() == nil, "the render bucket outlived the detached bracket")
+    end)
+    assertTrue(seen.detachedRender, "no statisticsRead observed inside a detached render")
+    local merged = statisticsParents(function()
+        NS.Blocks:Detach("statistics")
+        NS.Blocks:Detach("reputations")
+        local gid = NS.Groups.Merge("statistics", "reputations", "bottom")
+        NS.Groups.Render(gid)
+        assertTrue(NS.Blocks.RenderBucket() == nil, "the render bucket outlived the merged bracket")
+    end)
+    assertTrue(merged.detachedRender, "no statisticsRead observed inside a merged render")
+end)
+
+test("perf: statisticsRead read outside any render notes top level (false), not an unstated parent", function()
+    -- red under: SD:Open passing NS.Blocks.RenderBucket() without `or false` (nil = not stated), or no
+    -- third argument at all
+    local seen = statisticsParents(function() NS.StatisticsData:Open() end)
+    assertTrue(seen["false"], "statisticsRead at top level was not noted as observed top level")
+    assertTrue(not seen.windowRender and not seen.detachedRender, "a top-level read claimed a render parent")
+end)

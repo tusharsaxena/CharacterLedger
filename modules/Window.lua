@@ -739,6 +739,7 @@ function Windows.New(fid)
     function W.Render()
         if not frame then return end
         local t0 = Perf.on and debugprofilestop()
+        local outer = t0 and NS.Blocks.SetRenderBucket("windowRender")
         local test, sim = NS.IsTestMode(), NS.IsSimRunning and NS.IsSimRunning() or false
         renderTitle(test, sim)
         local skills, _, models = NS.Blocks.Data()
@@ -762,7 +763,10 @@ function Windows.New(fid)
         frame.summaryAlert:SetText(alert)
         paintLegend()
         NS.Blocks.UpdateSpeedWatch()
-        if t0 then Perf.Note("windowRender", debugprofilestop() - t0) end
+        if t0 then
+            NS.Blocks.SetRenderBucket(outer)
+            Perf.Note("windowRender", debugprofilestop() - t0)
+        end
     end
 
     --- The cheap layout a size change runs while the grip is dragged (at most once a rendered frame,

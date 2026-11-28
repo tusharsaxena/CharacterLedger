@@ -29,14 +29,21 @@ NS.Perf = lib:New({
     sv        = addonName .. "PerfDB",
     -- Declared in report order. Each is reached by a real bracket (tests/test_perf.lua):
     buckets = {
-        { key = "windowRender" },   -- modules/MainWindow.lua Render, one pass over the window body
-        { key = "detachedRender" }, -- modules/Detached.lua Render, one detached block's rows
+        { key = "windowRender" },   -- modules/Window.lua W.Render, one pass over a family window's body
+        { key = "detachedRender" }, -- modules/Detached.lua D.Render, one detached block's rows; modules/Groups.lua
+                                    -- G.Render, one merged window
         { key = "skillScan" },      -- modules/SkillData.lua Scan: read the list, build the model
         { key = "statScan" },       -- modules/StatData.lua Scan: read every stat
         { key = "bonusRefresh" },   -- modules/Bonuses.lua Refresh: invalidate, the live-temp check
-        { key = "statisticsRead" }, -- modules/StatisticsData.lua Use / Open / Refresh: the tree, the unfolded rows
+        -- modules/StatisticsData.lua Use / Open / Refresh: the tree, the unfolded rows. Open runs inside a render
+        -- (the window's, a detached block's or a merged window's) and passes the parent it observed
+        -- (NS.Blocks.RenderBucket(), false at top level); Use and Refresh state none (Refresh is a timer's, Use
+        -- also runs first inside Open).
+        { key = "statisticsRead", within = "windowRender" },
     },
-    -- Each bracket closes before its module sends its message, so no bucket runs inside another.
+    -- statisticsRead nests inside the render buckets (SD:Open, reached from a block's entries while a render's
+    -- bracket is open): never sum it with its parent (performance-§3). Every other bracket closes before its
+    -- module sends its message, so no other bucket runs inside another.
     -- The stand-down latch: a capture holds `perf`, which is the same teardown as `disabled`.
     lifecycle = NS.Lifecycle,
     log = function(line)

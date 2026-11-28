@@ -501,6 +501,7 @@ function D.Render(id)
     local f = frames[id]
     if not f then return end
     local t0 = Perf.on and debugprofilestop()
+    local outer = t0 and NS.Blocks.SetRenderBucket("detachedRender")
     NS.Rows.ReleaseAll(f.rowPool)
     local collapsed = settings(id).collapsed
     f.title:SetText(NS.BlockDefs[id].title)   -- a sub-category's name can arrive after its window (R5-SM-09)
@@ -524,7 +525,10 @@ function D.Render(id)
     f:SetHeight(h)
     applyGrip(f, h)
     f:SetMovable(not isLocked(id))
-    if t0 then Perf.Note("detachedRender", debugprofilestop() - t0) end
+    if t0 then
+        NS.Blocks.SetRenderBucket(outer)
+        Perf.Note("detachedRender", debugprofilestop() - t0)
+    end
 end
 
 --- Show every detached block's frame and hide every docked block's. Nothing shows while stood down.

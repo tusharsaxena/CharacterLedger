@@ -805,6 +805,7 @@ function G.Render(gid)
     local g = G.All()[gid]
     if not (f and g) then return end
     local t0 = Perf.on and debugprofilestop()
+    local outer = t0 and NS.Blocks.SetRenderBucket("detachedRender")   -- a merged window is a detached one
     local D = NS.Detached
     release(f)
     local width = G.Width(gid)   -- every column one width: the grip's (R5-SM-08), else the widest member's
@@ -838,7 +839,10 @@ function G.Render(gid)
     f:SetHeight(top + tallest + D.PAD)
     applyGrip(f, gid, ncols, top + tallest + D.PAD)
     f:SetMovable(not isLocked(gid))
-    if t0 then Perf.Note("detachedRender", debugprofilestop() - t0) end   -- a merged window is a detached one
+    if t0 then
+        NS.Blocks.SetRenderBucket(outer)
+        Perf.Note("detachedRender", debugprofilestop() - t0)   -- a merged window is a detached one
+    end
 end
 
 local function hideFrame(gid)

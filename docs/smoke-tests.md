@@ -1489,3 +1489,8 @@ none is passed until you say so.
 - **SM-AR-3** (new, F-001) Perf hold: `/cl perf`, start a capture, then finish it. Repeat the SM-AR-1 currency
   check (change the currency while the capture holds, then `/cl currencies` after it ends): the amount is **current**
   after the capture ends, with no Lua error and no loading screen needed. Result:
+- **SM-AR-4** (new, F-002) Perf capture nesting: `/cl perf`, start a capture. While it runs, open the Statistics
+  window and unfold a category, then detach the Statistics block (or open a merged window holding it) and unfold
+  another, then hover the Statistics feed and unfold one in its tooltip. Finish the capture and read the report: its
+  nesting lines name `statisticsRead` as declared within `windowRender` and **observed** inside `windowRender`, then
+  `detachedRender` and top level (not "not observed"), with no Lua error. Result:

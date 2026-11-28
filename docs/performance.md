@@ -4,19 +4,26 @@ The harness is LibKa0s-Perf-1.0 (`core/PerfSetup.lua`), with captures in `Charac
 
 ## Buckets
 
-| Bucket | Bracketed in | Measures |
-|---|---|---|
-| `windowRender` | `modules/MainWindow.lua` `W.Render` | one pass over the window body |
-| `detachedRender` | `modules/Detached.lua` `D.Render`, `modules/Groups.lua` `G.Render` | one detached block's rows, or one merged window |
-| `skillScan` | `modules/SkillData.lua` `SD:Scan` | reading the skill list and building the model, before its messages |
-| `statScan` | `modules/StatData.lua` `S:Scan` | reading every stat (the throttled flush, a speed change) |
-| `bonusRefresh` | `modules/Bonuses.lua` `B.Refresh` | the invalidate and live-temp check, before `BONUSES_UPDATED` |
-| `statisticsRead` | `modules/StatisticsData.lua` `SD:Use`, `SD:Open`, `SD:Refresh` | the Statistics category tree's first build, an unfolded category's rows, the debounced re-read (SMW-10); `tests/perf.lua`'s `statisticsFullRead` and `statisticsRefresh` time it on a 1000-row fixture |
+| Bucket | Bracketed in | Measures | Within |
+|---|---|---|---|
+| `windowRender` | `modules/Window.lua` `W.Render` | one pass over a family window's body | top level |
+| `detachedRender` | `modules/Detached.lua` `D.Render`, `modules/Groups.lua` `G.Render` | one detached block's rows, or one merged window | top level |
+| `skillScan` | `modules/SkillData.lua` `SD:Scan` | reading the skill list and building the model, before its messages | top level |
+| `statScan` | `modules/StatData.lua` `S:Scan` | reading every stat (the throttled flush, a speed change) | top level |
+| `bonusRefresh` | `modules/Bonuses.lua` `B.Refresh` | the invalidate and live-temp check, before `BONUSES_UPDATED` | top level |
+| `statisticsRead` | `modules/StatisticsData.lua` `SD:Use`, `SD:Open`, `SD:Refresh` | the Statistics category tree's first build, an unfolded category's rows, the debounced re-read (SMW-10); `tests/perf.lua`'s `statisticsFullRead` and `statisticsRefresh` time it on a 1000-row fixture | declared `windowRender`; `SD:Open` passes the parent it observed |
 
 Each bracket closes before its module sends its message, so the displays the message repaints are
-measured by their own buckets and no bucket is declared `within` another. `statScan` can run inside
-`windowRender` on a cold start (the window asks for a model before the first flush); the capture
-reports that nesting as observed.
+measured by their own buckets. One bucket nests: `statisticsRead` is declared `within = "windowRender"`
+(F-002). A block's entries call `SD:Open` while a render's bracket is open, so its unfolded-row read runs
+inside `windowRender` (a family window), `detachedRender` (a detached block or a merged window) or at top
+level (the LDB tooltip). Each render bracket marks itself the open render bucket
+(`NS.Blocks.SetRenderBucket`, a file-local string in `modules/Blocks.lua`, set only while capture is on)
+and puts back the one it replaced when it closes; `SD:Open` passes `NS.Blocks.RenderBucket() or false` as
+the observed parent, so the report says where the read ran instead of trusting the declaration. Never sum
+`statisticsRead` with its parent: the parent's time already holds it (performance-§3). `SD:Use` and
+`SD:Refresh` state no parent. `statScan` can run inside `windowRender` on a cold start (the window asks
+for a model before the first flush); nothing declares that nesting.
 
 Each is reached by a real bracket of the gated shape (performance-§2), and `tests/test_perf.lua`
 holds every declared bucket to being reached and to noting nothing while capture is off:

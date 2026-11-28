@@ -135,10 +135,13 @@ Total.
 - skin: /cl skin opens the library's picker
 - skin: Ignore settings panel defaults to on, Ignore fonts to off (skinning-§3)
 
-### test_perf.lua (2)
+### test_perf.lua (5)
 
 - perf: windowRender is noted while a capture is on, and nothing is noted while off
 - perf: every event-path bucket (detachedRender, skillScan, statScan, bonusRefresh) is reached
+- perf: statisticsRead read by the family window's render notes windowRender as its observed parent
+- perf: statisticsRead read by a detached or merged render notes detachedRender as its observed parent
+- perf: statisticsRead read outside any render notes top level (false), not an unstated parent
 
 ### test_probe.lua (10)
 
@@ -1403,7 +1406,7 @@ Total.
 | test_keybinds.lua | 4 |
 | test_locale.lua | 8 |
 | test_skinsetup.lua | 5 |
-| test_perf.lua | 2 |
+| test_perf.lua | 5 |
 | test_probe.lua | 10 |
 | test_probe_sections.lua | 11 |
 | test_skilldata.lua | 27 |
@@ -1487,4 +1490,4 @@ Total.
 | test_skin_switch.lua | 25 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1089** |
+| **Total** | **1092** |
