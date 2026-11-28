@@ -140,3 +140,40 @@ test("diagnostics: the settings section lists only the rows off their default, w
     assertTrue(text:find("windows.skills.width = 500 (", 1, true) ~= nil, text)
     assertTrue(not text:find("windows.skills.maxHeight =", 1, true), "a row at its default printed:\n" .. text)
 end)
+
+-- AR-09 (F-003): pins the merged-windows lines before groups() is split under CCN 15. Every guard is
+-- exercised: a group that is not a table, columns that are not a table, a column that is not a table,
+-- a point that is set or not, and a frame shown, hidden or absent; a stored value not a table reads none.
+-- red under: any guard dropped (a non-table group or column raises, or prints other than "columns=").
+test("diagnostics: the merged windows print each group's columns, point and frame, junk read as empty", function()
+    local p, G = NS.db.profile, NS.Groups
+    local savedGroups, savedFrame = p.layout.groups, G.Frame
+    local function frame(shown) return { IsShown = function() return shown end } end
+    local frames = { g1 = frame(true), g2 = frame(false) }
+    G.Frame = function(gid) return frames[gid] end
+    local ok, err = pcall(function()
+        p.layout.groups = {
+            g1 = { columns = { { "a", "b" }, { "c" } }, point = { "CENTER" } },
+            g2 = { columns = { "x", { "y" } } },
+            g3 = "junk",
+            g4 = { columns = "bad", point = "str" },
+        }
+        local got = {}
+        for line in (sectionLines("layout") .. "\n"):gmatch("([^\n]*)\n") do
+            if line:find("^layout groups=") or line:find("^group ") then got[#got + 1] = line end
+        end
+        assertEqual(table.concat(got, "\n"), table.concat({
+            "layout groups=4",
+            "group g1 columns=a,b | c point=set frame=shown",
+            "group g2 columns= | y point=default frame=hidden",
+            "group g3 columns= point=default frame=none",
+            "group g4 columns= point=default frame=none",
+        }, "\n"))
+        p.layout.groups = "junk"
+        local text = sectionLines("layout")
+        assertTrue(text:find("layout groups=0", 1, true) ~= nil, text)
+        assertTrue(not text:find("\ngroup ", 1, true), "a non-table store printed a group:\n" .. text)
+    end)
+    p.layout.groups, G.Frame = savedGroups, savedFrame
+    assert(ok, err)
+end)

@@ -1286,7 +1286,7 @@ Total.
 - disabled 9: re-enabling restores the registration set from current state
 - disabled 10: releasing ONE hold does not resurrect an addon the other holds down
 
-### test_diagnostics.lua (9)
+### test_diagnostics.lua (10)
 
 - diagnostics: the report carries this addon's ten sections and raises in none
 - diagnostics: stood down, the state section says so and reads nothing else
@@ -1297,6 +1297,7 @@ Total.
 - diagnostics: bonuses says so when nothing is cached yet
 - diagnostics: layout prints the window and every block's stored state, detached ones flagged
 - diagnostics: the settings section lists only the rows off their default, with their values
+- diagnostics: the merged windows print each group's columns, point and frame, junk read as empty
 
 ### test_diagnostics_contract.lua (9)
 
@@ -1491,7 +1492,7 @@ Total.
 | test_surface_parity.lua | 12 |
 | test_vendor_sync.lua | 3 |
 | test_disabled.lua | 9 |
-| test_diagnostics.lua | 9 |
+| test_diagnostics.lua | 10 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
 | test_prose.lua | 15 |
@@ -1501,4 +1502,4 @@ Total.
 | test_skin_switch.lua | 25 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1103** |
+| **Total** | **1104** |
