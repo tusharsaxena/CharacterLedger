@@ -214,3 +214,7 @@ layout-§1's 1000–1500-line on-notice band holds three files as measured on 20
 the cap ([Files over the 1500-line cap](ARCHITECTURE.md#files-over-the-1500-line-cap)). `modules/Journal.lua`
 is 42 lines short of it: when the next Journal feature lands, split the Alts tab out into
 `modules/JournalAlts.lua` along the Log / Alts tab seam, before the feature is added.
+`tests/test_round6.lua` grew to 1481 during the 2026-11-28 remediation (the F-003 helpers) and is 19
+lines short: before the next case lands in it, split the R6-11 waypoint-arrow cases (its `R6-11` and
+`R6-11 review` sections, about 360 lines) out into `tests/test_round6_arrow.lua`, listed after
+`test_round6` in `tests/run.lua`, the way `test_round5` split into its `_style` / `_groups` / `_snap` files.
