@@ -382,7 +382,7 @@ Total.
 - FB-SM-04 Locked hides the grip and refuses a grab, the global lock and the block's own
 - FB-SM-04 a merged window's columns take its widest member's width
 
-### test_bars_sizes.lua (8)
+### test_bars_sizes.lua (9)
 
 - bar sizes: each tooltip's heights sit in its own group on the Tooltips page, no detached height
 - bar sizes: a detached block's bar and row take the main window's bar and row heights
@@ -391,6 +391,7 @@ Total.
 - bar sizes: schemaVersion 4 drops a stored bars.compactHeight and keeps the rest
 - bar sizes: Use the skin's border is off by default, so a skin's real style never beats Show border off
 - tooltips: a font size reaches a tooltip's lines and goes back to each line's own font
+- tooltips: TooltipFontSize characterized (guards, a string size, first past the title, gaps)
 - tooltips: the row tooltip's bar takes Tooltips > Bar width; the LDB tooltip widens for its own
 
 ### test_round2_layout.lua (7)
@@ -1236,7 +1237,7 @@ Total.
 - F-010: on a library-absent load the stand-down still takes every bus target's events down
 - F-016: the Master controls' Enable row names the brand
 
-### test_fb2_chrome.lua (10)
+### test_fb2_chrome.lua (11)
 
 - fb14: every catalog skill and every stat carries an in-game icon path
 - fb14: a profession's icon is its spell's texture first, the catalog's path without one
@@ -1248,6 +1249,7 @@ Total.
 - fb17: the class icon's source: the atlas where the client has it, else the class sheet
 - fb17: test mode's summary line names the sample character with its class icon
 - fb17: live, the name is the player's through NS.Compat
+- ar09: C.SetIcon characterized (art, turned, fitted, badged, a word mark, the glyph fallback)
 
 ### test_surface_parity.lua (12)
 
@@ -1428,7 +1430,7 @@ Total.
 | test_class_first.lua | 5 |
 | test_trainers_tabs.lua | 2 |
 | test_detached_width.lua | 6 |
-| test_bars_sizes.lua | 8 |
+| test_bars_sizes.lua | 9 |
 | test_round2_layout.lua | 7 |
 | test_round2_icons.lua | 10 |
 | test_round3.lua | 10 |
@@ -1483,7 +1485,7 @@ Total.
 | test_m5_review.lua | 5 |
 | test_m5_leftovers.lua | 14 |
 | test_m6_fixes.lua | 18 |
-| test_fb2_chrome.lua | 10 |
+| test_fb2_chrome.lua | 11 |
 | test_surface_parity.lua | 12 |
 | test_vendor_sync.lua | 3 |
 | test_disabled.lua | 9 |
@@ -1497,4 +1499,4 @@ Total.
 | test_skin_switch.lua | 25 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1099** |
+| **Total** | **1101** |
