@@ -255,7 +255,7 @@ the reputation, currency and Statistics shapes the six-windows run built on Bliz
 | `debug.md` | Present | The diagnostics dump is a debug surface beyond the default console (debug-logging-§14) |
 | `profiles.md` | Present | The Profiles page ships in the options UI |
 | `perf-analysis/README.md` | Present | The performance harness is wired (`core/PerfSetup.lua`) |
-| `compat-layer.md` | Present | `core/Compat.lua` publishes three or more addon-specific shims (10 as measured on 2026-11-10: the skill list, the player, the weapon enchant, the item tooltip, the unit speed, the spell name) |
+| `compat-layer.md` | Present | `core/Compat.lua` publishes three or more addon-specific shims (40 functions as measured on 2026-11-29: the skill list, the player, the weapon enchant, the item tooltip, the unit speed, the spell name and icon, the spellbook's trade link, the world positions, TomTom, and the reputation, currency and Statistics lists) |
 | `message-bus.md` | Present | More than ten messages: 13 in `NS.MSG` as measured on 2026-11-27 (six on 2026-11-10); the register, split out of `## Message Bus` above |
 | `known-limitations.md` | Present | Known Limitations ran past 60 lines (132 on 2026-11-15) |
 | `taint.md` | Not applicable | Taint Notes is under 60 lines |
@@ -306,5 +306,5 @@ sources, the plan and its status ledger) and `docs/investigations/`. Of these, `
 ### Files over the 1500-line cap
 
 Nothing is over the cap today (as measured on 2026-11-29). Three files sit in layout-§1's 1000–1500
-band, `modules/Journal.lua` (1458) closest; the watch and its planned split are in `module-map.md`, under
+band, `tests/test_round6.lua` (1481) closest and `modules/Journal.lua` (1458) next; the watch and its planned split are in `module-map.md`, under
 *File-size watch*.

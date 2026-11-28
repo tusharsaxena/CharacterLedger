@@ -31,11 +31,27 @@ unnormalized return shape the owner sends back, so it is the one reader outside 
 | `Compat.SelectSkillLine(i)` | `Compat.SKILL_SELECTORS` (`C_SkillInfo.SetSelectedSkill`, then `SetSelectedSkill`), first that exists, then `SkillFrame_SetSelection` / `SkillFrame_UpdateSkills` | Selects line `i` in Character -> Skills and lets the frame redraw; answers the name of the call that ran, or `nil`. Which selector Forever answers is unverified (`/cl probe` lists them) |
 | `Compat.RefreshSkillsTab()` | Forever's `SkillsFrame`, `CharacterFrame`'s right pane and `EventRegistry` | Opens the collapsed detail pane, fires `SkillsFrame.NewSkillLineSelected` and refreshes each entry's highlight after a selection made outside the tab; `false` on a client without `SkillsFrame` |
 | `Compat.TradeSkillLink(names)` | `C_SpellBook.GetSpellBookItemTradeSkillLink` by slot, with `GetNumSpellBookSkillLines` / `GetSpellBookSkillLineInfo` / `GetSpellBookItemName` | The trade link of the first spellbook spell named one of `names`, scanning past the skill lines' end until `Compat.PAST_LINES` (8) empty slots in a row, stopping at `Compat.MAX_BOOK_SLOT` (1000); `nil` when none is found or without the API |
+| `Compat.NumFactions()` / `FactionDataByIndex(i)` | `C_Reputation.GetNumFactions` / `GetFactionDataByIndex`, under pcall | The listed faction rows' count (only an expanded header's children are listed), `0` without the API; listed row `i` as one FactionData table, or `nil` (SMW-08) |
+| `Compat.FactionDataByID(id)` | `C_Reputation.GetFactionDataByID`, under pcall | One faction by its id, touching no list state; `nil` without the API |
+| `Compat.SetFactionHeaderExpanded(i, open)` / `CanToggleFactionHeaders()` | `C_Reputation.ExpandFactionHeader` / `CollapseFactionHeader` | Opens or closes faction header `i` and answers whether a call ran; whether the client has both toggles (the full read needs them). **Guarded** by the simulator's seam: `false` while a session runs |
+| `Compat.FactionStandingLabel(reaction)` | `GetText("FACTION_STANDING_LABEL<n>", UnitSex("player"))`, then the bare global | The client's standing name for reaction 1..8, or `nil` |
+| `Compat.FactionBarColor(reaction)` | `FACTION_BAR_COLORS` | `{ r, g, b, 1 }` for the reaction, or `nil` |
+| `Compat.NumCurrencies()` / `CurrencyListInfo(i)` | `C_CurrencyInfo.GetCurrencyListSize` / `GetCurrencyListInfo`, under pcall | As the faction pair, for the Currency tab's list (SMW-09); gold is never in it |
+| `Compat.CurrencyInfo(id)` | `C_CurrencyInfo.GetCurrencyInfo`, under pcall | One currency by its id, touching no list state; `nil` without the API |
+| `Compat.SetCurrencyHeaderExpanded(i, open)` / `CanToggleCurrencyHeaders()` | `C_CurrencyInfo.ExpandCurrencyList` | As the faction pair, and **guarded** the same way |
+| `Compat.PanelShown(frame)` | `frame:IsVisible()`, then `frame:IsShown()` | Whether a character panel tab that shares a list's collapse (`ReputationFrame`, `TokenFrame`) is on screen: visible rather than shown, since the panel never clears the shown flag of the tab it closes on |
+| `Compat.StatisticsCategories()` / `StatisticsCategoryInfo(id)` | `GetStatisticsCategoryList`, `GetCategoryInfo`, under pcall | The Statistics categories' ids in the client's order (an empty table without the API); a category's name and parent id (`-1` or `nil` for a root) (SMW-10) |
+| `Compat.NumStatistics(categoryID)` / `Statistic(categoryID, index)` | `GetCategoryNumAchievements`, `GetStatistic(categoryID, index)`, under pcall | A category's row count (`0` without the API); row `index` in Forever's form, `quantity, skip, statID` (not Retail's `GetStatistic(achievementID)`) |
+| `Compat.StatisticName(statID)` | `GetAchievementInfo(statID)`'s second answer | The statistic's name, or `nil` |
 
 `Compat.WeaponEnchantInfo` rests on two public helpers: `Compat.WeaponSlotCandidates()` (the
 main-hand slot arguments to try, `Enum.WeaponSlot`'s first, then 16, 0 and 1; the first that does
 not error is kept) and `Compat.NormalizeEnchant(...)` (a `C_Item` record, an array of them or the
 1.12 positional list, returned in the 1.12 shape; `false` when there is no enchant).
+
+The two list header toggles (`SetFactionHeaderExpanded`, `SetCurrencyHeaderExpanded`) act on the
+character panel's own list, so the simulator's seam guards them (`core/SimSetup.lua`) and
+`modules/SharedList.lua` is their one caller.
 
 PlayerLevel to SpellName (T5.2) and PlayerName (FB-17) exist for the simulator (preview-mode, H1): `core/SimSetup.lua` wraps the whole
 table at load with LibKa0s-Sim-1.0's seam, and `modules/Simulator.lua` answers each one from its
