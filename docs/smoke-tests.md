@@ -15,13 +15,13 @@ the checks below that cover each item:
 | The probe | SM-PROBE-1, SM-PROBE-2, SM-PROBE-3, SM-PROBE-4 |
 | Each category | SM-DISP-1, SM-TEST-1, SM-FB2-4 |
 | The lure timer | SM-DISP-2, SM-SIM-1, SM-FB2-1 |
-| Click targets in and out of combat | SM-DISP-5, SM-DISP-6, SM-DISP-8, SM-DISP-56 |
+| Click targets in and out of combat | SM-DISP-5, SM-DISP-6, SM-DISP-8, SM-DISP-56, SM-AR-6, SM-AR-7 |
 | Rows page (round 9) | SM-DISP-59 |
 | Trainer data (the offline probe, GitHub issue #3) | SM-TPROBE-1, SM-TPROBE-2, SM-TPROBE-3, SM-TPROBE-4, SM-TPROBE-5, SM-TPROBE-6, SM-TPROBE-7, SM-TPROBE-8, SM-TPROBE-9, SM-TPROBE-10, SM-TPROBE-11, SM-TPROBE-12, SM-TPROBE-13, SM-TPROBE-14 |
 | Trainer data (seed validation with ForeverDB, 2026-11-25) | SM-SEEDFDB-1, SM-SEEDFDB-2 |
 | Waypoints (TomTom by name, AF-SM-TOMTOM) | SM-DISP-7, SM-OPT-5, SM-SEAM-2, SM-DISP-47, SM-DISP-57, SM-DISP-58, SM-DISP-60, SM-DISP-61, SM-DISP-62, SM-DISP-63, SM-DISP-64, SM-DISP-65 |
 | Each skin | SM-SKIN-1, SM-SKIN-2, SM-SKIN-3, SM-SKIN-4, SM-SKIN-5, SM-SKIN-6, SM-SKIN-7, SM-SKIN-8, SM-FB2-3 |
-| Detach and dock | SM-DISP-3, SM-DISP-11, SM-OPT-3 |
+| Detach and dock | SM-DISP-3, SM-DISP-11, SM-OPT-3, SM-AR-8 |
 | Feeds in a broker display | SM-LDB-2, SM-SEAM-1, SM-SEAM-4, SM-DISP-18, SM-DISP-39, SM-DISP-40 |
 
 ## Load
@@ -1500,3 +1500,42 @@ none is passed until you say so.
   reads `statisticsRead declares itself within windowRender but was observed at top level`.
   During any one of them, also change a reputation (kill a mob of a faction) and a currency: the report lists
   `repRead` and `currencyRead` with calls above 0 (SM-06). Result:
+- **SM-AR-5** (new, F-002, SM-06) Record one in-game perf capture as a frozen `docs/perf-analysis/<YYYYMMDD-HHMMSS>/`
+  bundle with `/dev-copilot:wow-perf-analysis` (the addon's first; it is the evidence for P1 and P2). Two arms, no
+  `/reload` between them: the clean arm first (`/cl perf`, start, open the Statistics window with two categories
+  unfolded and one Statistics block detached, unfold a category in each, change a reputation and a currency, stand
+  still 3 s, finish), then the suspend arm (the same steps with the addon suspended). Copy the report and the dump out
+  of the client and hand both to the command. Expected: the descriptor lists `statisticsRead` with
+  `within = windowRender`; no nesting line names a parent the code never opens; `repRead` and `currencyRead` show
+  calls above 0; no Lua error. Read the bucket figures, not the frame-time delta. Result:
+- **SM-AR-6** (new, F-003, SM-10: the overlay clicks after the `postClick`, `SO.MouseFoci` and
+  `Compat.TradeSkillLink` refactors) The Professions window open on a character with a crafting profession (e.g.
+  Tailoring) and First Aid; Layout > Window > Open a row from set to Full row. (a) Hover a crafting row and left-click
+  it: that profession's window opens. (b) Shift-click the same row with the chat edit box open: the profession link is
+  inserted and no profession window opens. (c) Right-click the row: the row menu opens. (d) Hover a weapon row and
+  left-click it: the character panel opens on the Skills tab with that line selected. (e) `/cl debug on`, hover an
+  overlay: the debug console shows the mouse-foci line. No Lua error, no taint message. Result:
+- **SM-AR-7** (new, F-003, SM-10: combat refusal after the `postClick` refactor) Enter combat (attack a training
+  dummy) and click a crafting row: one chat line says why it cannot open, and there is **no** `Interface action failed
+  because of an AddOn`. Leave combat and click it again: the profession's window opens. Result:
+- **SM-AR-8** (new, F-003, SM-10: group merges and detached frames after the `M.Merge`, `M.Normalize`, `G.Render`
+  and `D.Refresh` refactors) Detach two blocks and drag one onto the other's top edge: they merge stacked; detach one
+  again and drag it onto the other's right edge: they merge as side-by-side columns, each window sized to its content.
+  Fold and unfold a merged section: the window resizes and every other section stays drawn. `/reload`: the merged
+  layout persists. Dock a detached sub-category back: its frame hides and the parent block shows it again. No Lua
+  error. Result:
+- **SM-AR-9** (new, F-003, SM-10: the remaining refactors, `bindCell`, the Diagnostics `groups`, RepData `lines`,
+  `C.TooltipFontSize`, `C.SetIcon`) (a) `/cl journal`, the Alts tab: every column cell shows its value and its
+  tooltip. (b) `/cl diagnostics`: the report prints every group, as before. (c) Hover a reputation with a bar (not
+  exalted): the tooltip shows Standing, Progress `value / max` and the bar, then At war and the description where
+  they apply, and This session once you gained standing; an exalted faction has no Progress line; the same faction on
+  the Journal's Alts tab has no This session line. (d) Tooltips > Main window tooltip > Font size 16 (SM-OPT-16), hover a row:
+  every line takes the size and the title is 2 px larger; a bag item's tooltip is the game's normal size. (e) Every
+  header mark (gear, lock, detach, close) draws its icon, rotated where it was before. Result:
+- **SM-AR-10** (new, F-005, F-008, F-009: the rename and text fixes) (a) Open `docs/perf-analysis/README.md` and
+  follow "Taking a capture" literally: every command it names (`/cl perf`, `/cl perf finish`) answers, and the
+  SavedVariables file it names (`CharacterLedgerPerfDB`) exists under `WTF\Account\<acct>\SavedVariables\`.
+  (b) `/cl help`: the `lock` and `unlock` lines say every window; `/cl lock`, then `/cl skills` and
+  `/cl professions`: neither window drags. (c) Train a skill to its cap with a next rank available (or `/cl sim` and
+  step to the cap step): the chat line reads `<Skill> <rank> / <max>. Train <Rank> (Lv N)`, unchanged in enUS; on a
+  deDE or frFR client it renders through the enUS fallback with no `nil` and no raw key. Result:
