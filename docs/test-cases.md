@@ -738,7 +738,7 @@ Total.
 - windows: a broker crafting row routes to the window that docks it
 - windows: a stood-down addon refuses every window
 
-### test_interact.lua (18)
+### test_interact.lua (20)
 
 - test_secure_overlay_deferred_in_combat: crafting overlays are made and moved only out of combat
 - secure overlay: hiding the window hides its overlays; the stand-down takes them down
@@ -758,6 +758,8 @@ Total.
 - panel overlay: a weapon row's mark opens the panel by the micro button, then the Skills tab on its line
 - panel overlay: a stat row's mark opens the paper doll; from another tab it reopens there
 - panel overlay: no micro button, no overlay; a plain mark click in combat says why and opens nothing
+- secure overlay: PostClick's tab switch, pass-through and cast trace per kind, button, press and shift
+- secure overlay: MouseFoci names each frame under the pointer as tag@strata/level<parent
 
 ### test_sessionlog.lua (6)
 
@@ -1444,7 +1446,7 @@ Total.
 | test_families.lua | 7 |
 | test_tree.lua | 11 |
 | test_windows.lua | 11 |
-| test_interact.lua | 18 |
+| test_interact.lua | 20 |
 | test_sessionlog.lua | 6 |
 | test_alts.lua | 6 |
 | test_journal.lua | 22 |
@@ -1495,4 +1497,4 @@ Total.
 | test_skin_switch.lua | 25 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1097** |
+| **Total** | **1099** |

@@ -674,3 +674,109 @@ test("panel overlay: no micro button, no overlay; a plain mark click in combat s
         M.InCombatLockdown = function() return false end
     end)
 end)
+
+-- ── AR-09 (F-003): characterization of postClick and SO.MouseFoci before their simplification ──
+
+test("secure overlay: PostClick's tab switch, pass-through and cast trace per kind, button, press and shift", function()
+    -- red under: a postClick that switches the tab on a press, a shift or a missing row; passes a
+    -- plain left click through to the row; traces a cast for a kind that is not "spell"; keeps a
+    -- "char" overlay's switch after a release; or skips a row's own overlayClick (characterization).
+    withWorld(function()
+        W.Show()
+        rowFor("tailoring"):__fire("OnEnter")
+        local post = SO.Overlay("tailoring"):GetScript("PostClick")
+        local log, shift = {}, false
+        local saved = { tab = I.ShowSkillsTab, row = I.OnRowClick, debug = NS.Debug }
+        I.ShowSkillsTab = function(key) log[#log + 1] = "tab:" .. tostring(key) end
+        I.OnRowClick = function(r, button) log[#log + 1] = "row:" .. tostring(r.entry.key) .. ":" .. button end
+        NS.Debug = function(cat, fmt, ...)
+            if fmt:find("PostClick", 1, true) then log[#log + 1] = "trace"
+            elseif fmt:find("crafting overlay", 1, true) then log[#log + 1] = cat .. ":cast:" .. table.concat({ ... }, ":") end
+        end
+        M.IsShiftKeyDown = function() return shift end
+        local plain = { entry = { key = "guns" } }
+        local own = { entry = { key = "own" }, overlayClick = function(r, button) log[#log + 1] = "own:" .. r.entry.key .. ":" .. button end }
+        local L, R, MB = "LeftButton", "RightButton", "MiddleButton"
+        -- { kind, row, switch, button, down, shift, expected log, switch after }
+        local cases = {
+            { "char", plain, true, L, true, false, "trace", true },
+            { "char", plain, true, L, false, false, "trace,tab:guns", nil },
+            { "char", plain, true, L, false, true, "trace,row:guns:LeftButton", nil },
+            { "char", plain, nil, L, false, false, "trace", nil },
+            { "char", plain, true, R, false, false, "trace,row:guns:RightButton", nil },
+            { "char", plain, true, R, true, false, "trace", true },
+            { "char", nil, true, L, false, false, "trace", nil },
+            { "char", nil, true, R, false, false, "trace", nil },
+            { "char", own, true, R, false, false, "trace,own:own:RightButton", nil },
+            { "char", plain, true, MB, false, false, "trace", nil },
+            { "spell", plain, nil, L, true, false, "trace", nil },
+            { "spell", plain, nil, L, false, false, "trace,Click:cast:k:spell=spell", nil },
+            { "spell", plain, nil, L, false, true, "trace,Click:cast:k:spell=spell,row:guns:LeftButton", nil },
+            { "spell", plain, nil, R, false, false, "trace,row:guns:RightButton", nil },
+            { "spell", plain, nil, R, true, false, "trace", nil },
+            { "spell", nil, nil, R, false, false, "trace", nil },
+            { "spell", nil, nil, L, false, false, "trace", nil },
+            { "spell", own, nil, R, false, false, "trace,own:own:RightButton", nil },
+            { "spell", plain, true, L, false, false, "trace,Click:cast:k:spell=spell", true },
+            { "spell", plain, nil, MB, false, false, "trace", nil },
+            { nil, plain, true, L, false, false, "trace", true },
+            { nil, plain, nil, R, false, false, "trace,row:guns:RightButton", nil },
+            { nil, plain, nil, MB, false, true, "trace,row:guns:MiddleButton", nil },
+            { nil, nil, nil, R, false, false, "trace", nil },
+        }
+        local ok, err = pcall(function()
+            for i, c in ipairs(cases) do
+                log, shift = {}, c[6]
+                local self = { kind = c[1], row = c[2], switch = c[3], key = "k",
+                               GetAttribute = function(_, k) return k .. "=" .. k end }
+                assertEqual(select("#", post(self, c[4], c[5])), 0, "case " .. i .. ": no return value")
+                assertEqual(table.concat(log, ","), c[7], "case " .. i .. ": what the click ran")
+                assertEqual(self.switch, c[8], "case " .. i .. ": the switch after")
+            end
+        end)
+        I.ShowSkillsTab, I.OnRowClick, NS.Debug = saved.tab, saved.row, saved.debug
+        rowFor("tailoring"):__fire("OnLeave")
+        if not ok then error(err, 0) end
+    end)
+end)
+
+test("secure overlay: MouseFoci names each frame under the pointer as tag@strata/level<parent", function()
+    -- red under: a MouseFoci that drops the absent-API or non-table answers, does not wrap a single
+    -- frame, loses the overlay or row tag, the "anon"/"nil" parent, or the "n/a"/"err" method
+    -- placeholders (characterization).
+    withWorld(function()
+        W.Show()
+        rowFor("tailoring"):__fire("OnEnter")
+        local savedFoci = M.GetMouseFoci
+        local ok, err = pcall(function()
+            M.GetMouseFoci = nil
+            assertEqual(SO.MouseFoci(), "GetMouseFoci absent")
+            M.GetMouseFoci = function() return nil end
+            assertEqual(SO.MouseFoci(), "nil")
+            M.GetMouseFoci = function() return 7 end
+            assertEqual(SO.MouseFoci(), "7")
+            M.GetMouseFoci = function() return {} end
+            assertEqual(SO.MouseFoci(), "none")
+            M.GetMouseFoci = function() return { GetObjectType = function() return "Frame" end } end
+            assertEqual(SO.MouseFoci(), "Frame@n/a/n/a<nil", "a single frame is wrapped")
+            local named = { GetName = function() return "Foo" end, GetFrameStrata = function() return "HIGH" end,
+                            GetFrameLevel = function() return 5 end,
+                            GetParent = function() return { GetName = function() return "UIParent" end } end }
+            local rowish = { GetName = function() return nil end, GetObjectType = function() return "Button" end,
+                             entry = { key = "guns" }, GetFrameStrata = function() error("boom") end,
+                             GetParent = function() return { GetName = function() return nil end } end }
+            local bare = { GetParent = function() return {} end }
+            local ov = SO.Overlay("tailoring")
+            M.GetMouseFoci = function() return { named, rowish, bare, {}, ov } end
+            local line = SO.MouseFoci()
+            local head = "Foo@HIGH/5<UIParent Button(row guns)@err/n/a<anon ?@n/a/n/a<anon ?@n/a/n/a<nil overlay:tailoring@"
+            assertEqual(line:sub(1, #head), head, line)
+            local tail = ("%s/%s<%s"):format(tostring(ov:GetFrameStrata()), tostring(ov:GetFrameLevel()),
+                tostring(ov:GetParent():GetName() or "anon"))
+            assertEqual(line:sub(#head + 1), tail, line)
+        end)
+        M.GetMouseFoci = savedFoci
+        rowFor("tailoring"):__fire("OnLeave")
+        if not ok then error(err, 0) end
+    end)
+end)
