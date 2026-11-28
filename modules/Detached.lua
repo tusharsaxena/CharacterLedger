@@ -531,6 +531,35 @@ function D.Render(id)
     end
 end
 
+-- Whether id `id` draws in a window of its own: detached, not stood down, not a merged window's member,
+-- and not a sub-category this character's tree lacks (that one keeps its row but shows no window, R5-REV).
+local function ownsWindow(id, down, G)
+    local s = settings(id)
+    local absent = NS.SubBlocks and NS.SubBlocks.Absent(id)
+    return s and s.docked == false and not down and not (G and G.Of(id)) and not absent
+end
+
+-- Hide a frame, its rows parked.
+local function hideFrame(f)
+    NS.Rows.ReleaseAll(f.rowPool)
+    f:Hide()
+end
+
+-- Show id `id`'s frame (built on first need) and draw it; `anchor == false` leaves a shown one in place.
+local function showFrame(id, f, anchor)
+    f = f or build(id)
+    if anchor ~= false or not f:IsShown() then applyPoint(f) end
+    f:Show()
+    D.Render(id)
+end
+
+-- A sub-category docked back (R5-SM-09) is no id any more: its frame hides.
+local function hideUnlisted(seen)
+    for id, f in pairs(frames) do
+        if not seen[id] and f:IsShown() then hideFrame(f) end
+    end
+end
+
 --- Show every detached block's frame and hide every docked block's. Nothing shows while stood down.
 --- `anchor == false` (a data repaint) leaves a frame already on screen where it is, so a frame the
 --- player is dragging is not re-anchored; a layout change, a first show and the default re-anchor.
@@ -542,27 +571,14 @@ function D.Refresh(anchor)
     local seen = {}
     for _, id in ipairs(D.Ids()) do
         seen[id] = true
-        local s = settings(id)
         local f = frames[id]
-        -- A detached sub-category this character's tree lacks keeps its row but shows no window (R5-REV).
-        local absent = NS.SubBlocks and NS.SubBlocks.Absent(id)
-        if s and s.docked == false and not down and not (G and G.Of(id)) and not absent then
-            f = f or build(id)
-            if anchor ~= false or not f:IsShown() then applyPoint(f) end
-            f:Show()
-            D.Render(id)
+        if ownsWindow(id, down, G) then
+            showFrame(id, f, anchor)
         elseif f then
-            NS.Rows.ReleaseAll(f.rowPool)
-            f:Hide()
+            hideFrame(f)
         end
     end
-    -- A sub-category docked back (R5-SM-09) is no id any more: its frame hides.
-    for id, f in pairs(frames) do
-        if not seen[id] and f:IsShown() then
-            NS.Rows.ReleaseAll(f.rowPool)
-            f:Hide()
-        end
-    end
+    hideUnlisted(seen)
     if G then G.Refresh(anchor) end
     NS.Blocks.UpdateSpeedWatch()
     if NS.SecureOverlay then NS.SecureOverlay:Sync() end
