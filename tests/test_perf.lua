@@ -125,6 +125,28 @@ test("perf: statisticsRead read outside any render notes top level (false), not 
     assertTrue(not seen.windowRender and not seen.detachedRender, "a top-level read claimed a render parent")
 end)
 
+test("perf: SD:Use and SD:Refresh note the parent they observed, top level as false (C-2)", function()
+    -- red under: SD:Use or SD:Refresh noting statisticsRead with no third argument (nil = not stated), which
+    -- lets the report file a timer's re-read under the declared windowRender
+    local SD = NS.StatisticsData
+    local use = statisticsParents(function() SD:Use(true) end)
+    assertTrue(use["false"], "SD:Use at top level was not noted as observed top level")
+    assertTrue(not use["nil"], "SD:Use noted statisticsRead with no parent stated")
+    local refresh = statisticsParents(function(forget)
+        SD:Use(true)
+        forget()
+        assertTrue(SD:Refresh() ~= nil, "SD:Refresh did not run")
+    end)
+    assertTrue(refresh["false"], "SD:Refresh from a timer was not noted as observed top level")
+    assertTrue(not refresh["nil"], "SD:Refresh noted statisticsRead with no parent stated")
+    local inRender = statisticsParents(function()
+        local W = NS.Windows.Get("statistics")
+        W.Show()
+        W.Render()
+    end)
+    assertTrue(not inRender["nil"], "a render's statisticsRead was noted with no parent stated")
+end)
+
 test("perf: repRead and currencyRead are reached by the full read and the refresh, and nothing while off (SM-06)", function()
     -- red under: RD:Read / RD:Refresh or CD:Read / CD:Refresh carrying no Shape A bracket (a declared bucket
     -- nothing reaches, performance-§3), or a bracket noting with capture off (performance-§2)

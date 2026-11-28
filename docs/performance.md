@@ -11,7 +11,7 @@ The harness is LibKa0s-Perf-1.0 (`core/PerfSetup.lua`), with captures in `Charac
 | `skillScan` | `modules/SkillData.lua` `SD:Scan` | reading the skill list and building the model, before its messages | top level |
 | `statScan` | `modules/StatData.lua` `S:Scan` | reading every stat (the throttled flush, a speed change) | top level |
 | `bonusRefresh` | `modules/Bonuses.lua` `B.Refresh` | the invalidate and live-temp check, before `BONUSES_UPDATED` | top level |
-| `statisticsRead` | `modules/StatisticsData.lua` `SD:Use`, `SD:Open`, `SD:Refresh` | the Statistics category tree's first build, an unfolded category's rows, the debounced re-read (SMW-10); `tests/perf.lua`'s `statisticsFullRead` and `statisticsRefresh` time it on a 1000-row fixture | declared `windowRender`; `SD:Open` passes the parent it observed |
+| `statisticsRead` | `modules/StatisticsData.lua` `SD:Use`, `SD:Open`, `SD:Refresh` | the Statistics category tree's first build, an unfolded category's rows, the debounced re-read (SMW-10); `tests/perf.lua`'s `statisticsFullRead` and `statisticsRefresh` time it on a 1000-row fixture | declared `windowRender`; `SD:Use`, `SD:Open` and `SD:Refresh` pass the parent each observed |
 | `repRead` | `modules/RepData.lua` `RD:Read`, `RD:Refresh` | the reputations' full read (every header opened, read, closed) and the by-id refresh, before `REP_CHANGED` / `REPS_UPDATED` (SM-06) | top level |
 | `currencyRead` | `modules/CurrencyData.lua` `CD:Read`, `CD:Refresh` | the currencies' full read and the refresh, before `CURRENCY_CHANGED` / `CURRENCIES_UPDATED` (SM-06) | top level |
 
@@ -24,7 +24,9 @@ level (the LDB tooltip). Each render bracket marks itself the open render bucket
 and puts back the one it replaced when it closes; `SD:Open` passes `NS.Blocks.RenderBucket() or false` as
 the observed parent, so the report says where the read ran instead of trusting the declaration. Never sum
 `statisticsRead` with its parent: the parent's time already holds it (performance-§3). `SD:Use` and
-`SD:Refresh` state no parent. `statScan` can run inside `windowRender` on a cold start (the window asks
+`SD:Refresh` pass their observed parent the same way: the timer's re-read is top level, so a capture
+that holds both says `statisticsRead` ran inside `windowRender` and at top level, and only the share
+observed inside a render is already in that render's time. `statScan` can run inside `windowRender` on a cold start (the window asks
 for a model before the first flush); nothing declares that nesting.
 
 Each is reached by a real bracket of the gated shape (performance-§2), and `tests/test_perf.lua`

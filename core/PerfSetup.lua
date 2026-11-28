@@ -37,8 +37,8 @@ NS.Perf = lib:New({
         { key = "bonusRefresh" },   -- modules/Bonuses.lua Refresh: invalidate, the live-temp check
         -- modules/StatisticsData.lua Use / Open / Refresh: the tree, the unfolded rows. Open runs inside a render
         -- (the window's, a detached block's or a merged window's) and passes the parent it observed
-        -- (NS.Blocks.RenderBucket(), false at top level); Use and Refresh state none (Refresh is a timer's, Use
-        -- also runs first inside Open).
+        -- (NS.Blocks.RenderBucket(), false at top level); Use and Refresh pass theirs the same way (Refresh is a
+        -- timer's, so top level; Use runs first inside Open, so inside a render or at top level).
         { key = "statisticsRead", within = "windowRender" },
         { key = "repRead" },        -- modules/RepData.lua RD:Read / RD:Refresh: the full read, the by-id refresh
         { key = "currencyRead" },   -- modules/CurrencyData.lua CD:Read / CD:Refresh: the full read, the refresh
