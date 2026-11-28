@@ -301,7 +301,7 @@ function Windows.New(fid)
             settingsTip = L["Open the settings panel"],
             level = LAYERS.LEVEL.CHROME,
             extras = {
-                { key = "lock", icon = "lock", glyph = "L", onClick = toggleLock, tip = L["Lock or unlock the window"] },
+                { key = "lock", icon = "lock", glyph = "L", onClick = toggleLock, tip = L["Lock or unlock every window"] },
                 { key = "journal", icon = "document", glyph = "J", onClick = openJournal, tip = L["Open the journal"] },
                 { key = "toggleAll", icon = "fullscreen-exit", glyph = "-", onClick = toggleAll, tip = L["Collapse all blocks"] },
             },

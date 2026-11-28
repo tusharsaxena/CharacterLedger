@@ -113,7 +113,7 @@ test("AD-86 journal: lock, settings, close on HeaderButtons, and settings opens 
     assertStrip(hb, { "lock", "settings", "close" }, "the Journal")
     assertTrue(hb.extras.lock == f.lockButton and hb.close == f.close and hb.settings == f.settingsButton,
         "the window keeps its names")
-    assertEqual(f.lockButton.tip, NS.L["Lock or unlock the window"], "the lock keeps its words")
+    assertEqual(f.lockButton.tip, NS.L["Lock or unlock every window"], "the lock keeps its words")
     assertEqual(countOpens(function() click(f.settingsButton) end), 1, "one click, the settings panel")
     J.Hide()
 end)

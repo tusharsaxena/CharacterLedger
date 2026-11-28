@@ -137,7 +137,7 @@ test("round5 journal lock: the title bar's lock mark beside the close control to
     J.Show()
     local f = J.Frame()
     assertTrue(f.lockButton ~= nil, "the Journal carries a lock mark")
-    assertEqual(f.lockButton.tip, NS.L["Lock or unlock the window"], "the main window's tooltip")
+    assertEqual(f.lockButton.tip, NS.L["Lock or unlock every window"], "the main window's tooltip")
     assertEqual(lockIcon(f.lockButton), NS.Icon("unlock"), "unlocked: the open padlock")
     f.lockButton:__fire("OnClick", "LeftButton")
     assertTrue(NS.GetSetting("locked") == true, "a click locks, through the seam")

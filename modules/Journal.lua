@@ -1135,7 +1135,7 @@ local function buildChrome()
         settingsTip = L["Open the settings panel"],
         level = LAYERS.LEVEL.CHROME,
         extras = {
-            { key = "lock", icon = "lock", glyph = "L", tip = L["Lock or unlock the window"],
+            { key = "lock", icon = "lock", glyph = "L", tip = L["Lock or unlock every window"],
               onClick = function() NS.SetByPath("locked", not NS.GetSetting("locked")) end },
         },
     })
