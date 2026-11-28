@@ -96,6 +96,51 @@ test("round5 groups model: Normalize drops refused, repeated and malformed membe
     assertEqual(Mo.NewId(groups), "g2")
 end)
 
+test("round5 groups model: Merge's guards, its column clamp and a new group, as shipped (F-003 characterization)", function()
+    -- red under: any change to Merge's refusals, its resolution of the target, its column clamp or its new group
+    assertTrue(Mo.Merge({}, nil, "primary", "right") == nil, "no dragged window")
+    assertTrue(Mo.Merge({}, "primary", nil, "right") == nil, "no target")
+    local groups = {}
+    assertEqual(Mo.Merge(groups, "secondary", "primary", "top"), "g1")
+    assertEqual(cols(groups.g1), "secondary,primary", "a lone target, top: one column, the dragged above")
+    assertTrue(groups.g1.point == false, "a new group has no point")
+    groups = {}
+    Mo.Merge(groups, "secondary", "primary", "bottom")
+    assertEqual(cols(groups.g1), "primary,secondary", "a lone target, bottom: the dragged below")
+    -- The column: clamped into the target's columns; a non-number falls to the target block's own, else 1.
+    groups = { g1 = { point = false, columns = { { "a" }, { "b" } } } }
+    Mo.Merge(groups, "x", "g1", "bottom", 9)
+    assertEqual(cols(groups.g1), "a | b,x", "past the last column: the last")
+    Mo.Merge(groups, "y", "g1", "top", 0)
+    assertEqual(cols(groups.g1), "y,a | b,x", "below the first: the first")
+    Mo.Merge(groups, "z", "g1", "bottom", "junk")
+    assertEqual(cols(groups.g1), "y,a,z | b,x", "a group target, no number: the first")
+    Mo.Merge(groups, "w", "g1", "bottom", "2")
+    assertEqual(cols(groups.g1), "y,a,z | b,x,w", "a numeric string is a number")
+    Mo.Merge(groups, "v", "b", "top", "junk")
+    assertEqual(cols(groups.g1), "y,a,z | v,b,x,w", "a grouped target block, no number: its own column")
+    -- A dragged group onto a lone block: the group goes first, so the new group takes its id.
+    groups = { g1 = { point = { "TOPLEFT" }, columns = { { "a" }, { "b" } } } }
+    assertEqual(Mo.Merge(groups, "g1", "c", "left"), "g1", "the freed id")
+    assertEqual(cols(groups.g1), "a | b | c", "its columns before the target's")
+    assertTrue(groups.g1.point == false, "a new group, not the dragged one")
+    -- A dragged group onto a block of another group, top: flattened above that block's column.
+    groups = { g1 = { point = false, columns = { { "a" }, { "b" } } },
+               g2 = { point = false, columns = { { "c" }, { "d" } } } }
+    assertEqual(Mo.Merge(groups, "g2", "b", "top"), "g1")
+    assertTrue(groups.g2 == nil, "the dragged group gone")
+    assertEqual(cols(groups.g1), "a | c,d,b")
+    -- A grouped block dragged onto a lone one leaves its group (Normalize dissolves it later).
+    groups = { g1 = { point = false, columns = { { "a", "b" } } } }
+    assertEqual(Mo.Merge(groups, "a", "c", "right"), "g2", "a new group beside the old")
+    assertEqual(cols(groups.g1), "b", "the old group keeps the rest")
+    assertEqual(cols(groups.g2), "c | a")
+    -- A name that is no group is a block: merged as one.
+    groups = {}
+    Mo.Merge(groups, "g9", "primary", "right")
+    assertEqual(cols(groups.g1), "primary | g9", "an unknown group id merges as a block")
+end)
+
 -- ── the owner and the merged window ────────────────────────────────────────────────────────
 
 local IDS = { "primary", "secondary", "weapon", "stats_base" }
