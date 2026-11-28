@@ -141,6 +141,33 @@ test("round5 groups model: Merge's guards, its column clamp and a new group, as 
     assertEqual(cols(groups.g1), "primary | g9", "an unknown group id merges as a block")
 end)
 
+test("round5 groups model: Normalize's member, column, point and width rules, as shipped (F-003 characterization)", function()
+    -- red under: any change to which members, columns and groups Normalize keeps, or to its point and width
+    local groups = {
+        g1 = { point = { "TOPLEFT", "TOPLEFT", 1, 2 }, columns = { { "a", 5, "b" } }, width = 1e9 },
+        g2 = { point = "junk", columns = { { "c" }, "junk", { "d" } }, width = -5 },
+        g3 = { columns = { { "e", "f" } }, width = "abc" },
+        g4 = { point = false, columns = { { "h" } } },
+        g5 = { point = false, columns = { { "h", "i" } } },
+    }
+    local g1point, g3cols = groups.g1.point, groups.g3.columns
+    assertTrue(Mo.Normalize(groups) == groups, "answers the table it was given")
+    assertEqual(cols(groups.g1), "a,b", "no valid: any string kept, a non-string dropped")
+    assertTrue(groups.g1.point == g1point, "a table point kept")
+    assertEqual(groups.g1.width, D.MAX_WIDTH, "a width past the range clamped")
+    assertEqual(cols(groups.g2), "c | d", "a non-table column dropped")
+    assertTrue(groups.g2.point == false, "a non-table point is none")
+    assertEqual(groups.g2.width, D.MIN_WIDTH, "a width under the range clamped")
+    assertTrue(groups.g3.columns == g3cols, "nothing dropped: the columns' table kept")
+    assertTrue(groups.g3.point == false, "no point is none")
+    assertTrue(groups.g3.width == nil, "a non-number width is none")
+    assertTrue(groups.g4 == nil, "a group of one dissolves")
+    assertTrue(groups.g5 == nil, "a dissolved group's member is still seen: the next group keeps i alone")
+    groups = { g1 = { point = false, columns = { { "a", "b" } } } }
+    Mo.Normalize(groups, function(id) return id ~= "b" end)
+    assertTrue(groups.g1 == nil, "valid refusing a member leaves one: dissolved")
+end)
+
 -- ── the owner and the merged window ────────────────────────────────────────────────────────
 
 local IDS = { "primary", "secondary", "weapon", "stats_base" }
