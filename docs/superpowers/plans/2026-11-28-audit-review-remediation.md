@@ -64,7 +64,7 @@
 | 1 | Spec/plan (this file) | done | 42310f8 |
 | 2 | U1–U4 upstream/owner issues | done | WowAddonStandards#22, dev-copilot#2, LibKa0s#114, CharacterLedger#13 |
 | 3 | V1 LibKa0s re-vendor | done | 6bdd800, 53c7006, 081a1ca (declines #14 #15 #16) |
-| 4 | V2 standards re-vendor | pending | — |
+| 4 | V2 standards re-vendor | done | 201f507 |
 | 5 | R1–R5 rename completion + text | pending | — |
 | 6 | H1–H5 hub + register | pending | — |
 | 7 | C1, C2 correctness + disabled test | pending | — |
