@@ -821,32 +821,37 @@ local function layColumn(f, c, ids, host)
     return y
 end
 
---- Draw group `gid` into its window: the title, every column's sections and the window's size.
-function G.Render(gid)
-    local f = frames[gid]
-    local g = G.All()[gid]
-    if not (f and g) then return end
-    local t0 = Perf.on and debugprofilestop()
-    local outer = t0 and NS.Blocks.SetRenderBucket("detachedRender")   -- a merged window is a detached one
-    local D = NS.Detached
-    release(f)
-    local width = G.Width(gid)   -- every column one width: the grip's (R5-SM-08), else the widest member's
-    local ncols = #g.columns
-    if not f.sizing then f:SetWidth(ncols * width) end
-    f.title:SetText(G.Title(gid))
-    -- Truncated to the band: the marks' room off the right (two marks and the pad).
-    f.title:SetWidth(math.max(40, ncols * width - 16 - 2 * (NS.Chrome.SIZE or 18) - 3 * D.PAD))
+-- Whether any member of group `g` is expanded (Collapse all's chevron then collapses).
+local function anyExpanded(g)
     local any = false
     for _, id in ipairs(M.Members(g)) do
         if not NS.Blocks.Settings(id).collapsed then any = true end
     end
+    return any
+end
+
+-- The band's title and its Collapse all mark, over `ncols` columns `width` wide.
+local function drawBand(f, gid, g, ncols, width)
+    f.title:SetText(G.Title(gid))
+    -- Truncated to the band: the marks' room off the right (two marks and the pad).
+    f.title:SetWidth(math.max(40, ncols * width - 16 - 2 * (NS.Chrome.SIZE or 18) - 3 * NS.Detached.PAD))
+    local any = anyExpanded(g)
     NS.Chrome.SetIcon(f.collapseAll, any and "chevron-down" or "chevron-right", any and "v" or ">")
-    D.ApplyStyle(f)
+end
+
+-- Every column of group `g` laid, `width` wide, and the hosts past the last hidden. Answers the tallest.
+local function layColumns(f, g, width)
     local tallest = 0
     for c, ids in ipairs(g.columns) do
         tallest = math.max(tallest, layColumn(f, c, ids, column(f, c, width)))
     end
-    for c = ncols + 1, #f.cols do f.cols[c]:Hide() end
+    for c = #g.columns + 1, #f.cols do f.cols[c]:Hide() end
+    return tallest
+end
+
+-- The body under the band, the band and the window sized to `tallest` over `ncols` columns.
+local function sizeWindow(f, gid, ncols, tallest)
+    local D = NS.Detached
     local top = D.TopHeight(f)
     f.top = top
     f.body:ClearAllPoints()
@@ -860,6 +865,22 @@ function G.Render(gid)
     f.band:SetHeight(top)
     f:SetHeight(top + tallest + D.PAD)
     applyGrip(f, gid, ncols, top + tallest + D.PAD)
+end
+
+--- Draw group `gid` into its window: the title, every column's sections and the window's size.
+function G.Render(gid)
+    local f = frames[gid]
+    local g = G.All()[gid]
+    if not (f and g) then return end
+    local t0 = Perf.on and debugprofilestop()
+    local outer = t0 and NS.Blocks.SetRenderBucket("detachedRender")   -- a merged window is a detached one
+    release(f)
+    local width = G.Width(gid)   -- every column one width: the grip's (R5-SM-08), else the widest member's
+    local ncols = #g.columns
+    if not f.sizing then f:SetWidth(ncols * width) end
+    drawBand(f, gid, g, ncols, width)
+    NS.Detached.ApplyStyle(f)
+    sizeWindow(f, gid, ncols, layColumns(f, g, width))
     f:SetMovable(not isLocked(gid))
     if t0 then
         NS.Blocks.SetRenderBucket(outer)
