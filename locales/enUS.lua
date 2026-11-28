@@ -98,7 +98,7 @@ L["%s: %d lines written to the debug console. Use Copy to share it."] = true
 L["Profiles"] = true
 L["Scales the Character Ledger window."] = true
 L["Opacity of the Character Ledger window."] = true
-L["Locks the Character Ledger window in place."] = true
+L["Locks every Character Ledger window in place."] = true
 L["Reset this profile to the addon's defaults? Everything you have configured in it is discarded \226\128\148 your other profiles are not affected."] = true
 L["All settings reset to defaults."] = true
 
