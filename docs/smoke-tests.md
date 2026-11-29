@@ -1447,7 +1447,7 @@ none is passed until you say so.
 - **SM-R6-1** (new, R6-SM-01) `/cl show`: the Professions window's second group header reads "Secondary
   Professions" over Cooking, First Aid and Fishing (no "Secondary Skills" anywhere Character Ledger draws its own label).
   Detach it: the window is titled "Secondary Professions". Hover the Professions LDB feed: its second section reads
-  "Secondary Professions". Settings, Broker, Tooltip: the switch reads "Secondary professions"; Bars, Colors: the swatch
+  "Secondary Professions". Settings, Broker, Tooltip: the switch reads "Secondary professions"; Bars > Main window > Colors: the swatch
   reads "Secondary professions". Settings, General, Keybindings: hover Toggle Professions window: "primary and
   secondary professions". The Journal's Alts sub-tab still reads "Secondary", and the Statistics window's Skills
   category still lists the game's own "Secondary Skills" statistics. Every saved layout (detached, merged, folded,
