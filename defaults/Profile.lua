@@ -121,8 +121,9 @@ NS.defaults = {
             height        = 14,          -- a row's bar, px
             tooltipHeight = 8,           -- the bar inside the main window's row tooltip
             tooltipRowHeight = 14,       -- that bar's line in the row tooltip
-            -- The LDB (broker) tooltip's bars (and the journal's) and its lines: a little over the
-            -- old 6 and 14, under the window's 14 and 20 (feedback round 2).
+            -- The LDB (broker) tooltip's bars and its lines: a little over the old 6 and 14, under the
+            -- window's 14 and 20 (feedback round 2). The Journal's Alts bars have their own,
+            -- bars.journalHeight (GitHub issue #1, schemaVersion 20), set below from this one.
             miniHeight    = 10,
             brokerRowHeight = 18,
             rowHeight     = 20,          -- one skill or stat row (the detached blocks' too)
@@ -344,3 +345,53 @@ NS.defaults = {
     -- its one writer; SMW-03); an absent node takes its family's default.
     char = { pins = {}, log = {}, fold = {} },
 }
+
+-- Per-surface looks (GitHub issue #1, docs/superpowers/specs/2026-11-29-surface-looks-design.md §2.2).
+-- Each non-main surface carries a whole copy of main's look, generated from the bars and icons defaults
+-- above, so no default literal is written twice (savedvariables-§2). `linked` (on) draws the surface
+-- with main's look (NS.Look); off, with its own subtree. AceDB strips a value equal to its default, so a
+-- surface the player never touched stores nothing. Sizes and bars.markersTooltip are no look keys: they
+-- belong to each surface and are always read from bars. Every `*FromSkin` companion copies as it is,
+-- borderStyleFromSkin false included (FB-19). The copy is deep: a shared color table would make AceDB
+-- write one surface's pick into main's defaults too.
+local LOOK_KEYS = {
+    -- Bar
+    "fillDirection", "barTexture", "barAlpha", "barColor", "useClassColorBar", "barTextureFromSkin", "barColorFromSkin",
+    "bgColor", "useClassColorBg", "bgColorFromSkin",
+    "border", "borderStyle", "borderSize", "borderColor", "useClassColorBorder",
+    "borderStyleFromSkin", "borderColorFromSkin",
+    -- Colors
+    "colorMode", "colors",
+    -- Text
+    "rowDisplay", "textTemplate", "textAnchor", "font", "fontSize", "fontColor", "useClassColorFont",
+    "fontFlags", "fontShadow", "fontFromSkin", "fontColorFromSkin", "fontShadowFromSkin",
+    -- Marks
+    "tierColors", "markersWindow", "timer", "spark",
+}
+
+local function deepCopy(v)
+    if type(v) ~= "table" then return v end
+    local t = {}
+    for k, x in pairs(v) do t[k] = deepCopy(x) end
+    return t
+end
+
+local function lookOf(src)
+    local t = {}
+    for _, k in ipairs(LOOK_KEYS) do t[k] = deepCopy(src[k]) end
+    return t
+end
+
+do
+    local profile = NS.defaults.profile
+    -- The Journal's Alts bars' own height (schemaVersion 20 copies a stored miniHeight choice to it).
+    profile.bars.journalHeight = profile.bars.miniHeight
+    -- Detached windows (merged windows follow them), the row tooltip, the LDB tooltip (both styles) and
+    -- the Journal's Alts bars. Only detached and broker draw row icons, so only they carry an icons look.
+    profile.surfaces = {
+        detached   = { linked = true, bars = lookOf(profile.bars), icons = deepCopy(profile.icons) },
+        rowTooltip = { linked = true, bars = lookOf(profile.bars) },
+        broker     = { linked = true, bars = lookOf(profile.bars), icons = deepCopy(profile.icons) },
+        journal    = { linked = true, bars = lookOf(profile.bars) },
+    }
+end

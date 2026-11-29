@@ -260,6 +260,7 @@ Kit.run{
         "test_round5_followups",
         "test_round6",
         "test_trainer_tiers",
+        "test_surface_looks",
         "test_round7",
         "test_round8",
         "test_round9",

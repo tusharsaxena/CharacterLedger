@@ -607,6 +607,19 @@ Total.
 - trainer tiers: Rank tier colors paint each rank heading its tier's shade, live, and off gives the heading token back
 - trainer tiers: the headings follow the palette and a skin switch
 
+### test_surface_looks.lua (10)
+
+- surface looks (a): each surface's bars look deep-equals main's default, unshared
+- surface looks (a): the color tables are each their own copy
+- surface looks (a): detached and broker carry main's icons, unshared; rowTooltip and journal none
+- surface looks (a): every surface is linked by default, in the defaults and on the live profile
+- surface looks (a): no surface table holds a size or markersTooltip
+- surface looks (a): the Journal's own bar height defaults to miniHeight's
+- surface looks (f): the schema version is 20 and a run stamps it
+- surface looks (f): a stored miniHeight choice is copied to journalHeight, a default one is not
+- surface looks (f): a stored journalHeight choice wins; one equal to the default is no choice
+- surface looks (f): the step is idempotent and reaches non-active profiles
+
 ### test_round7.lua (32)
 
 - round7 no TomTom: a TomTom-shaped global is ignored; the native pin and Character Ledger's arrow always
@@ -1453,6 +1466,7 @@ Total.
 | test_round5_followups.lua | 27 |
 | test_round6.lua | 53 |
 | test_trainer_tiers.lua | 2 |
+| test_surface_looks.lua | 10 |
 | test_round7.lua | 32 |
 | test_round8.lua | 22 |
 | test_round9.lua | 14 |
@@ -1512,4 +1526,4 @@ Total.
 | test_skin_switch.lua | 25 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1110** |
+| **Total** | **1120** |

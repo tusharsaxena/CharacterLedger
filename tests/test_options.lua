@@ -32,12 +32,22 @@ local NOT_SETTINGS = { point = true, size = true }
 
 local function leafName(path) return path:match("([^%.]+)$") end
 
+-- Defaults whose row lands in a later slice of the same issue: bars.journalHeight (GitHub issue #1) is a
+-- default from slice S2 (schemaVersion 20) and gets its row on Bars > Journal at slice S7b
+-- (docs/superpowers/specs/2026-11-29-surface-looks-design.md §4.5, §7). The entry goes when the row lands:
+-- the case below fails while both the entry and the row exist.
+local PENDING_ROW = { ["bars.journalHeight"] = "#1 S7b" }
+
 test("test_options_every_bar_style_key_has_row", function()
     -- red under: a bars.* or layout.* default with no row on any page (a look nobody can change).
     local missing = {}
     for _, root in ipairs({ "bars", "layout" }) do
         eachLeaf(NS.defaults.profile[root], root .. ".", function(path)
-            if not NOT_SETTINGS[leafName(path)] and not rowFor(path) then missing[#missing + 1] = path end
+            if PENDING_ROW[path] then
+                assertTrue(not rowFor(path), path .. " has its row now: drop its PENDING_ROW entry")
+            elseif not NOT_SETTINGS[leafName(path)] and not rowFor(path) then
+                missing[#missing + 1] = path
+            end
         end)
     end
     table.sort(missing)

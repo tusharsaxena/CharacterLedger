@@ -12,7 +12,7 @@ Exactly two (savedvariables-§4, toc-file-§2):
 ```
 CharacterLedgerDB
   global
-    schemaVersion = 0            -- default 0; the runner raises it to NS.SCHEMA_VERSION (19)
+    schemaVersion = 0            -- default 0; the runner raises it to NS.SCHEMA_VERSION (20)
     minimap = { hide = false }   -- LibDBIcon's own table (launcher-§3); LibDBIcon adds minimapPos
     characters = {}              -- the alt snapshots (modules/Alts.lua), keyed "<realm>-<name>" from
                                  -- AceDB 40's db.keys: "<ruleset>-<First Surname>" (forever-quirks-§4);
@@ -125,7 +125,9 @@ CharacterLedgerDB
       height, rowHeight,         -- the main window's bar and row, and the detached blocks' (no
                                  -- separate detached height: schemaVersion 4 drops compactHeight)
       tooltipHeight, tooltipRowHeight,   -- Main window tooltip bar / row height (the row tooltip)
-      miniHeight = 10, brokerRowHeight = 18,   -- LDB tooltip bar / row height (miniHeight: the journal's too)
+      miniHeight = 10, brokerRowHeight = 18,   -- LDB tooltip bar / row height (the LDB tooltip's alone)
+      journalHeight = 10,        -- the Journal's Alts bars (#1); its default is miniHeight's, read, never
+                                 -- retyped; schemaVersion 20 copied a stored miniHeight choice to it
       fontSize, textAnchor,
       fillDirection = "LEFT",    -- "LEFT" (left to right) | "RIGHT" (right to left)
       rowDisplay = "both",       -- Rows show, skill and stat rows alike: "both" | "bar" | "text"
@@ -153,6 +155,26 @@ CharacterLedgerDB
       colors = { fromSkin = true, primary, secondary, weapon, other, stats, bonusTemp, bonusPerm },
                                  -- fromSkin on: the skin's cl.cat.* / cl.bonus* owner tokens draw
     }                            -- colors are positional { r, g, b, a }
+    surfaces = {                 -- per-surface looks (GitHub issue #1): each surface's own look,
+                                 -- drawn while its switch is off (NS.Look); generated in
+                                 -- defaults/Profile.lua as deep copies of main's defaults (LOOK_KEYS)
+      detached   = { linked = true, bars = <look>, icons = <icons> },   -- detached and merged windows
+      rowTooltip = { linked = true, bars = <look> },                    -- the row tooltip's bar
+      broker     = { linked = true, bars = <look>, icons = <icons> },   -- the LDB tooltip, both styles
+      journal    = { linked = true, bars = <look> },                    -- the Journal's Alts bars
+                                 -- linked: Link to Main window, on by default (read `~= false`); while
+                                 -- on the surface draws bars.* / icons.* and its own subtree is not read.
+                                 -- <look>: the bars keys below, each main's default, deep-copied:
+                                 -- fillDirection, barTexture, barAlpha, barColor, useClassColorBar,
+                                 -- barTextureFromSkin, barColorFromSkin, bgColor, useClassColorBg,
+                                 -- bgColorFromSkin, border, borderStyle, borderSize, borderColor,
+                                 -- useClassColorBorder, borderStyleFromSkin, borderColorFromSkin,
+                                 -- colorMode, colors, rowDisplay, textTemplate, textAnchor, font,
+                                 -- fontSize, fontColor, useClassColorFont, fontFlags, fontShadow,
+                                 -- fontFromSkin, fontColorFromSkin, fontShadowFromSkin, tierColors,
+                                 -- markersWindow, timer, spark. No sizes and no markersTooltip: those
+                                 -- are always read from bars. <icons>: every icons key, main's default
+    }
     skills = { showUnlearned = true, hidden = { [key] = true },
                helperTooltip = true,   -- the gathering and fishing lines in a row's tooltip
                helperHint = false }    -- the one-line hint under the row (design §12 item 4)
@@ -259,6 +281,9 @@ texture, a font or a color starts on the skin (skinning-§9); the one opt-out is
 `bars.borderStyleFromSkin`, defaulting off: an override the owner named (FB-19, feedback round 2
 follow-up), which skinning-§9's *The opt-out is an override* makes compliant, cited beside the
 default in `defaults/Profile.lua`.
+The per-surface looks (`surfaces.<s>.bars`, `surfaces.<s>.icons`, GitHub issue #1) copy main's
+companions as they are: every `*FromSkin` on, `borderStyleFromSkin` off by the same FB-19 ruling. They
+are defaults generated from main's, never stored by a step, so no `Skin.ResetToSkin` step is needed.
 
 ## Writers
 
@@ -408,6 +433,7 @@ Detached windows style through `NS.Detached.ApplyStyle`.
 | 16 → 17 | `groupWidthCleaned`, per profile | a merged window resizes (R5-SM-08): its column width is stored on its group, `layout.groups[gid].width` (optional; none is its widest member's width); a stored one out of a block's 200..600 is clamped and a non-number goes |
 | 17 → 18 | `subsNormalized`, per profile | detached sub-categories (R5-SM-09), `layout.subs`, a new key defaulting to `{}`: nothing carries over; a stored `layout.subs` that is not a table goes, a stored one is normalized (an id that is no tree header's and a row that is no table go; a kept row is detached, its point a table or false, its width clamped) |
 | 18 → 19 | `logRowsKept`, every character | a Log row per reputation or currency change (R5-SM-10), with `oldReaction` and `newReaction` when a standing moved (new optional fields): every stored row of every character's `char.<key>.log` is kept, a merged session row from before as it was; a change row with no name names its key, and an amount stored as text reads back as a number |
+| 19 → 20 | `journalHeightSplit`, per profile | the Journal's Alts bars get their own height (GitHub issue #1), `bars.journalHeight`, whose default is `bars.miniHeight`'s; `miniHeight` stays the LDB tooltip's. A copy, not a move: a stored `miniHeight` other than its default is copied to `journalHeight`, unless a `journalHeight` other than its default is already stored (the guard compares to the default, never to presence, so a stored default is no choice); both literals are read from the defaults tree; a fresh profile passes through |
 
 No step for the waypoint arrow's keys (round 6, R6-11): `waypoints.arrow`, `waypoints.arrowScale` and
 `waypoints.arrowFrame` are new keys and nothing stored reshapes, so the defaults answer on every
