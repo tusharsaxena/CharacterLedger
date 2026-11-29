@@ -34,11 +34,11 @@
 | Step | Items | Status | Commit(s) |
 |---|---|---|---|
 | 0 | Close #14 #15 #16; #12 comment | done | (GitHub only) |
-| 1 | Plan (this file) | done | (this commit) |
-| 2 | I17 rename | pending | — |
-| 3 | I4a rank colors | pending | — |
-| 4 | I4b source price/requirement | pending | — |
-| 5 | I1-D design (+ owner check if a deviation) | pending | — |
+| 1 | Plan (this file) | done | 833e537 |
+| 2 | I17 rename | done | e42624e |
+| 3 | I4a rank colors | done | 848511b (with I4b) |
+| 4 | I4b source price/requirement | done | 848511b |
+| 5 | I1-D design (+ owner check if a deviation) | in progress: spec drafted (uncommitted), owner questions open | — |
 | 6 | I1-S schema + resolver | pending | — |
 | 7 | I1-U settings UI | pending | — |
 | 8 | I1-C consumers | pending | — |
