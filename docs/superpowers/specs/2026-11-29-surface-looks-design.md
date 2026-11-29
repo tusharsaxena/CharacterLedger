@@ -804,3 +804,11 @@ Recorded 2026-11-29, extended 2026-11-30. The owner's rulings are final; the run
 | Test (e) prior dims: function prior | Added (`OptionsCompose.lua:531`), §4.4 and (e) |
 
 **R-open: closed** by H1 (2026-11-30). No Documented deviation row; the U-05b clarification is upstream as WowAddonStandards#29.
+
+## Build-time rulings (orchestrator, 2026-11-30)
+
+- **Perf criterion (§6, barsDetachedTabRender).** Restated as *at most 1.1x the paired Main figure*. The Detached tab draws all of Main's rows plus the §4.4 gate predicate on each of its 59 mirror rows, a deterministic ~6% more VM work (measured 127k vs 135k instructions, `tests/perf.lua` paired rounds, 6bcaaca). By design, not a defect.
+- **`NS.GateOnLink`.** §4.4's file-local `gate(rows, linkPath)` ships as the named seam `NS.GateOnLink` (settings/Bars.lua) so the synthetic-row tests can drive it; a spec deviation, not a standard one. Accepted.
+- **LDB Content under Classic.** §4.4's matrix (Rows show applies to both styles, BrokerTooltip reads `Display("broker")`) wins over §4.1/§6 (e)'s "no Content heading under Classic": under Classic the Content heading draws over Rows show (and the L1 Custom text box when its preset is Custom). Accepted.
+- **Mock reality (§6 (e)).** The kit's AceGUI mock records `SetDisabled` in `widget.disabled`; in-place enable checks read `not w.disabled`.
+- **Peeled suite.** The S7a/S7b (b)/(e)/(g) cases live in `tests/test_surface_options.lua` (layout-§1 1500-line cap on `test_surface_looks.lua`).
