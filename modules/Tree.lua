@@ -141,7 +141,9 @@ end
 -- module (modules/RepData.lua's "reputation", ...). The rows (NS.Rows SetTree), the row tooltip, the broker's
 -- pins and lines and the row menu's link read them, so a new kind adds a spec and no branch there. A spec:
 --   family            the family whose window draws it
---   values(e)         the bar's values ({ value, max, text, color }), or nil for a row with no bar
+--   values(e, surface) the bar's values ({ value, max, text, color }) for entry `e` as `surface` draws them
+--                     (GitHub issue #1; main's look for none), or nil for a row with no bar. A kind whose bar
+--                     color reads no look ignores `surface` (RD.BarValues, the Statistics kind).
 --   valueText(e)      the value as text (Rows show: Value only, the Classic tooltip's right column)
 --   lines(e)          the row tooltip's lines (NS.RowTooltip's shape)
 --   pinText(e)        its text in its feed's {pinned}

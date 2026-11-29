@@ -608,7 +608,7 @@ Total.
 - trainer tiers: the headings follow the palette and a skin switch
 - trainer tiers: the rank headings follow main's Rank tier colors, never a surface's (GitHub issue #1)
 
-### test_surface_looks.lua (20)
+### test_surface_looks.lua (26)
 
 - surface looks (a): each surface's bars look deep-equals main's default, unshared
 - surface looks (a): the color tables are each their own copy
@@ -630,6 +630,12 @@ Total.
 - surface looks (c): ShowMarkers on the row tooltip follows markersTooltip whatever the switch says
 - surface looks (c): TierColors and TierColor read the surface's tierColors, colorMode and palette
 - surface looks (c): with no surface argument every BarStyle function reads main, as before #1
+- surface looks (d): FillColor, Display and IconStyle read the surface they are handed
+- surface looks (d): an acquired row draws its surface's look; a pooled row takes the new surface
+- surface looks (d): a stat row and a skill row's bar color follow the row's surface
+- surface looks (d): a skill row's Value only text takes the surface's template
+- surface looks (d): a tree row's icon and bar follow its surface (treeIcon, spec.values)
+- surface looks (d): Blocks.LayRows hands its surface to every row it acquires
 
 ### test_round7.lua (32)
 
@@ -1477,7 +1483,7 @@ Total.
 | test_round5_followups.lua | 27 |
 | test_round6.lua | 53 |
 | test_trainer_tiers.lua | 3 |
-| test_surface_looks.lua | 20 |
+| test_surface_looks.lua | 26 |
 | test_round7.lua | 32 |
 | test_round8.lua | 22 |
 | test_round9.lua | 14 |
@@ -1537,4 +1543,4 @@ Total.
 | test_skin_switch.lua | 25 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1131** |
+| **Total** | **1137** |

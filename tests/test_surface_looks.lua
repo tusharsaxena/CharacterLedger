@@ -1,7 +1,9 @@
 -- tests/test_surface_looks.lua — per-surface looks (GitHub issue #1; the design,
 -- docs/superpowers/specs/2026-11-29-surface-looks-design.md). S2: the defaults (case a: every surface's
 -- look subtree a deep, unshared copy of main's look, linked by default, no sizes) and migration 20
--- (case f: journalHeightSplit, the Journal's own bar height copied from a stored miniHeight choice).
+-- (case f: journalHeightSplit, the Journal's own bar height copied from a stored miniHeight choice). S3: the
+-- resolver (case c). S4: the rows read their surface (case d: FillColor, Display, IconStyle, a pooled row's
+-- surface, treeIcon, spec.values and Blocks.LayRows).
 local T = _G.CL_TEST
 local NS = T.NS
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
@@ -448,5 +450,197 @@ test("surface looks (c): with no surface argument every BarStyle function reads 
         sameColor(BS.Swatch("barColor", "cl.barFill", "useClassColorBar"), fill, "Swatch: main's, every surface unlinked")
         assertEqual(BS.Resolve("compact").reverse, false, "compact: its kind's surface (detached)")
         assertEqual(BS.Resolve("mini").reverse, false, "mini: its kind's surface (broker)")
+    end)
+end)
+
+-- (d) Per-surface render (S4): the rows read their surface ----------------------------------------
+
+local FLAT = { 0.15, 0.65, 0.35, 1 }   -- the override's Bar color, never a skin token
+
+--- Main by category, the detached override flat in FLAT, right-to-left, Value only and its icons off
+--- (design §6 (d)). The detached switch stays as the caller leaves it.
+local function override(put)
+    local bars, own = NS.db.profile.bars, NS.db.profile.surfaces.detached
+    put(bars, "colorMode", "category")
+    put(own.bars, "colorMode", "flat") put(own.bars, "barColorFromSkin", false) put(own.bars, "barColor", FLAT)
+    put(own.bars, "fillDirection", "RIGHT") put(own.bars, "rowDisplay", "text")
+    put(own.icons, "show", false)
+end
+
+local SKILL = { key = "leatherworking", name = "Leatherworking", rank = 150, max = 300, learned = true,
+                category = "primary", modifier = 0 }
+local CURRENCY = { key = "1901", name = "Honor Points", header = false, hasBar = true, quantity = 1200,
+                   maxQuantity = 75000, icon = 1455894 }
+
+--- A fresh pool and host; `fn(pool, host)`, then every row released.
+local function withPool(fn)
+    local R = NS.Rows
+    local pool, host = R.NewPool(), T.mocks.CreateFrame("Frame", nil, T.mocks.UIParent)
+    local ok, err = pcall(fn, pool, host)
+    R.ReleaseAll(pool)
+    if not ok then error(err, 0) end
+end
+
+--- Capture what `row.bar:<method>` is handed on the next call (rawset over the widget's own).
+local function capture(row, method)
+    local got = {}
+    rawset(row.bar, method, function(_, v) got.v = v end)
+    return got, function() rawset(row.bar, method, nil) end
+end
+
+test("surface looks (d): FillColor, Display and IconStyle read the surface they are handed", function()
+    -- red under: R.FillColor/R.Display/R.IconStyle reading the module's bars()/icons() (main's look)
+    -- whatever surface they are handed, so an unlinked detached override never reaches a row.
+    local R = NS.Rows
+    withWrites(function(put)
+        override(put)
+        local mainColor = R.FillColor(SKILL)
+        sameColor(mainColor, NS.BarStyle.PlayerColor("primary", "cl.cat.primary"), "main: by category")
+        sameColor(R.FillColor(SKILL, nil, "detached"), mainColor, "linked detached: main's color mode")
+        assertEqual(R.Display("detached"), R.Display(), "linked detached: main's Rows show")
+        assertEqual(R.IconStyle(FLAT, 20, "detached").show, true, "linked detached: main's icons")
+        unlink(put, "detached")
+        sameColor(R.FillColor(SKILL, nil, "detached"), FLAT, "unlinked detached: its own flat Bar color")
+        sameColor(R.FillColor({ key = "crit", pct = 10 }, true, "detached"), FLAT, "a stat too")
+        sameColor(R.FillColor(SKILL), mainColor, "no surface: main's, unchanged")
+        sameColor(R.FillColor(SKILL, nil, "main"), mainColor, "main: unchanged")
+        assertEqual(R.Display("detached"), "text", "unlinked detached: its own Rows show")
+        assertEqual(R.Display(), "both", "no surface: main's Rows show")
+        assertEqual(R.IconStyle(FLAT, 20, "detached").show, false, "unlinked detached: its own icons")
+        assertEqual(R.IconStyle(FLAT, 20).show, true, "no surface: main's icons")
+    end)
+end)
+
+test("surface looks (d): an acquired row draws its surface's look; a pooled row takes the new surface", function()
+    -- red under: R.Acquire with no surface parameter (row.surface never set, so SetSkill reads main),
+    -- or a row.surface stamped only when the row is built (a pooled row keeps its first surface), or a
+    -- bar restyled with Resolve(styleKey) alone (the kind's surface, not the row's).
+    local R = NS.Rows
+    withWrites(function(put)
+        override(put)
+        unlink(put, "detached")
+        withPool(function(pool, host)
+            local row = R.Acquire(pool, host, "compact", "detached")
+            assertEqual(row.surface, "detached", "the row carries its surface")
+            local got, undo = capture(row, "SetValues")
+            row:SetSkill(SKILL)
+            undo()
+            assertTrue(got.v == nil, "Value only on the detached surface: the bar is not drawn")
+            assertEqual(row.iconFrame:IsShown(), false, "the detached icons are off")
+            R.ReleaseAll(pool)
+            local style, undoStyle = capture(row, "ApplyStyle")
+            local again = R.Acquire(pool, host, "row", "main")
+            undoStyle()
+            assertTrue(rawequal(again, row), "the pool handed the same row back")
+            assertEqual(again.surface, "main", "re-acquired for main: the new surface")
+            assertEqual(style.v.reverse, false, "its bar restyled to main's fill direction")
+            got, undo = capture(again, "SetValues")
+            again:SetSkill(SKILL)
+            undo()
+            assertTrue(got.v ~= nil, "main draws the bar")
+            sameColor(got.v.color, R.FillColor(SKILL), "main's color mode")
+            assertEqual(again.iconFrame:IsShown(), true, "main's icons are on")
+            R.ReleaseAll(pool)
+            style, undoStyle = capture(row, "ApplyStyle")
+            again = R.Acquire(pool, host, "compact")
+            undoStyle()
+            assertEqual(again.surface, "detached", "no surface: the kind's (compact is detached)")
+            assertEqual(style.v.reverse, true, "its bar restyled to the detached fill direction")
+            R.ReleaseAll(pool)
+            style, undoStyle = capture(row, "ApplyStyle")
+            again = R.Acquire(pool, host, "row", "detached")
+            undoStyle()
+            assertEqual(again.surface, "detached", "a row kind on detached: the surface given")
+            assertEqual(style.v.reverse, true, "a row kind on detached: restyled to the surface, not the kind's")
+        end)
+    end)
+end)
+
+test("surface looks (d): a stat row and a skill row's bar color follow the row's surface", function()
+    -- red under: Row:SetSkill/SetStat calling R.FillColor(e)/R.Display() with no self.surface.
+    local R = NS.Rows
+    withWrites(function(put)
+        override(put)
+        put(NS.db.profile.surfaces.detached.bars, "rowDisplay", "both")
+        unlink(put, "detached")
+        withPool(function(pool, host)
+            local row = R.Acquire(pool, host, "compact", "detached")
+            local got, undo = capture(row, "SetValues")
+            row:SetSkill(SKILL)
+            sameColor(got.v.color, FLAT, "the skill bar: the detached flat color")
+            got.v = nil
+            row:SetStat({ key = "crit", label = "Crit", pct = 10, display = "10%" })
+            undo()
+            sameColor(got.v.color, FLAT, "the stat bar: the detached flat color")
+        end)
+    end)
+end)
+
+test("surface looks (d): a skill row's Value only text takes the surface's template", function()
+    -- red under: Row:SetSkill reading bars().textTemplate (main's) on the value-only branch.
+    local R = NS.Rows
+    withWrites(function(put)
+        override(put)
+        put(NS.db.profile.bars, "textTemplate", "{rank}")
+        put(NS.db.profile.surfaces.detached.bars, "textTemplate", "SL {rank} of {max}")
+        unlink(put, "detached")
+        withPool(function(pool, host)
+            local row = R.Acquire(pool, host, "compact", "detached")
+            row:SetSkill(SKILL)
+            local text = row.where:GetText()
+            assertEqual(text, NS.Widgets.BarText(150, 0, 300, "SL {rank} of {max}"), "the surface's template")
+            assertTrue(text ~= NS.Widgets.BarText(150, 0, 300, "{rank}"), "not main's")
+        end)
+    end)
+end)
+
+test("surface looks (d): a tree row's icon and bar follow its surface (treeIcon, spec.values)", function()
+    -- red under: treeIcon reading icons().show (main's), or Row:SetTree calling spec.values(e) with no
+    -- surface (CD.BarValues then draws main's Bar color on the detached row).
+    local R, CD = NS.Rows, NS.CurrencyData
+    withWrites(function(put)
+        override(put)
+        put(NS.db.profile.surfaces.detached.bars, "rowDisplay", "both")
+        unlink(put, "detached")
+        local spec = NS.Tree.Kind(CD.KIND)
+        sameColor(spec.values(CURRENCY, "detached").color, FLAT, "spec.values: the surface's flat Bar color")
+        local mainFill = NS.BarStyle.Swatch("barColor", "cl.barFill", "useClassColorBar")
+        sameColor(spec.values(CURRENCY).color, mainFill, "spec.values with no surface: main's Bar color")
+        sameColor(CD.BarValues(CURRENCY, "main").color, mainFill, "main: main's Bar color")
+        withPool(function(pool, host)
+            local row = R.Acquire(pool, host, "compact", "detached")
+            local got, undo = capture(row, "SetValues")
+            row:SetTree({ kind = CD.KIND, entry = CURRENCY, depth = 1, indent = 0 })
+            undo()
+            assertEqual(row.iconFrame:IsShown(), false, "the detached icons are off: no tree icon")
+            sameColor(got.v.color, FLAT, "the tree bar: the detached flat color")
+            R.ReleaseAll(pool)
+            local main = R.Acquire(pool, host, "row", "main")
+            got, undo = capture(main, "SetValues")
+            main:SetTree({ kind = CD.KIND, entry = CURRENCY, depth = 1, indent = 0 })
+            undo()
+            assertEqual(main.iconFrame:IsShown(), true, "main's icons are on: the tree icon shows")
+            sameColor(got.v.color, mainFill, "the main tree bar: main's Bar color")
+        end)
+    end)
+end)
+
+test("surface looks (d): Blocks.LayRows hands its surface to every row it acquires", function()
+    -- red under: B.LayRows with no surface parameter (its rows take the kind's default surface).
+    local R = NS.Rows
+    withWrites(function(put)
+        override(put)
+        unlink(put, "detached")
+        withPool(function(pool, host)
+            NS.Blocks.LayRows({ { kind = "skill", entry = SKILL } }, host, pool, 0, "compact", 0, "main")
+            assertEqual(pool.active[1].surface, "main", "LayRows' surface wins over the kind's")
+            R.ReleaseAll(pool)
+            NS.Blocks.LayRows({ { kind = "skill", entry = SKILL } }, host, pool, 0, "row", 0, "detached")
+            assertEqual(pool.active[1].surface, "detached", "a row kind laid for detached")
+            assertEqual(pool.active[1].iconFrame:IsShown(), false, "it draws the detached icons (off)")
+            R.ReleaseAll(pool)
+            NS.Blocks.LayRows({ { kind = "skill", entry = SKILL } }, host, pool, 0, "row", 0)
+            assertEqual(pool.active[1].surface, "main", "no surface: the kind's (row is main)")
+        end)
     end)
 end)
