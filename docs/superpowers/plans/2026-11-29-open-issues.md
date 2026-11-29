@@ -39,17 +39,17 @@
 | 3 | I4a rank colors | done | 848511b (with I4b) |
 | 4 | I4b source price/requirement | done | 848511b |
 | 5 | I1-D design (+ owner check if a deviation) | done | cf1df04 (upstream: WowAddonStandards#29, LibKa0s#125) |
-| 6 | #1 S1 perf baseline | pending | — |
-| 6b | #1 S2 defaults + migration 20 | pending | — |
-| 6c | #1 S3 resolver NS.Look | pending | — |
-| 7 | #1 S4 Rows/Blocks/Tree/CurrencyData | pending | — |
-| 7b | #1 S5 surface consumers | pending | — |
-| 7c | #1 S6 LDB close seam | pending | — |
-| 8 | #1 S7a Main window tab | pending | — |
-| 8b | #1 S7b four surface tabs | pending | — |
-| 8c | #1 S7c Copy settings from | pending | — |
-| 8d | #1 S8 smoke + docs | pending | — |
-| 9 | Z docs, smoke, review, push, PR | pending | — |
+| 6 | #1 S1 perf baseline | done | 9c01910 |
+| 6b | #1 S2 defaults + migration 20 | done | be21047 |
+| 6c | #1 S3 resolver NS.Look | done | 72675ab |
+| 7 | #1 S4 Rows/Blocks/Tree/CurrencyData | done | be9adbc |
+| 7b | #1 S5 surface consumers | done | f6c0189 |
+| 7c | #1 S6 LDB close seam | done | 2e38edd |
+| 8 | #1 S7a Main window tab | done | 5042cc6 |
+| 8b | #1 S7b four surface tabs | done | 89d2739, 6bcaaca, c43e5e2 |
+| 8c | #1 S7c Copy settings from | done | bf513a6 |
+| 8d | #1 S8 smoke + docs | done | 13b41b0 + follow-up |
+| 9 | Z docs, smoke, review, push, PR | in progress | — |
 | 10 | Merge on go-ahead + cleanup | blocked (owner) | — |
 
 Milestone pushes: after steps 4, 8, 9.
