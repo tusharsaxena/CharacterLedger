@@ -200,7 +200,7 @@ local function statLines(e, openFrom)
     line(out, e.label, e.display, "heading", "body")
     out[#out + 1] = { bar = true }
     local pct = tostring(e.display or ""):find("%%") and "%" or ""
-    -- The threshold lines follow Bars > Marks > Thresholds in the row tooltip, as its bar does (R6-4).
+    -- The threshold lines follow Bars > Main window > Marks > Thresholds in the row tooltip, as its bar does (R6-4).
     for _, m in ipairs(Bar.ShowMarkers("tooltip", "rowTooltip") and e.markers or {}) do
         line(out, ("\194\183 %s%s %s"):format(tostring(m.value or ""), pct, m.label or ""), nil, "muted")
     end
@@ -315,7 +315,7 @@ local function placeBar(entry, kind, n)
     if not v then
         local stat = kind == "stat"
         v = stat and NS.Rows.StatValues(entry) or (NS.Rows.SkillValues(entry))
-        v.color = NS.Rows.FillColor(entry, stat, "rowTooltip")   -- the row's own fill: Color mode, the palette, Bar > Fill
+        v.color = NS.Rows.FillColor(entry, stat, "rowTooltip")   -- the row's own fill: Color mode, the palette, Bar color
     end
     b:SetValues(v)
     b:Show()

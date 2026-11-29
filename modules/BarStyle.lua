@@ -153,7 +153,7 @@ function BS.TooltipRowHeight(styleKey)
 end
 
 --- Whether a `styleKey` bar draws a stat's threshold markers (owner feedback round 6, R6-4): the row
---- tooltip's bar follows Bars > Marks > Thresholds in the row tooltip (on by default) whatever its
+--- tooltip's bar follows Bars > Main window > Marks > Thresholds in the row tooltip (on by default) whatever its
 --- switch says, every other bar its surface's Thresholds in the window (off by default).
 function BS.ShowMarkers(styleKey, surface)
     surface = surface or Look.KIND_SURFACE[styleKey] or "main"
@@ -161,7 +161,7 @@ function BS.ShowMarkers(styleKey, surface)
     return Look.Bars(surface).markersWindow == true
 end
 
---- Whether Rank tier colors draws (Bars > Marks, on, and Color mode By category, feedback round 2):
+--- Whether Rank tier colors draws (a Bars tab's Marks, on, and Color mode By category, feedback round 2):
 --- the bars' tier segments, and the trainer popup's rank headings (GitHub issue #4, I4a). Read off
 --- the surface's look (main's for none).
 function BS.TierColors(surface)

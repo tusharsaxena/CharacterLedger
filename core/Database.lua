@@ -141,7 +141,7 @@ local function waypointMethodFolded(_, profile)
     if type(w) == "table" and RETIRED_METHOD[rawget(w, "method")] then w.method = nil end
 end
 
---- 11 -> 12 (owner feedback round 7, R7-2): Bars > Icons' Use the row's color
+--- 11 -> 12 (owner feedback round 7, R7-2): Use the row's color (Bars > Main window > Icon border)
 --- (`icons.borderColorFromRow`, true -> false) defaults off for new profiles. AceDB stripped the old
 --- default true, so a profile stored before holds no value and would lose the row's color on
 --- upgrade: it is written the old true, an empty stored profile included (as step 8). A stored value

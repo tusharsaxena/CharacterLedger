@@ -445,9 +445,7 @@ L["Shows or hides the Journal: the skill-up log and your alts."] = true
 
 -- ---- T5.1 the settings pages (settings/Layout.lua, Bars.lua, Skills.lua, Broker.lua, Alerts.lua,
 -- Journal.lua, Trainers.lua) and the rows they drive ----
-L["Bar"] = true
 L["Colors"] = true
-L["Text"] = true
 L["Marks"] = true
 L["Draw this in the skin's look. %s is not read while this is on."] = true
 L["Size"] = true
@@ -460,7 +458,7 @@ L["Height of the bar's line in the tooltip of a main window or detached row. Nev
 L["Height of the bars in the LDB (broker) tooltip's Classic style, and in the Journal's Alts tab."] = true
 L["Height of one skill or stat line in the LDB (broker) tooltip, Classic style. Never shorter than its bar."] = true
 L["Fill"] = true
-L["The fill color while Color mode (Colors) is Flat. Not read while Use the skin's color is on."] = true
+L["The fill color while Color mode is Flat. Not read while Use the skin's color is on."] = true
 L["The color behind the fill. Not read while Use the skin's color is on."] = true
 L["The border's color. Not read while Use the skin's color is on."] = true
 L["The bar text's color. Not read while Use the skin's color is on."] = true
@@ -470,9 +468,10 @@ L["Background"] = true
 L["Background color"] = true
 L["Border"] = true
 L["Border color"] = true
-L["Palette"] = true
+L["Bar border"] = true
+L["Icon border"] = true
 L["Color mode"] = true
-L["How a bar's fill is colored: by its category, by progress to its cap, by the chance of a skill-up, or one flat color (Bar > Fill)."] = true
+L["How a bar's fill is colored: by its category, by progress to its cap, by the chance of a skill-up, or one flat color (Bar color)."] = true
 L["By category"] = true
 L["By progress"] = true
 L["By skill-up chance"] = true
@@ -512,14 +511,13 @@ L["Font color"] = true
 L["Use the skin's shadow"] = true
 L["Font shadow"] = true
 L["Thresholds in the window"] = true
-L["A stat's marks (the hit cap, the resist cap, crit immunity) on its bar in the main window, the detached and merged windows, the LDB tooltip and the journal."] = true
+L["A stat's marks (the hit cap, the resist cap, crit immunity) on its bar in the main window, and on the bars of every tab linked to it: Bars > Detached windows and Bars > LDB tooltip."] = true
 L["Thresholds in the row tooltip"] = true
 L["A stat's marks (the hit cap, the resist cap, crit immunity) on the bar and as lines in the tooltip shown when you hover a row."] = true
 L["Expiry timer"] = true
 L["The time a temporary bonus has left, beside its bar."] = true
 L["Spark"] = true
 L["Rank tier colors"] = true
-L["Icons"] = true
 L["Icon"] = true
 L["Show icons"] = true
 L["Draw each row's in-game icon at its left end."] = true
@@ -530,7 +528,7 @@ L["How much of the art's edge is cropped away on each side. 7 trims the old icon
 L["The icon border's color. Not read while Use the row's color or Use the skin's color is on."] = true
 L["Use the row's color"] = true
 L["Edge each icon in its row's own color (its category, progress or skill-up chance, as Color mode says). Use the skin's color and Border color are not read while this is on."] = true
-L["Draw a profession's bar to 300 whatever its cap, its fill split by rank tier: Apprentice to 75 in its category's color, then Journeyman, Expert and Artisan each a shade darker. The trainer popup's rank headings take the same shades. Works only while Color mode (Colors) is By category."] = true
+L["Draw a profession's bar to 300 whatever its cap, its fill split by rank tier: Apprentice to 75 in its category's color, then Journeyman, Expert and Artisan each a shade darker. The trainer popup's rank headings take the same shades. Works only while Color mode is By category."] = true
 L["A thin line riding the end of the fill."] = true
 L["Bars"] = true
 L["Restore every Bars setting on this profile to its default."] = true

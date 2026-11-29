@@ -112,7 +112,8 @@ test("round2 layout: Spark is off by default, the tier ticks are gone, Rank tier
     assertTrue(P.ticks == nil and schemaRow("bars.ticks") == nil, "no tier ticks")
     assertFalse(P.tierColors, "Rank tier colors off until the player turns it on")
     local r = schemaRow("bars.tierColors")
-    assertTrue(r ~= nil and r.group == NS.L["Marks"], "on the Marks tab")
+    assertTrue(r ~= nil and r.group == NS.L["Main window"] and r.subgroup == NS.L["Marks"],
+        "on the Main window tab, under Marks")
     for i = 1, 4 do
         assertTrue(schemaRow("bars.colors.tier" .. i) == nil, "no tier swatch: the tiers are the category's shades")
     end

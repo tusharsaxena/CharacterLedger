@@ -122,7 +122,7 @@ end
 -- The sizes alone (rowHeight): never a look key. Every look read names its surface (NS.Look, #1).
 local function sizes() return (NS.db and NS.db.profile.bars) or NS.defaults.profile.bars end
 
---- What a row's icon draws (Bars > Icons, feedback round 2): shown, its size (never taller than
+--- What a row's icon draws (a Bars tab's Icon and Icon border, feedback round 2): shown, its size (never taller than
 --- the row), its crop each side, and its border's show, style, thickness and color. `rowColor` is
 --- the row's own fill color, the border's color while Use the row's color is on. Read off `surface`'s
 --- icons look (NS.Look.Icons; main's for none).
@@ -247,7 +247,7 @@ local function placeName(row, shown)
     end
 end
 
---- The icon well: the entry's icon, gray while unlearned, sized, cropped and edged as Bars > Icons
+--- The icon well: the entry's icon, gray while unlearned, sized, cropped and edged as its surface's Icon rows
 --- says (by default 16 px, the 0.07 crop and a 1 px border in the row's color, FB-14).
 local function paintIcon(row, color, kind, key, learned, tex)
     local h = row.baseH or sizes().rowHeight or 20

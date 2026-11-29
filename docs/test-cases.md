@@ -59,7 +59,7 @@ Total.
 
 ### test_row_display.lua (8)
 
-- rows show: one setting on the Bars page's Text tab, and stats.display is gone
+- rows show: one setting on the Bars page's Main window tab, under Content, and stats.display is gone
 - rows show: Bar and value draws a skill row's bar and its text, and a stat row's
 - rows show: Bar only draws the bar with no text, for skills and stats
 - rows show: Value only draws the value in the bar's place, for skills and stats
@@ -413,7 +413,7 @@ Total.
 - round2 icons: a tier's shade is the category color darkened, the first tier the color itself
 - round2 icons: a row's mark stands in the header's column, the bar one inset short of it
 - round2 icons: the bar's timer sits inside its far end, and the near end when the text sits right
-- round2 icons: the Icons tab's rows, their defaults the old fixed look
+- round2 icons: the Main window tab's Icon and Icon border rows, their defaults the old fixed look
 - round2 icons: size, zoom, border and its color reach the drawn icon; off hides it
 - round2 icons: the LDB tooltip draws the window's block titles on header bands and stripes every other row
 - round2 icons: a skill's name in the LDB tooltip is white, a weapon below its cap included
@@ -608,7 +608,7 @@ Total.
 - trainer tiers: the headings follow the palette and a skin switch
 - trainer tiers: the rank headings follow main's Rank tier colors, never a surface's (GitHub issue #1)
 
-### test_surface_looks.lua (38)
+### test_surface_looks.lua (41)
 
 - surface looks (a): each surface's bars look deep-equals main's default, unshared
 - surface looks (a): the color tables are each their own copy
@@ -648,6 +648,9 @@ Total.
 - surface looks (g): a journal-surface write's one LAYOUT_CHANGED restyles the open Journal (J.Refresh)
 - surface looks (g): NS.ClosesLdb runs each row's own onChange, then closes the LDB tooltip once
 - surface looks (g): a write to a Tooltips LDB row closes the LDB tooltip once and still repaints
+- surface looks (e): the Main window tab holds every Bars path of before, Size first, in the §4.1 order
+- surface looks (e): the Main window tab's descriptions name no retired tab (§21) and are true of main
+- surface looks (e): no source string names a retired Bars tab (the §4.3 rename grep, gate 1)
 
 ### test_round7.lua (32)
 
@@ -1503,7 +1506,7 @@ Total.
 | test_round5_followups.lua | 27 |
 | test_round6.lua | 53 |
 | test_trainer_tiers.lua | 3 |
-| test_surface_looks.lua | 38 |
+| test_surface_looks.lua | 41 |
 | test_round7.lua | 32 |
 | test_round8.lua | 22 |
 | test_round9.lua | 14 |
@@ -1563,4 +1566,4 @@ Total.
 | test_skin_switch.lua | 33 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1157** |
+| **Total** | **1160** |

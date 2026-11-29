@@ -1,6 +1,6 @@
 -- tests/test_round2_icons.lua — the owner's third round-2 follow-up: the rank tiers as shades of
 -- the category's color, the rows' marks in the header's column with the bar's timer inside it, the
--- Bars > Icons settings, the LDB tooltip in the window's look, and a pin that reaches the feed.
+-- Bars > Main window > Icon settings, the LDB tooltip in the window's look, and a pin that reaches the feed.
 local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
@@ -79,9 +79,9 @@ test("round2 icons: the bar's timer sits inside its far end, and the near end wh
     end)
 end)
 
--- ── Bars > Icons ────────────────────────────────────────────────────────────────────────────
+-- ── Bars > Main window > Icon ───────────────────────────────────────────────────────────────
 
-test("round2 icons: the Icons tab's rows, their defaults the old fixed look", function()
+test("round2 icons: the Main window tab's Icon and Icon border rows, their defaults the old fixed look", function()
     local P = NS.defaults.profile.icons
     assertTrue(P.show and P.size == 16 and P.zoom == 7 and P.border and P.borderSize == 1, "16 px, 7 % crop, 1 px edge")
     assertEqual(P.borderColorFromRow, false, "the row's own color is off on a new profile (round 7, R7-2)")
@@ -90,7 +90,9 @@ test("round2 icons: the Icons tab's rows, their defaults the old fixed look", fu
                             "icons.borderColorFromSkin", "icons.borderStyleFromSkin" }) do
         local r = NS.FindSchemaRow(path)
         assertTrue(r ~= nil, path .. " has a row")
-        assertEqual(r.group, NS.L["Icons"], path .. " on the Icons tab")
+        assertEqual(r.group, NS.L["Main window"], path .. " on the Main window tab")
+        local sub = (path == "icons.show" or path == "icons.size" or path == "icons.zoom") and "Icon" or "Icon border"
+        assertEqual(r.subgroup, NS.L[sub], path .. " under " .. sub)
     end
 end)
 

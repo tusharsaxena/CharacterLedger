@@ -8,7 +8,7 @@ login; each page body builds on its first show.
 | Ka0s Character Ledger (landing) | none | The logo, the tagline and the slash command list |
 | General | Master controls, Skin, Keybindings | Master controls, the skin, the key bindings (one per family window and the Journal) |
 | Layout | Window, Blocks, Detached windows, Block order | Block spacing and where a row opens from (Full row or Go icon only, round 8), for every window; then one subsection per family window (SMW-04: Professions, Skills, Character Stats, Currencies, Reputations, Statistics) with its width, maximum height, shrink to fit, summary strip, column count (one or two) and strata (`windows.<family>.*`); per block show, dock, collapse, lock, sort (Sort rows by), scale, width (Block width, 200 to 600, which the detached window's corner grip writes; a merged window's columns take the widest member's, FB-SM-04) and Show rows (its header's filter, round 7); the weapon block's compact filter (equipped and below cap only); every detached window's scale, opacity, title band, strata, background and border; the block order, dragged |
-| Bars | Bar, Colors, Text, Marks, Icons | The bar heights and fill direction; the composed fill, background, border and font blocks; the color mode and palette; what rows show, the bar text (a presets dropdown plus Custom) and position; Rank tier colors (each tier a darker shade of the category color, By category only; the trainer popup's rank headings take the same shades, GitHub issue #4), thresholds in the window (off by default) and in the row tooltip (on; round 6, R6-4), timer and spark (off by default); the rows' icons (show, size, zoom, and the composed border on the icon family with Use the row's color). No preview bar: the open window restyles live (owner feedback round 4) |
+| Bars | Main window (GitHub issue #1: one tab per surface; the other four arrive with their link switches) | One tab, its subsections in this order (options-ui-§16 U-10b): Size, Fill, Content, Font, Background, Bar border, Colors, Marks, Icon, Icon border. The bar heights and fill direction; the composed fill, background, border and font blocks; the color mode and palette (one Colors subsection); what rows show, the bar text (a presets dropdown plus Custom) and position; Rank tier colors (each tier a darker shade of the category color, By category only; the trainer popup's rank headings take the same shades, GitHub issue #4), thresholds in the window (off by default) and in the row tooltip (on; round 6, R6-4), timer and spark (off by default); the rows' icons (show, size, zoom, and the composed border on the icon family with Use the row's color). No preview bar: the open window restyles live (owner feedback round 4) |
 | Skills | General | Unlearned rows, the gathering and fishing tooltip lines (`skills.helperTooltip`), the hint under the row (`skills.helperHint`, off by default) |
 | Rows | Primary, Secondary, Weapons, Other, Base & Combat, Spell & Regen, Defense & Resists, Utility (one tab per block with rows, round 9) | Every catalog skill and stat once, each on its block's tab under the block's heading: a boxed row (icon, name) with two eyes, the main window's Hide (`skills.hidden.<key>`, `stats.hidden.<key>`) and the LDB tooltip's (`broker.tooltip.hiddenSkills.<key>`, `hiddenStats.<key>`); a Window / LDB tooltip caption line on top; each heading's two eyes show that group's hidden rows again (round 5, R5-11..R5-13) |
 | Broker | Feed, Tooltip, Pins | Each of the six feeds' text template (a presets dropdown plus Custom; SMW-05) and the skill-up flash; each feed's section switches, one per block of its family (the tree feeds one each); each feed's pins, up to five, reordered and unpinned (SMW-06, per character) |
@@ -202,11 +202,18 @@ the window's blocks, not this page's tabs. Nothing moved path, so no schemaVersi
 
 ## Bars
 
-The Bar tab's Fill subsection opens with *Fill direction* (`bars.fillDirection`, Left to right /
+The page is one tab per surface (GitHub issue #1, docs/superpowers/specs/2026-11-29-surface-looks-design.md).
+Today it holds the Main window tab: the five tabs it had before (Bar, Colors, Text, Marks, Icons) are
+its subsections, in the design's §4.1 order: Size (`bars.height`, `bars.rowHeight`), Fill, Content,
+Font, Background, Bar border, Colors (Color mode, then *Use the skin's colors* and the palette), Marks,
+Icon and Icon border. Every path is unchanged. One builder (`lookRows` in `settings/Bars.lua`) emits a
+surface's look rows from its path prefixes and defaults, reusing the library's composers.
+
+Bars > Main window > Fill opens with *Fill direction* (`bars.fillDirection`, Left to right /
 Right to left): every bar, in the window, the detached blocks, the tooltips, the Journal and the
 broker, anchors its fill (or its tier segments), bonus, spark and markers from that edge.
 
-The Text tab's Content subsection opens with *Rows show* (`bars.rowDisplay`: Bar and value / Bar
+Bars > Main window > Content opens with *Rows show* (`bars.rowDisplay`: Bar and value / Bar
 only / Value only), one setting for skill rows and stat rows alike. The window's rows and the
 detached blocks' (both laid by `NS.Blocks.LayRows` through `NS.Rows`) and the broker tooltip's lines
 honor it: Bar only drops the value text (an unlearned skill keeps its *Not learned*), Value only

@@ -428,7 +428,8 @@ test("round6 thresholds: two switches, off in the window and on in the row toolt
         local r = schemaRow(path)
         assertTrue(r ~= nil, path .. " has a row")
         assertEqual(r.page, "bars", path .. " on the Bars page, where the old switch was")
-        assertEqual(r.group, NS.L["Marks"], path .. " under Marks")
+        assertEqual(r.group, NS.L["Main window"], path .. " on the Main window tab")
+        assertEqual(r.subgroup, NS.L["Marks"], path .. " under Marks")
         assertEqual(r.default, def, path .. "'s row default agrees")
     end
 end)
