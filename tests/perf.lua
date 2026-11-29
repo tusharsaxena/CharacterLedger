@@ -103,12 +103,34 @@ do
 end
 NS.Perf.on = false
 
+-- The schema and the Bars page (#1 per-surface looks, slice S1): the baseline taken BEFORE the schema grows
+-- with the four surface tabs, so slice S7b compares within one machine (spec 2026-11-29-surface-looks-design
+-- §6: validateSchema at most 1.6x this figure and under 2 ms a call; barsPageRender at most 1.3x).
+rows[#rows + 1] = measure("validateSchema", 200, function() NS.ValidateSchema() end)
+do
+    local panel = mocks.__subcategories["Bars"]
+    assert(panel, "the Bars page is registered")
+    -- One show and hide draws the page's active tab (the Main window tab once S7a lands; today's first tab).
+    -- The library renders a page on its first show and again only when a refresh marked it dirty while it
+    -- was hidden (Options.lua SetRenderer), so each iteration marks the hidden pages dirty first: without
+    -- that, every show after the first is a no-op and the figure measures nothing.
+    rows[#rows + 1] = measure("barsPageRender", 50, function()
+        NS.Helpers.RefreshAllPanels()
+        panel:Show(); panel:__fire("OnShow"); panel:Hide(); panel:__fire("OnHide")
+    end)
+    mocks.__fireTimers()   -- the library's deferred repaints, so no timer outlives the scenario
+    -- barsDetachedTabRender: the same pass with the Detached windows tab active. That tab does not exist
+    -- until slice S7b, which un-skips this scenario; until then it is reported as skipped.
+end
+local skipped = { { name = "barsDetachedTabRender", why = "skipped until slice S7b (no Detached windows tab yet)" } }
+
 print(("Ka0s Character Ledger — offline perf  (v%s, label '%s')"):format(NS.Version(), opts.label))
 print("")
 print(("%-22s %8s %12s %12s %12s"):format("scenario", "iters", "ms/iter", "api/iter", "bytes/iter"))
 for _, r in ipairs(rows) do
     print(("%-22s %8d %12.5f %12.1f %12.1f"):format(r.name, r.iters, r.ms, r.api, r.bytes))
 end
+for _, k in ipairs(skipped) do print(("%-22s %s"):format(k.name, k.why)) end
 print("")
 print("timings are for orientation only — compare scenarios within a run, never across machines")
 
