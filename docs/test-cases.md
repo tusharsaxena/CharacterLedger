@@ -602,12 +602,13 @@ Total.
 - round6 arrow review: a profile switch re-applies the shown arrow's scale and position
 - round6 arrow review: right-clicking test mode's sample over a real waypoint brings the real arrow back
 
-### test_trainer_tiers.lua (2)
+### test_trainer_tiers.lua (3)
 
 - trainer tiers: Rank tier colors paint each rank heading its tier's shade, live, and off gives the heading token back
 - trainer tiers: the headings follow the palette and a skin switch
+- trainer tiers: the rank headings follow main's Rank tier colors, never a surface's (GitHub issue #1)
 
-### test_surface_looks.lua (10)
+### test_surface_looks.lua (20)
 
 - surface looks (a): each surface's bars look deep-equals main's default, unshared
 - surface looks (a): the color tables are each their own copy
@@ -619,6 +620,16 @@ Total.
 - surface looks (f): a stored miniHeight choice is copied to journalHeight, a default one is not
 - surface looks (f): a stored journalHeight choice wins; one equal to the default is no choice
 - surface looks (f): the step is idempotent and reaches non-active profiles
+- surface looks (c): Look.Bars is main's table for main and nil, and for a linked surface
+- surface looks (c): an unlinked surface reads its own table; a stored linked=false is off
+- surface looks (c): Look.Icons is the surface's own only for detached and broker, unlinked
+- surface looks (c): Resolve's height follows the kind and surface table, never the switch
+- surface looks (c): Resolve and Opts read an unlinked surface's look, main's while linked
+- surface looks (c): the border and the colors thread the surface's look table
+- surface looks (c): Swatch and PlayerColor read the surface, main with none
+- surface looks (c): ShowMarkers on the row tooltip follows markersTooltip whatever the switch says
+- surface looks (c): TierColors and TierColor read the surface's tierColors, colorMode and palette
+- surface looks (c): with no surface argument every BarStyle function reads main, as before #1
 
 ### test_round7.lua (32)
 
@@ -1465,8 +1476,8 @@ Total.
 | test_round5_snap.lua | 19 |
 | test_round5_followups.lua | 27 |
 | test_round6.lua | 53 |
-| test_trainer_tiers.lua | 2 |
-| test_surface_looks.lua | 10 |
+| test_trainer_tiers.lua | 3 |
+| test_surface_looks.lua | 20 |
 | test_round7.lua | 32 |
 | test_round8.lua | 22 |
 | test_round9.lua | 14 |
@@ -1526,4 +1537,4 @@ Total.
 | test_skin_switch.lua | 25 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1120** |
+| **Total** | **1131** |

@@ -91,3 +91,29 @@ test("trainer tiers: the headings follow the palette and a skin switch", functio
         if not ok then error(err, 0) end
     end)
 end)
+
+test("trainer tiers: the rank headings follow main's Rank tier colors, never a surface's (GitHub issue #1)", function()
+    -- red under: the popup's TierColor call passing a surface (or no "main" while the default moves),
+    -- e.g. TierColor(category, tier, "journal"): the unlinked Journal's opposite values would win.
+    withFishing(function()
+        local surfaces = NS.db.profile.surfaces
+        local undo = {}
+        local function put(tbl, key, value) undo[#undo + 1] = { tbl, key, rawget(tbl, key) } tbl[key] = value end
+        local ok, err = pcall(function()
+            local off = color(TP.Headings()[1])
+            for _, s in ipairs({ "journal", "broker" }) do
+                put(surfaces[s], "linked", false)
+                put(surfaces[s].bars, "tierColors", false)
+                put(surfaces[s].bars, "colorMode", "category")
+            end
+            set("bars.colorMode", "category")
+            set("bars.tierColors", true)
+            assertColor(color(TP.Headings()[1]), shade(3), "main on, the surfaces off: the headings tinted")
+            for _, s in ipairs({ "journal", "broker" }) do surfaces[s].bars.tierColors = true end
+            set("bars.tierColors", false)
+            assertColor(color(TP.Headings()[1]), off, "main off, the surfaces on: the heading token")
+        end)
+        for i = #undo, 1, -1 do local u = undo[i] rawset(u[1], u[2], u[3]) end
+        if not ok then error(err, 0) end
+    end)
+end)

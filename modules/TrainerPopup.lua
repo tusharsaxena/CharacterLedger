@@ -421,11 +421,12 @@ end
 --- repaints it; over it, while Rank tier colors draws (bars.tierColors, By category), the shade the
 --- bar gives the heading's tier (NS.BarStyle.TierColor), so the Expert heading wears the Expert
 --- segment's color. A titled group's heading, or a cap with no tier, keeps the heading role. A Bars
---- page write and a skin switch (LAYOUT_CHANGED) repaint it (repaintNames).
+--- page write and a skin switch (LAYOUT_CHANGED) repaint it (repaintNames). It follows main's look,
+--- named outright (GitHub issue #1): the popup is no surface, so no surface's switch moves it.
 local function paintHeading(h)
     NS.Skin.Text(h, "heading")
     local cat = h.cap and NS.SkillCatalog[state.key]
-    local c = cat and NS.BarStyle.TierColor(cat.category or "other", tierOf(state.key, h.cap))
+    local c = cat and NS.BarStyle.TierColor(cat.category or "other", tierOf(state.key, h.cap), "main")
     if c then h:SetTextColor(c[1], c[2], c[3], c[4] or 1) end
 end
 
