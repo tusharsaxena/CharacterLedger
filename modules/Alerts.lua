@@ -347,8 +347,8 @@ local function text(frame, role, size)
 end
 
 local function onMouseUp(frame, button)
-    if button == "LeftButton" and not NS.IsTestMode() and frame.skmPayload and frame.skmPayload.kind == "cap" then
-        A.OnToastClick(frame.skmPayload)
+    if button == "LeftButton" and not NS.IsTestMode() and frame.clPayload and frame.clPayload.kind == "cap" then
+        A.OnToastClick(frame.clPayload)
     end
 end
 
@@ -363,7 +363,7 @@ function A.KindTitle(p, token)
 end
 
 local function rows(frame)
-    if frame.skmTitle then return end
+    if frame.clTitle then return end
     local icon = CreateFrame("Frame", nil, frame)
     NS.Skin.IconBorder(icon, { fromSkin = true })
     -- The skill's in-game icon (FB-14, the row's), inside the skin's icon border.
@@ -371,12 +371,12 @@ local function rows(frame)
     icon.art:SetPoint("TOPLEFT", icon, "TOPLEFT", 1, -1)
     icon.art:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", -1, 1)
     icon.art:SetTexCoord(unpack(NS.Rows.ICON_TRIM))
-    frame.skmIcon = icon
-    frame.skmLabel = text(frame, "body", 10)
-    frame.skmTitle = text(frame, "heading", 13)
-    frame.skmDetail = text(frame, "body")
-    frame.skmHint = text(frame, "accent", 11)
-    frame.skmHint:SetText(L["Click to set waypoint · right-click to dismiss"])
+    frame.clIcon = icon
+    frame.clLabel = text(frame, "body", 10)
+    frame.clTitle = text(frame, "heading", 13)
+    frame.clDetail = text(frame, "body")
+    frame.clHint = text(frame, "accent", 11)
+    frame.clHint:SetText(L["Click to set waypoint · right-click to dismiss"])
     -- The shell does nothing on a left-click; the builder's frame keeps it (Toast's contract). In
     -- test mode the left button drags, so the click is not read there.
     frame:HookScript("OnMouseUp", onMouseUp)
@@ -385,16 +385,16 @@ end
 local function layout(frame, p)
     local cap = p.kind == "cap"
     local size, padY = A.ICON, A.PAD_Y
-    local icon, title, detail = frame.skmIcon, frame.skmTitle, frame.skmDetail
+    local icon, title, detail = frame.clIcon, frame.clTitle, frame.clDetail
     icon:SetSize(size, size)
     icon:ClearAllPoints()
     icon:SetPoint("TOPLEFT", frame, "TOPLEFT", A.PAD_X, -padY)
     local textW = A.WIDTH - A.PAD_X - size - A.GAP - A.CLOSE_CLEAR
-    for _, fs in ipairs({ title, detail, frame.skmHint }) do
+    for _, fs in ipairs({ title, detail, frame.clHint }) do
         fs:ClearAllPoints()
         fs:SetWidth(textW)
     end
-    local label = frame.skmLabel
+    local label = frame.clLabel
     label:ClearAllPoints()
     label:SetWidth(textW)
     if cap then
@@ -406,7 +406,7 @@ local function layout(frame, p)
         title:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 0, -2)
     end
     detail:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -2)
-    frame.skmHint:SetPoint("TOPLEFT", detail, "BOTTOMLEFT", 0, -4)
+    frame.clHint:SetPoint("TOPLEFT", detail, "BOTTOMLEFT", 0, -4)
     return size, padY
 end
 
@@ -414,27 +414,27 @@ end
 function A.Build(frame, p)
     if type(p) ~= "table" then return false end
     rows(frame)
-    frame.skmPayload = p
-    frame.skmIcon.art:SetTexture(p.icon or NS.Rows.Icon("skill", p.key))   -- a currency's own (SMW-09)
+    frame.clPayload = p
+    frame.clIcon.art:SetTexture(p.icon or NS.Rows.Icon("skill", p.key))   -- a currency's own (SMW-09)
     local size, padY = layout(frame, p)
     local cap = p.kind == "cap"
     A.lastKind = p.kind   -- the duration and sound getters run right after the build
-    frame.skmDetail:SetText(p.detail or "")
-    frame.skmDetail:Show()
-    frame.skmHint:SetShown(cap)
+    frame.clDetail:SetText(p.detail or "")
+    frame.clDetail:Show()
+    frame.clHint:SetShown(cap)
     if cap then
-        frame.skmTitle:SetText(p.title)
+        frame.clTitle:SetText(p.title)
     else
         -- The label and the numbers in the kind's color: "Bows 81 / 130 (+1)", "Crossbows 97 / 130 (-33)".
         local token = A.KIND_TOKEN[p.kind]
         local open, close = colorCode(token)
-        frame.skmTitle:SetText(A.KindTitle(p, token))
-        frame.skmLabel:SetText(open .. (p.label or ""):upper() .. close)
+        frame.clTitle:SetText(A.KindTitle(p, token))
+        frame.clLabel:SetText(open .. (p.label or ""):upper() .. close)
     end
-    local h = frame.skmTitle:GetStringHeight() or 0
-    h = h + 2 + (frame.skmDetail:GetStringHeight() or 0)
-    if cap then h = h + 4 + (frame.skmHint:GetStringHeight() or 0)
-    else h = h + 2 + (frame.skmLabel:GetStringHeight() or 0) end
+    local h = frame.clTitle:GetStringHeight() or 0
+    h = h + 2 + (frame.clDetail:GetStringHeight() or 0)
+    if cap then h = h + 4 + (frame.clHint:GetStringHeight() or 0)
+    else h = h + 2 + (frame.clLabel:GetStringHeight() or 0) end
     return A.WIDTH, math.max(size, h) + 2 * padY
 end
 

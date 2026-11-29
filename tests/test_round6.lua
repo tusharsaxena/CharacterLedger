@@ -46,14 +46,14 @@ test("round6 toast: the gap and skill-up toasts wear the cap toast's skin shell,
         local up = A.toast:FrameFor("skillup")
         assertTrue(up ~= nil, "the skill-up toast is up")
         for _, f in ipairs({ gap, up }) do
-            assertTrue(not (f.skmTint and f.skmTint:IsShown()), "no kind tint over the skin's background")
-            for _, t in ipairs(f.skmEdges or {}) do assertFalse(t:IsShown(), "no kind edge over the skin's border") end
+            assertTrue(not (f.clTint and f.clTint:IsShown()), "no kind tint over the skin's background")
+            for _, t in ipairs(f.clEdges or {}) do assertFalse(t:IsShown(), "no kind edge over the skin's border") end
             -- A recorder on the icon's SetSize (the kit records frame geometry only on opt-in), then
             -- the toast drawn again.
             local w
-            rawset(f.skmIcon, "SetSize", function(_, width) w = width end)
-            A.Build(f, f.skmPayload)
-            rawset(f.skmIcon, "SetSize", nil)
+            rawset(f.clIcon, "SetSize", function(_, width) w = width end)
+            A.Build(f, f.clPayload)
+            rawset(f.clIcon, "SetSize", nil)
             assertEqual(w, A.ICON, "the cap toast's icon size")
         end
     end)
@@ -65,11 +65,11 @@ test("round6 toast: the value stays red or green and carries its delta in bracke
         A.CheckGap(daggers)
         local f = A.toast:FrameFor("weapon:daggers")
         local bad = hexOf("sem.bad")
-        assertEqual(f.skmTitle:GetText(), "Daggers " .. bad .. "74 / 110 (-36)|r")
-        assertTrue(f.skmLabel:GetText():find(bad, 1, true) == 1, "the small label keeps its semantic color")
+        assertEqual(f.clTitle:GetText(), "Daggers " .. bad .. "74 / 110 (-36)|r")
+        assertTrue(f.clLabel:GetText():find(bad, 1, true) == 1, "the small label keeps its semantic color")
         A.CheckSkillUp(entry("bows", "Bows", "weapon", 81, 110))
         f = A.toast:FrameFor("skillup")
-        assertEqual(f.skmTitle:GetText(), "Bows " .. hexOf("sem.good") .. "81 / 110 (+1)|r")
+        assertEqual(f.clTitle:GetText(), "Bows " .. hexOf("sem.good") .. "81 / 110 (+1)|r")
     end)
 end)
 
@@ -84,8 +84,8 @@ test("round6 toast: test mode's gap and skill-up toasts take the same look", fun
                 A.toast:Show(byKey[key], { key = key, sticky = true })
                 local f = A.toast:FrameFor(key)
                 assertTrue(f ~= nil, key .. " is up")
-                assertTrue(not (f.skmTint and f.skmTint:IsShown()), key .. ": no kind tint")
-                assertTrue(f.skmTitle:GetText():find("%(%p%d+%)|r$") ~= nil, key .. ": the delta in brackets")
+                assertTrue(not (f.clTint and f.clTint:IsShown()), key .. ": no kind tint")
+                assertTrue(f.clTitle:GetText():find("%(%p%d+%)|r$") ~= nil, key .. ": the delta in brackets")
             end
         end)
     end)

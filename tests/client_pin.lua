@@ -20,8 +20,8 @@ return function(Loader, getenv)
             .. 'unset it or set it to "forever"'):format(asked), 2)
     end
     local MC = Loader.MockClient
-    if MC.__skmPinned then return end
+    if MC.__clPinned then return end
     local apply = MC.apply
     MC.apply = function(mocks, name) return apply(mocks, name or PIN) end
-    MC.__skmPinned = true
+    MC.__clPinned = true
 end

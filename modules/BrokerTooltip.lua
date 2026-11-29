@@ -43,7 +43,7 @@ local function drawMiniBar(tip, n, values)
     bar:ClearAllPoints()
     bar:SetPoint("LEFT", line, "LEFT", B.NAME_W, 0)
     bar:SetPoint("RIGHT", tip, "RIGHT", -B.VALUE_W, 0)
-    bar.skmLine = n
+    bar.clLine = n
     bar:SetValues(values)
     barsDrawn = barsDrawn + 1
     return true
@@ -56,7 +56,7 @@ function B.BarsDrawn() return barsDrawn end
 function B.ValueInset(tip)
     local name, widest = tip.GetName and tip:GetName(), 0
     for _, bar in ipairs(barPool.active or {}) do
-        local fs = name and bar.skmLine and _G[name .. "TextRight" .. bar.skmLine]
+        local fs = name and bar.clLine and _G[name .. "TextRight" .. bar.clLine]
         local w = fs and fs.GetStringWidth and tonumber(fs:GetStringWidth()) or 0
         if w > widest then widest = w end
     end
@@ -68,7 +68,7 @@ end
 local function fitBars(tip)
     local inset = B.ValueInset(tip)
     for _, bar in ipairs(barPool.active or {}) do
-        local line = bar.skmLine and lineRegion(tip, bar.skmLine)
+        local line = bar.clLine and lineRegion(tip, bar.clLine)
         if line then
             bar:ClearAllPoints()
             bar:SetPoint("LEFT", line, "LEFT", B.NAME_W, 0)
@@ -193,7 +193,7 @@ local function pinMark(tip, n, key)
     t:ClearAllPoints()
     t:SetPoint("RIGHT", line, "LEFT", B.NAME_W - NS.Rows.PIN_GAP, 0)
     NS.Skin.Mark(t, NS.Chrome.REST)
-    t.skmLine = n
+    t.clLine = n
     t:Show()
     return t
 end
