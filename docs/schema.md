@@ -112,7 +112,7 @@ CharacterLedgerDB
                                  -- detached; nodeKey a faction header's factionID, a currency
                                  -- header's "<name>#<depth>", a Statistics categoryID
     }
-    icons = {                    -- Bars > Icons (feedback round 2): the rows' in-game icons
+    icons = {                    -- Bars > Main window > Icon, Icon border (feedback round 2): the rows' in-game icons
       show = true, size = 16, zoom = 7,   -- zoom: the % cropped from each side of the art
       border = true, borderStyle = "Solid", borderSize = 1, borderColor, useClassColorBorder,
       borderStyleFromSkin = true,         -- the style and thickness follow the skin's icon border
@@ -431,7 +431,7 @@ Detached windows style through `NS.Detached.ApplyStyle`.
 | 8 → 9 | `statsSectionRetired`, per profile | the stat blocks moved to their own feed, Character Ledger Stats (round 6, R6-9), with a switch per stat block (`broker.tooltip.sections.stats_*`, new keys defaulting on): a stored `broker.tooltip.sections.stats` goes; nothing carries over |
 | 9 → 10 | `statsCollapseKept`, per profile | Spell and Defense default to expanded on a new profile (round 6, R6-8; added by the round's review): a profile stored before R6-8 (the run starts at stamp 1 to 6) gets `layout.blocks.stats_spell.collapsed` and `stats_defense.collapsed = true`, the old default AceDB stripped, where none is stored; a stored value stays; a fresh install and a build already on the new default (stamp 7 or later) pass through |
 | 10 → 11 | `waypointMethodFolded`, per profile | no TomTom (round 7, R7-7): `waypoints.method` keeps `"auto"` (the map pin, else chat) and `"chat"`; a stored `"tomtom"` or `"native"` meant the map pin once TomTom is gone, so it goes and the default `"auto"` answers; `"chat"` stays |
-| 11 → 12 | `iconRowColorKept`, per profile | Bars > Icons' Use the row's color (`icons.borderColorFromRow`) defaults off on a new profile (round 7, R7-2): every profile an earlier install stored gets the old `true`, which AceDB stripped, where none is stored, an empty stored profile included (as step 8); a stored value stays; only a fresh install (stamp 0) passes through |
+| 11 → 12 | `iconRowColorKept`, per profile | Bars > Main window > Icon border > Use the row's color (`icons.borderColorFromRow`) defaults off on a new profile (round 7, R7-2): every profile an earlier install stored gets the old `true`, which AceDB stripped, where none is stored, an empty stored profile included (as step 8); a stored value stays; only a fresh install (stamp 0) passes through |
 | 12 → 13 | `foreverDBRetired`, per profile | Character Ledger stops reading ForeverDB (ISF-SM-01; only Drop Watcher reads it): a stored `trainers.foreverDB`, SF-SM-02's Use ForeverDB switch, goes whatever it holds; nothing carries over |
 | 13 → 14 | `windowsSplit`, per profile | six family windows (SMW-04): a stored `window.point` and `layout.width`, `maxHeight`, `fitHeight`, `columns`, `summary` and `strata` (rawget: stored choices only) move to `windows.professions` (one already stored there wins), and the old keys go; the other windows start from their defaults, placed next to the Professions window the first time |
 | 14 → 15 | `feedTemplatesSplit`, per profile | one broker feed per family (SMW-05): a stored `broker.template` was the Character Ledger feed's, the Professions feed's now, so it moves to `broker.feeds.professions.template` (one stored there other than the default wins) and the old key goes |
