@@ -87,12 +87,12 @@ position says so beside its TOC line (toc-file-§5).
 | `settings/BoxList.lua` | `NS.OptionsList`: the boxed list row (ConsumableMaster's Priority list look) the Rows page and Block order draw, with any number of action columns (`actionWidth`, `labelWidth`) and an unboxed `Header` line over them; its own AceGUI widgets (`CharacterLedgerListLabel`, `CharacterLedgerListHeading`, `CharacterLedgerListCaption`) | after OptionsSetup; read at render time |
 | `settings/General.lua` | landing spec, Master controls, Skin and Keybindings tabs | first page registered |
 | `settings/Layout.lua` | the Layout page: window (Open a row from, `layout.openFrom`, round 8, R8-1), per-block rows, the Block order drag list on `NS.OptionsList` (handle, name, an eye for Show this block; `NS.OptionsBlockOrder`) | after General |
-| `settings/Bars.lua` | the Bars page | after Layout |
+| `settings/Bars.lua` | the Bars page: one tab per surface (Main window, Detached windows, Main window tooltip, LDB tooltip, Journal; GitHub issue #1), `NS.GateOnLink` (a surface tab's rows dimmed while its Link to Main window is on), and each surface tab's Copy settings from | after Layout |
 | `settings/Skills.lua` | the Skills page (unlearned skills, the gathering hints); `NS.SortedSkillKeys`, the catalog in the window's order | after Bars |
 | `settings/Rows.lua` | the Rows page (round 5, R5-13, `NS.OptionsRows`): the window's and the LDB tooltip's Hide rows for every catalog skill and stat, the four whole-set rows, drawn as boxed rows with two eyes one tab per block (round 9: `tabs`, `TabKey`, `Group`, `Render(ctx, id)`); every hide write redraws it, a bracketed batch once on the next frame | after Skills |
 | `settings/BrokerPins.lua` | `NS.OptionsBrokerPins`: the Broker page's Pins tab (SMW-06): each feed's pins in the family order as one boxed list (`settings/BoxList.lua`), each with move up, move down and unpin | before Broker, which reads it at file scope |
 | `settings/Broker.lua` | the Broker page: each of the six feeds' text template and the skill-up flash (Feed), each feed's section switches, one per block of its family (Tooltip), and the Pins tab (`settings/BrokerPins.lua`) | after Rows |
-| `settings/Tooltips.lua` | the Tooltips page: the Main window tooltip (bar width and height, row height, font size) and the LDB tooltip (Tooltip style, Open a row from, width and height in the Main window style, Apply skin to the tooltip, bar and row sizes and font size in Classic) | after Broker |
+| `settings/Tooltips.lua` | the Tooltips page: the Main window tooltip (bar width, font size) and the LDB tooltip (Tooltip style, width and height in the Main window style, Apply skin to the tooltip, bar width and font size in Classic); the bar and row heights moved to Bars > Main window tooltip / LDB tooltip > Size (GitHub issue #1) | after Broker |
 | `settings/Alerts.lua` | the Alerts page | after Tooltips |
 | `settings/Journal.lua` | the Journal page: log length, the Log's range, the Alts sub-tab on open | after Alerts |
 | `settings/Trainers.lua` | the Trainers and Waypoints page | before Profiles |
@@ -209,12 +209,18 @@ mid-drag cancels it (`NS.Groups.StandDown`). Secret or unanswered geometry gives
 
 ## File-size watch
 
-layout-§1's 1000–1500-line on-notice band holds three files as measured on 2026-11-29 (review F-007):
-`modules/Journal.lua` (1458), `modules/Window.lua` (1008) and `tests/test_round6.lua` (1481). None is over
+layout-§1's 1000–1500-line on-notice band holds five files as measured on 2026-11-30 (review F-007, then
+GitHub issue #1's two surface suites): `tests/test_round6.lua` (1484), `modules/Journal.lua` (1458),
+`tests/test_surface_looks.lua` (1219), `tests/test_surface_options.lua` (1081) and `modules/Window.lua`
+(1008). None is over
 the cap ([Files over the 1500-line cap](ARCHITECTURE.md#files-over-the-1500-line-cap)). `modules/Journal.lua`
 is 42 lines short of it: when the next Journal feature lands, split the Alts tab out into
 `modules/JournalAlts.lua` along the Log / Alts tab seam, before the feature is added.
-`tests/test_round6.lua` grew to 1481 during the 2026-11-28 remediation (the F-003 helpers) and is 19
-lines short: before the next case lands in it, split the R6-11 waypoint-arrow cases (its `R6-11` and
+`tests/test_round6.lua` grew to 1481 during the 2026-11-28 remediation (the F-003 helpers), and to 1484
+with GitHub issue #1, and is 16 lines short: before the next case lands in it, split the R6-11 waypoint-arrow cases (its `R6-11` and
 `R6-11 review` sections, about 360 lines) out into `tests/test_round6_arrow.lua`, listed after
 `test_round6` in `tests/run.lua`, the way `test_round5` split into its `_style` / `_groups` / `_snap` files.
+`tests/test_surface_looks.lua` (1219) already shed its Bars-page cases into `tests/test_surface_options.lua`
+to stay under the cap; when it next passes 1400, split its `(d) Per-surface render` sections (S4 and S5,
+about 630 lines) out into `tests/test_surface_looks_render.lua`, listed after `test_surface_looks` in
+`tests/run.lua`.

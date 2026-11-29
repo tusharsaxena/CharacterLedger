@@ -687,7 +687,7 @@ In each check, the tooltip's words are what they were before this change.
 - **SM-OPT-12** During a simulation (`/cl sim`, start the trip), right-click a row: Pin to the
   broker feed is grayed out and does nothing. With test mode on, the feed starts `Fishing 107+25/150`
   and a `{equippedWeapon}` template reads `Guns 105+5/110`, whatever your own pin and weapon.
-- **SM-OPT-13** Tooltips > LDB tooltip > Tooltip style Classic, then Bars > LDB tooltip > Size: set Bar
+- **SM-OPT-13** Set *Tooltip style* (Tooltips > LDB tooltip) to Classic, then Bars > LDB tooltip > Size: set Bar
   height (px) to 12 and Row height (px) to 24, then hover the broker feed: its bars are 12 px and its skill and stat lines spaced 24 px apart, the
   title, section and footer lines unchanged; hover a skill row's tooltip in the main window, then
   any item: no line is stretched. Set Bars > Main window tooltip > Size > Row height (px) to 30 and hover a skill row:
@@ -1604,12 +1604,14 @@ with *Copy settings from* (design `docs/superpowers/specs/2026-11-29-surface-loo
 - **SM-LOOK-4** (new) Bars > Detached windows: tick *Link to Main window* again. The detached blocks
   return to the main window's look, the rows dim in place, and the hint returns.
   Result: pending (owner).
-- **SM-LOOK-5** (new) Bars > Main window tooltip: untick *Link to Main window* and set a Bar border >
-  Border color. Hover a row: the tooltip's bar changes and the window's rows do not. While linked, the
+- **SM-LOOK-5** (new) Bars > Main window tooltip: untick *Link to Main window*; under Bar border tick
+  *Show border*, untick *Use the skin's color* and pick a *Border color* (or, under Colors, untick
+  *Use the skin's colors* and pick a swatch). Hover a row: the tooltip's bar changes and the window's
+  rows do not. While linked, the
   Size rows (Bar height (px), Row height (px)) and Marks > Thresholds in the row tooltip stay editable.
   Result: pending (owner).
 - **SM-LOOK-6** (new) Bars > LDB tooltip:
-  (a) With Tooltips > LDB tooltip > Tooltip style Classic, the rows only the Main window style draws
+  (a) With *Tooltip style* (Tooltips > LDB tooltip) on Classic, the rows only the Main window style draws
   (Bar text, Text position, Font, Icon, Icon border, Expiry timer) are hidden with their headings, and
   the Size rows are shown.
   (b) On Tooltips > LDB tooltip, set Tooltip style to Main window, then open Bars > LDB tooltip again:

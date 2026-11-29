@@ -583,7 +583,7 @@ local function copyTooltip(s)
     add(hidden, look.hidden.subs)
     add(hidden, look.hidden.rows)
     if #hidden > 0 then
-        lines[#lines + 1] = L["Copied even while hidden under Tooltips > LDB tooltip > Tooltip style Classic: %s."]
+        lines[#lines + 1] = L["Copied even while Tooltip style (Tooltips > LDB tooltip) is Classic hides them: %s."]
             :format(NS.JoinList(hidden))
     end
     lines[#lines + 1] = L["While Link to Main window is on, nothing changes on screen until you untick it."]

@@ -913,7 +913,7 @@ testBars("surface looks (e): each tab's Copy settings tooltip says exactly what 
             "Link to Main window, Source tab, Bar height (px), Row height (px) and Thresholds in the row tooltip"),
         broker = tip("broker", "Fill, Content, Font, Background, Bar border, Colors, Marks, Icon and Icon border",
             "Link to Main window, Source tab, Bar height (px) and Row height (px)",
-            "Copied even while hidden under Tooltips > LDB tooltip > Tooltip style Classic: Bar text, Text position, Font, Icon, Icon border and Expiry timer."),
+            "Copied even while Tooltip style (Tooltips > LDB tooltip) is Classic hides them: Bar text, Text position, Font, Icon, Icon border and Expiry timer."),
         journal = tip("journal", "Fill, Background, Bar border and Colors", "Link to Main window, Source tab and Bar height (px)"),
     }
     for _, s in ipairs(SURFACES) do

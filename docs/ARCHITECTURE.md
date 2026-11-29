@@ -309,6 +309,7 @@ sources, the plan and its status ledger) and `docs/investigations/`. Of these, `
 
 ### Files over the 1500-line cap
 
-Nothing is over the cap today (as measured on 2026-11-29). Three files sit in layout-§1's 1000–1500
-band, `tests/test_round6.lua` (1481) closest and `modules/Journal.lua` (1458) next; the watch and its planned split are in `module-map.md`, under
-*File-size watch*.
+Nothing is over the cap today (as measured on 2026-11-30). Five files sit in layout-§1's 1000–1500
+band: `tests/test_round6.lua` (1484) closest, then `modules/Journal.lua` (1458), `tests/test_surface_looks.lua`
+(1219), `tests/test_surface_options.lua` (1081) and `modules/Window.lua` (1008). The watch and its planned
+splits are in `module-map.md`, under *File-size watch*.
