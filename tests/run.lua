@@ -113,6 +113,18 @@ Kit.skinSwitch = {
             NS.db.profile.layout.blocks.other.docked = true
             NS.Detached.Refresh()
         end },
+        -- Per-surface looks (GitHub issue #1, design §6 (h)): each surface unlinked from Main window draws
+        -- its own look, its *FromSkin companions at their defaults (on), so it must still follow the skin.
+        { name = "a detached block, unlinked", expect = "texture", build = function()
+            NS.db.profile.surfaces.detached.linked = false
+            NS.db.profile.layout.blocks.other.docked = false
+            NS.Detached.Refresh()
+            return NS.Detached.Frame("other")
+        end, reset = function()
+            NS.db.profile.layout.blocks.other.docked = true
+            NS.db.profile.surfaces.detached.linked = nil
+            NS.Detached.Refresh()
+        end },
         -- A merged window (round 5, R5-6): two detached blocks as one.
         { name = "a merged window", expect = "texture", build = function()
             local b = NS.db.profile.layout.blocks
@@ -129,6 +141,14 @@ Kit.skinSwitch = {
             NS.Journal.Show()
             return NS.Journal.Frame()
         end, reset = function() NS.Journal.Hide() end },
+        { name = "the journal, unlinked", expect = "texture", build = function()
+            NS.db.profile.surfaces.journal.linked = false
+            NS.Journal.Show()
+            return NS.Journal.Frame()
+        end, reset = function()
+            NS.Journal.Hide()
+            NS.db.profile.surfaces.journal.linked = nil
+        end },
         { name = "the trainer popup", expect = "texture", build = function()
             NS.TrainerPopup.Show("fistWeapons")
             return NS.TrainerPopup.Frame()
@@ -155,6 +175,21 @@ Kit.skinSwitch = {
             NS.MainWindow.Hide()
             NS.Preview.Apply(false)
         end },
+        { name = "the row tooltip's bar, unlinked", build = function()
+            NS.db.profile.surfaces.rowTooltip.linked = false
+            NS.Preview.Apply(true)
+            NS.MainWindow.Show()
+            local row = NS.MainWindow.Rows()[1]
+            NS.RowTooltip.Show(row)
+            return NS.RowTooltip.Bar()
+        end, paint = function()
+            NS.RowTooltip.Show(NS.MainWindow.Rows()[1])
+        end, reset = function()
+            mocks.GameTooltip:Hide()
+            NS.MainWindow.Hide()
+            NS.Preview.Apply(false)
+            NS.db.profile.surfaces.rowTooltip.linked = nil
+        end },
         -- The feed's own tooltip frame (broker.tooltip.skin, on by default): its shell, its lines
         -- and the pooled mini bars parented to it. The shared GameTooltip is never painted.
         { name = "the broker feed tooltip", expect = "texture", build = function()
@@ -180,6 +215,20 @@ Kit.skinSwitch = {
             NS.Broker.HideTooltip()
             NS.Preview.Apply(false)
             NS.db.profile.tooltips.ldb.style = NS.defaults.profile.tooltips.ldb.style
+        end },
+        { name = "the broker feed tooltip in the Classic style, unlinked", expect = "texture", build = function()
+            NS.db.profile.surfaces.broker.linked = false
+            NS.db.profile.tooltips.ldb.style = "classic"
+            NS.Preview.Apply(true)
+            NS.Broker.OnEnter(mocks.UIParent)
+            return NS.Broker.Tip()
+        end, paint = function()
+            NS.Broker.OnEnter(mocks.UIParent)
+        end, reset = function()
+            NS.Broker.HideTooltip()
+            NS.Preview.Apply(false)
+            NS.db.profile.tooltips.ldb.style = NS.defaults.profile.tooltips.ldb.style
+            NS.db.profile.surfaces.broker.linked = nil
         end },
         -- The waypoint arrow on test mode's sample trainer (SD-SK-SM.4): its art's far and near
         -- colors, and its distance text's face, color and shadow (SD-SK-SM.2, SM.3), re-applied by

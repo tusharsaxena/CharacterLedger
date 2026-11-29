@@ -608,7 +608,7 @@ Total.
 - trainer tiers: the headings follow the palette and a skin switch
 - trainer tiers: the rank headings follow main's Rank tier colors, never a surface's (GitHub issue #1)
 
-### test_surface_looks.lua (26)
+### test_surface_looks.lua (36)
 
 - surface looks (a): each surface's bars look deep-equals main's default, unshared
 - surface looks (a): the color tables are each their own copy
@@ -636,6 +636,16 @@ Total.
 - surface looks (d): a skill row's Value only text takes the surface's template
 - surface looks (d): a tree row's icon and bar follow its surface (treeIcon, spec.values)
 - surface looks (d): Blocks.LayRows hands its surface to every row it acquires
+- surface looks (d): a detached block's rows draw the detached look, the main window's main's
+- surface looks (d): a merged window's rows follow the detached surface
+- surface looks (d): the detached Show icons off hides only the detached icons
+- surface looks (d): the broker override reaches the Classic mini bars and the Main window style rows
+- surface looks (d): the broker's Rows show and a tree row's bar reach the Classic tooltip
+- surface looks (d): the journal override reaches the Alts mini bars and currency bars, not the LDB
+- surface looks (d): the Journal's mini bars draw at journalHeight, the LDB's at miniHeight
+- surface looks (d): the row tooltip override reaches its bar's style, its fill and the bonus tones
+- surface looks (d): a currency row's tooltip bar takes the rowTooltip surface's flat Bar color
+- surface looks (g): a journal-surface write's one LAYOUT_CHANGED restyles the open Journal (J.Refresh)
 
 ### test_round7.lua (32)
 
@@ -1406,7 +1416,7 @@ Total.
 - skin values: no typed value outside the kit's categories and the host's rows
 - skin values: the check is falsifiable, a planted value of each shape is reported
 
-### test_skin_switch.lua (25)
+### test_skin_switch.lua (33)
 
 - skin switch: the check is falsifiable, a surface that redraws a literal is reported
 - skin switch: the check is falsifiable, a bar whose texture never moves is reported
@@ -1414,20 +1424,28 @@ Total.
 - skin switch: the main window changes with the Scope ignored
 - skin switch: a detached block changes
 - skin switch: a detached block changes with the Scope ignored
+- skin switch: a detached block, unlinked changes
+- skin switch: a detached block, unlinked changes with the Scope ignored
 - skin switch: a merged window changes
 - skin switch: a merged window changes with the Scope ignored
 - skin switch: the journal changes
 - skin switch: the journal changes with the Scope ignored
+- skin switch: the journal, unlinked changes
+- skin switch: the journal, unlinked changes with the Scope ignored
 - skin switch: the trainer popup changes
 - skin switch: the trainer popup changes with the Scope ignored
 - skin switch: the alert toast changes
 - skin switch: the alert toast changes with the Scope ignored
 - skin switch: the row tooltip's bar changes
 - skin switch: the row tooltip's bar changes with the Scope ignored
+- skin switch: the row tooltip's bar, unlinked changes
+- skin switch: the row tooltip's bar, unlinked changes with the Scope ignored
 - skin switch: the broker feed tooltip changes
 - skin switch: the broker feed tooltip changes with the Scope ignored
 - skin switch: the broker feed tooltip in the Classic style changes
 - skin switch: the broker feed tooltip in the Classic style changes with the Scope ignored
+- skin switch: the broker feed tooltip in the Classic style, unlinked changes
+- skin switch: the broker feed tooltip in the Classic style, unlinked changes with the Scope ignored
 - skin switch: the waypoint arrow changes
 - skin switch: the waypoint arrow changes with the Scope ignored
 - skin switch: a settings list row's eye marks changes
@@ -1483,7 +1501,7 @@ Total.
 | test_round5_followups.lua | 27 |
 | test_round6.lua | 53 |
 | test_trainer_tiers.lua | 3 |
-| test_surface_looks.lua | 26 |
+| test_surface_looks.lua | 36 |
 | test_round7.lua | 32 |
 | test_round8.lua | 22 |
 | test_round9.lua | 14 |
@@ -1540,7 +1558,7 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | test_skin_values.lua | 3 |
-| test_skin_switch.lua | 25 |
+| test_skin_switch.lua | 33 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1137** |
+| **Total** | **1155** |

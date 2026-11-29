@@ -3,7 +3,9 @@
 -- look subtree a deep, unshared copy of main's look, linked by default, no sizes) and migration 20
 -- (case f: journalHeightSplit, the Journal's own bar height copied from a stored miniHeight choice). S3: the
 -- resolver (case c). S4: the rows read their surface (case d: FillColor, Display, IconStyle, a pooled row's
--- surface, treeIcon, spec.values and Blocks.LayRows).
+-- surface, treeIcon, spec.values and Blocks.LayRows). S5: the surface consumers (case d: the windows, the
+-- detached and merged rows, both LDB styles, the Journal's Alts bars and the row tooltip, each on its own
+-- surface; case g: a journal-surface write restyles the open Journal through one LAYOUT_CHANGED).
 local T = _G.CL_TEST
 local NS = T.NS
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
@@ -641,6 +643,497 @@ test("surface looks (d): Blocks.LayRows hands its surface to every row it acquir
             R.ReleaseAll(pool)
             NS.Blocks.LayRows({ { kind = "skill", entry = SKILL } }, host, pool, 0, "row", 0)
             assertEqual(pool.active[1].surface, "main", "no surface: the kind's (row is main)")
+        end)
+    end)
+end)
+
+-- (d) Per-surface render (S5): the surface consumers ----------------------------------------------
+
+local M = T.mocks
+local MAINC = { 0.8, 0.2, 0.6, 1 }   -- main's own flat Bar color, apart from the override's FLAT
+local TEMP = { 0.9, 0.5, 0.1, 1 }    -- the row tooltip's own Temporary bonus swatch
+local PERM = { 0.3, 0.2, 0.9, 1 }    -- the row tooltip's own Permanent bonus swatch
+
+--- The override of `override` on any surface `s`: flat in FLAT, right-to-left, Rows show Both.
+local function overrideOn(put, s)
+    local own = NS.db.profile.surfaces[s].bars
+    put(NS.db.profile.bars, "colorMode", "category")
+    put(own, "colorMode", "flat") put(own, "barColorFromSkin", false) put(own, "barColor", FLAT)
+    put(own, "fillDirection", "RIGHT") put(own, "rowDisplay", "both")
+end
+
+local function relink(put, s) put(NS.db.profile.surfaces[s], "linked", true) end
+
+--- Run `fn` on the sample character with the three windows open, and always put them back.
+local function withSample(fn)
+    NS.Preview.Apply(true)
+    T.windows.Show()
+    local ok, err = pcall(fn)
+    M.GameTooltip:Hide()
+    T.windows.Hide()
+    NS.Preview.Apply(false)
+    M.__fireTimers()
+    if not ok then error(err, 0) end
+end
+
+--- `fn()` with blocks `ids` undocked (detached frames), every block and group put back afterwards.
+local function withDetached(ids, fn)
+    local layout = NS.db.profile.layout
+    for _, id in ipairs(ids) do layout.blocks[id].docked = false end
+    layout.groups = {}
+    NS.Detached.Refresh()
+    local ok, err = pcall(fn)
+    layout.groups = {}
+    for _, id in ipairs(ids) do layout.blocks[id].docked = true end
+    NS.Detached.Refresh()
+    M.__fireTimers()
+    if not ok then error(err, 0) end
+end
+
+--- The rows of `rows` that draw a bar with values: each { row, values }.
+local function barred(rows)
+    local out = {}
+    for _, row in ipairs(rows) do
+        local v = row.bar and row.bar.values
+        if v and v.color and row.entry then out[#out + 1] = { row = row, values = v } end
+    end
+    return out
+end
+
+local function isFlat(c)
+    return type(c) == "table" and math.abs((c[1] or 0) - FLAT[1]) < 1e-6 and math.abs((c[2] or 0) - FLAT[2]) < 1e-6
+        and math.abs((c[3] or 0) - FLAT[3]) < 1e-6
+end
+
+test("surface looks (d): a detached block's rows draw the detached look, the main window's main's", function()
+    -- red under: D.LayEntries laying its rows with no "detached" (or under main), or Window.lua's
+    -- LayRows under another surface than "main" (the main window then draws the detached override).
+    withWrites(function(put)
+        overrideOn(put, "detached")
+        unlink(put, "detached")
+        withSample(function()
+            withDetached({ "primary" }, function()
+                local rows = barred(NS.Detached.Rows("primary"))
+                assertTrue(#rows > 0, "the detached block draws barred rows")
+                for _, r in ipairs(rows) do
+                    assertEqual(r.row.surface, "detached", "a detached row's surface")
+                    assertTrue(isFlat(r.values.color), "a detached row: the override's flat color")
+                    assertEqual(r.row.bar.style.reverse, true, "a detached row: the override's fill direction")
+                end
+                T.windows.Refresh(true)
+                local main = barred(T.windows.Rows())
+                assertTrue(#main > 0, "the main windows draw barred rows")
+                for _, r in ipairs(main) do
+                    assertEqual(r.row.surface, "main", "a main window row's surface")
+                    assertTrue(not isFlat(r.values.color), "a main row: main's category color, not the override")
+                    assertEqual(r.row.bar.style.reverse, false, "a main row: main's fill direction")
+                end
+            end)
+        end)
+    end)
+end)
+
+test("surface looks (d): a merged window's rows follow the detached surface", function()
+    -- red under: a merged window laying its sections through another seam than D.LayEntries, or
+    -- D.LayEntries with no "detached" (its rows then take another surface's look).
+    withWrites(function(put)
+        overrideOn(put, "detached")
+        unlink(put, "detached")
+        withSample(function()
+            withDetached({ "primary", "secondary" }, function()
+                local gid = NS.Groups.Merge("secondary", "primary", "bottom")
+                local rows = barred(NS.Groups.Rows(gid))
+                assertTrue(#rows > 0, "the merged window draws barred rows")
+                for _, r in ipairs(rows) do
+                    assertEqual(r.row.surface, "detached", "a merged row's surface")
+                    assertTrue(isFlat(r.values.color), "a merged row: the detached override's flat color")
+                end
+            end)
+        end)
+    end)
+end)
+
+test("surface looks (d): the detached Show icons off hides only the detached icons", function()
+    -- red under: a detached row reading main's icons (Look.Icons with no surface), or the main window's
+    -- rows laid for "detached".
+    withWrites(function(put)
+        put(NS.db.profile.surfaces.detached.icons, "show", false)
+        unlink(put, "detached")
+        withSample(function()
+            withDetached({ "primary" }, function()
+                local rows = barred(NS.Detached.Rows("primary"))
+                assertTrue(#rows > 0, "detached rows")
+                for _, r in ipairs(rows) do assertEqual(r.row.iconFrame:IsShown(), false, "a detached icon: hidden") end
+                T.windows.Refresh(true)
+                local shown = 0
+                for _, r in ipairs(barred(T.windows.Rows())) do
+                    if r.row.iconFrame:IsShown() then shown = shown + 1 end
+                end
+                assertTrue(shown > 0, "the main window's icons still show")
+            end)
+        end)
+    end)
+end)
+
+--- Two characters' snapshots for the Journal's Alts tab, a skill and a currency each; `fn()` with the
+--- Journal open on Alts, everything put back afterwards.
+local function withAlts(fn)
+    local saved = NS.db.global.characters
+    NS.db.global.characters = {
+        ["Samplerealm-Samplehunter Mockstride"] = {
+            name = "Samplehunter Mockstride", class = "HUNTER", className = "Hunter", race = "Dwarf", level = 22,
+            skills = { leatherworking = { name = "Leatherworking", category = "primary", rank = 146, max = 150 } },
+            stats = { strength = { group = "base", value = 61, display = "61", pct = 80 } },
+            currencies = { ["1901"] = { name = "Honor Points", quantity = 1200, maxQuantity = 75000 } },
+        },
+    }
+    NS.Journal.Show()
+    NS.Journal.SelectTab("alts")
+    local ok, err = pcall(fn)
+    NS.Journal.SelectFilter("primary")
+    NS.Journal.SelectTab("log")
+    NS.Journal.Hide()
+    NS.db.global.characters = saved
+    if not ok then error(err, 0) end
+end
+
+--- The Alts cells' shown mini bars as they stand now: no SelectFilter, so nothing re-renders them.
+local function drawnBars()
+    local out = {}
+    for _, row in ipairs(NS.Journal.Frame().altsPanel.pool.active) do
+        for _, cell in ipairs(row.cells or {}) do
+            if cell.bar:IsShown() then out[#out + 1] = cell.bar end
+        end
+    end
+    return out
+end
+
+--- The shown mini bars of the Journal's Alts cells under sub-tab `filter` (SelectFilter re-renders them).
+local function cellBars(filter)
+    NS.Journal.SelectFilter(filter)
+    return drawnBars()
+end
+
+--- A recording stand-in tooltip for the Classic LDB tooltip (its lines and TextLeftN regions).
+local function recordingTip()
+    local tip = M.CreateFrame("GameTooltip", "CharacterLedgerSurfaceTip", M.UIParent)
+    tip.lines = {}
+    function tip:GetName() return "CharacterLedgerSurfaceTip" end
+    function tip:NumLines() return #self.lines end
+    function tip:ClearLines() self.lines = {} end
+    local function region(n)
+        for _, side in ipairs({ "Left", "Right" }) do
+            local name = "CharacterLedgerSurfaceTipText" .. side .. n
+            _G[name] = _G[name] or M.CreateFrame("Frame", name, tip)
+        end
+    end
+    function tip:AddLine(text) self.lines[#self.lines + 1] = { text } region(#self.lines) end
+    function tip:AddDoubleLine(l, r) self.lines[#self.lines + 1] = { l, r } region(#self.lines) end
+    return tip
+end
+
+--- `fn(tip)` with the LDB tooltip in `style`, put back afterwards.
+local function withLdb(style, fn)
+    local ldb = NS.db.profile.tooltips.ldb
+    local was = ldb.style
+    ldb.style = style
+    local ok, err = pcall(fn)
+    ldb.style = was
+    NS.Broker.HideTooltip()
+    NS.Broker.SetFeed(NS.Broker.DEFAULT_FEED)
+    M.__fireTimers()
+    if not ok then error(err, 0) end
+end
+
+--- The colors of the Classic tooltip's mini bars.
+local function classicBars(feed)
+    local tip = recordingTip()
+    NS.Broker.FillTooltip(tip, feed)
+    local out = {}
+    for _, bar in ipairs(NS.Broker.Bars()) do out[#out + 1] = bar end
+    return out
+end
+
+test("surface looks (d): the broker override reaches the Classic mini bars and the Main window style rows", function()
+    -- red under: BrokerTooltip's FillColor(e)/FillColor(e, true) with no "broker" (main's color mode on
+    -- the Classic bars), or BrokerPanel.lua's LayRows with no "broker" (its rows then draw main's look).
+    withWrites(function(put)
+        overrideOn(put, "broker")
+        unlink(put, "broker")
+        withSample(function()
+            withLdb("classic", function()
+                local bars = classicBars("professions")
+                assertTrue(#bars > 0, "the Classic tooltip draws mini bars")
+                for _, bar in ipairs(bars) do
+                    assertTrue(isFlat(bar.values.color), "a Classic mini bar: the broker override's flat color")
+                    assertEqual(bar.style.reverse, true, "a Classic mini bar: the broker fill direction")
+                end
+                local stats = classicBars("stats")
+                assertTrue(#stats > 0, "the Stats feed draws stat mini bars")
+                for _, bar in ipairs(stats) do assertTrue(isFlat(bar.values.color), "a Classic stat bar: flat") end
+            end)
+            withLdb("window", function()
+                NS.Broker.OnEnter(M.UIParent)
+                local rows = barred(NS.BrokerPanel.Rows())
+                assertTrue(#rows > 0, "the Main window style draws barred rows")
+                for _, r in ipairs(rows) do
+                    assertEqual(r.row.surface, "broker", "a broker panel row's surface")
+                    assertTrue(isFlat(r.values.color), "a broker panel row: the broker override's flat color")
+                end
+            end)
+            relink(put, "broker")
+            withLdb("classic", function()
+                for _, bar in ipairs(classicBars("professions")) do
+                    assertTrue(not isFlat(bar.values.color), "relinked: main's category color again")
+                    assertEqual(bar.style.reverse, false, "relinked: main's fill direction")
+                end
+            end)
+        end)
+        -- The other half of the split (spec §6 (d) S5): an unlinked broker's distinct look stays off the
+        -- Journal's Alts mini bars, which keep main's look (the journal surface is still linked).
+        -- red under: Journal.lua's Resolve/FillColor/Opts reading "broker" (or Resolve("mini") meaning the
+        -- broker's look) for the Alts cells, which then draw the broker override's flat color and direction.
+        unlink(put, "broker")
+        withAlts(function()
+            for _, filter in ipairs({ "primary", "stats_base" }) do
+                local bars = cellBars(filter)
+                assertTrue(#bars > 0, filter .. ": the Alts cells draw mini bars")
+                for _, bar in ipairs(bars) do
+                    assertTrue(not isFlat(bar.values.color), filter .. ": an Alts bar keeps main's color, not the broker's")
+                    assertEqual(bar.style.reverse, false, filter .. ": an Alts bar keeps main's fill direction")
+                end
+            end
+        end)
+    end)
+end)
+
+test("surface looks (d): the broker's Rows show and a tree row's bar reach the Classic tooltip", function()
+    -- red under: BrokerTooltip's showsBar/showsValue reading NS.Rows.Display() (main's), or its tree rows'
+    -- spec.values(e) with no "broker" (CD.BarValues then draws main's Bar color).
+    withWrites(function(put)
+        put(NS.db.profile.bars, "barColorFromSkin", false) put(NS.db.profile.bars, "barColor", MAINC)
+        overrideOn(put, "broker")
+        unlink(put, "broker")
+        withSample(function()
+            withLdb("classic", function()
+                local bars = classicBars("currencies")
+                assertTrue(#bars > 0, "the Currencies feed draws tree mini bars")
+                for _, bar in ipairs(bars) do
+                    assertTrue(isFlat(bar.values.color), "a Classic currency bar: the broker's flat Bar color")
+                end
+                put(NS.db.profile.surfaces.broker.bars, "rowDisplay", "text")
+                assertEqual(#classicBars("professions"), 0, "broker Value only: no Classic mini bar")
+                assertEqual(#classicBars("currencies"), 0, "nor on a tree row")
+                assertEqual(NS.Rows.Display(), "both", "main's Rows show is untouched")
+            end)
+        end)
+    end)
+end)
+
+test("surface looks (d): the journal override reaches the Alts mini bars and currency bars, not the LDB", function()
+    -- red under: Journal.lua's Resolve/Opts("mini") (the broker's look) or its FillColor with no
+    -- "journal", or AltsTrees.lua's BS.Swatch with no "journal" (main's Bar color on the currency bars).
+    withWrites(function(put)
+        put(NS.db.profile.bars, "barColorFromSkin", false) put(NS.db.profile.bars, "barColor", MAINC)
+        overrideOn(put, "journal")
+        unlink(put, "journal")
+        withAlts(function()
+            for _, filter in ipairs({ "primary", "stats_base", "currencies" }) do
+                local bars = cellBars(filter)
+                assertTrue(#bars > 0, filter .. ": the Alts cells draw mini bars")
+                for _, bar in ipairs(bars) do
+                    assertTrue(isFlat(bar.values.color), filter .. ": the journal override's flat color")
+                    assertEqual(bar.style.reverse, true, filter .. ": the journal fill direction")
+                end
+            end
+        end)
+        withSample(function()
+            withLdb("classic", function()
+                for _, bar in ipairs(classicBars("professions")) do
+                    assertTrue(not isFlat(bar.values.color), "the LDB Classic bars keep main's look")
+                    assertEqual(bar.style.reverse, false, "the LDB Classic bars keep main's fill direction")
+                end
+            end)
+        end)
+        relink(put, "journal")
+        withAlts(function()
+            for _, bar in ipairs(cellBars("primary")) do
+                assertTrue(not isFlat(bar.values.color), "relinked: main's category color")
+                assertEqual(bar.style.reverse, false, "relinked: main's fill direction")
+            end
+        end)
+    end)
+end)
+
+test("surface looks (d): the Journal's mini bars draw at journalHeight, the LDB's at miniHeight", function()
+    -- red under: Journal.lua's Resolve("mini") with no "journal" (its bars then draw at miniHeight).
+    withWrites(function(put)
+        put(NS.db.profile.bars, "journalHeight", 7) put(NS.db.profile.bars, "miniHeight", 12)
+        withAlts(function()
+            local bars = cellBars("primary")
+            assertTrue(#bars > 0, "Alts mini bars")
+            for _, bar in ipairs(bars) do assertEqual(bar.style.height, 7, "an Alts bar: journalHeight") end
+        end)
+        withSample(function()
+            withLdb("classic", function()
+                local bars = classicBars("professions")
+                assertTrue(#bars > 0, "Classic mini bars")
+                for _, bar in ipairs(bars) do assertEqual(bar.style.height, 12, "a Classic bar: miniHeight") end
+            end)
+        end)
+    end)
+end)
+
+--- Every GameTooltip:AddDoubleLine call during `fn()`: { left, right, lr, lg, lb, rr, rg, rb }.
+local function tooltipLines(fn)
+    local tip, rec = M.GameTooltip, {}
+    local raw = rawget(tip, "AddDoubleLine")
+    local real = tip.AddDoubleLine
+    rawset(tip, "AddDoubleLine", function(self, ...)
+        rec[#rec + 1] = { ... }
+        if real then return real(self, ...) end
+    end)
+    local ok, err = pcall(fn)
+    rawset(tip, "AddDoubleLine", raw)
+    if not ok then error(err, 0) end
+    return rec
+end
+
+local function windowRow(key)
+    for _, row in ipairs(T.windows.Rows()) do
+        if row.entry and row.entry.key == key then return row end
+    end
+end
+
+local function hasTone(lines, c)
+    for _, l in ipairs(lines) do
+        if math.abs((l[6] or 0) - c[1]) < 1e-6 and math.abs((l[7] or 0) - c[2]) < 1e-6
+            and math.abs((l[8] or 0) - c[3]) < 1e-6 then return true end
+    end
+    return false
+end
+
+--- `fn()` with the sample's fishing breakdown carrying a Permanent source beside its lure (the sample
+--- has none of its own), the breakdown source put back afterwards.
+local function withPermBonus(fn)
+    local B = NS.Bonuses
+    local was = B.source
+    B.source = function(key)
+        local b = was and was(key) or { total = 0, sources = {} }
+        if key ~= "fishing" then return b end
+        local sources = {}
+        for i, src in ipairs(b.sources or {}) do sources[i] = src end
+        sources[#sources + 1] = { label = "Lucky Fishing Hat", amount = 5, kind = "perm", source = "item" }
+        return { total = (b.total or 0) + 5, sources = sources }
+    end
+    local ok, err = pcall(fn)
+    B.source = was
+    if not ok then error(err, 0) end
+end
+
+test("surface looks (d): the row tooltip override reaches its bar's style, its fill and the bonus tones", function()
+    -- red under: RowTooltip.lua's FillColor(entry, stat) or PlayerColor("bonusTemp", ...) with no
+    -- "rowTooltip" (main's color mode and palette on an unlinked row tooltip).
+    withWrites(function(put)
+        overrideOn(put, "rowTooltip")
+        local colors = NS.db.profile.surfaces.rowTooltip.bars.colors
+        put(colors, "fromSkin", false) put(colors, "bonusTemp", TEMP) put(colors, "bonusPerm", PERM)
+        unlink(put, "rowTooltip")
+        withSample(function() withPermBonus(function()
+            local lines = tooltipLines(function() NS.RowTooltip.Show(windowRow("fishing")) end)
+            local bar = NS.RowTooltip.Bar()
+            assertEqual(bar.style.reverse, true, "the tooltip bar: the rowTooltip fill direction")
+            assertTrue(isFlat(bar.values.color), "the tooltip bar: the rowTooltip flat color")
+            assertTrue(hasTone(lines, TEMP), "the lure's line: the rowTooltip Temporary bonus swatch")
+            -- red under: RowTooltip.lua's PlayerColor("bonusPerm", "cl.bonusPerm") with no "rowTooltip"
+            -- (the hat's line then takes main's Permanent bonus tone).
+            assertTrue(hasTone(lines, PERM), "the hat's line: the rowTooltip Permanent bonus swatch")
+            local row = windowRow("fishing")
+            assertTrue(not isFlat(row.bar.values.color), "the window row it was opened on keeps main's look")
+            M.GameTooltip:Hide()
+            relink(put, "rowTooltip")
+            lines = tooltipLines(function() NS.RowTooltip.Show(windowRow("fishing")) end)
+            bar = NS.RowTooltip.Bar()
+            assertEqual(bar.style.reverse, false, "relinked: main's fill direction")
+            assertTrue(not isFlat(bar.values.color), "relinked: main's category color")
+            assertTrue(not hasTone(lines, TEMP), "relinked: main's bonus tone")
+            assertTrue(not hasTone(lines, PERM), "relinked: main's Permanent bonus tone")
+        end) end)
+    end)
+end)
+
+test("surface looks (d): a currency row's tooltip bar takes the rowTooltip surface's flat Bar color", function()
+    -- red under: RowTooltip.lua:314's tree.values(entry) with no "rowTooltip" (CD.BarValues then draws
+    -- main's Bar color on an unlinked row tooltip).
+    local CD = NS.CurrencyData
+    withWrites(function(put)
+        put(NS.db.profile.bars, "barColorFromSkin", false) put(NS.db.profile.bars, "barColor", MAINC)
+        overrideOn(put, "rowTooltip")
+        unlink(put, "rowTooltip")
+        NS.RowTooltip.ShowEntry(M.UIParent, CURRENCY, CD.KIND, { openFrom = "none" })
+        local bar = NS.RowTooltip.Bar()
+        assertTrue(bar ~= nil and bar.values ~= nil, "a currency row's tooltip draws its bar")
+        assertTrue(isFlat(bar.values.color), "the rowTooltip surface's flat Bar color, not main's")
+        M.GameTooltip:Hide()
+        relink(put, "rowTooltip")
+        NS.RowTooltip.ShowEntry(M.UIParent, CURRENCY, CD.KIND, { openFrom = "none" })
+        sameColor(NS.RowTooltip.Bar().values.color, MAINC, "relinked: main's Bar color")
+        M.GameTooltip:Hide()
+    end)
+end)
+
+-- (g) Live (S5) ------------------------------------------------------------------------------------
+
+local function countLayoutChanged(fn)
+    local seen = 0
+    local target = NS.NewBusTarget()
+    target:RegisterMessage(NS.MSG.LAYOUT_CHANGED, function() seen = seen + 1 end)
+    local ok, err = pcall(fn)
+    target:UnregisterMessage(NS.MSG.LAYOUT_CHANGED)
+    if not ok then error(err, 0) end
+    return seen
+end
+
+test("surface looks (g): a journal-surface write's one LAYOUT_CHANGED restyles the open Journal (J.Refresh)", function()
+    -- The bars are rendered once (cellBars), then only read (drawnBars, and the very bar objects drawn
+    -- before the write): the restyle must come from the LAYOUT_CHANGED -> J.Refresh repaint alone.
+    -- red under: Journal.lua's LAYOUT_CHANGED -> J.Refresh subscription removed (the drawn bars keep
+    -- main's fill direction), or drawMiniBar restyling with Resolve("mini") (the broker's look).
+    withWrites(function(put)
+        withAlts(function()
+            local before = cellBars("primary")
+            assertTrue(#before > 0, "Alts mini bars")
+            for _, bar in ipairs(before) do assertEqual(bar.style.reverse, false, "linked: main's fill direction") end
+            local seen = countLayoutChanged(function()
+                put(NS.db.profile.surfaces.journal.bars, "fillDirection", "RIGHT")
+                unlink(put, "journal")
+                NS.ApplyLook()
+            end)
+            assertEqual(seen, 1, "one write, one LAYOUT_CHANGED")
+            local after = drawnBars()
+            assertEqual(#after, #before, "the repaint draws the same cells")
+            for _, bar in ipairs(after) do
+                assertEqual(bar.style.reverse, true, "the Journal restyled to its own fill direction, no re-render")
+            end
+            for _, bar in ipairs(before) do
+                assertEqual(bar.style.reverse, true, "a bar drawn before the write: restyled in place")
+            end
+            seen = countLayoutChanged(function()
+                NS.SchemaRuntime.BulkRun("reset", "surfaces.journal", function()
+                    relink(put, "journal")
+                    NS.ApplyLook()
+                    put(NS.db.profile.surfaces.journal.bars, "fillDirection", "LEFT")
+                    NS.ApplyLook()
+                end)
+                M.__fireTimers()
+            end)
+            assertEqual(seen, 1, "a bulk of writes coalesces to one LAYOUT_CHANGED")
+            -- red under: the LAYOUT_CHANGED -> J.Refresh subscription removed (the bars stay reversed).
+            local relinked = drawnBars()
+            assertTrue(#relinked > 0, "Alts mini bars after the bulk")
+            for _, bar in ipairs(relinked) do
+                assertEqual(bar.style.reverse, false, "relinked: main's fill direction again, no re-render")
+            end
         end)
     end)
 end)

@@ -279,7 +279,7 @@ local function layBlock(id, skills, stats, y, models)
     stillHeader(h)
     y = y + NS.Blocks.HEADER_H
     if not collapsed then
-        y = NS.Blocks.LayRows(entries, host, rowPool, y, "row", 0)
+        y = NS.Blocks.LayRows(entries, host, rowPool, y, "row", 0, "broker")
         if note then
             h:SetNote(note)
             y = y + NS.Blocks.NOTE_H
@@ -309,7 +309,7 @@ local function layPins(y)
     h:SetPoint("TOPRIGHT", host, "TOPRIGHT", 0, -y)
     h:SetLabel(L["Pinned"])
     h:EnableMouse(false)
-    y = NS.Blocks.LayRows(pins, host, rowPool, y + NS.Blocks.HEADER_H, "row", 0)
+    y = NS.Blocks.LayRows(pins, host, rowPool, y + NS.Blocks.HEADER_H, "row", 0, "broker")
     return y + layoutGap()
 end
 

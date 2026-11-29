@@ -49,7 +49,10 @@ wrapped at load by the simulator's seam (`core/SimSetup.lua`);
 `defaults/Profile.lua` is the defaults tree and `defaults/*_Forever.lua` the data tables (the skill
 catalog, the class weapon lists, trainers, ranks, gathering, fishing, racials, stat definitions);
 `modules/` holds the display (the bar style `NS.BarStyle`, this addon's settings for LibKa0s-Widgets-1.0's
-Bar, which draws every data bar; the title-bar controls `NS.Chrome`, the
+Bar, which draws every data bar, and beside it `NS.Look`, the one resolver every bar reads its look through:
+each of the five surfaces (main window, detached and merged windows, row tooltip, LDB tooltip, Journal)
+draws main's `profile.bars` / `profile.icons` while its `surfaces.<s>.linked` is on (the default), else its own
+`profile.surfaces.<s>` subtree, GitHub issue #1; the title-bar controls `NS.Chrome`, the
 blocks `NS.Blocks`, the rows `NS.Rows`, the detached frames, the merged windows `NS.Groups` and their drags `NS.GroupsSnap`, the
 main window, the secure crafting
 overlays, the click map `NS.Interact`, the row tooltip, the trainer popup, `NS.Waypoints` and

@@ -156,7 +156,7 @@ end
 -- ── the mini bar: the shared bar widget (LibKa0s-Widgets-1.0 Bar, "mini" style), colored as the main window's ──
 
 local function drawMiniBar(cell, value, maxValue, color)
-    cell.bar:ApplyStyle(NS.BarStyle.Resolve("mini"))   -- a skin or profile change since the last draw
+    cell.bar:ApplyStyle(NS.BarStyle.Resolve("mini", "journal"))   -- a skin or profile change since the last draw
     cell.bar:SetValues({ value = value, max = maxValue, color = color })
     cell.bar:Show()
 end
@@ -868,7 +868,7 @@ local function newCell(row, c)
     cell.value:SetPoint("TOPLEFT", row, "TOPLEFT", x, -5)
     cell.value:SetWidth(COL_W - 12)
     cell.value:SetJustifyH("LEFT")
-    cell.bar = NS.Widgets.Bar(row, NS.BarStyle.Opts("mini"))
+    cell.bar = NS.Widgets.Bar(row, NS.BarStyle.Opts("mini", "journal"))
     cell.bar:SetPoint("TOPLEFT", row, "TOPLEFT", x, -20)
     cell.bar:SetWidth(cell.barW)
     cell.bar:Hide()
@@ -913,12 +913,12 @@ local ALT_SET = { skill = "skills", stat = "stats" }
 local CELL = {}
 function CELL.stat(cell, v)
     cell.value:SetText(v.display or tostring(v.value))
-    drawMiniBar(cell, clamp(tonumber(v.pct) or 0, 0, 100), 100, NS.Rows.FillColor(v, true))
+    drawMiniBar(cell, clamp(tonumber(v.pct) or 0, 0, 100), 100, NS.Rows.FillColor(v, true, "journal"))
 end
 function CELL.skill(cell, v)
     cell.value:SetText(("%d/%d"):format(v.rank or 0, v.max or 0))
     local e = { category = v.category or "other", rank = v.rank or 0, max = v.max or 0 }
-    drawMiniBar(cell, e.rank, e.max, NS.Rows.FillColor(e))
+    drawMiniBar(cell, e.rank, e.max, NS.Rows.FillColor(e, nil, "journal"))
 end
 -- A snapshot row as the entry its main window's row tooltip reads (R6-SM-04, NS.RowTooltip.Lines): what the
 -- snapshot holds, and nothing it cannot know (no modifier, no stat markers or reference, no description).

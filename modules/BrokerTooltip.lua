@@ -38,7 +38,7 @@ end
 local function drawMiniBar(tip, n, values)
     local line = lineRegion(tip, n)
     if not line then return false end
-    local bar = NS.Widgets.AcquireBar(barPool, tip, NS.BarStyle.Opts("mini"))
+    local bar = NS.Widgets.AcquireBar(barPool, tip, NS.BarStyle.Opts("mini", "broker"))
     bar:SetFrameLevel(tip:GetFrameLevel() + LAYERS.LEVEL.OVERLAY)
     bar:ClearAllPoints()
     bar:SetPoint("LEFT", line, "LEFT", B.NAME_W, 0)
@@ -337,7 +337,7 @@ end
 --- A skill's bar values, and the token its bonus number is colored in (temp or permanent).
 local function skillBar(e)
     local values = NS.Rows.SkillValues(e)
-    values.color = NS.Rows.FillColor(e)
+    values.color = NS.Rows.FillColor(e, nil, "broker")
     return values, values.bonusKind == "temp" and "cl.bonusTemp" or "cl.bonusPerm"
 end
 
@@ -360,8 +360,8 @@ end
 
 -- A line honors Rows show (bars.rowDisplay) as the window's rows do: Bar only leaves the value
 -- column empty, Value only draws no mini bar. An unlearned skill's "Not learned" is no value.
-local function showsBar() return NS.Rows.Display() ~= "text" end
-local function showsValue() return NS.Rows.Display() ~= "bar" end
+local function showsBar() return NS.Rows.Display("broker") ~= "text" end
+local function showsValue() return NS.Rows.Display("broker") ~= "bar" end
 
 local function addSkillRow(tip, e, i)
     local values, bonus = skillBar(e)
@@ -437,7 +437,7 @@ local function addStatRow(tip, e, i)
     stripe(tip, n, i)
     if showsBar() then
         local values = NS.Rows.StatValues(e)
-        values.color = NS.Rows.FillColor(e, true)
+        values.color = NS.Rows.FillColor(e, true, "broker")
         drawMiniBar(tip, n, values)
     end
     pinMark(tip, n, e.key)
@@ -466,7 +466,7 @@ local function addTreeRow(tip, r, i)
     local n = tip:NumLines()
     sizeRow(tip, n)
     stripe(tip, n, i)
-    local values = showsBar() and spec.values and spec.values(e)
+    local values = showsBar() and spec.values and spec.values(e, "broker")
     if values then
         values.text = ""
         drawMiniBar(tip, n, values)

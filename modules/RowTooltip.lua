@@ -201,7 +201,7 @@ local function statLines(e, openFrom)
     out[#out + 1] = { bar = true }
     local pct = tostring(e.display or ""):find("%%") and "%" or ""
     -- The threshold lines follow Bars > Marks > Thresholds in the row tooltip, as its bar does (R6-4).
-    for _, m in ipairs(Bar.ShowMarkers("tooltip") and e.markers or {}) do
+    for _, m in ipairs(Bar.ShowMarkers("tooltip", "rowTooltip") and e.markers or {}) do
         line(out, ("\194\183 %s%s %s"):format(tostring(m.value or ""), pct, m.label or ""), nil, "muted")
     end
     if e.ref then line(out, L["Scale: vs %s"]:format(tostring(e.ref) .. pct), nil, "muted") end
@@ -232,8 +232,8 @@ local TONES = {
 RT.TONES = TONES
 
 local function toneColor(tone)
-    if tone == "temp" then return Bar.PlayerColor("bonusTemp", "cl.bonusTemp") end
-    if tone == "perm" then return Bar.PlayerColor("bonusPerm", "cl.bonusPerm") end
+    if tone == "temp" then return Bar.PlayerColor("bonusTemp", "cl.bonusTemp", "rowTooltip") end
+    if tone == "perm" then return Bar.PlayerColor("bonusPerm", "cl.bonusPerm", "rowTooltip") end
     return NS.SkinColor(TONES[tone] or "gtip.body") or NS.SkinColor("cl.barText")
 end
 
@@ -279,7 +279,7 @@ end
 local function ensureBar()
     ensureHooks()
     if tipBar then return tipBar end
-    tipBar = NS.Widgets.Bar(GameTooltip, Bar.Opts("tooltip"))
+    tipBar = NS.Widgets.Bar(GameTooltip, Bar.Opts("tooltip", "rowTooltip"))
     return tipBar
 end
 
@@ -301,7 +301,7 @@ end
 
 local function placeBar(entry, kind, n)
     local b = ensureBar()
-    b:ApplyStyle(Bar.Resolve("tooltip"))   -- each show, so a skin switch since the last one lands
+    b:ApplyStyle(Bar.Resolve("tooltip", "rowTooltip"))   -- each show, so a skin switch since the last one lands
     local anchor = _G["GameTooltipTextLeft" .. n]
     b:ClearAllPoints()
     if anchor then
@@ -311,11 +311,11 @@ local function placeBar(entry, kind, n)
         b.knownWidth = w   -- the width Layout uses when the tooltip answers its own as secret
     end
     local tree = NS.Tree.Kind(kind)
-    local v = tree and tree.values(entry)
+    local v = tree and tree.values(entry, "rowTooltip")
     if not v then
         local stat = kind == "stat"
         v = stat and NS.Rows.StatValues(entry) or (NS.Rows.SkillValues(entry))
-        v.color = NS.Rows.FillColor(entry, stat)   -- the row's own fill: Color mode, the palette, Bar > Fill
+        v.color = NS.Rows.FillColor(entry, stat, "rowTooltip")   -- the row's own fill: Color mode, the palette, Bar > Fill
     end
     b:SetValues(v)
     b:Show()
