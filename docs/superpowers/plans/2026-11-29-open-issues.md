@@ -38,10 +38,17 @@
 | 2 | I17 rename | done | e42624e |
 | 3 | I4a rank colors | done | 848511b (with I4b) |
 | 4 | I4b source price/requirement | done | 848511b |
-| 5 | I1-D design (+ owner check if a deviation) | in progress: spec drafted (uncommitted), owner questions open | — |
-| 6 | I1-S schema + resolver | pending | — |
-| 7 | I1-U settings UI | pending | — |
-| 8 | I1-C consumers | pending | — |
+| 5 | I1-D design (+ owner check if a deviation) | done | cf1df04 (upstream: WowAddonStandards#29, LibKa0s#125) |
+| 6 | #1 S1 perf baseline | pending | — |
+| 6b | #1 S2 defaults + migration 20 | pending | — |
+| 6c | #1 S3 resolver NS.Look | pending | — |
+| 7 | #1 S4 Rows/Blocks/Tree/CurrencyData | pending | — |
+| 7b | #1 S5 surface consumers | pending | — |
+| 7c | #1 S6 LDB close seam | pending | — |
+| 8 | #1 S7a Main window tab | pending | — |
+| 8b | #1 S7b four surface tabs | pending | — |
+| 8c | #1 S7c Copy settings from | pending | — |
+| 8d | #1 S8 smoke + docs | pending | — |
 | 9 | Z docs, smoke, review, push, PR | pending | — |
 | 10 | Merge on go-ahead + cleanup | blocked (owner) | — |
 
