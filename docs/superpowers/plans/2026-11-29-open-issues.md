@@ -49,7 +49,7 @@
 | 8b | #1 S7b four surface tabs | done | 89d2739, 6bcaaca, c43e5e2 |
 | 8c | #1 S7c Copy settings from | done | bf513a6 |
 | 8d | #1 S8 smoke + docs | done | 13b41b0 + follow-up |
-| 9 | Z docs, smoke, review, push, PR | in progress | — |
-| 10 | Merge on go-ahead + cleanup | blocked (owner) | — |
+| 9 | Z docs, smoke, review, push, PR | done | review fixes + PR opened |
+| 10 | Merge on go-ahead + cleanup | waiting on owner go-ahead | — |
 
 Milestone pushes: after steps 4, 8, 9.
