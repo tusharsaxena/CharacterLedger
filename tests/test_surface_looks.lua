@@ -5,7 +5,8 @@
 -- resolver (case c). S4: the rows read their surface (case d: FillColor, Display, IconStyle, a pooled row's
 -- surface, treeIcon, spec.values and Blocks.LayRows). S5: the surface consumers (case d: the windows, the
 -- detached and merged rows, both LDB styles, the Journal's Alts bars and the row tooltip, each on its own
--- surface; case g: a journal-surface write restyles the open Journal through one LAYOUT_CHANGED).
+-- surface; case g: a journal-surface write restyles the open Journal through one LAYOUT_CHANGED). S6: the
+-- LDB close seam (case g: NS.ClosesLdb, and a Tooltips LDB row's write closing the LDB tooltip once).
 local T = _G.CL_TEST
 local NS = T.NS
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
@@ -1136,4 +1137,82 @@ test("surface looks (g): a journal-surface write's one LAYOUT_CHANGED restyles t
             end
         end)
     end)
+end)
+
+-- (g) Live (S6): the LDB close seam ---------------------------------------------------------------
+
+--- Run `fn()` with NS.Broker.HideTooltip counted (the real one restored after); answers the count.
+local function countHides(fn)
+    local Br = NS.Broker
+    local real, hides = Br.HideTooltip, 0
+    Br.HideTooltip = function() hides = hides + 1 end
+    local ok, err = pcall(fn)
+    Br.HideTooltip = real
+    if not ok then error(err, 0) end
+    return hides
+end
+
+--- A value for `row` other than `v`, inside the row's own bounds and choices.
+local function another(row, v)
+    if row.type == "bool" then return not v end
+    if row.type == "number" then
+        local step = row.step or 1
+        if row.max == nil or v + step <= row.max then return v + step end
+        return v - step
+    end
+    for _, choice in ipairs(row.values or {}) do
+        if choice.value ~= v then return choice.value end
+    end
+    error("no other value for " .. tostring(row.path))
+end
+
+test("surface looks (g): NS.ClosesLdb runs each row's own onChange, then closes the LDB tooltip once", function()
+    -- red under: no NS.ClosesLdb in settings/OptionsSetup.lua (the close lived in a Tooltips.lua
+    -- file-local), or a wrap that drops the row's own onChange or closes before it runs.
+    assertEqual(type(NS.ClosesLdb), "function", "the shared seam (settings/OptionsSetup.lua)")
+    local order = {}
+    local live = { path = "x.live", onChange = function(v) order[#order + 1] = "live:" .. tostring(v) end }
+    local bare = { path = "x.bare" }
+    local rows = { live, bare }
+    assertTrue(rawequal(NS.ClosesLdb(rows), rows), "it answers the rows it wrapped")
+    local real = NS.Broker.HideTooltip
+    NS.Broker.HideTooltip = function() order[#order + 1] = "hide" end
+    local ok, err = pcall(function()
+        live.onChange(7)
+        assertEqual(table.concat(order, ","), "live:7,hide", "the row's own onChange first, then one close")
+        order = {}
+        bare.onChange(true)
+        assertEqual(table.concat(order, ","), "hide", "a row with no onChange of its own still closes")
+    end)
+    NS.Broker.HideTooltip = real
+    if not ok then error(err, 0) end
+end)
+
+test("surface looks (g): a write to a Tooltips LDB row closes the LDB tooltip once and still repaints", function()
+    -- The seam keeps today's behavior: every LDB tooltip row's write closes the open tooltip.
+    -- red under: settings/Tooltips.lua's wrap loop dropped without NS.ClosesLdb(ldbRows) in its place,
+    -- or the seam wrapping the Main window tooltip rows too.
+    local LDB, ROW = NS.L["LDB tooltip"], NS.L["Main window tooltip"]
+    local ldb, row = 0, 0
+    for _, r in ipairs(NS.SchemaForPage("tooltips")) do
+        if r.path and (r.group == LDB or r.group == ROW) then
+            local was = NS.GetSetting(r.path)
+            local repaints
+            local hides = countHides(function()
+                repaints = countLayoutChanged(function()
+                    assertTrue(NS.SetByPath(r.path, another(r, was)), "the write lands: " .. r.path)
+                end)
+            end)
+            if r.group == LDB then
+                ldb = ldb + 1
+                assertEqual(hides, 1, "one close per write: " .. r.path)
+            else
+                row = row + 1
+                assertEqual(hides, 0, "the row tooltip's rows close no LDB tooltip: " .. r.path)
+            end
+            assertEqual(repaints, 1, "the row's own live apply still runs: " .. r.path)
+            countHides(function() NS.SetByPath(r.path, was) end)
+        end
+    end
+    assertTrue(ldb >= 2 and row >= 2, "both tabs' rows walked")
 end)

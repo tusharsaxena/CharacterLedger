@@ -608,7 +608,7 @@ Total.
 - trainer tiers: the headings follow the palette and a skin switch
 - trainer tiers: the rank headings follow main's Rank tier colors, never a surface's (GitHub issue #1)
 
-### test_surface_looks.lua (36)
+### test_surface_looks.lua (38)
 
 - surface looks (a): each surface's bars look deep-equals main's default, unshared
 - surface looks (a): the color tables are each their own copy
@@ -646,6 +646,8 @@ Total.
 - surface looks (d): the row tooltip override reaches its bar's style, its fill and the bonus tones
 - surface looks (d): a currency row's tooltip bar takes the rowTooltip surface's flat Bar color
 - surface looks (g): a journal-surface write's one LAYOUT_CHANGED restyles the open Journal (J.Refresh)
+- surface looks (g): NS.ClosesLdb runs each row's own onChange, then closes the LDB tooltip once
+- surface looks (g): a write to a Tooltips LDB row closes the LDB tooltip once and still repaints
 
 ### test_round7.lua (32)
 
@@ -1501,7 +1503,7 @@ Total.
 | test_round5_followups.lua | 27 |
 | test_round6.lua | 53 |
 | test_trainer_tiers.lua | 3 |
-| test_surface_looks.lua | 36 |
+| test_surface_looks.lua | 38 |
 | test_round7.lua | 32 |
 | test_round8.lua | 22 |
 | test_round9.lua | 14 |
@@ -1561,4 +1563,4 @@ Total.
 | test_skin_switch.lua | 33 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1155** |
+| **Total** | **1157** |

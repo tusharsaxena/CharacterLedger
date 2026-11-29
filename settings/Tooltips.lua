@@ -25,10 +25,6 @@ local function px(path, group, label, desc, default, lo, hi)
              default = default, min = lo, max = hi, step = 1, commitOn = "change" }
 end
 
-local function closeLdb()
-    if NS.Broker and NS.Broker.HideTooltip then NS.Broker.HideTooltip() end
-end
-
 NS.RegisterSchemaRows(NS.Live({
     px("tooltips.row.barWidth", ROW, L["Bar width (px)"],
         L["Width of the bar in the tooltip of a main window or detached row."], PT.row.barWidth, 80, 400),
@@ -82,15 +78,8 @@ local ldbRows = NS.Live({
         L["Size of the text in the LDB (broker) tooltip, Classic style. The Main window style takes the window's fonts."],
         PT.ldb.fontSize, 8, 20), windowStyle),
 })
--- Any LDB look change closes the open tooltip, so the next hover draws it new.
-for _, r in ipairs(ldbRows) do
-    local live = r.onChange
-    r.onChange = function(...)
-        if live then live(...) end
-        closeLdb()
-    end
-end
-NS.RegisterSchemaRows(ldbRows)
+-- Any LDB look change closes the open tooltip, so the next hover draws it new (the shared seam).
+NS.RegisterSchemaRows(NS.ClosesLdb(ldbRows))
 
 NS.RegisterSchemaPage(PAGE, L["Tooltips"], {
     defaultsTooltip = L["Restore every Tooltips setting on this profile to its default."],
