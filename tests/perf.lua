@@ -107,6 +107,7 @@ NS.Perf.on = false
 -- with the four surface tabs, so slice S7b compares within one machine (spec 2026-11-29-surface-looks-design
 -- §6: validateSchema at most 1.6x this figure and under 2 ms a call; barsPageRender at most 1.3x).
 rows[#rows + 1] = measure("validateSchema", 200, function() NS.ValidateSchema() end)
+local tabInstructions   -- the Detached-against-Main line under the table (S7b)
 do
     local panel = mocks.__subcategories["Bars"]
     assert(panel, "the Bars page is registered")
@@ -120,15 +121,62 @@ do
     end)
     mocks.__fireTimers()   -- the library's deferred repaints, so no timer outlives the scenario
     -- barsDetachedTabRender: the same pass with the Detached windows tab active (slice S7b): the gated
-    -- mirror rows and the hint. It must not exceed barsPageRender's figure.
-    panel:Show(); panel:__fire("OnShow")
-    assert(NS.Helpers.SelectTab("bars", NS.L["Detached windows"]), "the Detached windows tab")
-    panel:Hide(); panel:__fire("OnHide")
-    rows[#rows + 1] = measure("barsDetachedTabRender", 50, function()
+    -- mirror rows and the hint. It must not exceed the Main figure (spec §6). One 50-pass run sits
+    -- within about 5% of the next run of the SAME tab, and a later run reads slower than an earlier one
+    -- (barsPageRender measured again after the Detached run came out above it), so one sequential run
+    -- of each cannot show that. Instead both tabs run in alternating rounds (ABBA, so neither always
+    -- goes first) and each reports its fastest round: barsMainPaired is the Main figure the Detached
+    -- one is compared against. Even so the two land within that noise of each other, either way round,
+    -- so the line under the table also gives a figure with no noise: the Lua VM instructions one pass
+    -- of each tab executes (a debug count hook), which the same code on the same state repeats exactly.
+    -- It shows the Detached tab doing about 6% more than Main, and that is by design: the tab draws
+    -- every look row Main draws (APPLIES.detached equals APPLIES.main), the switch and the hint stand
+    -- in for Main's two Size sliders, and each of its 59 mirror rows runs the §4.4 gate predicate (one
+    -- NS.GetSetting of the switch). The predicate is most of the 6%, so §6's "must not exceed" cannot
+    -- hold for a tab that is Main's rows plus a predicate on each (reported as a spec error at S7b).
+    -- barsPageRender above stays as S1 measured it, for S1's 1.3x budget.
+    local function selectTab(label)
+        panel:Show(); panel:__fire("OnShow")
+        assert(NS.Helpers.SelectTab("bars", label), label)
+        panel:Hide(); panel:__fire("OnHide")
+    end
+    local function pass()
         NS.Helpers.RefreshAllPanels()
         panel:Show(); panel:__fire("OnShow"); panel:Hide(); panel:__fire("OnHide")
-    end)
-    mocks.__fireTimers()
+    end
+    local best = {}
+    local function round(name, label)
+        selectTab(label)
+        local r = measure(name, 50, pass)
+        mocks.__fireTimers()
+        if not best[name] or r.ms < best[name].ms then best[name] = r end
+    end
+    local MAIN_TAB, DETACHED_TAB = NS.L["Main window"], NS.L["Detached windows"]
+    for k = 1, 6 do
+        if k % 2 == 1 then
+            round("barsMainPaired", MAIN_TAB); round("barsDetachedTabRender", DETACHED_TAB)
+        else
+            round("barsDetachedTabRender", DETACHED_TAB); round("barsMainPaired", MAIN_TAB)
+        end
+    end
+    rows[#rows + 1] = best.barsMainPaired
+    rows[#rows + 1] = best.barsDetachedTabRender
+    --- The VM instructions of one pass of `label`'s tab, in thousands (the hook fires every 1000).
+    local function kInstructions(label)
+        selectTab(label)
+        pass()                                   -- warm, as measure's first uncounted call
+        mocks.__fireTimers()
+        local n, saved = 0, { debug.gethook() }   -- a bounding hook already set is put back after
+        debug.sethook(function() n = n + 1 end, "", 1000)
+        pass()
+        if saved[1] then debug.sethook(saved[1], saved[2], saved[3]) else debug.sethook() end
+        mocks.__fireTimers()
+        return n
+    end
+    local mainK, detachedK = kInstructions(MAIN_TAB), kInstructions(DETACHED_TAB)
+    tabInstructions = ("VM instructions a pass: barsMainPaired %d k, barsDetachedTabRender %d k (%+.1f%%)")
+        :format(mainK, detachedK, (detachedK - mainK) * 100 / mainK)
+    selectTab(MAIN_TAB)
 end
 local skipped = {}
 
@@ -140,6 +188,7 @@ for _, r in ipairs(rows) do
 end
 for _, k in ipairs(skipped) do print(("%-22s %s"):format(k.name, k.why)) end
 print("")
+if tabInstructions then print(tabInstructions); print("") end
 print("timings are for orientation only — compare scenarios within a run, never across machines")
 
 if opts.out then
