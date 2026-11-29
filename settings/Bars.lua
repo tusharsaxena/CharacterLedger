@@ -164,7 +164,7 @@ local function mark(key, label, desc)
 end
 add(rows, {
     mark("tierColors", L["Rank tier colors"],
-        L["Draw a profession's bar to 300 whatever its cap, its fill split by rank tier: Apprentice to 75 in its category's color, then Journeyman, Expert and Artisan each a shade darker. Works only while Color mode (Colors) is By category."]),
+        L["Draw a profession's bar to 300 whatever its cap, its fill split by rank tier: Apprentice to 75 in its category's color, then Journeyman, Expert and Artisan each a shade darker. The trainer popup's rank headings take the same shades. Works only while Color mode (Colors) is By category."]),
     -- Two switches (owner feedback round 6, R6-4): thresholds off in the window, on in the row tooltip.
     mark("markersWindow", L["Thresholds in the window"],
         L["A stat's marks (the hit cap, the resist cap, crit immunity) on its bar in the main window, the detached and merged windows, the LDB tooltip and the journal."]),

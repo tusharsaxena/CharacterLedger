@@ -137,7 +137,8 @@ CharacterLedgerDB
       spark = false,             -- off by default (feedback round 2)
       tierColors = false,        -- Rank tier colors (Color mode By category only): a profession's fill
                                  -- per tier on a scale to 300, each tier a darker shade of the category
-                                 -- color; replaced the tier ticks (schemaVersion 4 drops `ticks`)
+                                 -- color; replaced the tier ticks (schemaVersion 4 drops `ticks`).
+                                 -- The trainer popup's rank headings wear the same shades (#4, I4a)
       barTexture, barAlpha, barColor, useClassColorBar, barTextureFromSkin, barColorFromSkin,
       bgColor, useClassColorBg, bgColorFromSkin,
       border = false,            -- Show border: off by default from feedback round 2 (FB-10); no

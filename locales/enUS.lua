@@ -373,6 +373,11 @@ L["%d yd"] = true
 -- GitHub issue #3, the owner's books comment: how a rank is learned where no trainer trains it.
 L["Sells %s"] = true
 L["Quest: %s"] = true
+-- GitHub issue #4: a book or quest source's price and requirement (NS.Trainers.LearnDetail).
+L["requires level %d and %s %d"] = true
+L["requires %s %d"] = true
+L["requires level %d"] = true
+L["%s (%s)"] = true
 -- Round 2: a rank no trainer trains (NS.Trainers.NoTrainerNote), and the trainers listed under it.
 L["%s %s"] = true
 L["No trainer teaches %s."] = true
@@ -525,7 +530,7 @@ L["How much of the art's edge is cropped away on each side. 7 trims the old icon
 L["The icon border's color. Not read while Use the row's color or Use the skin's color is on."] = true
 L["Use the row's color"] = true
 L["Edge each icon in its row's own color (its category, progress or skill-up chance, as Color mode says). Use the skin's color and Border color are not read while this is on."] = true
-L["Draw a profession's bar to 300 whatever its cap, its fill split by rank tier: Apprentice to 75 in its category's color, then Journeyman, Expert and Artisan each a shade darker. Works only while Color mode (Colors) is By category."] = true
+L["Draw a profession's bar to 300 whatever its cap, its fill split by rank tier: Apprentice to 75 in its category's color, then Journeyman, Expert and Artisan each a shade darker. The trainer popup's rank headings take the same shades. Works only while Color mode (Colors) is By category."] = true
 L["A thin line riding the end of the fill."] = true
 L["Bars"] = true
 L["Restore every Bars setting on this profile to its default."] = true

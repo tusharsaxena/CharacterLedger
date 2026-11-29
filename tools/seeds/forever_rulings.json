@@ -59,6 +59,38 @@
     "reason": "needs owner review: a zone's fishing level is measured in game (Fishing_Forever.lua header), and DB2 holds none; a second Zephras Isle UiMap (System 1, no parent), likely the isle's own map shape; review with 2521",
     "ruling": "reject"
   },
+  "shipped:fdb-quest-level:learn:quest.6607": {
+    "reason": "fixed by hand: minLevel 35, ForeverDB v2026.11.27.57 quest 6607 minLevel; DB2 holds no quest (#4)",
+    "ruling": "keep"
+  },
+  "shipped:fdb-quest-level:learn:quest.6610": {
+    "reason": "fixed by hand: minLevel 35, ForeverDB v2026.11.27.57 quest 6610 minLevel; DB2 holds no quest (#4)",
+    "ruling": "keep"
+  },
+  "shipped:fdb-quest-level:learn:quest.6622": {
+    "reason": "fixed by hand: minLevel 35, ForeverDB v2026.11.27.57 quest 6622 minLevel; DB2 holds no quest (#4)",
+    "ruling": "keep"
+  },
+  "shipped:fdb-quest-level:learn:quest.6624": {
+    "reason": "fixed by hand: minLevel 35, ForeverDB v2026.11.27.57 quest 6624 minLevel; DB2 holds no quest (#4)",
+    "ruling": "keep"
+  },
+  "shipped:fdb-quest-skill:learn:quest.6607": {
+    "reason": "fixed by hand: minSkill 225, ForeverDB qx 6607 requiredSkill 356 (Fishing) 225 (#4)",
+    "ruling": "keep"
+  },
+  "shipped:fdb-quest-skill:learn:quest.6610": {
+    "reason": "fixed by hand: minSkill 225, ForeverDB qx 6610 requiredSkill 185 (Cooking) 225 (#4)",
+    "ruling": "keep"
+  },
+  "shipped:fdb-quest-skill:learn:quest.6622": {
+    "reason": "fixed by hand: minSkill 225, ForeverDB qx 6622 requiredSkill 129 (First Aid) 225 (#4)",
+    "ruling": "keep"
+  },
+  "shipped:fdb-quest-skill:learn:quest.6624": {
+    "reason": "fixed by hand: minSkill 225, ForeverDB qx 6624 requiredSkill 129 (First Aid) 225 (#4)",
+    "ruling": "keep"
+  },
   "shipped:fdb-role:trainers:aedi_thriceforged": {
     "reason": "the data cannot decide: ForeverDB's own npc title is Miner, as shipped, while its spf table says Blacksmithing; spf disagrees with its npc titles on 16 of 294 rows, a run of neighboring Forever ids; needs owner review in game",
     "ruling": "keep"
@@ -113,6 +145,34 @@
   },
   "shipped:fdb-spot:trainers:annora": {
     "reason": "the owner's ruling (2026-11-24): Annora stands inside Uldaman (ForeverDB's only spawn is on the instance map, 70), so her point is the dungeon's back entrance at 65.3, 42.6, not an NPC spot",
+    "ruling": "keep"
+  },
+  "shipped:learn-cost:learn:book.16072": {
+    "reason": "fixed by hand: cost 10000 (1g), DB2 ItemSparse 16072 BuyPrice on wowf 1.60.1.71139 (GitHub issue #4)",
+    "ruling": "keep"
+  },
+  "shipped:learn-cost:learn:book.16083": {
+    "reason": "fixed by hand: cost 10000 (1g), DB2 ItemSparse 16083 BuyPrice on wowf 1.60.1.71139 (#4)",
+    "ruling": "keep"
+  },
+  "shipped:learn-cost:learn:book.16084": {
+    "reason": "fixed by hand: cost 10000 (1g), DB2 ItemSparse 16084 BuyPrice on wowf 1.60.1.71139 (#4)",
+    "ruling": "keep"
+  },
+  "shipped:learn-level:learn:book.16083": {
+    "reason": "fixed by hand: minLevel 20, DB2 ItemSparse 16083 RequiredLevel (#4)",
+    "ruling": "keep"
+  },
+  "shipped:learn-skill:learn:book.16072": {
+    "reason": "fixed by hand: minSkill 125, DB2 ItemSparse 16072 RequiredSkill 185 (Cooking) RequiredSkillRank 125 (#4)",
+    "ruling": "keep"
+  },
+  "shipped:learn-skill:learn:book.16083": {
+    "reason": "fixed by hand: minSkill 125, DB2 ItemSparse 16083 RequiredSkill 356 (Fishing) RequiredSkillRank 125 (#4)",
+    "ruling": "keep"
+  },
+  "shipped:learn-skill:learn:book.16084": {
+    "reason": "fixed by hand: minSkill 125, DB2 ItemSparse 16084 RequiredSkill 2942 (First Aid, child of 129) RequiredSkillRank 125 (#4)",
     "ruling": "keep"
   },
   "shipped:map-name:trainers:arnold_leland": {

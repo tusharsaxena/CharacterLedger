@@ -404,10 +404,29 @@ local function heading(n)
     if not h then
         h = frame.content:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         h:SetJustifyH("LEFT")
-        NS.Skin.Text(h, "heading")
         frame.headings[n] = h
     end
     return h
+end
+
+-- The rank tier (1 Apprentice .. 4 Artisan) of cap `cap` on skill `key`'s bar: its index among the
+-- catalog's tier caps, the segment the bar draws it as; nil for a cap the bar has no tier for.
+local function tierOf(key, cap)
+    local cat = NS.SkillCatalog[key]
+    for i, c in ipairs(cat and cat.tiers or {}) do if c == cap then return i end end
+    return nil
+end
+
+--- A rank heading's color (GitHub issue #4, I4a): the skin's heading role, recorded so a skin switch
+--- repaints it; over it, while Rank tier colors draws (bars.tierColors, By category), the shade the
+--- bar gives the heading's tier (NS.BarStyle.TierColor), so the Expert heading wears the Expert
+--- segment's color. A titled group's heading, or a cap with no tier, keeps the heading role. A Bars
+--- page write and a skin switch (LAYOUT_CHANGED) repaint it (repaintNames).
+local function paintHeading(h)
+    NS.Skin.Text(h, "heading")
+    local cat = h.cap and NS.SkillCatalog[state.key]
+    local c = cat and NS.BarStyle.TierColor(cat.category or "other", tierOf(state.key, h.cap))
+    if c then h:SetTextColor(c[1], c[2], c[3], c[4] or 1) end
 end
 
 --- The "No trainer teaches" notes on show, in order (round 2; the suites read them).
@@ -442,6 +461,8 @@ local function placeHead(g, y, width, counts)
         h:ClearAllPoints()
         h:SetPoint("TOPLEFT", frame.content, "TOPLEFT", 2, -(y + 2))
         h:SetText(text)
+        h.cap = not g.title and g.rankName and g.cap or nil
+        paintHeading(h)
         h:Show()
         y = y + HEAD_H
     end
@@ -759,10 +780,12 @@ function P.Hide()
     if frame then frame:Hide() end
 end
 
--- A changed name color (a Trainers-page row) or a skin switch reaches an open popup at once.
+-- A changed name color (a Trainers-page row), a Bars-page row (Rank tier colors, the palette, the
+-- color mode) or a skin switch reaches an open popup at once.
 local function repaintNames()
     if not P.IsShown() then return end
     for _, c in ipairs(P.Cards()) do paintName(c.name) end
+    for _, h in ipairs(P.Headings()) do paintHeading(h) end
 end
 
 if NS.NewBusTarget then

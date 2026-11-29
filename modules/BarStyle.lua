@@ -13,6 +13,7 @@ local addonName, NS = ...
 --   NS.BarStyle.Color(v) -> color                a style slot (a token name or a color) as a color
 --   NS.BarStyle.PlayerColor(key, token) / .Swatch(key, token, classKey) -> color
 --   NS.BarStyle.ShowMarkers(styleKey) / .TooltipRowHeight(styleKey)
+--   NS.BarStyle.TierColors() -> bool / .TierColor(category, tier) -> color | nil   Rank tier colors
 --
 -- The colors that follow the skin are handed over as token NAMES (`cl.barFill`, `cl.bonusTemp`, ...),
 -- so the widget resolves them against this addon's skin owner at paint time and a skin switch
@@ -115,6 +116,22 @@ function BS.ShowMarkers(styleKey)
     return p.markersWindow == true
 end
 
+--- Whether Rank tier colors draws (Bars > Marks, on, and Color mode By category, feedback round 2):
+--- the bars' tier segments, and the trainer popup's rank headings (GitHub issue #4, I4a).
+function BS.TierColors()
+    local p = profileBars()
+    return p.tierColors == true and (p.colorMode or "category") == "category"
+end
+
+--- Rank tier `tier`'s shade of `category`'s color (the bar segment's: W.BarShade over the category
+--- color, the player's palette or the skin's cl.cat.<category>), or nil while Rank tier colors does
+--- not draw. Read at call time, so it follows a Bars-page write and a skin switch.
+function BS.TierColor(category, tier)
+    if not BS.TierColors() or type(tier) ~= "number" then return nil end
+    local base = BS.PlayerColor(category, "cl.cat." .. category)
+    return type(base) == "table" and NS.Widgets.BarShade(base, tier) or nil
+end
+
 --- The style one kind of bar draws with: the profile's sizes, switches, media and colors, each
 --- following the skin where its companion says so, as a W.BarStyle table (it carries `key`, so
 --- `bar:ApplyStyle` takes it whole). The border is decided here, so `border` is false while none
@@ -132,7 +149,7 @@ function BS.Resolve(styleKey)
         marker = "cl.marker", spark = p.spark and "cl.spark" or false,
         -- Rank tier colors works under Color mode By category alone (feedback round 2): the
         -- widget's segments, one shade per rank tier (W.BAR.SHADE).
-        segmented = p.tierColors == true and (p.colorMode or "category") == "category",
+        segmented = BS.TierColors(),
         text = swatchSlot("fontColor", "cl.barText", "useClassColorFont"), timer = "cl.timer",
         bonusTemp = playerSlot("bonusTemp", "cl.bonusTemp"),
         bonusPerm = playerSlot("bonusPerm", "cl.bonusPerm"),

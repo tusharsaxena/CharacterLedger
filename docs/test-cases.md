@@ -202,7 +202,7 @@ Total.
 - skills: WoW Forever's struct reads its real ranks, and a profession's child line is one row
 - skills: a child line with an unknown name still maps through its parent skill-line ID
 
-### test_trainers.lua (36)
+### test_trainers.lua (38)
 
 - test_trainers_fist_alliance: Alliance fist weapons are taught in Ironforge and Darnassus
 - test_trainers_fist_alliance: the home city of the player's race sorts first
@@ -227,6 +227,8 @@ Total.
 - trainer provenance: every trainer is verified, by the probe or by the seeds evidence (GitHub issue #10)
 - trainer provenance: no trainer is shown as unverified (the owner, 2026-11-25)
 - trainer probe books: a card for a book vendor or a rank quest's giver says how the rank is learned (#3)
+- issue #4: each book and quest source carries its price and requirement, sourced and verified
+- issue #4: LearnDetail says what it knows and leaves an unknown value out
 - round2 artisan: Alliance Artisan Leatherworking is Drakk Stonehand in the Hinterlands, not Telonis
 - round2 artisan: no capital trainer trains a craft to Artisan; each side has a Master who does
 - round2 artisan: the capitals' Artisan-titled trainers train Expert (225)
@@ -599,6 +601,11 @@ Total.
 - round6 arrow review: a profile switch to one with the arrow off hands the pin back to the game's arrow
 - round6 arrow review: a profile switch re-applies the shown arrow's scale and position
 - round6 arrow review: right-clicking test mode's sample over a real waypoint brings the real arrow back
+
+### test_trainer_tiers.lua (2)
+
+- trainer tiers: Rank tier colors paint each rank heading its tier's shade, live, and off gives the heading token back
+- trainer tiers: the headings follow the palette and a skin switch
 
 ### test_round7.lua (32)
 
@@ -1424,7 +1431,7 @@ Total.
 | test_probe.lua | 10 |
 | test_probe_sections.lua | 11 |
 | test_skilldata.lua | 27 |
-| test_trainers.lua | 36 |
+| test_trainers.lua | 38 |
 | test_trainer_probe.lua | 18 |
 | test_helpers.lua | 8 |
 | test_bonuses.lua | 16 |
@@ -1445,6 +1452,7 @@ Total.
 | test_round5_snap.lua | 19 |
 | test_round5_followups.lua | 27 |
 | test_round6.lua | 53 |
+| test_trainer_tiers.lua | 2 |
 | test_round7.lua | 32 |
 | test_round8.lua | 22 |
 | test_round9.lua | 14 |
@@ -1504,4 +1512,4 @@ Total.
 | test_skin_switch.lua | 25 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1106** |
+| **Total** | **1110** |

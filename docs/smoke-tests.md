@@ -17,7 +17,7 @@ the checks below that cover each item:
 | The lure timer | SM-DISP-2, SM-SIM-1, SM-FB2-1 |
 | Click targets in and out of combat | SM-DISP-5, SM-DISP-6, SM-DISP-8, SM-DISP-56, SM-AR-6, SM-AR-7 |
 | Rows page (round 9) | SM-DISP-59 |
-| Trainer data (the offline probe, GitHub issue #3) | SM-TPROBE-1, SM-TPROBE-2, SM-TPROBE-3, SM-TPROBE-4, SM-TPROBE-5, SM-TPROBE-6, SM-TPROBE-7, SM-TPROBE-8, SM-TPROBE-9, SM-TPROBE-10, SM-TPROBE-11, SM-TPROBE-12, SM-TPROBE-13, SM-TPROBE-14 |
+| Trainer data (the offline probe, GitHub issue #3) | SM-TPROBE-1, SM-TPROBE-2, SM-TPROBE-3, SM-TPROBE-4, SM-TPROBE-5, SM-TPROBE-6, SM-TPROBE-7, SM-TPROBE-8, SM-TPROBE-9, SM-TPROBE-10, SM-TPROBE-11, SM-TPROBE-12, SM-TPROBE-13, SM-TPROBE-14, SM-TPROBE-15, SM-TPROBE-16 |
 | Trainer data (seed validation with ForeverDB, 2026-11-25) | SM-SEEDFDB-1, SM-SEEDFDB-2 |
 | Waypoints (TomTom by name, AF-SM-TOMTOM) | SM-DISP-7, SM-OPT-5, SM-SEAM-2, SM-DISP-47, SM-DISP-57, SM-DISP-58, SM-DISP-60, SM-DISP-61, SM-DISP-62, SM-DISP-63, SM-DISP-64, SM-DISP-65 |
 | Each skin | SM-SKIN-1, SM-SKIN-2, SM-SKIN-3, SM-SKIN-4, SM-SKIN-5, SM-SKIN-6, SM-SKIN-7, SM-SKIN-8, SM-FB2-3 |
@@ -899,6 +899,31 @@ you see on each Result line; none is passed until you say so.
   Sayoc; Sayoc still lists for Axes, Bows, Daggers, Fist Weapons and Thrown. Bena Winterhoof is under
   Apprentice in Alchemy's Show all trainers list.
   Result: PASSED (owner, 2026-11-25: "assume all the SM checks pass").
+
+### Rank colors (GitHub issue #4, 2026-11-29)
+
+- **SM-TPROBE-15** Fishing or Cooking at 150 with Show all trainers ticked, Bars > Marks > Rank tier
+  colors unticked: every rank heading (Artisan (300), Expert (225), Journeyman (150), Apprentice (75))
+  is in the skin's heading color. Tick Rank tier colors (Color mode By category): with the popup open,
+  Apprentice takes the secondary professions' bar color and each heading below it a shade darker,
+  each matching that tier's segment on the Fishing bar; only the heading text changes, not the cards.
+  Change the Secondary Professions palette color (Use the skin's colors off): the headings follow at
+  once. Switch skins: they follow the new skin's category color. Color mode By progress, or untick
+  Rank tier colors: the headings are back on the heading color. Every heading stays legible.
+  Result: pending (owner).
+
+### Book and quest prices (GitHub issue #4, 2026-11-29)
+
+- **SM-TPROBE-16** Fishing at 150 / 150: in the trainer popup, Old Man Heming's card reads "Sells Expert
+  Fishing - The Bass and You (1g, requires level 20 and Fishing 125)" and Nat Pagle's "Quest: Nat Pagle,
+  Angler Extreme (requires level 35 and Fishing 225)". Cooking at 150 / 150: Shandrina or Wulan sells the
+  Expert Cookbook "(1g, requires Cooking 125)"; with Show all trainers ticked, Dirge Quikcleave's line reads
+  "Quest: Clamlette Surprise (requires level 35 and Cooking 225)". First Aid at 150 / 150: Deneb Walker or
+  Balai Lok'Wein sells Expert First Aid - Under Wraps "(1g, requires First Aid 125)", and the Triage giver's
+  line reads "(requires level 35 and First Aid 225)". If you buy a book, the price you pay matches (a
+  reputation discount may lower it; note it if so). The row tooltip and Print to chat still name the book
+  or quest without the price.
+  Result: pending (owner).
 
 ### Seed validation with ForeverDB (2026-11-25)
 
