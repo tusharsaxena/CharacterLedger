@@ -812,3 +812,5 @@ Recorded 2026-11-29, extended 2026-11-30. The owner's rulings are final; the run
 - **LDB Content under Classic.** §4.4's matrix (Rows show applies to both styles, BrokerTooltip reads `Display("broker")`) wins over §4.1/§6 (e)'s "no Content heading under Classic": under Classic the Content heading draws over Rows show (and the L1 Custom text box when its preset is Custom). Accepted.
 - **Mock reality (§6 (e)).** The kit's AceGUI mock records `SetDisabled` in `widget.disabled`; in-place enable checks read `not w.disabled`.
 - **Peeled suite.** The S7a/S7b (b)/(e)/(g) cases live in `tests/test_surface_options.lua` (layout-§1 1500-line cap on `test_surface_looks.lua`).
+- **LDB copy tooltip (§4.6).** Under Classic the Content subsection still draws (ruling above), so the "copied even while hidden" line names the hidden Content rows by label: *Bar text, Text position, Font, Icon, Icon border and Expiry timer* (not "Content").
+- **Deep copy (§4.6).** LibKa0s `S.Set` already deep-copies every stored value, so the host deep copy is belt-and-braces; the rawequal assertion catches only a write that bypasses `NS.SetByPath`.

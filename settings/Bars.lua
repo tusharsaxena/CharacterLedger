@@ -30,6 +30,11 @@ local _, NS = ...
 -- heights under Main window (options-ui-§22, hidden is not disabled), and every write on it closes the
 -- open LDB tooltip (NS.ClosesLdb).
 --
+-- Each non-main tab ends with Copy settings from (options-ui-§21, ruling C1): the Source tab picker
+-- (surfaces.<s>.copyFrom, session-only) declares the heading, and the page's afterSubgroup hook draws
+-- Copy settings…, whose host confirmation copies the source tab's own values onto the tab's copy rows
+-- (the gated rows that carry a stored path), deep-copied, in one bulk run (design §4.6).
+--
 -- Every row's onChange is NS.ApplyLook (LAYOUT_CHANGED): the window, the detached blocks and the
 -- journal restyle at once. The composed blocks start on the skin (skinning-§6):
 -- each `*FromSkin` companion defaults true in defaults/Profile.lua and in the composer.
@@ -39,6 +44,13 @@ local P = NS.defaults.profile.bars
 local PS = NS.defaults.profile.surfaces
 local PAGE = "bars"
 local MAIN = L["Main window"]
+-- Each surface's tab label, the one vocabulary the Tooltips and Layout pages use (options-ui-§14).
+local TAB_LABEL = {
+    main = MAIN, detached = L["Detached windows"], rowTooltip = L["Main window tooltip"],
+    broker = L["LDB tooltip"], journal = L["Journal"],
+}
+local SURFACE_ORDER = { "main", "detached", "rowTooltip", "broker", "journal" }
+local COPY_FROM = L["Copy settings from"]
 local SIZE, FILL = L["Size"], L["Fill"]
 local WINDOW_STYLE = { path = "tooltips.ldb.style", equals = "window" }
 local CLASSIC_STYLE = { path = "tooltips.ldb.style", equals = "classic" }
@@ -223,6 +235,7 @@ local function markRows(spec, a)
     if m.timer then
         rows[#rows + 1] = shownWhen({ mark("timer", L["Expiry timer"],
             L["The time a temporary bonus has left, beside its bar."]) }, a.timerShown)[1]
+        if a.timerShown then spec.hidden.rows[#spec.hidden.rows + 1] = L["Expiry timer"] end
     end
     if m.spark and not a.sparkInFill then
         rows[#rows + 1] = mark("spark", L["Spark"], L["A thin line riding the end of the fill."])
@@ -276,14 +289,34 @@ end
 ---   fillOwn     the surface's own rows appended to Fill after the bar block (the Journal's height)
 ---   marksOwn    the surface's own rows appended to Marks (the row tooltip's thresholds)
 --- Every path is prefix-relative, so the composers are reused, never typed out (anti-pattern #73).
+--- Answers the rows, and fills `spec.copy` (the look rows that carry a stored path: what Copy settings
+--- writes onto this tab, or reads from it) and `spec.hidden` (what the LDB's Classic style hides).
 local function lookRows(spec)
     local pre, D, G = spec.prefix, spec.D, spec.group
     local a = APPLIES[spec.surface]
     local rows = {}
+    spec.copy, spec.hidden = {}, { subs = {}, rows = {} }
     --- A block of look rows: behind the switch on a mirror tab. A surface's own rows go in with `add`.
     local function look(block)
         if spec.link then NS.GateOnLink(block, spec.link) end
+        for _, r in ipairs(block) do
+            if r.path and not r.sessionOnly then spec.copy[#spec.copy + 1] = r end
+        end
         add(rows, block)
+        return block
+    end
+    --- Note what the LDB's Classic style hides in a block: a subsection it hides whole by its heading,
+    --- and in Content (still drawn under Classic, for Rows show and the L1 Custom text box) the hidden
+    --- rows by their labels. A row whose own shownWhen is not the style's (the Custom box) is not hidden.
+    local function hiddenUnder(block, when)
+        if not when then return end
+        local subs, CONTENT = spec.hidden.subs, L["Content"]
+        for _, r in ipairs(block) do
+            if r.shownWhen == when then
+                local name = r.subgroup == CONTENT and r.label or r.subgroup
+                if name and subs[#subs] ~= name then subs[#subs + 1] = name end
+            end
+        end
     end
 
     -- Fill: the direction, then the composed bar block.
@@ -317,7 +350,7 @@ local function lookRows(spec)
                        { value = "text", text = L["Value only"] } },
         }) })
     end
-    if a.text then look(textRows(spec, a)) end
+    if a.text then hiddenUnder(look(textRows(spec, a)), a.textShown) end
 
     look(H.ColorPair({
         prefix = pre, page = PAGE, group = G, subgroup = L["Background"],
@@ -341,7 +374,7 @@ local function lookRows(spec)
     look(colorRows(spec, a))
     look(markRows(spec, a))
     if spec.marksOwn then add(rows, spec.marksOwn) end
-    if a.icons then look(iconRows(spec, a)) end
+    if a.icons then hiddenUnder(look(iconRows(spec, a)), a.iconsShown) end
     return rows
 end
 
@@ -362,8 +395,43 @@ local rows = live({
     px("bars.height", MAIN, SIZE, L["Bar height (px)"], L["Height of a row's bar in the main window and the detached blocks."], 6, 30),
     px("bars.rowHeight", MAIN, SIZE, L["Row height (px)"], L["Height of one skill or stat row, its bar included, in the main window and the detached blocks."], 14, 40),
 })
-add(rows, live(lookRows({ surface = "main", prefix = "bars.", iconPrefix = "icons.", D = P,
-                          DI = NS.defaults.profile.icons, group = MAIN })))
+-- Each surface's look, for Copy settings: its copy rows, their paths, what its tab keeps, its prefixes.
+local LOOK = {}
+local MAIN_SPEC = { surface = "main", prefix = "bars.", iconPrefix = "icons.", D = P,
+                    DI = NS.defaults.profile.icons, group = MAIN }
+add(rows, live(lookRows(MAIN_SPEC)))
+
+--- Record a built look for the copy: `spec` as lookRows left it, `own` the tab's labels it never copies.
+local function remember(spec, own)
+    local paths = {}
+    for _, r in ipairs(spec.copy) do paths[r.path] = true end
+    LOOK[spec.surface] = { copy = spec.copy, paths = paths, hidden = spec.hidden, own = own,
+                           prefix = spec.prefix, iconPrefix = spec.iconPrefix }
+end
+remember(MAIN_SPEC, {})
+
+-- The Source tab choice of each tab: session-only, never stored (the template preset picker's shape).
+local copyFrom = {}
+
+--- A tab's §21 location string: "Bars > <tab>".
+local function location(s) return L["Bars"] .. " > " .. TAB_LABEL[s] end
+
+--- Surface `s`'s Copy settings from picker: every other tab, Bars > Main window first.
+local function sourcePicker(s)
+    local values = {}
+    for _, o in ipairs(SURFACE_ORDER) do
+        if o ~= s then values[#values + 1] = { value = o, text = location(o) } end
+    end
+    return row({
+        path = "surfaces." .. s .. ".copyFrom", group = TAB_LABEL[s], subgroup = COPY_FROM, type = "string",
+        sessionOnly = true, default = "main", values = values,
+        label = L["Source tab"], desc = L["The tab whose settings Copy settings\226\128\166 brings onto this one."],
+        get = function() return copyFrom[s] or "main" end,
+        set = function(v) copyFrom[s] = v end,
+        -- The choice repaints nothing: only the act reads it.
+        onChange = function() end,
+    })
+end
 
 --- One surface tab: its switch and the hint, unheaded (U-05b, ruling H1), its Size rows, then its look
 --- behind the switch. `own` = { size, fillOwn, marksOwn } are the surface's own rows, always read.
@@ -378,18 +446,26 @@ local function surfaceTab(s, label, own)
               shownWhen = { path = link, equals = true } }),
     }
     add(tab, own.size or {})
-    add(tab, lookRows({ surface = s, prefix = "surfaces." .. s .. ".bars.", iconPrefix = "surfaces." .. s .. ".icons.",
-                        D = PS[s].bars, DI = PS[s].icons, group = label, link = link,
-                        fillOwn = own.fillOwn, marksOwn = own.marksOwn }))
+    local spec = { surface = s, prefix = "surfaces." .. s .. ".bars.", iconPrefix = "surfaces." .. s .. ".icons.",
+                   D = PS[s].bars, DI = PS[s].icons, group = label, link = link,
+                   fillOwn = own.fillOwn, marksOwn = own.marksOwn }
+    add(tab, lookRows(spec))
+    -- What the tab draws and never copies, by label: the switch, the picker, then its own rows.
+    local keep = { tab[1].label, L["Source tab"] }
+    for _, block in ipairs({ own.size or {}, own.fillOwn or {}, own.marksOwn or {} }) do
+        for _, r in ipairs(block) do keep[#keep + 1] = r.label end
+    end
+    remember(spec, keep)
+    tab[#tab + 1] = sourcePicker(s)
     return live(tab)
 end
 
 -- Detached windows (merged windows follow them): no height of its own, it takes main's (R7).
-add(rows, surfaceTab("detached", L["Detached windows"], {}))
+add(rows, surfaceTab("detached", TAB_LABEL.detached, {}))
 
 -- The row tooltip: its heights moved here from the Tooltips page (R5, Q5), and its thresholds, read
 -- whatever the switch says (the tooltip's own, BS.ShowMarkers), from Main window's Marks.
-local ROWTIP = L["Main window tooltip"]
+local ROWTIP = TAB_LABEL.rowTooltip
 add(rows, surfaceTab("rowTooltip", ROWTIP, {
     size = {
         px("bars.tooltipHeight", ROWTIP, SIZE, L["Bar height (px)"],
@@ -406,7 +482,7 @@ add(rows, surfaceTab("rowTooltip", ROWTIP, {
 
 -- The LDB tooltip: its Classic heights (the Main window style takes main's and Tooltips > LDB tooltip's
 -- Height), shown under Classic alone. Every write on the tab closes the open LDB tooltip.
-local LDB = L["LDB tooltip"]
+local LDB = TAB_LABEL.broker
 local ldbTab = surfaceTab("broker", LDB, {
     size = shownWhen({
         px("bars.miniHeight", LDB, SIZE, L["Bar height (px)"],
@@ -424,7 +500,7 @@ add(rows, ldbTab)
 
 -- The Journal's Alts mini bars and currency bars: its one height merges into Fill (U-05c), its bounds
 -- miniHeight's, so migration 20's copy is always a value the slider can show.
-local JOURNAL = L["Journal"]
+local JOURNAL = TAB_LABEL.journal
 add(rows, surfaceTab("journal", JOURNAL, {
     fillOwn = { px("bars.journalHeight", JOURNAL, FILL, L["Bar height (px)"],
         L["Height of the Alts bars in the Journal window."], 3, 16) },
@@ -432,6 +508,108 @@ add(rows, surfaceTab("journal", JOURNAL, {
 
 NS.RegisterSchemaRows(rows)
 
+-- ---------------------------------------------------------------------------------------------
+-- Copy settings from (design §4.6, ruling C1). The act is no row (LibKa0s Options has no button row
+-- type), so the page's afterSubgroup hook draws it under the heading the picker row declares.
+-- ---------------------------------------------------------------------------------------------
+local SURFACE_OF = {}
+for s, label in pairs(TAB_LABEL) do SURFACE_OF[label] = s end
+
+local function deepCopy(v)
+    if type(v) ~= "table" then return v end
+    local t = {}
+    for k, x in pairs(v) do t[k] = deepCopy(x) end
+    return t
+end
+
+--- The path on `source` that a copy row of `target` at `path` takes its value from (nil: none).
+local function sourcePath(target, source, path)
+    local t, f = LOOK[target], LOOK[source]
+    for _, pair in ipairs({ { t.prefix, f.prefix }, { t.iconPrefix, f.iconPrefix } }) do
+        local tp, fp = pair[1], pair[2]
+        if path:sub(1, #tp) == tp then return fp .. path:sub(#tp + 1) end
+    end
+    return nil
+end
+
+--- Copy `source`'s own settings onto `target`'s copy rows: a row only where the source tab has its
+--- twin (a narrower source leaves the rest as they are), deep-copied, in one bulk run (one
+--- LAYOUT_CHANGED). The LDB tab's rows close the open LDB tooltip as they are written (NS.ClosesLdb).
+local function copySettings(target, source)
+    local from = LOOK[source] and LOOK[source].paths
+    if not (LOOK[target] and from) or target == source then return end
+    NS.SchemaRuntime.BulkRun("copy", "surfaces." .. target, function()
+        for _, r in ipairs(LOOK[target].copy) do
+            local src = sourcePath(target, source, r.path)
+            if src and from[src] then NS.SetByPath(r.path, deepCopy(NS.GetSetting(src))) end
+        end
+    end)
+    -- Bulk writes run no widget refresher: re-read the open page's widgets.
+    H.RefreshScalars()
+end
+
+-- The confirmation (options-ui-§21: Copy settings… ends in "…"). Two placeholders, source then
+-- target: the client formats a popup's text with its two text arguments only.
+StaticPopupDialogs.CHARACTERLEDGER_COPY_SETTINGS = {
+    text         = L["Copy settings from %s onto %s? This replaces the copied settings there."],
+    button1      = L["Copy"],
+    button2      = CANCEL,
+    timeout      = 0,
+    whileDead    = true,
+    hideOnEscape = true,
+    -- A popup shown before combat can be accepted during it: refused here too, nothing written.
+    OnAccept     = function(_, data)
+        if InCombatLockdown() then
+            NS.Print(L["Not available in combat."])
+            return
+        end
+        if type(data) == "table" then copySettings(data.target, data.source) end
+    end,
+}
+
+--- The button's tooltip for surface `s`, generated from the rows its tab drew, so it cannot drift.
+local function copyTooltip(s)
+    local look, subs = LOOK[s], {}
+    for _, r in ipairs(look.copy) do
+        if subs[#subs] ~= r.subgroup then subs[#subs + 1] = r.subgroup end
+    end
+    local lines = {
+        L["Copies the chosen tab's settings onto %s: %s."]:format(location(s), NS.JoinList(subs)),
+        L["Not copied: %s."]:format(NS.JoinList(look.own)),
+        L["A setting the chosen tab does not show is left as it is."],
+        L["The chosen tab's own settings are copied, even while its Link to Main window is on."],
+    }
+    local hidden = {}
+    add(hidden, look.hidden.subs)
+    add(hidden, look.hidden.rows)
+    if #hidden > 0 then
+        lines[#lines + 1] = L["Copied even while hidden under Tooltips > LDB tooltip > Tooltip style Classic: %s."]
+            :format(NS.JoinList(hidden))
+    end
+    lines[#lines + 1] = L["While Link to Main window is on, nothing changes on screen until you untick it."]
+    return table.concat(lines, "\n")
+end
+
+local copyTips = {}
+for s in pairs(LOOK) do
+    if s ~= "main" then copyTips[s] = copyTooltip(s) end
+end
+
+--- The act, after the Copy settings from heading's last row: one hook for the four tabs, the surface
+--- read from the tab. Refused in combat by the library's button.
+local function drawCopy(ctx, group)
+    local s = SURFACE_OF[group]
+    if not copyTips[s] then return end
+    H.InlineButtonPair(ctx, {
+        text = L["Copy settings\226\128\166"], tooltip = copyTips[s],
+        onClick = function()
+            local src = copyFrom[s] or "main"
+            StaticPopup_Show("CHARACTERLEDGER_COPY_SETTINGS", location(src), location(s), { target = s, source = src })
+        end,
+    }, nil)
+end
+
 NS.RegisterSchemaPage(PAGE, L["Bars"], {
     defaultsTooltip = L["Restore every Bars setting on this profile to its default: every tab's look, each Link to Main window, and the heights."],
+    afterSubgroup = { [COPY_FROM] = drawCopy },
 })

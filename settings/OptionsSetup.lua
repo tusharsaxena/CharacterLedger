@@ -59,6 +59,14 @@ function NS.ClosesLdb(rows)
     return rows
 end
 
+--- `list` as prose: "a", "a and b", "a, b and c" (the last pair joined by L["%s and %s"]).
+function NS.JoinList(list)
+    local n = #list
+    if n == 0 then return "" end
+    if n == 1 then return list[1] end
+    return NS.L["%s and %s"]:format(table.concat(list, ", ", 1, n - 1), list[n])
+end
+
 -- ---------------------------------------------------------------------------------------------
 -- A text template as a presets dropdown plus "Custom" (feedback round 1, FB-2). A template row
 -- used to be a bare `type = "string"` row, which the library draws as a dropdown with nothing in it

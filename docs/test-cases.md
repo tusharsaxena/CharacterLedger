@@ -649,7 +649,7 @@ Total.
 - surface looks (g): NS.ClosesLdb runs each row's own onChange, then closes the LDB tooltip once
 - surface looks (g): a write to a Tooltips LDB row closes the LDB tooltip once and still repaints
 
-### test_surface_options.lua (24)
+### test_surface_options.lua (32)
 
 - surface looks (e): the Main window tab holds every Bars path of before, Size first, in the §4.1 order
 - surface looks (e): the Main window tab's descriptions name no retired tab (§21) and are true of main
@@ -675,6 +675,14 @@ Total.
 - surface looks (e): each tab's bar text preset is its own
 - surface looks (e): the mirror descriptions are true of a mirror tab (§4.5)
 - surface looks (g): a write to a Bars LDB tab row closes the LDB tooltip once, the switch included
+- surface looks (e): each surface tab ends with Copy settings from, its picker declaring the heading, the button after it
+- surface looks (e): each tab's Copy settings tooltip says exactly what is and is not copied
+- surface looks (e): Copy settings from Bars > Main window brings main's look over, deep-copied
+- surface looks (e): Copy settings from a narrower tab writes only the rows that tab has
+- surface looks (e): Copy settings writes no path that is not a copy row
+- surface looks (e): on the LDB tab under Classic the hidden Main-window-only rows are copied too
+- surface looks (e): a copy is one redraw; Cancel writes nothing; the LDB copy closes the LDB tooltip
+- surface looks (e): Copy settings is refused in combat, at the click and at the accept
 
 ### test_round7.lua (32)
 
@@ -1531,7 +1539,7 @@ Total.
 | test_round6.lua | 53 |
 | test_trainer_tiers.lua | 3 |
 | test_surface_looks.lua | 38 |
-| test_surface_options.lua | 24 |
+| test_surface_options.lua | 32 |
 | test_round7.lua | 32 |
 | test_round8.lua | 22 |
 | test_round9.lua | 14 |
@@ -1591,4 +1599,4 @@ Total.
 | test_skin_switch.lua | 33 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1181** |
+| **Total** | **1189** |

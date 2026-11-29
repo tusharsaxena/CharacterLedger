@@ -232,6 +232,19 @@ library's composers; the applies matrix (design §4.4) leaves out what a surface
 - **Journal**: Fill ends with *Bar height (px)* (`bars.journalHeight`, 3 to 16 as `miniHeight`) and
   *Spark*, its one mark; Colors has no bonus swatches; no Content, Font, Marks or icons.
 
+Each tab but Main window ends with **Copy settings from** (options-ui-§21, ruling C1): *Source tab*
+(`surfaces.<s>.copyFrom`, session-only: Bars > Main window and every other surface tab, never the
+tab itself; it declares the heading) and *Copy settings…*, drawn by the page's `afterSubgroup` hook.
+The button's tooltip is generated from the tab's own rows: the subsections it copies, what it does
+not copy (*Link to Main window*, *Source tab* and the tab's own heights and thresholds), and on the
+LDB tab what Classic hides but the copy still writes. The click asks first
+(`CHARACTERLEDGER_COPY_SETTINGS`, "Copy settings from <source> onto <tab>? ..."); accepting copies
+the source tab's own values (even while it is linked) onto every gated row of the tab that the source
+tab also has, deep-copied, in one bulk run with one redraw. The switch, the heights and the pickers
+are never written. The library refuses the click in combat, and the popup's accept refuses too
+("Not available in combat."). The picker and the button are never dimmed: a copy works while linked,
+and nothing changes on screen until the tab is unlinked.
+
 The page's Defaults covers every tab, each *Link to Main window* and the moved heights.
 
 Bars > Main window > Fill opens with *Fill direction* (`bars.fillDirection`, Left to right /

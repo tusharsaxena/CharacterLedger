@@ -4,7 +4,10 @@
 -- subsections, the §21 rewrites, gate 1). S7b: the four surface tabs (case e: the switch and its hint, the
 -- gate and its prior dims, the applies matrix, the LDB style's hidden rows and the L1 Custom text box, no
 -- orphan heading, the cross-page dirty mark, the moved heights, Defaults; case b: mirror completeness and
--- the defaults; case g: a Bars LDB tab write closes the LDB tooltip once).
+-- the defaults; case g: a Bars LDB tab write closes the LDB tooltip once). S7c: Copy settings from (case e:
+-- the section and its picker, each tab's generated tooltip, the copy from main and from a narrower tab, the
+-- paths it never writes, the LDB's Classic-hidden rows, one redraw, Cancel, the LDB close, combat both
+-- routes, the popup's two location strings).
 local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
@@ -164,11 +167,12 @@ local WINDOW_ONLY = { path = "tooltips.ldb.style", equals = "window" }
 local CLASSIC_ONLY = { path = "tooltips.ldb.style", equals = "classic" }
 local SIZE_ROWS = { "bars.height", "bars.rowHeight" }
 -- Each surface's own rows (design §4.4, §4.5): on its tab, never behind the switch.
+-- The source picker (S7c, design §4.6) is the tab's own too: session-only, and the copy works while linked.
 local OWN = {
-    detached   = {},
-    rowTooltip = { "bars.tooltipHeight", "bars.tooltipRowHeight", "bars.markersTooltip" },
-    broker     = { "bars.miniHeight", "bars.brokerRowHeight" },
-    journal    = { "bars.journalHeight" },
+    detached   = { "surfaces.detached.copyFrom" },
+    rowTooltip = { "bars.tooltipHeight", "bars.tooltipRowHeight", "bars.markersTooltip", "surfaces.rowTooltip.copyFrom" },
+    broker     = { "bars.miniHeight", "bars.brokerRowHeight", "surfaces.broker.copyFrom" },
+    journal    = { "bars.journalHeight", "surfaces.journal.copyFrom" },
 }
 -- §4.4's applies matrix: the main look rows (relative to main's paths) a surface does not draw.
 local TEXT_ROWS = { "bars.rowDisplay", "bars.textPreset", "bars.textTemplate", "bars.textAnchor", "bars.font",
@@ -395,10 +399,13 @@ testBars("surface looks (b): every stored mirror row's default deep-equals its p
     end
     table.sort(skipped)
     local want = { "bars.textPreset", "surfaces.broker.bars.textPreset", "surfaces.detached.bars.textPreset" }
-    for _, s in ipairs(SURFACES) do want[#want + 1] = "note:" .. TAB[s] end
+    for _, s in ipairs(SURFACES) do
+        want[#want + 1] = "note:" .. TAB[s]
+        want[#want + 1] = "surfaces." .. s .. ".copyFrom"
+    end
     table.sort(want)
     assertEqual(table.concat(skipped, ", "), table.concat(want, ", "),
-        "exactly the preset pickers and one hint note per surface tab are skipped")
+        "exactly the preset pickers, the source pickers and one hint note per surface tab are skipped")
     local errors, resolved, missing = NS.ValidateSchema()
     assertEqual(errors, 0, "ValidateSchema: no error")
     assertEqual(missing, 0, "ValidateSchema: every path resolves")
@@ -586,18 +593,18 @@ testBars("surface looks (e): no orphan heading: a subsection whose rows are hidd
     NS.SetByPath("tooltips.ldb.style", "classic")
     onBars(TAB.broker, function(_, from)
         assertEqual(table.concat(headings(from), " | "), table.concat({ L["Size"], L["Fill"], L["Content"],
-            L["Background"], L["Bar border"], L["Colors"], L["Marks"] }, " | "),
+            L["Background"], L["Bar border"], L["Colors"], L["Marks"], L["Copy settings from"] }, " | "),
             "Classic: no Font, Icon or Icon border heading (Content keeps Rows show)")
     end)
     NS.SetByPath("tooltips.ldb.style", "window")
     onBars(TAB.broker, function(_, from)
         assertEqual(table.concat(headings(from), " | "), table.concat({ L["Fill"], L["Content"], L["Font"],
-            L["Background"], L["Bar border"], L["Colors"], L["Marks"], L["Icon"], L["Icon border"] }, " | "),
-            "Main window style: no Size heading")
+            L["Background"], L["Bar border"], L["Colors"], L["Marks"], L["Icon"], L["Icon border"],
+            L["Copy settings from"] }, " | "), "Main window style: no Size heading")
     end)
     onBars(TAB.journal, function(_, from)
         assertEqual(table.concat(headings(from), " | "), table.concat({ L["Fill"], L["Background"],
-            L["Bar border"], L["Colors"] }, " | "), "the Journal: no Marks heading")
+            L["Bar border"], L["Colors"], L["Copy settings from"] }, " | "), "the Journal: no Marks heading")
     end)
 end)
 
@@ -692,7 +699,11 @@ testBars("surface looks (e): no subsection restates its tab's stem, repeats its 
         for i, sub in ipairs(runs) do
             for w in pairs(stems(sub)) do assertTrue(not tabStems[w], tab .. " > " .. sub .. ": shares the stem " .. w) end
             assertTrue(runs[i + 1] ~= sub, tab .. ": two adjacent " .. sub)
-            assertTrue(count[sub] >= 2, tab .. " > " .. sub .. " holds one row")
+            -- Copy settings from is one row and the act the page's hook draws: two widgets under §21's
+            -- mandated heading, so U-05c's merge does not apply to it (design §4.6).
+            if sub ~= L["Copy settings from"] then
+                assertTrue(count[sub] >= 2, tab .. " > " .. sub .. " holds one row")
+            end
         end
     end
 end)
@@ -768,4 +779,303 @@ testBars("surface looks (g): a write to a Bars LDB tab row closes the LDB toolti
     assertTrue(sawSwitch, "the LDB switch is walked")
     assertTrue(walked > 30, "the LDB tab's rows are walked")
     restoreBars()
+end)
+
+-- (e) Options, S7c: Copy settings from (design §4.6, ruling C1) -------------------------------------
+
+local COPY_FROM = L["Copy settings from"]
+local COPY_BUTTON = L["Copy settings\226\128\166"]
+local POPUP = "CHARACTERLEDGER_COPY_SETTINGS"
+local SOURCES = { main = "Bars > Main window", detached = "Bars > Detached windows",
+                  rowTooltip = "Bars > Main window tooltip", broker = "Bars > LDB tooltip", journal = "Bars > Journal" }
+
+--- A tab's copy rows, as §4.6 names them: the gated mirror rows that carry a path and are stored.
+local function copyRows(s)
+    local own = set(OWN[s])
+    local out = {}
+    for _, r in ipairs(tabRows(TAB[s])) do
+        if r.path and not r.sessionOnly and r.path ~= linkPath(s) and not own[r.path] then out[#out + 1] = r end
+    end
+    return out
+end
+
+--- The tooltip a widget shows on hover: the GameTooltip's lines, recorded while OnEnter runs.
+local function tooltipOf(w)
+    local tip, lines = M.GameTooltip, {}
+    rawset(tip, "AddLine", function(_, text) lines[#lines + 1] = text end)
+    local ok, err = pcall(w.__fire, w, "OnEnter")
+    rawset(tip, "AddLine", nil)
+    w:__fire("OnLeave")
+    if not ok then error(err, 0) end
+    return table.concat(lines, "\n")
+end
+
+--- Render surface `s`'s tab and click its Copy settings… button (picking `source` first, when given; the
+--- click made in combat when `inCombat`); answers the popup the click showed (nil when none). The page is
+--- hidden after, its settings left as the click found them.
+local function clickCopy(s, source, inCombat)
+    if source then assertTrue(NS.SetByPath("surfaces." .. s .. ".copyFrom", source), "picked " .. source) end
+    local panel, from = showBars(TAB[s])
+    local realLock, before = M.InCombatLockdown, #M.__popupShows
+    local ok, err = pcall(function()
+        local btn = drawn(from, "Button", COPY_BUTTON)
+        assertEqual(#btn, 1, TAB[s] .. ": the Copy settings button is drawn")
+        if inCombat then M.InCombatLockdown = function() return true end end
+        btn[1]:__fire("OnClick")
+    end)
+    M.InCombatLockdown = realLock
+    hidePanel(panel)
+    if not ok then error(err, 0) end
+    return M.__popupShows[before + 1]
+end
+
+--- Accept a recorded popup as the client does: its dialog's OnAccept with the popup's data.
+local function accept(shown)
+    local dialog = M.StaticPopupDialogs[shown.name]
+    assertTrue(dialog and type(dialog.OnAccept) == "function", "the dialog accepts")
+    dialog.OnAccept(nil, shown.data)
+end
+
+--- Run `fn()`, firing the timers it armed; answers how many LAYOUT_CHANGED it sent.
+local function countLayout(fn)
+    local seen = 0
+    local target = NS.NewBusTarget()
+    target:RegisterMessage(NS.MSG.LAYOUT_CHANGED, function() seen = seen + 1 end)
+    local ok, err = pcall(function() fn() M.__fireTimers() end)
+    target:UnregisterMessage(NS.MSG.LAYOUT_CHANGED)
+    if not ok then error(err, 0) end
+    return seen
+end
+
+--- Run `fn()` with every NS.SetByPath recorded; answers the paths written, in order.
+local function recordWrites(fn)
+    local real, paths = NS.SetByPath, {}
+    NS.SetByPath = function(path, ...) paths[#paths + 1] = path return real(path, ...) end
+    local ok, err = pcall(fn)
+    NS.SetByPath = real
+    if not ok then error(err, 0) end
+    return paths
+end
+
+testBars("surface looks (e): each surface tab ends with Copy settings from, its picker declaring the heading, the button after it", function()
+    -- red under: no section, a heading the act's hook draws by hand (U-05e), a section not last, a picker
+    -- offering the tab itself, or one whose entries are informal names instead of §21 location strings.
+    assertTrue(NS.FindSchemaRow("surfaces.main.copyFrom") == nil, "the Main window tab copies from nothing")
+    for _, s in ipairs(SURFACES) do
+        local rows = tabRows(TAB[s])
+        local picker = rows[#rows]
+        assertEqual(picker.path, "surfaces." .. s .. ".copyFrom", TAB[s] .. ": the source picker is last")
+        assertEqual(picker.subgroup, COPY_FROM, s .. ": it declares the Copy settings from heading")
+        assertEqual(picker.label, L["Source tab"], s)
+        assertEqual(picker.desc, "The tab whose settings Copy settings\226\128\166 brings onto this one.", s)
+        assertTrue(picker.sessionOnly == true and type(picker.get) == "function" and type(picker.set) == "function",
+            s .. ": session-only, with its own get and set")
+        assertEqual(picker.default, "main", s)
+        local want, got = { SOURCES.main }, {}
+        for _, o in ipairs(SURFACES) do if o ~= s then want[#want + 1] = SOURCES[o] end end
+        for _, v in ipairs(picker.values) do
+            assertTrue(v.value ~= s, s .. ": never the tab itself")
+            got[#got + 1] = v.text
+        end
+        assertEqual(picker.values[1].value, "main", s .. ": Bars > Main window first")
+        assertEqual(table.concat(got, " | "), table.concat(want, " | "), s .. ": the other four tabs")
+        assertEqual(NS.GetSetting(picker.path), "main", s .. ": reads Bars > Main window until picked")
+        onBars(TAB[s], function(_, from)
+            local list, heading, button = aceGUI().__created, nil, nil
+            for i = from + 1, #list do
+                local w = list[i]
+                if w.type == "Heading" and not w.__released then heading = (w.text == COPY_FROM) and i or false end
+                if w.type == "Button" and w.text == COPY_BUTTON and not w.__released then button = i end
+            end
+            assertTrue(heading, TAB[s] .. ": Copy settings from is the last heading drawn")
+            assertTrue(button and button > heading, TAB[s] .. ": the button is drawn after it")
+        end)
+    end
+end)
+
+testBars("surface looks (e): each tab's Copy settings tooltip says exactly what is and is not copied", function()
+    -- red under: one tooltip for all four tabs (untrue on three), a subsection listed that the tab does not
+    -- draw, a tab's own rows missing from Not copied, or the LDB tab without its Classic line.
+    local SAME = { "A setting the chosen tab does not show is left as it is.",
+                   "The chosen tab's own settings are copied, even while its Link to Main window is on." }
+    local LAST = "While Link to Main window is on, nothing changes on screen until you untick it."
+    local function tip(s, subs, notCopied, extra)
+        local t = { "Copies the chosen tab's settings onto " .. SOURCES[s] .. ": " .. subs .. ".",
+                    "Not copied: " .. notCopied .. ".", SAME[1], SAME[2] }
+        if extra then t[#t + 1] = extra end
+        t[#t + 1] = LAST
+        return table.concat(t, "\n")
+    end
+    local WANT = {
+        detached = tip("detached", "Fill, Content, Font, Background, Bar border, Colors, Marks, Icon and Icon border",
+            "Link to Main window and Source tab"),
+        rowTooltip = tip("rowTooltip", "Fill, Background, Bar border, Colors and Marks",
+            "Link to Main window, Source tab, Bar height (px), Row height (px) and Thresholds in the row tooltip"),
+        broker = tip("broker", "Fill, Content, Font, Background, Bar border, Colors, Marks, Icon and Icon border",
+            "Link to Main window, Source tab, Bar height (px) and Row height (px)",
+            "Copied even while hidden under Tooltips > LDB tooltip > Tooltip style Classic: Bar text, Text position, Font, Icon, Icon border and Expiry timer."),
+        journal = tip("journal", "Fill, Background, Bar border and Colors", "Link to Main window, Source tab and Bar height (px)"),
+    }
+    for _, s in ipairs(SURFACES) do
+        onBars(TAB[s], function(_, from)
+            local btn = drawn(from, "Button", COPY_BUTTON)[1]
+            assertTrue(btn ~= nil, TAB[s] .. ": the button")
+            assertEqual(tooltipOf(btn), WANT[s], TAB[s] .. ": the tooltip in full")
+        end)
+    end
+end)
+
+testBars("surface looks (e): Copy settings from Bars > Main window brings main's look over, deep-copied", function()
+    -- red under: a copy that misses a row, stores main's own color table (a write past NS.SetByPath, whose
+    -- copy-on-write keeps the two apart: a later write would land in both), or a popup whose text is not
+    -- formatted with the two location strings (a third placeholder raises in the mock, as on the client).
+    NS.SetByPath("bars.barColor", { 0.11, 0.22, 0.33, 1 })
+    NS.SetByPath("bars.colors.primary", { 0.4, 0.5, 0.6, 1 })
+    NS.SetByPath("bars.colorMode", "flat")
+    NS.SetByPath("bars.fillDirection", "RIGHT")
+    NS.SetByPath("icons.borderColorFromRow", true)
+    local shown = clickCopy("detached")
+    assertTrue(shown ~= nil, "the click asks first")
+    assertEqual(shown.name, POPUP, "the host's confirmation")
+    assertEqual(shown.text_arg1, SOURCES.main, "the source's location string")
+    assertEqual(shown.text_arg2, SOURCES.detached, "the target's location string")
+    assertEqual(shown.text, "Copy settings from Bars > Main window onto Bars > Detached windows? This replaces the copied settings there.",
+        "the popup text, formatted as the client formats it")
+    assertEqual(deepDiff(shown.data, { target = "detached", source = "main" }, "data"), nil, "target and source ride along")
+    local dialog = M.StaticPopupDialogs[POPUP]
+    assertEqual(dialog.button1, L["Copy"], "Copy")
+    assertEqual(dialog.button2, M.CANCEL, "the client's Cancel")
+    assertTrue(dialog.timeout == 0 and dialog.whileDead and dialog.hideOnEscape, "the confirmation's shape")
+    accept(shown)
+    local rows = copyRows("detached")
+    assertTrue(#rows > 40, "the Detached tab's copy rows")
+    for _, r in ipairs(rows) do
+        local twin = mainTwin("detached", r.path)
+        assertEqual(deepDiff(NS.GetSetting(r.path), NS.GetSetting(twin), r.path), nil, "copied: " .. r.path)
+        if type(NS.GetSetting(r.path)) == "table" then
+            assertTrue(not rawequal(NS.GetSetting(r.path), NS.GetSetting(twin)), "not shared with main: " .. r.path)
+        end
+    end
+    local stored = NS.db.profile.surfaces.detached
+    assertTrue(not rawequal(stored.bars.barColor, NS.db.profile.bars.barColor), "the Bar color is a copy")
+    assertTrue(not rawequal(stored.bars.colors, NS.db.profile.bars.colors), "the palette is a copy")
+    assertEqual(stored.icons.borderColorFromRow, true, "the icon border's row color came over")
+    assertEqual(NS.GetSetting(linkPath("detached")), true, "the switch is not copied")
+end)
+
+testBars("surface looks (e): Copy settings from a narrower tab writes only the rows that tab has", function()
+    -- red under: a copy that reads the source's subtree for a row its tab does not draw (the Journal's
+    -- timer, template, font, bonus swatches and icons, which a narrower tab never shows), or one that reads
+    -- main's look for a linked source instead of its own settings.
+    NS.SetByPath(linkPath("journal"), false)
+    NS.SetByPath("surfaces.journal.bars.colorMode", "progress")
+    NS.SetByPath("surfaces.journal.bars.spark", true)
+    NS.SetByPath(linkPath("journal"), true)   -- a linked source's own settings are copied all the same
+    local keep = {
+        ["surfaces.detached.bars.timer"] = true, ["surfaces.detached.bars.markersWindow"] = true,
+        ["surfaces.detached.bars.textTemplate"] = "{rank} / {max}", ["surfaces.detached.bars.fontSize"] = 15,
+        ["surfaces.detached.bars.colors.bonusTemp"] = { 0.9, 0.1, 0.1, 1 }, ["surfaces.detached.icons.size"] = 20,
+        ["surfaces.detached.icons.show"] = false,
+    }
+    for p, v in pairs(keep) do assertTrue(NS.SetByPath(p, v), "set " .. p) end
+    -- The Journal's own subtree holds a stray value for a key its tab has no row for.
+    NS.db.profile.surfaces.journal.bars.timer = false
+    accept(clickCopy("detached", "journal"))
+    assertEqual(NS.GetSetting("surfaces.detached.bars.colorMode"), "progress", "the Journal's color mode")
+    assertEqual(NS.GetSetting("surfaces.detached.bars.spark"), true, "the Journal's spark")
+    for p, v in pairs(keep) do
+        assertEqual(deepDiff(NS.GetSetting(p), v, p), nil, "a row the Journal has none of is left as it is: " .. p)
+    end
+end)
+
+testBars("surface looks (e): Copy settings writes no path that is not a copy row", function()
+    -- red under: a copy over the whole subtree or the whole tab (the switch, the heights, the tooltip's
+    -- thresholds, the Journal's height, the preset or source picker written).
+    NS.SetByPath("bars.markersTooltip", not NS.defaults.profile.bars.markersTooltip)
+    for _, s in ipairs(SURFACES) do
+        local allowed = {}
+        for _, r in ipairs(copyRows(s)) do allowed[r.path] = true end
+        local shown = clickCopy(s)
+        local before = {}
+        for _, p in ipairs(OWN[s]) do before[p] = NS.GetSetting(p) end
+        local paths = recordWrites(function() accept(shown) end)
+        assertTrue(#paths > 10, s .. ": the copy writes")
+        for _, p in ipairs(paths) do
+            assertTrue(allowed[p], s .. ": wrote a path that is no copy row: " .. p)
+        end
+        for _, p in ipairs(OWN[s]) do
+            assertEqual(deepDiff(NS.GetSetting(p), before[p], p), nil, s .. ": not written: " .. p)
+        end
+        assertEqual(NS.GetSetting(linkPath(s)), true, s .. ": the switch is not written")
+        for _, p in ipairs({ "surfaces." .. s .. ".bars.textPreset", "surfaces." .. s .. ".copyFrom", linkPath(s),
+                             "bars.markersTooltip", "bars.journalHeight", "bars.tooltipHeight", "bars.miniHeight" }) do
+            for _, w in ipairs(paths) do assertTrue(w ~= p, s .. ": no write to " .. p) end
+        end
+    end
+end)
+
+testBars("surface looks (e): on the LDB tab under Classic the hidden Main-window-only rows are copied too", function()
+    -- red under: a copy over the drawn widgets (Classic hides the text, font, timer and icon rows), which
+    -- would leave them behind though the tooltip says they are copied.
+    NS.SetByPath("tooltips.ldb.style", "classic")
+    NS.SetByPath("bars.textAnchor", "LEFT")
+    NS.SetByPath("bars.fontSize", 15)
+    NS.SetByPath("bars.timer", not NS.defaults.profile.bars.timer)
+    NS.SetByPath("icons.show", false)
+    NS.SetByPath("icons.borderColorFromRow", true)
+    accept(clickCopy("broker"))
+    assertEqual(NS.GetSetting("surfaces.broker.bars.textAnchor"), "LEFT", "Text position")
+    assertEqual(NS.GetSetting("surfaces.broker.bars.fontSize"), 15, "Font size")
+    assertEqual(NS.GetSetting("surfaces.broker.bars.timer"), not NS.defaults.profile.bars.timer, "Expiry timer")
+    assertEqual(NS.GetSetting("surfaces.broker.icons.show"), false, "Show icons")
+    assertEqual(NS.GetSetting("surfaces.broker.icons.borderColorFromRow"), true, "Use the row's color")
+end)
+
+testBars("surface looks (e): a copy is one redraw; Cancel writes nothing; the LDB copy closes the LDB tooltip", function()
+    -- red under: a copy outside one bulk run (a LAYOUT_CHANGED per row), a click that writes before the
+    -- confirmation is accepted, or an LDB copy that leaves the open LDB tooltip in its old look.
+    NS.SetByPath("bars.colorMode", "flat")
+    NS.SetByPath("bars.fillDirection", "RIGHT")
+    local shown = clickCopy("detached")
+    assertEqual(countLayout(function() accept(shown) end), 1, "one LAYOUT_CHANGED for the whole copy")
+    restoreBars()
+    NS.SetByPath("bars.colorMode", "flat")
+    local paths = recordWrites(function()
+        shown = clickCopy("rowTooltip")
+        local dialog = M.StaticPopupDialogs[POPUP]
+        if dialog.OnCancel then dialog.OnCancel(nil, shown.data) end
+    end)
+    assertEqual(#paths, 0, "shown and canceled: nothing written")
+    assertEqual(NS.GetSetting("surfaces.rowTooltip.bars.colorMode"), NS.defaults.profile.bars.colorMode, "untouched")
+    shown = clickCopy("broker")
+    assertTrue(countHides(function() accept(shown) end) >= 1, "the LDB copy closes the LDB tooltip")
+    shown = clickCopy("journal")
+    assertEqual(countHides(function() accept(shown) end), 0, "the Journal's copy closes none")
+end)
+
+testBars("surface looks (e): Copy settings is refused in combat, at the click and at the accept", function()
+    -- red under: an OnAccept that writes in combat (a popup shown before combat, accepted during it), or a
+    -- refusal that is silent.
+    NS.SetByPath("bars.colorMode", "flat")
+    local realLock = M.InCombatLockdown
+    local ok, err = pcall(function()
+        local before = #M.__popupShows
+        assertTrue(clickCopy("detached", nil, true) == nil, "in combat the click shows no popup")
+        assertEqual(#M.__popupShows, before, "nothing asked")
+        local shown = clickCopy("detached")
+        assertTrue(shown ~= nil, "out of combat the popup shows")
+        M.InCombatLockdown = function() return true end
+        local printed = #M.__printed()
+        local paths = recordWrites(function() accept(shown) end)
+        assertEqual(#paths, 0, "accepted in combat: nothing written")
+        local refusals = 0
+        local all = M.__printed()
+        for i = printed + 1, #all do
+            if tostring(all[i]):find("Not available in combat.", 1, true) then refusals = refusals + 1 end
+        end
+        assertEqual(refusals, 1, "the addon's refusal line, once")
+    end)
+    M.InCombatLockdown = realLock
+    if not ok then error(err, 0) end
+    assertEqual(NS.GetSetting("surfaces.detached.bars.colorMode"), NS.defaults.profile.bars.colorMode, "untouched")
 end)

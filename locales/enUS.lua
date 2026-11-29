@@ -539,6 +539,21 @@ L["Restore every Bars setting on this profile to its default: every tab's look, 
 L["Link to Main window"] = true
 L["Draw this tab's bars with the look set on Bars > Main window. While this is on, the dimmed rows below are not read."] = true
 L["Linked to Main window. Untick Link to Main window above to give this tab its own look."] = true
+-- Bars > each surface tab's Copy settings from (GitHub issue #1, ruling C1; options-ui-§21).
+L["Copy settings from"] = true
+L["Source tab"] = true
+L["The tab whose settings Copy settings\226\128\166 brings onto this one."] = true
+L["Copy settings\226\128\166"] = true
+L["Copies the chosen tab's settings onto %s: %s."] = true
+L["Not copied: %s."] = true
+L["A setting the chosen tab does not show is left as it is."] = true
+L["The chosen tab's own settings are copied, even while its Link to Main window is on."] = true
+L["Copied even while hidden under Tooltips > LDB tooltip > Tooltip style Classic: %s."] = true
+L["While Link to Main window is on, nothing changes on screen until you untick it."] = true
+L["Copy settings from %s onto %s? This replaces the copied settings there."] = true
+L["Copy"] = true
+-- A list's last pair, joined (NS.JoinList).
+L["%s and %s"] = true
 L["Window"] = true
 L["Blocks"] = true
 L["Block order"] = true

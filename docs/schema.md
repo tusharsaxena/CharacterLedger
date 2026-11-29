@@ -260,9 +260,13 @@ CharacterLedgerDB
 ```
 
 Session-only rows (never stored): `state.debugConsole` (the console checkbox), `state.testMode` and
-`state.sim` (the Sim mode checkbox, T5.2), and the template presets dropdowns `bars.textPreset` and
-`broker.preset`, which read the preset the stored template matches and write it to
-`bars.textTemplate` / `broker.template` (docs/settings-panel.md). Nothing a simulation does is stored: its session log is a
+`state.sim` (the Sim mode checkbox, T5.2), the template presets dropdowns `bars.textPreset`,
+`surfaces.detached.bars.textPreset`, `surfaces.broker.bars.textPreset` and `broker.preset`, which read
+the preset the stored template matches and write it to the template beside it (`bars.textTemplate`,
+`surfaces.<s>.bars.textTemplate`, `broker.template`; docs/settings-panel.md), and each surface tab's
+*Source tab* picker `surfaces.<s>.copyFrom` (GitHub issue #1, Bars > <tab> > Copy settings from), a
+file-local choice in `settings/Bars.lua` that reads `main` until picked and that a page Defaults puts
+back. Neither picker is in the defaults tree; the library's `resolvesInDefaults` skips both. Nothing a simulation does is stored: its session log is a
 session-only list (`NS.SessionLog:Override`), alt snapshots stand aside while it runs, and the step
 panel's position is the library's memory, never a key here (preview-mode, H4 and H10).
 The Minimap button row's path is `global.minimap.shown`; its get/set invert onto `global.minimap.hide`.
@@ -287,7 +291,9 @@ are defaults generated from main's, never stored by a step, so no `Skin.ResetToS
 
 ## Writers
 
-Every row goes through `NS.SetByPath` (`settings/Schema.lua`). The named non-setting state and its
+Every row goes through `NS.SetByPath` (`settings/Schema.lua`), and so does the Bars page's *Copy
+settings…* (GitHub issue #1): it writes the target tab's copy rows (`surfaces.<s>.bars.*`,
+`surfaces.<s>.icons.*`) from the source tab's own values, deep-copied, in one bulk run. The named non-setting state and its
 writers: `profile.windows.<family>.point`, owned by `modules/Window.lua` (each window's `savePoint` on drag
 stop, `W.ResetPosition`); `profile.journal.point` and `profile.journal.size`, owned by
 `modules/Journal.lua` (`savePoint` on drag stop and `J.ResetPosition`; `saveSize` on the resize
