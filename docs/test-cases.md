@@ -388,7 +388,7 @@ Total.
 
 ### test_bars_sizes.lua (9)
 
-- bar sizes: each tooltip's heights sit in its own group on the Tooltips page, no detached height
+- bar sizes: each tooltip's heights sit on its own Bars tab, the Journal's too, no detached height
 - bar sizes: a detached block's bar and row take the main window's bar and row heights
 - bar sizes: LDB tooltip row height sizes every skill or stat line, and a release hands them back
 - bar sizes: Main window tooltip row height sizes the bar's line, and a clear hands it back
@@ -608,7 +608,7 @@ Total.
 - trainer tiers: the headings follow the palette and a skin switch
 - trainer tiers: the rank headings follow main's Rank tier colors, never a surface's (GitHub issue #1)
 
-### test_surface_looks.lua (41)
+### test_surface_looks.lua (38)
 
 - surface looks (a): each surface's bars look deep-equals main's default, unshared
 - surface looks (a): the color tables are each their own copy
@@ -648,9 +648,33 @@ Total.
 - surface looks (g): a journal-surface write's one LAYOUT_CHANGED restyles the open Journal (J.Refresh)
 - surface looks (g): NS.ClosesLdb runs each row's own onChange, then closes the LDB tooltip once
 - surface looks (g): a write to a Tooltips LDB row closes the LDB tooltip once and still repaints
+
+### test_surface_options.lua (24)
+
 - surface looks (e): the Main window tab holds every Bars path of before, Size first, in the §4.1 order
 - surface looks (e): the Main window tab's descriptions name no retired tab (§21) and are true of main
 - surface looks (e): no source string names a retired Bars tab (the §4.3 rename grep, gate 1)
+- surface looks (e): the Bars page's tabs are the five surfaces, Main window first (§4.1)
+- surface looks (e): each surface tab opens with Link to Main window, then the hint, unheaded
+- surface looks (e): the hint goes when the switch widget unticks, and comes back when it ticks
+- surface looks (b): each tab's mirror rows are main's look re-prefixed, less what it does not draw
+- surface looks (b): every stored mirror row's default deep-equals its path's default; the carve-out is exact
+- surface looks (e): every mirror row is dimmed while linked, and reads as its main twin when unlinked
+- surface looks (e): the gate keeps the prior dims: a fromSkin companion, Show icons, a falsy and a function prior
+- surface looks (e): a swatch and its class-color companion are dimmed while linked (F1)
+- surface looks (e): unticking the switch widget lifts the tab's rows in place, before the next frame
+- surface looks (e): the switch, the hint, the Size rows and the tooltip's thresholds are never dimmed
+- surface looks (e): the applies matrix (§4.4): the Journal's Fill ends in its height and spark
+- surface looks (e): the LDB tab's Main-window-only rows are hidden under Classic, its heights under Main window
+- surface looks (e): the LDB Custom text box keeps its preset condition alone (L1, a Documented deviation)
+- surface looks (e): no orphan heading: a subsection whose rows are hidden draws no heading
+- surface looks (e): a Tooltip style change on the Tooltips page reaches the hidden Bars page
+- surface looks (e): the tooltip heights and thresholds moved to the Bars page; the Journal's height is bounded as miniHeight
+- surface looks (e): the Bars Defaults resets every tab, each switch and the moved heights; both tooltips say so
+- surface looks (e): no subsection restates its tab's stem, repeats its neighbor, or holds one row
+- surface looks (e): each tab's bar text preset is its own
+- surface looks (e): the mirror descriptions are true of a mirror tab (§4.5)
+- surface looks (g): a write to a Bars LDB tab row closes the LDB tooltip once, the switch included
 
 ### test_round7.lua (32)
 
@@ -1506,7 +1530,8 @@ Total.
 | test_round5_followups.lua | 27 |
 | test_round6.lua | 53 |
 | test_trainer_tiers.lua | 3 |
-| test_surface_looks.lua | 41 |
+| test_surface_looks.lua | 38 |
+| test_surface_options.lua | 24 |
 | test_round7.lua | 32 |
 | test_round8.lua | 22 |
 | test_round9.lua | 14 |
@@ -1566,4 +1591,4 @@ Total.
 | test_skin_switch.lua | 33 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1160** |
+| **Total** | **1181** |

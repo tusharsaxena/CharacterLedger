@@ -119,10 +119,18 @@ do
         panel:Show(); panel:__fire("OnShow"); panel:Hide(); panel:__fire("OnHide")
     end)
     mocks.__fireTimers()   -- the library's deferred repaints, so no timer outlives the scenario
-    -- barsDetachedTabRender: the same pass with the Detached windows tab active. That tab does not exist
-    -- until slice S7b, which un-skips this scenario; until then it is reported as skipped.
+    -- barsDetachedTabRender: the same pass with the Detached windows tab active (slice S7b): the gated
+    -- mirror rows and the hint. It must not exceed barsPageRender's figure.
+    panel:Show(); panel:__fire("OnShow")
+    assert(NS.Helpers.SelectTab("bars", NS.L["Detached windows"]), "the Detached windows tab")
+    panel:Hide(); panel:__fire("OnHide")
+    rows[#rows + 1] = measure("barsDetachedTabRender", 50, function()
+        NS.Helpers.RefreshAllPanels()
+        panel:Show(); panel:__fire("OnShow"); panel:Hide(); panel:__fire("OnHide")
+    end)
+    mocks.__fireTimers()
 end
-local skipped = { { name = "barsDetachedTabRender", why = "skipped until slice S7b (no Detached windows tab yet)" } }
+local skipped = {}
 
 print(("Ka0s Character Ledger — offline perf  (v%s, label '%s')"):format(NS.Version(), opts.label))
 print("")

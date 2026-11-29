@@ -51,7 +51,7 @@ test("round5 detached style: every row is on the Layout page's Detached windows 
         "layout.detached.borderColor", "layout.detached.useClassColorBorder", "layout.detached.borderFromSkin",
     }
     local byPath = {}
-    for _, row in ipairs(NS.Schema) do byPath[row.path] = row end
+    for _, row in ipairs(NS.Schema) do if row.path then byPath[row.path] = row end end   -- a note row has no path
     for _, path in ipairs(want) do
         local row = byPath[path]
         assertTrue(row ~= nil, path .. " has a row")

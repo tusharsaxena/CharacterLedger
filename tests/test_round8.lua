@@ -650,7 +650,7 @@ test("round8 arrow: the Waypoint arrow subgroup is the library's settings block 
         { "waypoints.arrowFar", "color" }, { "waypoints.arrowNear", "color" }, { "waypoints.arrowScale", "number" },
     }
     local at = {}
-    for i, row in ipairs(NS.Schema) do at[row.path] = { row = row, i = i } end
+    for i, row in ipairs(NS.Schema) do if row.path then at[row.path] = { row = row, i = i } end end   -- a note row has no path
     local show = at["waypoints.arrow"]
     assertTrue(show ~= nil and show.row.subgroup == NS.L["Waypoint arrow"], "Show Character Ledger's arrow heads the subgroup")
     for n, w in ipairs(want) do

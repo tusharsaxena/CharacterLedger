@@ -1,22 +1,23 @@
 local _, NS = ...
--- settings/Tooltips.lua — the Tooltips page (owner feedback round 4): each tooltip's own look, apart
--- from the window's bars on the Bars page.
+-- settings/Tooltips.lua — the Tooltips page (owner feedback round 4): each tooltip's own frame, apart
+-- from its bars.
 --
 --   Main window tooltip   the tooltip of a main window or detached row (modules/RowTooltip.lua):
---                         bar width, bar height, row height, font size
+--                         bar width, font size
 --   LDB tooltip           the broker feed's tooltip (modules/Broker.lua, modules/BrokerPanel.lua):
 --                         Tooltip style, width and height (Main window style), Apply skin to the
---                         tooltip, bar width, bar height, row height, font size (Classic style)
+--                         tooltip, bar width, font size (Classic style)
 --
--- The heights keep their paths (bars.tooltipHeight / tooltipRowHeight, bars.miniHeight /
--- brokerRowHeight) and the skin row its own (broker.tooltip.skin): only their rows moved here, so no
--- stored value needed a migration. The widths and font sizes are new (tooltips.row.*, tooltips.ldb.*).
--- The fill, background, border and colors still follow the Bars page.
+-- The tooltips' bars are drawn on the Bars page: their heights (bars.tooltipHeight / tooltipRowHeight,
+-- bars.miniHeight / brokerRowHeight) and their look are set on Bars > Main window tooltip and Bars >
+-- LDB tooltip (GitHub issue #1); the rows moved, their paths did not, so no migration. The skin row
+-- keeps its own path (broker.tooltip.skin); the widths and font sizes are tooltips.row.* and
+-- tooltips.ldb.*.
 --
 -- The main window tooltip is the game's shared GameTooltip: its font size reaches Character Ledger's own
 -- lines only, and each goes back to its own size when the tooltip clears (NS.Chrome.TooltipFontSize).
 local L = NS.L
-local PB, PT, PBR = NS.defaults.profile.bars, NS.defaults.profile.tooltips, NS.defaults.profile.broker
+local PT, PBR = NS.defaults.profile.tooltips, NS.defaults.profile.broker
 local PAGE = "tooltips"
 local ROW, LDB = L["Main window tooltip"], L["LDB tooltip"]
 
@@ -28,11 +29,6 @@ end
 NS.RegisterSchemaRows(NS.Live({
     px("tooltips.row.barWidth", ROW, L["Bar width (px)"],
         L["Width of the bar in the tooltip of a main window or detached row."], PT.row.barWidth, 80, 400),
-    px("bars.tooltipHeight", ROW, L["Bar height (px)"],
-        L["Height of the bar in the tooltip of a main window or detached row."], PB.tooltipHeight, 4, 20),
-    px("bars.tooltipRowHeight", ROW, L["Row height (px)"],
-        L["Height of the bar's line in the tooltip of a main window or detached row. Never shorter than its bar."],
-        PB.tooltipRowHeight, 10, 40),
     px("tooltips.row.fontSize", ROW, L["Font size"],
         L["Size of Character Ledger's lines in the tooltip of a main window or detached row. The game's other tooltips keep theirs."],
         PT.row.fontSize, 8, 20),
@@ -40,7 +36,7 @@ NS.RegisterSchemaRows(NS.Live({
 
 -- The LDB tooltip's style (round 6, R6-10): Main window draws it as the main window, at its own Width
 -- and Height; Classic is the tooltip lines with mini bars, and only it reads the skin switch, the bar
--- width, the row height and the font size below (each dimmed in the other style).
+-- width and the font size below (each dimmed in the other style; its heights are on Bars > LDB tooltip).
 local function classic() return NS.GetSetting("tooltips.ldb.style") == "classic" end
 local function windowStyle() return not classic() end
 
@@ -69,11 +65,6 @@ local ldbRows = NS.Live({
     onlyIn(px("tooltips.ldb.barWidth", LDB, L["Bar width (px)"],
         L["Width of the bars in the LDB (broker) tooltip, Classic style. The tooltip widens to fit them; a wide value column can stretch them further."],
         PT.ldb.barWidth, 60, 400), windowStyle),
-    px("bars.miniHeight", LDB, L["Bar height (px)"],
-        L["Height of the bars in the LDB (broker) tooltip's Classic style, and in the Journal's Alts tab."], PB.miniHeight, 3, 16),
-    onlyIn(px("bars.brokerRowHeight", LDB, L["Row height (px)"],
-        L["Height of one skill or stat line in the LDB (broker) tooltip, Classic style. Never shorter than its bar."],
-        PB.brokerRowHeight, 10, 40), windowStyle),
     onlyIn(px("tooltips.ldb.fontSize", LDB, L["Font size"],
         L["Size of the text in the LDB (broker) tooltip, Classic style. The Main window style takes the window's fonts."],
         PT.ldb.fontSize, 8, 20), windowStyle),
@@ -82,5 +73,5 @@ local ldbRows = NS.Live({
 NS.RegisterSchemaRows(NS.ClosesLdb(ldbRows))
 
 NS.RegisterSchemaPage(PAGE, L["Tooltips"], {
-    defaultsTooltip = L["Restore every Tooltips setting on this profile to its default."],
+    defaultsTooltip = L["Restore every Tooltips setting on this profile to its default. The tooltips' bar and row heights are set on Bars > Main window tooltip and Bars > LDB tooltip."],
 })

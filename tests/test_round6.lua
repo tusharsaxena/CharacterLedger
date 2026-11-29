@@ -424,11 +424,13 @@ test("round6 thresholds: two switches, off in the window and on in the row toolt
     assertEqual(P.markersWindow, false, "the window's default")
     assertEqual(P.markersTooltip, true, "the row tooltip's default")
     assertTrue(P.markers == nil and schemaRow("bars.markers") == nil, "the one old switch is gone")
+    -- GitHub issue #1 (S7b): the row tooltip's switch sits on its own surface's tab.
+    local tab = { ["bars.markersWindow"] = NS.L["Main window"], ["bars.markersTooltip"] = NS.L["Main window tooltip"] }
     for path, def in pairs({ ["bars.markersWindow"] = false, ["bars.markersTooltip"] = true }) do
         local r = schemaRow(path)
         assertTrue(r ~= nil, path .. " has a row")
         assertEqual(r.page, "bars", path .. " on the Bars page, where the old switch was")
-        assertEqual(r.group, NS.L["Main window"], path .. " on the Main window tab")
+        assertEqual(r.group, tab[path], path .. " on its surface's tab")
         assertEqual(r.subgroup, NS.L["Marks"], path .. " under Marks")
         assertEqual(r.default, def, path .. "'s row default agrees")
     end

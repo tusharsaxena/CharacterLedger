@@ -310,6 +310,7 @@ Kit.run{
         "test_round6",
         "test_trainer_tiers",
         "test_surface_looks",
+        "test_surface_options",
         "test_round7",
         "test_round8",
         "test_round9",

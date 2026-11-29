@@ -515,8 +515,9 @@ test("round5 rows: the Stats page is gone (its General tab drew nothing) and the
     local onRows = {}
     for _, row in ipairs(NS.Schema) do
         assertTrue(row.page ~= "stats", "no row on the old Stats page: " .. tostring(row.path))
-        local hide = row.path:find("^skills%.hidden") or row.path:find("^stats%.hidden")
-            or row.path:find("^broker%.tooltip%.hidden")
+        local path = row.path or ""   -- a note row (the Bars tabs' linked hints) has no path
+        local hide = path:find("^skills%.hidden") or path:find("^stats%.hidden")
+            or path:find("^broker%.tooltip%.hidden")
         if hide then
             assertEqual(row.page, "rows", row.path .. " is on the Rows page")
             onRows[row.path] = true

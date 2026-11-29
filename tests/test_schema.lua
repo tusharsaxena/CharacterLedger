@@ -10,14 +10,19 @@ end)
 test("schema: every row carries a group, a label and a desc (options-ui-§13)", function()
     for _, row in ipairs(NS.Schema) do
         assertTrue(type(row.group) == "string", tostring(row.path) .. " has no group")
-        assertTrue(type(row.label) == "string", tostring(row.path) .. " has no label")
-        assertTrue(type(row.desc) == "string" or type(row.tooltip) == "string", tostring(row.path) .. " has no desc")
+        if row.type == "note" then
+            -- A note is text, not a setting (the Bars tabs' linked hints): its text is its label and desc.
+            assertTrue(type(row.text) == "string" and row.text ~= "", "a note row has its text")
+        else
+            assertTrue(type(row.label) == "string", tostring(row.path) .. " has no label")
+            assertTrue(type(row.desc) == "string" or type(row.tooltip) == "string", tostring(row.path) .. " has no desc")
+        end
     end
 end)
 
 test("schema: the Master controls come first, General visibility omitted, Test mode present", function()
     local paths = {}
-    for i, row in ipairs(NS.Schema) do paths[row.path] = i end
+    for i, row in ipairs(NS.Schema) do if row.path then paths[row.path] = i end end   -- a note row has no path
     assertEqual(paths.enabled, 1, "Enable Character Ledger opens the General page")
     assertTrue(paths.visibility == nil, "no General visibility row: the window is opened by the player")
     assertTrue(paths["state.testMode"] ~= nil, "Test mode row")

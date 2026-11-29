@@ -71,19 +71,22 @@ end
 
 -- ── the rows: names, and no Detached bar height ─────────────────────────────────────────────
 
-test("bar sizes: each tooltip's heights sit in its own group on the Tooltips page, no detached height", function()
-    -- Owner feedback round 4 moved the four rows off the Bars page to the Tooltips page.
+test("bar sizes: each tooltip's heights sit on its own Bars tab, the Journal's too, no detached height", function()
+    -- Owner feedback round 4 moved the four rows to the Tooltips page; GitHub issue #1 (S7b) moved them on
+    -- to their surfaces' tabs on the Bars page (Size), and gave the Journal its own height (Fill).
     local want = {
         ["bars.tooltipHeight"]    = { NS.L["Main window tooltip"], NS.L["Bar height (px)"] },
         ["bars.tooltipRowHeight"] = { NS.L["Main window tooltip"], NS.L["Row height (px)"] },
         ["bars.miniHeight"]       = { NS.L["LDB tooltip"], NS.L["Bar height (px)"] },
         ["bars.brokerRowHeight"]  = { NS.L["LDB tooltip"], NS.L["Row height (px)"] },
+        ["bars.journalHeight"]    = { NS.L["Journal"], NS.L["Bar height (px)"], NS.L["Fill"] },
     }
     for path, w in pairs(want) do
         local r = schemaRow(path)
         assertTrue(r ~= nil, path .. " has a row")
-        assertEqual(r.page, "tooltips", path .. " is on the Tooltips page")
+        assertEqual(r.page, "bars", path .. " is on the Bars page")
         assertEqual(r.group, w[1], path .. "'s group")
+        assertEqual(r.subgroup, w[3] or NS.L["Size"], path .. "'s subsection")
         assertEqual(r.label, w[2], path .. "'s label")
         assertEqual(r.default, NS.defaults.profile.bars[path:match("[^.]+$")], path .. "'s default agrees")
     end
