@@ -3,7 +3,7 @@
 -- the mock frames: one window per group, its title, columns and sections, the split mark, the menu,
 -- Collapse all and Dock all, a dock leaving its group, combat, the overlays, the style, the header
 -- drag, the schemaVersion 6 step and the diagnostics lines.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 
@@ -96,6 +96,78 @@ test("round5 groups model: Normalize drops refused, repeated and malformed membe
     assertEqual(Mo.NewId(groups), "g2")
 end)
 
+test("round5 groups model: Merge's guards, its column clamp and a new group, as shipped (F-003 characterization)", function()
+    -- red under: any change to Merge's refusals, its resolution of the target, its column clamp or its new group
+    assertTrue(Mo.Merge({}, nil, "primary", "right") == nil, "no dragged window")
+    assertTrue(Mo.Merge({}, "primary", nil, "right") == nil, "no target")
+    local groups = {}
+    assertEqual(Mo.Merge(groups, "secondary", "primary", "top"), "g1")
+    assertEqual(cols(groups.g1), "secondary,primary", "a lone target, top: one column, the dragged above")
+    assertTrue(groups.g1.point == false, "a new group has no point")
+    groups = {}
+    Mo.Merge(groups, "secondary", "primary", "bottom")
+    assertEqual(cols(groups.g1), "primary,secondary", "a lone target, bottom: the dragged below")
+    -- The column: clamped into the target's columns; a non-number falls to the target block's own, else 1.
+    groups = { g1 = { point = false, columns = { { "a" }, { "b" } } } }
+    Mo.Merge(groups, "x", "g1", "bottom", 9)
+    assertEqual(cols(groups.g1), "a | b,x", "past the last column: the last")
+    Mo.Merge(groups, "y", "g1", "top", 0)
+    assertEqual(cols(groups.g1), "y,a | b,x", "below the first: the first")
+    Mo.Merge(groups, "z", "g1", "bottom", "junk")
+    assertEqual(cols(groups.g1), "y,a,z | b,x", "a group target, no number: the first")
+    Mo.Merge(groups, "w", "g1", "bottom", "2")
+    assertEqual(cols(groups.g1), "y,a,z | b,x,w", "a numeric string is a number")
+    Mo.Merge(groups, "v", "b", "top", "junk")
+    assertEqual(cols(groups.g1), "y,a,z | v,b,x,w", "a grouped target block, no number: its own column")
+    -- A dragged group onto a lone block: the group goes first, so the new group takes its id.
+    groups = { g1 = { point = { "TOPLEFT" }, columns = { { "a" }, { "b" } } } }
+    assertEqual(Mo.Merge(groups, "g1", "c", "left"), "g1", "the freed id")
+    assertEqual(cols(groups.g1), "a | b | c", "its columns before the target's")
+    assertTrue(groups.g1.point == false, "a new group, not the dragged one")
+    -- A dragged group onto a block of another group, top: flattened above that block's column.
+    groups = { g1 = { point = false, columns = { { "a" }, { "b" } } },
+               g2 = { point = false, columns = { { "c" }, { "d" } } } }
+    assertEqual(Mo.Merge(groups, "g2", "b", "top"), "g1")
+    assertTrue(groups.g2 == nil, "the dragged group gone")
+    assertEqual(cols(groups.g1), "a | c,d,b")
+    -- A grouped block dragged onto a lone one leaves its group (Normalize dissolves it later).
+    groups = { g1 = { point = false, columns = { { "a", "b" } } } }
+    assertEqual(Mo.Merge(groups, "a", "c", "right"), "g2", "a new group beside the old")
+    assertEqual(cols(groups.g1), "b", "the old group keeps the rest")
+    assertEqual(cols(groups.g2), "c | a")
+    -- A name that is no group is a block: merged as one.
+    groups = {}
+    Mo.Merge(groups, "g9", "primary", "right")
+    assertEqual(cols(groups.g1), "primary | g9", "an unknown group id merges as a block")
+end)
+
+test("round5 groups model: Normalize's member, column, point and width rules, as shipped (F-003 characterization)", function()
+    -- red under: any change to which members, columns and groups Normalize keeps, or to its point and width
+    local groups = {
+        g1 = { point = { "TOPLEFT", "TOPLEFT", 1, 2 }, columns = { { "a", 5, "b" } }, width = 1e9 },
+        g2 = { point = "junk", columns = { { "c" }, "junk", { "d" } }, width = -5 },
+        g3 = { columns = { { "e", "f" } }, width = "abc" },
+        g4 = { point = false, columns = { { "h" } } },
+        g5 = { point = false, columns = { { "h", "i" } } },
+    }
+    local g1point, g3cols = groups.g1.point, groups.g3.columns
+    assertTrue(Mo.Normalize(groups) == groups, "answers the table it was given")
+    assertEqual(cols(groups.g1), "a,b", "no valid: any string kept, a non-string dropped")
+    assertTrue(groups.g1.point == g1point, "a table point kept")
+    assertEqual(groups.g1.width, D.MAX_WIDTH, "a width past the range clamped")
+    assertEqual(cols(groups.g2), "c | d", "a non-table column dropped")
+    assertTrue(groups.g2.point == false, "a non-table point is none")
+    assertEqual(groups.g2.width, D.MIN_WIDTH, "a width under the range clamped")
+    assertTrue(groups.g3.columns == g3cols, "nothing dropped: the columns' table kept")
+    assertTrue(groups.g3.point == false, "no point is none")
+    assertTrue(groups.g3.width == nil, "a non-number width is none")
+    assertTrue(groups.g4 == nil, "a group of one dissolves")
+    assertTrue(groups.g5 == nil, "a dissolved group's member is still seen: the next group keeps i alone")
+    groups = { g1 = { point = false, columns = { { "a", "b" } } } }
+    Mo.Normalize(groups, function(id) return id ~= "b" end)
+    assertTrue(groups.g1 == nil, "valid refusing a member leaves one: dissolved")
+end)
+
 -- ── the owner and the merged window ────────────────────────────────────────────────────────
 
 local IDS = { "primary", "secondary", "weapon", "stats_base" }
@@ -155,6 +227,77 @@ test("round5 groups: left and right merges make columns, each the detached width
         assertEqual(widths[#widths], 3 * D.WIDTH, "three columns")
         assertEqual(G.Section(gid, "weapon").col, 1, "a column left of the rest")
         rawset(f, "SetWidth", nil)
+    end)
+end)
+
+test("round5 groups: Render's title, icon, columns, heights and lock, as shipped (F-003 characterization)", function()
+    -- red under: any change to what G.Render draws into the merged window or the order it sizes it in
+    withMerged(function(layout)
+        assertTrue(G.Render("g9") == nil, "no such group: nothing")
+        local gid = G.Merge("secondary", "primary", "bottom")
+        G.Merge("weapon", gid, "right")
+        G.Merge("stats_base", gid, "right")
+        local f = G.Frame(gid)
+        local log, icon = {}, nil
+        local function spy(obj, name, key)
+            rawset(obj, name, function(_, v) log[key] = v end)
+        end
+        spy(f, "SetWidth", "width")
+        spy(f, "SetHeight", "height")
+        spy(f, "SetMovable", "movable")
+        spy(f.title, "SetWidth", "titleWidth")
+        spy(f.body, "SetHeight", "bodyHeight")
+        spy(f.band, "SetHeight", "bandHeight")
+        local realIcon = NS.Chrome.SetIcon
+        NS.Chrome.SetIcon = function(b, name, glyph, ...)
+            if b == f.collapseAll then icon = name .. "/" .. glyph end
+            return realIcon(b, name, glyph, ...)
+        end
+        local ok, err = pcall(function()
+            G.Render(gid)
+            local w = G.Width(gid)
+            assertEqual(log.width, 3 * w, "three columns, one width")
+            assertEqual(f.title:GetText(), G.Title(gid))
+            assertEqual(log.titleWidth, math.max(40, 3 * w - 16 - 2 * (NS.Chrome.SIZE or 18) - 3 * D.PAD),
+                "the title truncated to the band")
+            assertEqual(icon, "chevron-down/v", "a section expanded: collapse all")
+            local tallest = 0
+            for _, id in ipairs({ "primary", "secondary", "weapon", "stats_base" }) do
+                local sec = G.Section(gid, id)
+                tallest = math.max(tallest, sec.y + sec.h)
+            end
+            assertEqual(log.bodyHeight, math.max(tallest, 1), "the body the tallest column")
+            assertEqual(log.bandHeight, f.top, "the band the top")
+            assertEqual(f.top, D.TopHeight(f))
+            assertEqual(log.height, f.top + tallest + D.PAD, "the window: band, tallest column, pad")
+            assertEqual(log.movable, true, "unlocked: movable")
+            assertTrue(f.cols[3]:IsShown(), "three column hosts")
+            -- Every section collapsed: the expand icon; a locked member: not movable, no grip.
+            for _, id in ipairs({ "primary", "secondary", "weapon", "stats_base" }) do
+                layout.blocks[id].collapsed = true
+            end
+            layout.blocks.weapon.locked = true
+            log.width = nil
+            f.sizing = true
+            G.Render(gid)
+            f.sizing = nil
+            assertEqual(icon, "chevron-right/>", "all collapsed: expand all")
+            assertTrue(log.width == nil, "mid-resize: the width left to the grip")
+            assertEqual(log.movable, false, "a locked member locks the window")
+            assertFalse(f.resizeGrip:IsShown(), "and hides the grip")
+            layout.blocks.weapon.locked = nil
+            -- A column gone: its host hides.
+            assertTrue(G.Split(gid, "stats_base"))
+            G.Render(gid)
+            assertEqual(log.width, 2 * G.Width(gid), "two columns")
+            assertFalse(f.cols[3]:IsShown(), "the third host hidden")
+        end)
+        NS.Chrome.SetIcon = realIcon
+        for _, k in ipairs({ "SetWidth", "SetHeight", "SetMovable" }) do rawset(f, k, nil) end
+        rawset(f.title, "SetWidth", nil)
+        rawset(f.body, "SetHeight", nil)
+        rawset(f.band, "SetHeight", nil)
+        if not ok then error(err, 0) end
     end)
 end)
 

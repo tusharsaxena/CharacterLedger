@@ -316,6 +316,61 @@ function Compat.SpellName(spellID)
     return nil
 end
 
+-- The four C_SpellBook members Compat.TradeSkillLink reads; the API counts as present only with all four.
+local BOOK_MEMBERS = { "GetSpellBookItemTradeSkillLink", "GetNumSpellBookSkillLines",
+                       "GetSpellBookSkillLineInfo", "GetSpellBookItemName" }
+
+--- C_SpellBook when it is a table carrying every BOOK_MEMBERS function, else nil.
+local function spellBookApi()
+    local SB = C_SpellBook
+    if type(SB) ~= "table" then return nil end
+    for _, member in ipairs(BOOK_MEMBERS) do
+        if type(SB[member]) ~= "function" then return nil end
+    end
+    return SB
+end
+
+--- `names` as a set (nil: the empty set).
+local function wantedSet(names)
+    local want = {}
+    for _, n in ipairs(names or {}) do want[n] = true end
+    return want
+end
+
+--- The player's spellbook bank: Enum.SpellBookSpellBank.Player, 0 without the enum.
+local function playerBank()
+    return Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player or 0
+end
+
+--- The slot past the furthest skill line (the largest itemIndexOffset + numSpellBookItems of the
+--- lines whose info is numeric), 0 with no lines.
+local function skillLinesEnd(SB)
+    local last = 0
+    for line = 1, SB.GetNumSpellBookSkillLines() or 0 do
+        local info = SB.GetSpellBookSkillLineInfo(line)
+        local first, n = info and tonumber(info.itemIndexOffset), info and tonumber(info.numSpellBookItems)
+        if first and n and first + n > last then last = first + n end
+    end
+    return last
+end
+
+--- The first trade link of a slot named in `want`. Forever keeps the professions PAST the skill
+--- lines (measured 2026-11-13: lines 1-4 end at slot 60, First Aid / Leatherworking / Cooking at
+--- 61-66), so the scan runs from slot 1 through the lines' end (`last`) and on until PAST_LINES empty
+--- slots in a row, never past MAX_BOOK_SLOT.
+local function scanBook(SB, want, bank, last)
+    local slot, empty = 0, 0
+    while slot < last or empty < Compat.PAST_LINES do
+        slot = slot + 1
+        local name = SB.GetSpellBookItemName(slot, bank)
+        if name == nil then empty = empty + 1 else empty = 0 end
+        local link = name and want[name] and SB.GetSpellBookItemTradeSkillLink(slot, bank)
+        if link then return link end
+        if slot >= Compat.MAX_BOOK_SLOT then break end
+    end
+    return nil
+end
+
 --- The trade link ("[First Aid]", clickable to view the recipes) of the first spellbook spell named
 --- one of `names`, as a shift-click on its spellbook icon inserts it (Forever's SpellBookItem:
 --- C_SpellBook.GetSpellBookItemTradeSkillLink by slot and bank; owner feedback round 4). Matched by
@@ -325,36 +380,9 @@ end
 --- @return string|nil
 Compat.PAST_LINES, Compat.MAX_BOOK_SLOT = 8, 1000   -- TradeSkillLink's scan: the gap that ends it, its hard stop
 function Compat.TradeSkillLink(names)
-    local SB = C_SpellBook
-    if type(SB) ~= "table" or type(SB.GetSpellBookItemTradeSkillLink) ~= "function"
-        or type(SB.GetNumSpellBookSkillLines) ~= "function" or type(SB.GetSpellBookSkillLineInfo) ~= "function"
-        or type(SB.GetSpellBookItemName) ~= "function" then
-        return nil
-    end
-    local want = {}
-    for _, n in ipairs(names or {}) do want[n] = true end
-    local bank = Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player or 0
-    -- Forever keeps the professions PAST the skill lines (measured 2026-11-13: lines 1-4 end at slot
-    -- 60, First Aid / Leatherworking / Cooking at 61-66), so the scan runs from slot 1 through the
-    -- lines' end and on until PAST_LINES empty slots in a row.
-    local last = 0
-    for line = 1, SB.GetNumSpellBookSkillLines() or 0 do
-        local info = SB.GetSpellBookSkillLineInfo(line)
-        local first, n = info and tonumber(info.itemIndexOffset), info and tonumber(info.numSpellBookItems)
-        if first and n and first + n > last then last = first + n end
-    end
-    local slot, empty = 0, 0
-    while slot < last or empty < Compat.PAST_LINES do
-        slot = slot + 1
-        local name = SB.GetSpellBookItemName(slot, bank)
-        if name == nil then empty = empty + 1 else empty = 0 end
-        if name and want[name] then
-            local link = SB.GetSpellBookItemTradeSkillLink(slot, bank)
-            if link then return link end
-        end
-        if slot >= Compat.MAX_BOOK_SLOT then break end
-    end
-    return nil
+    local SB = spellBookApi()
+    if not SB then return nil end
+    return scanBook(SB, wantedSet(names), playerBank(), skillLinesEnd(SB))
 end
 
 --- A spell's icon texture (a file ID or a path) from its ID, C_Spell first (FB-14: a profession

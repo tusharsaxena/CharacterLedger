@@ -3,7 +3,7 @@
 -- profile (R7-2); no header meta text (R7-3); the LDB tooltips' titles (R7-5); the LDB
 -- panel's scroll bar always drawn (R7-4); a filter on every block (R7-1); an LDB tooltip row opening
 -- from its go icon, the default, or the whole row (R7-6).
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 
@@ -567,6 +567,20 @@ test("round7 filters: a detached stat frame and a merged section carry the mark 
     end)
 end)
 
+--- The entry keys the LDB panel drew, as a set.
+local function panelDrawnKeys(BP)
+    local drawn = {}
+    for _, row in ipairs(BP.Rows()) do if row.entry then drawn[row.entry.key] = true end end
+    return drawn
+end
+
+--- The LDB panel's header for block `id` (the last one drawn, as before).
+local function panelHeader(BP, id)
+    local found
+    for _, h in ipairs(BP.Headers()) do if h.id == id then found = h end end
+    return found
+end
+
 test("round7 filters: both LDB tooltip styles honor every block's filter", function()
     local Br, BP = NS.Broker, NS.BrokerPanel
     withR7(function(skills, stats)
@@ -579,18 +593,14 @@ test("round7 filters: both LDB tooltip styles honor every block's filter", funct
             setF("stats_utility", "nonZero")
             p.style = "window"
             Br.OnEnter(M.UIParent)
-            local drawn = {}
-            for _, row in ipairs(BP.Rows()) do if row.entry then drawn[row.entry.key] = true end end
+            local drawn = panelDrawnKeys(BP)
             assertTrue(drawn.tailoring and not drawn.mining and not drawn.alchemy, "Main window style: Primary at cap")
-            local primary
-            for _, h in ipairs(BP.Headers()) do if h.id == "primary" then primary = h end end
+            local primary = panelHeader(BP, "primary")
             assertFalse(primary.filter:IsShown(), "no funnel on the panel's header (round 8, R8-4)")
             Br.OnEnter(M.UIParent, "stats")
-            drawn = {}
-            for _, row in ipairs(BP.Rows()) do if row.entry then drawn[row.entry.key] = true end end
+            drawn = panelDrawnKeys(BP)
             assertTrue(drawn.mp5 and not drawn.sdmg and not drawn.scrit, "Main window style: Non-zero stats")
-            local util
-            for _, h in ipairs(BP.Headers()) do if h.id == "stats_utility" then util = h end end
+            local util = panelHeader(BP, "stats_utility")
             assertTrue(util ~= nil and util.note:IsShown(), "an emptied stat section keeps its header and muted line")
             p.style = "classic"
             local lines = {}
@@ -615,7 +625,7 @@ test("round7 filters: both LDB tooltip styles honor every block's filter", funct
 end)
 
 -- ── R7-6: an LDB tooltip row opened from its go icon or the whole row ─────────────────────────
--- Re-pinned by SMW-07 (docs/superpowers/specs/2026-11-26-characterledger-windows-design.md, the owner's ask: in
+-- Re-pinned by SMW-07 (docs/superpowers/specs/2026-11-26-skillmaster-windows-design.md, the owner's ask: in
 -- the LDB tooltip only a section's fold chevron acts): a tooltip row opens, links and menus nothing, arms no
 -- secure overlay, and Tooltips > Open a row from is retired. Engineering is the crafting row: no other suite
 -- arms it, so its overlay (made once, never destroyed) is this file's alone.

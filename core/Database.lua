@@ -162,7 +162,7 @@ local function foreverDBRetired(_, profile)
     if type(t) == "table" then t.foreverDB = nil end
 end
 
---- 13 -> 14 (SMW-04, docs/superpowers/specs/2026-11-26-characterledger-windows-design.md, "Migration, schema
+--- 13 -> 14 (SMW-04, docs/superpowers/specs/2026-11-26-skillmaster-windows-design.md, "Migration, schema
 --- 14"): one window per family. The old one window became the Professions window, so its stored drop point
 --- (`window.point`, a table only: false was the default) and its stored `layout.width`, `maxHeight`,
 --- `fitHeight`, `columns`, `summary` and `strata` move to `windows.professions`; the old keys go. Only a

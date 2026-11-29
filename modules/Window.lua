@@ -1,6 +1,6 @@
 local addonName, NS = ...
 -- modules/Window.lua — the family window factory (item SMW-04 of
--- docs/superpowers/plans/2026-11-26-characterledger-windows.md; the spec's "Families and windows"). One
+-- docs/superpowers/plans/2026-11-26-skillmaster-windows.md; the spec's "Families and windows"). One
 -- window per family of defaults/Families.lua, each its own instance of what was the one Character Ledger
 -- window: its chrome (title band with lock, journal, settings, one Expand / Collapse all and close), the
 -- optional summary strip (the character's class icon and name, then its level line), its family's
@@ -199,7 +199,7 @@ function Windows.New(fid)
     local function savePoint()
         local point, _, relPoint, x, y = frame:GetPoint(1)
         if type(point) ~= "string" then return end
-        -- The window's drag-only geometry: this module is its one writer (docs/ARCHITECTURE.md).
+        -- The window's drag-only geometry: this module is its one writer (docs/schema.md, Writers).
         NS.db.profile.windows[fid].point = { point = point, relPoint = relPoint or point, x = x or 0, y = y or 0 }
     end
 
@@ -301,7 +301,7 @@ function Windows.New(fid)
             settingsTip = L["Open the settings panel"],
             level = LAYERS.LEVEL.CHROME,
             extras = {
-                { key = "lock", icon = "lock", glyph = "L", onClick = toggleLock, tip = L["Lock or unlock the window"] },
+                { key = "lock", icon = "lock", glyph = "L", onClick = toggleLock, tip = L["Lock or unlock every window"] },
                 { key = "journal", icon = "document", glyph = "J", onClick = openJournal, tip = L["Open the journal"] },
                 { key = "toggleAll", icon = "fullscreen-exit", glyph = "-", onClick = toggleAll, tip = L["Collapse all blocks"] },
             },
@@ -739,6 +739,7 @@ function Windows.New(fid)
     function W.Render()
         if not frame then return end
         local t0 = Perf.on and debugprofilestop()
+        local outer = t0 and NS.Blocks.SetRenderBucket("windowRender")
         local test, sim = NS.IsTestMode(), NS.IsSimRunning and NS.IsSimRunning() or false
         renderTitle(test, sim)
         local skills, _, models = NS.Blocks.Data()
@@ -762,7 +763,10 @@ function Windows.New(fid)
         frame.summaryAlert:SetText(alert)
         paintLegend()
         NS.Blocks.UpdateSpeedWatch()
-        if t0 then Perf.Note("windowRender", debugprofilestop() - t0) end
+        if t0 then
+            NS.Blocks.SetRenderBucket(outer)
+            Perf.Note("windowRender", debugprofilestop() - t0)
+        end
     end
 
     --- The cheap layout a size change runs while the grip is dragged (at most once a rendered frame,

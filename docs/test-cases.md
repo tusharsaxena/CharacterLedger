@@ -80,11 +80,12 @@ Total.
 - bus: the catalog is strict, so a misspelled constant raises instead of going silent
 - bus: a subscriber on its own target receives a published message
 
-### test_slash.lua (6)
+### test_slash.lua (7)
 
 - slash: every entry is a positional triple
 - slash: the reserved verbs are all present, `skin` directly after `config`
 - slash: /cl lock and /cl unlock write `locked` through the seam and echo it
+- slash: the lock and unlock help lines say every window
 - slash: /cl test flips test mode, and again turns it off
 - slash: the stub's one library string is pinned to the live major
 - slash: on a library-absent load, /cl enable still lands through writeThrough
@@ -134,10 +135,15 @@ Total.
 - skin: /cl skin opens the library's picker
 - skin: Ignore settings panel defaults to on, Ignore fonts to off (skinning-§3)
 
-### test_perf.lua (2)
+### test_perf.lua (7)
 
 - perf: windowRender is noted while a capture is on, and nothing is noted while off
 - perf: every event-path bucket (detachedRender, skillScan, statScan, bonusRefresh) is reached
+- perf: statisticsRead read by the family window's render notes windowRender as its observed parent
+- perf: statisticsRead read by a detached or merged render notes detachedRender as its observed parent
+- perf: statisticsRead read outside any render notes top level (false), not an unstated parent
+- perf: SD:Use and SD:Refresh note the parent they observed, top level as false (C-2)
+- perf: repRead and currencyRead are reached by the full read and the refresh, and nothing while off (SM-06)
 
 ### test_probe.lua (10)
 
@@ -368,7 +374,7 @@ Total.
 - FB-SM-06 the Trainers and Waypoints page: two tabs, Trainers then Waypoints
 - FB-SM-06 each row on its tab
 
-### test_detached_width.lua (6)
+### test_detached_width.lua (7)
 
 - FB-SM-04 the width row: Layout > Blocks, beside Block scale, 200 to 600 in steps of 10, 280 by default
 - FB-SM-04 a detached window takes its block's width
@@ -376,8 +382,9 @@ Total.
 - FB-SM-04 the grip: a drag writes the width on its step grid and keeps the drop point
 - FB-SM-04 Locked hides the grip and refuses a grab, the global lock and the block's own
 - FB-SM-04 a merged window's columns take its widest member's width
+- D.Refresh characterized: who shows, who re-anchors, who hides, and the tail calls
 
-### test_bars_sizes.lua (8)
+### test_bars_sizes.lua (9)
 
 - bar sizes: each tooltip's heights sit in its own group on the Tooltips page, no detached height
 - bar sizes: a detached block's bar and row take the main window's bar and row heights
@@ -386,6 +393,7 @@ Total.
 - bar sizes: schemaVersion 4 drops a stored bars.compactHeight and keeps the rest
 - bar sizes: Use the skin's border is off by default, so a skin's real style never beats Show border off
 - tooltips: a font size reaches a tooltip's lines and goes back to each line's own font
+- tooltips: TooltipFontSize characterized (guards, a string size, first past the title, gaps)
 - tooltips: the row tooltip's bar takes Tooltips > Bar width; the LDB tooltip widens for its own
 
 ### test_round2_layout.lua (7)
@@ -450,7 +458,7 @@ Total.
 - round5 detached style: Title band On hover shows the band while the pointer is over the window
 - round5 detached style: a skin switch keeps the style
 
-### test_round5_groups.lua (28)
+### test_round5_groups.lua (31)
 
 - round5 groups model: two lone windows merged on a side make a group, left and right as columns
 - round5 groups model: top and bottom stack into the target's column
@@ -458,8 +466,11 @@ Total.
 - round5 groups model: a window is never merged into itself, and an unknown side is refused
 - round5 groups model: a section moves within its own group, and a split group of one dissolves
 - round5 groups model: Normalize drops refused, repeated and malformed members, empty columns and groups
+- round5 groups model: Merge's guards, its column clamp and a new group, as shipped (F-003 characterization)
+- round5 groups model: Normalize's member, column, point and width rules, as shipped (F-003 characterization)
 - round5 groups: a merge draws one window, the sections' own frames hidden, the title their short names
 - round5 groups: left and right merges make columns, each the detached width, the header spanning them
+- round5 groups: Render's title, icon, columns, heights and lock, as shipped (F-003 characterization)
 - round5 groups: each sub-header carries a chevron, the title, the sort mark and the split mark
 - round5 groups: the split mark pops the section out beside the group, and a group of one dissolves
 - round5 groups: a split at a drop point lands there; a three-section group stays a group
@@ -730,7 +741,7 @@ Total.
 - windows: a broker crafting row routes to the window that docks it
 - windows: a stood-down addon refuses every window
 
-### test_interact.lua (17)
+### test_interact.lua (20)
 
 - test_secure_overlay_deferred_in_combat: crafting overlays are made and moved only out of combat
 - secure overlay: hiding the window hides its overlays; the stand-down takes them down
@@ -746,9 +757,12 @@ Total.
 - trainer popup: the faction's trainers, the selection and the waypoint button
 - test_waypoints_fallback_order: the native pin, then chat
 - interact: shift-click on a profession row inserts its trade link, as the spellbook icon does
+- compat: TradeSkillLink's scan, guards and stops, as shipped (F-003 characterization)
 - panel overlay: a weapon row's mark opens the panel by the micro button, then the Skills tab on its line
 - panel overlay: a stat row's mark opens the paper doll; from another tab it reopens there
 - panel overlay: no micro button, no overlay; a plain mark click in combat says why and opens nothing
+- secure overlay: PostClick's tab switch, pass-through and cast trace per kind, button, press and shift
+- secure overlay: MouseFoci names each frame under the pointer as tag@strata/level<parent
 
 ### test_sessionlog.lua (6)
 
@@ -768,7 +782,7 @@ Total.
 - alts: the snapshot carries the character's stats by key, with each one's block and display
 - alts: no stat model keeps the stats the last snapshot had; an old snapshot has none
 
-### test_journal.lua (22)
+### test_journal.lua (23)
 
 - journal: /cl journal toggles it, through the one toggle handler
 - journal: the chrome is the shared one: the title, the wrapped close control, the window tier
@@ -778,6 +792,7 @@ Total.
 - journal: the alts matrix has a column per character, a row per skill, a mini bar per skill it has
 - journal: the alts sub-tabs are the main window's blocks, in its order
 - journal: a stats sub-tab lists every stat of its block; a snapshot without stats reads a dash
+- journal: characterize bindCell: each Alts cell face per snapshot, learnability and empty column (F-003)
 - journal: a character's name is two lines in its column; the rest is the header's tooltip
 - journal: right-click on a character's name asks before forgetting it
 - journal: an unlocked drag saves the drop point; Reset position forgets it
@@ -793,9 +808,10 @@ Total.
 - journal: the Log table scrolls by a bar that shows only while it overflows
 - journal: the Alts table scrolls by a bar too
 
-### test_alerts.lua (14)
+### test_alerts.lua (15)
 
 - test_alerts_cap_once: reaching the cap toasts once with the next trainer, and says it in chat
+- alerts: the cap chat line joins title and detail through the L["%s. %s"] template
 - alerts: the cap alert comes back for the next cap, never twice for one
 - alerts: no cap alert below the cap, at the top rank, or when switched off
 - test_alerts_weapon_gap_threshold: a weapon skill weaponGap or more below its cap toasts
@@ -870,7 +886,7 @@ Total.
 - ldb tooltip: a tree header's tooltip fold is the tooltip's own, never the window's
 - ldb tooltip: a redraw with no tooltip up does nothing
 
-### test_reputations.lua (13)
+### test_reputations.lua (14)
 
 - reputations: the first read opens every collapsed header, reads, and closes them again bottom up
 - reputations: a standing bar runs from the current threshold to the next, labeled and colored by the client
@@ -885,8 +901,9 @@ Total.
 - reputations: the Alts snapshot keeps each standing; the Journal has a Reputations sub-tab
 - reputations: a simulation never toggles the client's headers (the seam guards the toggle)
 - reputations: a detached Reputations block draws the same tree, and the Journal's sub-tab draws its standings
+- reputations: a faction's tooltip lines: standing, progress, bar, war, description, the session's sign
 
-### test_currencies.lua (9)
+### test_currencies.lua (10)
 
 - currencies: the first read opens every collapsed header, reads, closes it again, and never reads gold
 - currencies: a capped currency is a bar, one without a cap a plain value; the tooltip says the week's cap
@@ -897,8 +914,9 @@ Total.
 - currencies: the cap alert is off by default; on, it toasts once as a currency reaches its cap
 - currencies: a pin shows its amount; the Alts snapshot and the Journal's Currencies sub-tab
 - currencies: a simulation never toggles the client's headers (the seam guards the toggle)
+- currencies: an amount moved while the addon is down is read again on stand-up (F-001)
 
-### test_statistics.lua (15)
+### test_statistics.lua (16)
 
 - statistics: the category tree is depth first, a parent of -1 or one the list lacks a root, a cycle survives
 - statistics: a value shows as the tab shows it: the number, -- for none, a string verbatim
@@ -915,6 +933,7 @@ Total.
 - statistics: test mode reads nothing of the live tab
 - statistics: about 1000 rows read once each at two calls a row; a re-read costs one a row
 - statistics: the statisticsRead perf bucket is noted while a capture is on, and nothing while off
+- statistics: a pinned statistic's CRITERIA_UPDATE watch is re-armed on stand-up, windows hidden (F-001)
 
 ### test_smw_review.lua (15)
 
@@ -1222,7 +1241,7 @@ Total.
 - F-010: on a library-absent load the stand-down still takes every bus target's events down
 - F-016: the Master controls' Enable row names the brand
 
-### test_fb2_chrome.lua (10)
+### test_fb2_chrome.lua (11)
 
 - fb14: every catalog skill and every stat carries an in-game icon path
 - fb14: a profession's icon is its spell's texture first, the catalog's path without one
@@ -1234,6 +1253,7 @@ Total.
 - fb17: the class icon's source: the atlas where the client has it, else the class sheet
 - fb17: test mode's summary line names the sample character with its class icon
 - fb17: live, the name is the player's through NS.Compat
+- ar09: C.SetIcon characterized (art, turned, fitted, badged, a word mark, the glyph fallback)
 
 ### test_surface_parity.lua (12)
 
@@ -1268,7 +1288,7 @@ Total.
 - disabled 9: re-enabling restores the registration set from current state
 - disabled 10: releasing ONE hold does not resurrect an addon the other holds down
 
-### test_diagnostics.lua (9)
+### test_diagnostics.lua (10)
 
 - diagnostics: the report carries this addon's ten sections and raises in none
 - diagnostics: stood down, the state section says so and reads nothing else
@@ -1279,6 +1299,7 @@ Total.
 - diagnostics: bonuses says so when nothing is cached yet
 - diagnostics: layout prints the window and every block's stored state, detached ones flagged
 - diagnostics: the settings section lists only the rows off their default, with their values
+- diagnostics: the merged windows print each group's columns, point and frame, junk read as empty
 
 ### test_diagnostics_contract.lua (9)
 
@@ -1393,13 +1414,13 @@ Total.
 | test_row_display.lua | 8 |
 | test_database.lua | 3 |
 | test_bus.lua | 3 |
-| test_slash.lua | 6 |
+| test_slash.lua | 7 |
 | test_mainwindow.lua | 9 |
 | test_launcher.lua | 4 |
 | test_keybinds.lua | 4 |
 | test_locale.lua | 8 |
 | test_skinsetup.lua | 5 |
-| test_perf.lua | 2 |
+| test_perf.lua | 7 |
 | test_probe.lua | 10 |
 | test_probe_sections.lua | 11 |
 | test_skilldata.lua | 27 |
@@ -1413,14 +1434,14 @@ Total.
 | test_bars_round2.lua | 8 |
 | test_class_first.lua | 5 |
 | test_trainers_tabs.lua | 2 |
-| test_detached_width.lua | 6 |
-| test_bars_sizes.lua | 8 |
+| test_detached_width.lua | 7 |
+| test_bars_sizes.lua | 9 |
 | test_round2_layout.lua | 7 |
 | test_round2_icons.lua | 10 |
 | test_round3.lua | 10 |
 | test_round5.lua | 11 |
 | test_round5_style.lua | 9 |
-| test_round5_groups.lua | 28 |
+| test_round5_groups.lua | 31 |
 | test_round5_snap.lua | 19 |
 | test_round5_followups.lua | 27 |
 | test_round6.lua | 53 |
@@ -1432,19 +1453,19 @@ Total.
 | test_families.lua | 7 |
 | test_tree.lua | 11 |
 | test_windows.lua | 11 |
-| test_interact.lua | 17 |
+| test_interact.lua | 20 |
 | test_sessionlog.lua | 6 |
 | test_alts.lua | 6 |
-| test_journal.lua | 22 |
-| test_alerts.lua | 14 |
+| test_journal.lua | 23 |
+| test_alerts.lua | 15 |
 | test_template.lua | 3 |
 | test_broker.lua | 16 |
 | test_feeds.lua | 12 |
 | test_pins.lua | 8 |
 | test_ldb_tooltip.lua | 6 |
-| test_reputations.lua | 13 |
-| test_currencies.lua | 9 |
-| test_statistics.lua | 15 |
+| test_reputations.lua | 14 |
+| test_currencies.lua | 10 |
+| test_statistics.lua | 16 |
 | test_smw_review.lua | 15 |
 | test_r5_feedback.lua | 16 |
 | test_r5_join_resize.lua | 5 |
@@ -1469,11 +1490,11 @@ Total.
 | test_m5_review.lua | 5 |
 | test_m5_leftovers.lua | 14 |
 | test_m6_fixes.lua | 18 |
-| test_fb2_chrome.lua | 10 |
+| test_fb2_chrome.lua | 11 |
 | test_surface_parity.lua | 12 |
 | test_vendor_sync.lua | 3 |
 | test_disabled.lua | 9 |
-| test_diagnostics.lua | 9 |
+| test_diagnostics.lua | 10 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
 | test_prose.lua | 15 |
@@ -1483,4 +1504,4 @@ Total.
 | test_skin_switch.lua | 25 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1085** |
+| **Total** | **1106** |

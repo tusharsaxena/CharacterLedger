@@ -127,21 +127,35 @@ local function frameState(id)
     return f:IsShown() and "shown" or "hidden"
 end
 
+-- A stored group's columns, each a comma list, joined by " | "; anything not a table reads empty.
+local function groupColumns(g)
+    local cols = {}
+    for c, col in ipairs(type(g) == "table" and type(g.columns) == "table" and g.columns or {}) do
+        cols[c] = table.concat(type(col) == "table" and col or {}, ",")
+    end
+    return table.concat(cols, " | ")
+end
+
+-- Whether a stored group carries a point of its own.
+local function groupPoint(g)
+    return type(g) == "table" and type(g.point) == "table" and "set" or "default"
+end
+
+-- Whether a group's frame exists, and if so whether it shows.
+local function groupFrameState(gid)
+    local f = NS.Groups.Frame(gid)
+    if not f then return "none" end
+    return f:IsShown() and "shown" or "hidden"
+end
+
 -- The merged windows as stored (round 5, R5-6): read raw, never normalized (that is a write).
 local function groups(out, stored)
-    local Mo = NS.Groups.Model
-    local ids = Mo.Ids(type(stored) == "table" and stored or {})
+    local ids = NS.Groups.Model.Ids(type(stored) == "table" and stored or {})
     out:add(TAG, "layout groups=%s", #ids)
     for _, gid in ipairs(ids) do
         local g = stored[gid]
-        local cols = {}
-        for c, col in ipairs(type(g) == "table" and type(g.columns) == "table" and g.columns or {}) do
-            cols[c] = table.concat(type(col) == "table" and col or {}, ",")
-        end
-        local f = NS.Groups.Frame(gid)
-        out:add(TAG, "group %s columns=%s point=%s frame=%s", gid, table.concat(cols, " | "),
-            type(g) == "table" and type(g.point) == "table" and "set" or "default",
-            f and (f:IsShown() and "shown" or "hidden") or "none")
+        out:add(TAG, "group %s columns=%s point=%s frame=%s", gid, groupColumns(g), groupPoint(g),
+            groupFrameState(gid))
     end
 end
 

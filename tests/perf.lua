@@ -42,7 +42,11 @@ for k, v in pairs(mocks) do
     end
 end
 
+-- One uncounted call first: what a path allocates once (a capture's bucket record on its first Note, a
+-- cache filled on first use) is not a per-iteration cost, and left in it shows as a fraction of a byte
+-- per iteration that hides whether the gated bracket allocates (review F-002, M2).
 local function measure(name, iters, fn)
+    fn()
     collectgarbage("collect")
     local kb0, t0 = collectgarbage("count"), os.clock()
     apiCalls = 0
@@ -67,6 +71,12 @@ local rows = {
     measure("statScan", 1000, function() NS.StatData:Scan() end),
     measure("skillScan", 1000, function() NS.SkillData:Scan() end),
     measure("detachedRender", 1000, function() NS.Detached.Render("other") end),
+    -- The reputation and currency reads (repRead, currencyRead; SM-06): each module's full read, then
+    -- the refresh every later event takes.
+    measure("repRead", 1000, function() NS.RepData:Read() end),
+    measure("repRefresh", 1000, function() NS.RepData:Refresh() end),
+    measure("currencyRead", 1000, function() NS.CurrencyData:Read() end),
+    measure("currencyRefresh", 1000, function() NS.CurrencyData:Refresh() end),
 }
 
 -- The Statistics tab at about 1000 rows (SMW-10; tests/fixture_statistics.lua, 40 categories of 25): the

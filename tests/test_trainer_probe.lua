@@ -2,7 +2,7 @@
 -- small hand-made inputs: one case per error class the first report found (#2's four: a misspelled
 -- name, a vendor stored as a trainer, a point in the Era frame, two NPCs on one point), plus the
 -- book and quest roles, the SQL tuple reader and the provenance writer. No external source is read.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 
 local HERE = "tools/trainer_probe"

@@ -103,14 +103,15 @@ The stand-down shows "Off" on the feed; the stand-up re-renders.
 headers opened for the read and closed again bottom up; never in combat or while that tab shows; a latch for the
 client's echo event), then by id on `UPDATE_FACTION` / `CURRENCY_DISPLAY_UPDATE` (debounced 0.2 s), and send
 `REPS_UPDATED` / `CURRENCIES_UPDATED`; a standing or amount that moved is `REP_CHANGED` / `CURRENCY_CHANGED`, which
-the session log keeps as a Log row per change (R5-SM-10) and the cap alert checks.
+the session log keeps as a Log row per change (R5-SM-10) and the cap alert checks. The stand-up asks both again
+(`RepData:Request(false)`, `CurrencyData:Request(true)`): what moved while their events were down is read then (F-001).
 
 `StatisticsData` builds the category tree on first use (the Statistics window or a block of it drawn,
 `FEED_TOOLTIP_TOGGLED` for its feed, or a pinned statistic at `PLAYER_ENTERING_WORLD`). The block provider
 (`modules/BlockProviders.lua`) asks `SD:Open(store)` as it lays the rows, with the folds it draws under (the window's
 `char.fold`, or the LDB tooltip's own), so only an unfolded category's rows are read. `SD:Watch` registers
 `CRITERIA_UPDATE` while the Statistics show (`WINDOW_TOGGLED`, `FEED_TOOLTIP_TOGGLED`, `LAYOUT_CHANGED`) or one is
-pinned; the event starts a one-shot 1 s timer whose `SD:Refresh` re-reads the unfolded categories and the pinned rows
+pinned, and the stand-up calls it again (the stand-down's window hide dropped the watch, F-001); the event starts a one-shot 1 s timer whose `SD:Refresh` re-reads the unfolded categories and the pinned rows
 and sends `STATISTICS_UPDATED`.
 
 Every tree window draws through `NS.Tree` (`Tree.Rows`: a header row's chevron folds it in `char.fold`, never the

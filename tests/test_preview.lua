@@ -1,7 +1,7 @@
 -- tests/test_preview.lua — test mode's data swap (preview-mode, plan Task 5.2): on, every data source
 -- (the blocks, the bonuses, the broker, the row tooltip, the Journal's log and alts, the stats and the
 -- summary line) draws the sample Dwarf Hunter of defaults/Preview_Forever.lua; off, the live data again.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 

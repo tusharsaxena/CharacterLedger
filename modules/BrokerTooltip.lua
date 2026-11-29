@@ -1,6 +1,6 @@
 local _, NS = ...
 -- modules/BrokerTooltip.lua — the broker feeds' tooltip content (split out of modules/Broker.lua, item
--- SMW-05 of docs/superpowers/plans/2026-11-26-characterledger-windows.md, which keeps the feeds, their text,
+-- SMW-05 of docs/superpowers/plans/2026-11-26-skillmaster-windows.md, which keeps the feeds, their text,
 -- their clicks and the showing machinery): the Classic style's lines (tooltips.ldb.style = "classic") with
 -- Widgets Bar mini bars, the rows' heights, the header bands and stripes, the rows' hover areas, the chevrons
 -- and hover wash, and the content both styles share: each feed's sections (its family's blocks, read

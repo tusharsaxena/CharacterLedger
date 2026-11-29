@@ -1,6 +1,6 @@
 local _, NS = ...
 -- modules/AltsTrees.lua — the Journal's Alts sub-tabs of the tree families (items SMW-08 and SMW-09 of
--- docs/superpowers/plans/2026-11-26-characterledger-windows.md): Reputations (#6), each character's standing with
+-- docs/superpowers/plans/2026-11-26-skillmaster-windows.md): Reputations (#6), each character's standing with
 -- every faction its snapshot holds (modules/Alts.lua, record.reps), and Currencies (#7), each character's amount
 -- of every currency (record.currencies), a bar where it has a cap. Statistics has no sub-tab (the spec's call).
 -- Registered with modules/Journal.lua (J.RegisterAltRows / J.RegisterAltKind), which draws them.

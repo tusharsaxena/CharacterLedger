@@ -1,6 +1,6 @@
 -- tests/test_interact.lua — clicks, the secure crafting overlays, the row tooltip, the trainer popup
 -- and the waypoints (plan Task 3.3, design §6.5, Review Focus 3).
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 local B, W, SO, I = NS.Blocks, T.windows, NS.SecureOverlay, NS.Interact
@@ -474,6 +474,111 @@ test("interact: shift-click on a profession row inserts its trade link, as the s
     end)
 end)
 
+--- A C_SpellBook fake for Compat.TradeSkillLink: `names` by slot (a sparse table), `lines` the skill
+--- lines' info rows, `links` the trade links by slot; every name read is logged as { slot, bank }.
+local function fakeBook(names, lines, links)
+    local book = { reads = {} }
+    book.api = {
+        GetNumSpellBookSkillLines = function() return lines and #lines or nil end,
+        GetSpellBookSkillLineInfo = function(i) return lines[i] or nil end,
+        GetSpellBookItemName = function(slot, bank)
+            book.reads[#book.reads + 1] = { slot, bank }
+            return names(slot)
+        end,
+        GetSpellBookItemTradeSkillLink = function(slot) return links[slot] end,
+    }
+    return book
+end
+
+--- Runs `fn` with `api` as C_SpellBook, and C_SpellBook and Enum.SpellBookSpellBank put back after.
+local function withBook(api, fn)
+    local savedSB, savedBank = M.C_SpellBook, M.Enum and M.Enum.SpellBookSpellBank
+    M.C_SpellBook = api
+    local ok, err = pcall(fn)
+    M.C_SpellBook = savedSB
+    if M.Enum then M.Enum.SpellBookSpellBank = savedBank end
+    if not ok then error(err, 0) end
+end
+
+test("compat: TradeSkillLink's scan, guards and stops, as shipped (F-003 characterization)", function()
+    -- red under: any change to the scan's bounds, its API guard, its bank or its skip of a linkless match
+    local C, PAST, MAX = NS.Compat, NS.Compat.PAST_LINES, NS.Compat.MAX_BOOK_SLOT
+    assertEqual(PAST, 8)
+    assertEqual(MAX, 1000)
+    local function at(map) return function(slot) return map[slot] end end
+    -- The guard: no C_SpellBook, a non-table one, or any of the four members missing is nil.
+    withBook(nil, function() assertEqual(C.TradeSkillLink({ "Cooking" }), nil, "no C_SpellBook") end)
+    withBook("book", function() assertEqual(C.TradeSkillLink({ "Cooking" }), nil, "a non-table C_SpellBook") end)
+    for _, member in ipairs({ "GetSpellBookItemTradeSkillLink", "GetNumSpellBookSkillLines",
+                              "GetSpellBookSkillLineInfo", "GetSpellBookItemName" }) do
+        local book = fakeBook(at({ "Cooking" }), {}, { "LINK" })
+        book.api[member] = true
+        withBook(book.api, function()
+            assertEqual(C.TradeSkillLink({ "Cooking" }), nil, member .. " not a function")
+        end)
+    end
+    -- The bank: Enum.SpellBookSpellBank.Player when present, else 0.
+    local book = fakeBook(at({ "Cooking" }), {}, { "LINK" })
+    withBook(book.api, function()
+        M.Enum.SpellBookSpellBank = { Player = 7 }
+        assertEqual(C.TradeSkillLink({ "Cooking" }), "LINK")
+        assertEqual(book.reads[1][2], 7, "the player's bank from the enum")
+        M.Enum.SpellBookSpellBank = nil
+        assertEqual(C.TradeSkillLink({ "Cooking" }), "LINK")
+        assertEqual(book.reads[#book.reads][2], 0, "bank 0 without the enum")
+    end)
+    -- nil names, or a nil skill-line count: nothing wanted, and the scan ends after PAST empty slots.
+    book = fakeBook(at({}), nil, {})
+    withBook(book.api, function()
+        assertEqual(C.TradeSkillLink(nil), nil)
+        assertEqual(#book.reads, PAST, "no lines: slots 1..PAST, all empty, and the scan stops")
+    end)
+    -- A match with no link is skipped and the scan goes on to the next one.
+    book = fakeBook(at({ "Cooking", "Attack", "Cooking" }), {}, { [3] = "LINK3" })
+    withBook(book.api, function()
+        assertEqual(C.TradeSkillLink({ "First Aid", "Cooking" }), "LINK3")
+        assertEqual(#book.reads, 3, "the first linked match returns at once")
+    end)
+    -- The lines' end: the furthest first + n of the lines whose info is numeric (nil info, a
+    -- non-numeric field skipped), and an empty run inside it never ends the scan.
+    local lines = { { itemIndexOffset = 0, numSpellBookItems = 2 }, false,
+                    { itemIndexOffset = "x", numSpellBookItems = 90 },
+                    { itemIndexOffset = "10", numSpellBookItems = "10" },
+                    { itemIndexOffset = 4, numSpellBookItems = 3 } }
+    lines[2] = nil
+    book = fakeBook(at({ [1] = "Attack", [19] = "Cooking" }), lines, { [19] = "LINK19" })
+    book.api.GetNumSpellBookSkillLines = function() return 5 end
+    withBook(book.api, function()
+        assertEqual(C.TradeSkillLink({ "Cooking" }), "LINK19", "slot 19 is inside the lines' end (20)")
+    end)
+    book = fakeBook(at({ [1] = "Attack" }), lines, {})
+    book.api.GetNumSpellBookSkillLines = function() return 5 end
+    withBook(book.api, function()
+        assertEqual(C.TradeSkillLink({ "Cooking" }), nil)
+        assertEqual(#book.reads, 20, "through the lines' end, already PAST empty: the scan stops there")
+    end)
+    -- Past the lines: PAST empty slots in a row end the scan; fewer do not.
+    book = fakeBook(at({ [1] = "Attack", [1 + PAST] = "Cooking" }), {}, { [1 + PAST] = "LINKA" })
+    withBook(book.api, function()
+        assertEqual(C.TradeSkillLink({ "Cooking" }), "LINKA", "PAST - 1 empties: still scanning")
+    end)
+    book = fakeBook(at({ [1] = "Attack", [2 + PAST] = "Cooking" }), {}, { [2 + PAST] = "LINKB" })
+    withBook(book.api, function()
+        assertEqual(C.TradeSkillLink({ "Cooking" }), nil, "PAST empties: the scan ended first")
+        assertEqual(#book.reads, 1 + PAST)
+    end)
+    -- The hard stop: a book that never runs dry is read through MAX_BOOK_SLOT and no further.
+    book = fakeBook(function(slot) return slot > MAX and "Cooking" or "Attack" end, {}, { [MAX + 1] = "LINKZ" })
+    withBook(book.api, function()
+        assertEqual(C.TradeSkillLink({ "Cooking" }), nil, "the match past the hard stop is never read")
+        assertEqual(#book.reads, MAX)
+    end)
+    book = fakeBook(function(slot) return slot == MAX and "Cooking" or "Attack" end, {}, { [MAX] = "LINKM" })
+    withBook(book.api, function()
+        assertEqual(C.TradeSkillLink({ "Cooking" }), "LINKM", "the last slot before the stop is read")
+    end)
+end)
+
 -- ── owner feedback round 4: the character panel through the mark's secure overlay ────────────
 
 --- The Camelot character panel's globals: the micro button, the panel and its two tabs.
@@ -567,5 +672,111 @@ test("panel overlay: no micro button, no overlay; a plain mark click in combat s
         assertEqual(#world.opened, 0, "never a tainted panel in combat")
         assertEqual(#M.__printed(), 1, "one line says why")
         M.InCombatLockdown = function() return false end
+    end)
+end)
+
+-- ── AR-09 (F-003): characterization of postClick and SO.MouseFoci before their simplification ──
+
+test("secure overlay: PostClick's tab switch, pass-through and cast trace per kind, button, press and shift", function()
+    -- red under: a postClick that switches the tab on a press, a shift or a missing row; passes a
+    -- plain left click through to the row; traces a cast for a kind that is not "spell"; keeps a
+    -- "char" overlay's switch after a release; or skips a row's own overlayClick (characterization).
+    withWorld(function()
+        W.Show()
+        rowFor("tailoring"):__fire("OnEnter")
+        local post = SO.Overlay("tailoring"):GetScript("PostClick")
+        local log, shift = {}, false
+        local saved = { tab = I.ShowSkillsTab, row = I.OnRowClick, debug = NS.Debug }
+        I.ShowSkillsTab = function(key) log[#log + 1] = "tab:" .. tostring(key) end
+        I.OnRowClick = function(r, button) log[#log + 1] = "row:" .. tostring(r.entry.key) .. ":" .. button end
+        NS.Debug = function(cat, fmt, ...)
+            if fmt:find("PostClick", 1, true) then log[#log + 1] = "trace"
+            elseif fmt:find("crafting overlay", 1, true) then log[#log + 1] = cat .. ":cast:" .. table.concat({ ... }, ":") end
+        end
+        M.IsShiftKeyDown = function() return shift end
+        local plain = { entry = { key = "guns" } }
+        local own = { entry = { key = "own" }, overlayClick = function(r, button) log[#log + 1] = "own:" .. r.entry.key .. ":" .. button end }
+        local L, R, MB = "LeftButton", "RightButton", "MiddleButton"
+        -- { kind, row, switch, button, down, shift, expected log, switch after }
+        local cases = {
+            { "char", plain, true, L, true, false, "trace", true },
+            { "char", plain, true, L, false, false, "trace,tab:guns", nil },
+            { "char", plain, true, L, false, true, "trace,row:guns:LeftButton", nil },
+            { "char", plain, nil, L, false, false, "trace", nil },
+            { "char", plain, true, R, false, false, "trace,row:guns:RightButton", nil },
+            { "char", plain, true, R, true, false, "trace", true },
+            { "char", nil, true, L, false, false, "trace", nil },
+            { "char", nil, true, R, false, false, "trace", nil },
+            { "char", own, true, R, false, false, "trace,own:own:RightButton", nil },
+            { "char", plain, true, MB, false, false, "trace", nil },
+            { "spell", plain, nil, L, true, false, "trace", nil },
+            { "spell", plain, nil, L, false, false, "trace,Click:cast:k:spell=spell", nil },
+            { "spell", plain, nil, L, false, true, "trace,Click:cast:k:spell=spell,row:guns:LeftButton", nil },
+            { "spell", plain, nil, R, false, false, "trace,row:guns:RightButton", nil },
+            { "spell", plain, nil, R, true, false, "trace", nil },
+            { "spell", nil, nil, R, false, false, "trace", nil },
+            { "spell", nil, nil, L, false, false, "trace", nil },
+            { "spell", own, nil, R, false, false, "trace,own:own:RightButton", nil },
+            { "spell", plain, true, L, false, false, "trace,Click:cast:k:spell=spell", true },
+            { "spell", plain, nil, MB, false, false, "trace", nil },
+            { nil, plain, true, L, false, false, "trace", true },
+            { nil, plain, nil, R, false, false, "trace,row:guns:RightButton", nil },
+            { nil, plain, nil, MB, false, true, "trace,row:guns:MiddleButton", nil },
+            { nil, nil, nil, R, false, false, "trace", nil },
+        }
+        local ok, err = pcall(function()
+            for i, c in ipairs(cases) do
+                log, shift = {}, c[6]
+                local self = { kind = c[1], row = c[2], switch = c[3], key = "k",
+                               GetAttribute = function(_, k) return k .. "=" .. k end }
+                assertEqual(select("#", post(self, c[4], c[5])), 0, "case " .. i .. ": no return value")
+                assertEqual(table.concat(log, ","), c[7], "case " .. i .. ": what the click ran")
+                assertEqual(self.switch, c[8], "case " .. i .. ": the switch after")
+            end
+        end)
+        I.ShowSkillsTab, I.OnRowClick, NS.Debug = saved.tab, saved.row, saved.debug
+        rowFor("tailoring"):__fire("OnLeave")
+        if not ok then error(err, 0) end
+    end)
+end)
+
+test("secure overlay: MouseFoci names each frame under the pointer as tag@strata/level<parent", function()
+    -- red under: a MouseFoci that drops the absent-API or non-table answers, does not wrap a single
+    -- frame, loses the overlay or row tag, the "anon"/"nil" parent, or the "n/a"/"err" method
+    -- placeholders (characterization).
+    withWorld(function()
+        W.Show()
+        rowFor("tailoring"):__fire("OnEnter")
+        local savedFoci = M.GetMouseFoci
+        local ok, err = pcall(function()
+            M.GetMouseFoci = nil
+            assertEqual(SO.MouseFoci(), "GetMouseFoci absent")
+            M.GetMouseFoci = function() return nil end
+            assertEqual(SO.MouseFoci(), "nil")
+            M.GetMouseFoci = function() return 7 end
+            assertEqual(SO.MouseFoci(), "7")
+            M.GetMouseFoci = function() return {} end
+            assertEqual(SO.MouseFoci(), "none")
+            M.GetMouseFoci = function() return { GetObjectType = function() return "Frame" end } end
+            assertEqual(SO.MouseFoci(), "Frame@n/a/n/a<nil", "a single frame is wrapped")
+            local named = { GetName = function() return "Foo" end, GetFrameStrata = function() return "HIGH" end,
+                            GetFrameLevel = function() return 5 end,
+                            GetParent = function() return { GetName = function() return "UIParent" end } end }
+            local rowish = { GetName = function() return nil end, GetObjectType = function() return "Button" end,
+                             entry = { key = "guns" }, GetFrameStrata = function() error("boom") end,
+                             GetParent = function() return { GetName = function() return nil end } end }
+            local bare = { GetParent = function() return {} end }
+            local ov = SO.Overlay("tailoring")
+            M.GetMouseFoci = function() return { named, rowish, bare, {}, ov } end
+            local line = SO.MouseFoci()
+            local head = "Foo@HIGH/5<UIParent Button(row guns)@err/n/a<anon ?@n/a/n/a<anon ?@n/a/n/a<nil overlay:tailoring@"
+            assertEqual(line:sub(1, #head), head, line)
+            local tail = ("%s/%s<%s"):format(tostring(ov:GetFrameStrata()), tostring(ov:GetFrameLevel()),
+                tostring(ov:GetParent():GetName() or "anon"))
+            assertEqual(line:sub(#head + 1), tail, line)
+        end)
+        M.GetMouseFoci = savedFoci
+        rowFor("tailoring"):__fire("OnLeave")
+        if not ok then error(err, 0) end
     end)
 end)

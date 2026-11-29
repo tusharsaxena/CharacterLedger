@@ -3,7 +3,7 @@
 -- the whole header row folds, a pin mark on each pinned row, an icon per display broker, `/cl toggle` showing
 -- or hiding every window, no profession listed twice, and a session with every window open raising nothing.
 -- Test mode's sample fills every window and feed, so each case reads no live client state.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 local Br, BP = NS.Broker, NS.BrokerPanel

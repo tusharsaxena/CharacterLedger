@@ -1,5 +1,5 @@
 -- tests/test_disabled.lua — slash-commands-§7's ten steps: disabled means not running.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 
@@ -225,9 +225,27 @@ local function menuMock()
     return { CreateContextMenu = function(owner, gen) gen(owner, root) end }, root
 end
 
+--- Every key binding Bindings.xml ships, in its order: { name, button } for each CLICK line (SM-02).
+local function bindingButtons()
+    local byName = { [NS.MainWindow.TOGGLE_BUTTON] = NS.MainWindow.__toggleButton,
+                     [NS.MainWindow.JOURNAL_BUTTON] = NS.MainWindow.__journalButton }
+    for fid, name in pairs(NS.MainWindow.FAMILY_BUTTONS) do byName[name] = NS.MainWindow.__familyButtons[fid] end
+    local fh = assert(io.open("Bindings.xml", "rb"))
+    local xml = fh:read("*a")
+    fh:close()
+    local out = {}
+    for name in xml:gmatch('<Binding name="CLICK ([%w_]+):LeftButton"') do
+        out[#out + 1] = { name = name, button = assert(byName[name], "no binding button for " .. name) }
+    end
+    assertEqual(#out, 7, "Bindings.xml ships seven bindings")
+    return out
+end
+
 test("disabled 8: the launcher's clicks and the key bindings while disabled", function()
     -- red under: a launcher whose isEnabled accessor reads the stand-down instead of the stored
-    -- `enabled` (Enabled grays too), or a binding handler that toggles without the stand-down check.
+    -- `enabled` (Enabled grays too), or a binding handler that toggles without the stand-down check:
+    -- any of the seven Bindings.xml ships (SM-02), e.g. a family window's W.Toggle skipping W.Show's
+    -- refusal (modules/Window.lua).
     bringUp()
     disable()
     local realOpen, opened = NS.OpenOptionsPanel, 0
@@ -260,11 +278,12 @@ test("disabled 8: the launcher's clicks and the key bindings while disabled", fu
     assertTrue(checks >= 5, "the menu lists Enabled, Locked, Test mode, Sim mode and Show window")
     assertEqual(#M.__svWrites(), 0, "opening the menu wrote SavedVariables")
     assertEqual(joined(newShows(shown, shownTop())), "", "opening the menu showed a frame")
-    -- Both bindings refuse on one line, toggle nothing, write nothing.
-    for _, button in ipairs({ NS.MainWindow.__toggleButton, NS.MainWindow.__journalButton }) do
+    -- Every binding refuses on one line, toggles nothing, writes nothing.
+    for _, b in ipairs(bindingButtons()) do
+        local button = b.button
         M.__resetPrinted()
         button:GetScript("OnClick")(button, "LeftButton")
-        assertFalse(NS.MainWindow.IsShown(), "a binding showed the window while disabled")
+        assertFalse(NS.Windows.AnyShown(), "a binding showed a window while disabled: " .. b.name)
         assertFalse(NS.Journal.IsShown(), "a binding showed the Journal while disabled")
         assertEqual(#M.__printed(), 1, "the binding refuses on one line")
         assertTrue(M.__printed()[1]:find(NS.Slash:DisabledLine(), 1, true) ~= nil, M.__printed()[1])
@@ -274,11 +293,12 @@ test("disabled 8: the launcher's clicks and the key bindings while disabled", fu
     -- Enabled, under the perf hold alone: no toggle, the capture line, never the disabled one.
     enable()
     NS.Lifecycle:Hold(NS.HOLD_PERF)
-    for _, button in ipairs({ NS.MainWindow.__toggleButton, NS.MainWindow.__journalButton }) do
+    for _, b in ipairs(bindingButtons()) do
+        local button = b.button
         M.__resetPrinted()
         button:GetScript("OnClick")(button, "LeftButton")
         local out = M.__printed()
-        assertFalse(NS.MainWindow.IsShown() or NS.Journal.IsShown(), "a binding toggled under the perf hold")
+        assertFalse(NS.Windows.AnyShown() or NS.Journal.IsShown(), "a binding toggled under the perf hold: " .. b.name)
         assertEqual(#out, 1, "one line under the perf hold: " .. joined(out))
         assertTrue(out[1]:find("Not available during a performance capture.", 1, true) ~= nil, out[1])
         assertFalse(out[1]:find(NS.Slash:DisabledLine(), 1, true) ~= nil, "the perf hold answered the disabled line")

@@ -176,24 +176,47 @@ local function spellPreClick(self, button)
     self:SetAttribute("type1", cast and "spell" or nil)
 end
 
-local function postClick(self, button, down)
-    NS.Debug("Click", "overlay %s PostClick %s down=%s", tostring(self.key), tostring(button), tostring(down))
-    if self.kind == "char" and down then return end
-    if self.kind ~= "char" and (down or not self.row) then return end
-    if self.kind == "char" then
-        -- The release: the panel is open now (the macro ran on the press); the Skills tab last.
-        if button == "LeftButton" and not isShift() and self.switch and self.row then
-            NS.Interact.ShowSkillsTab(self.row.entry.key)
-        end
-        self.switch = nil
-        if not self.row then return end
-    end
-    if button == "LeftButton" and self.kind == "spell" then NS.Debug("Click", "crafting overlay %s cast %s", tostring(self.key), tostring(self:GetAttribute("spell"))) end
-    if button == "RightButton" or (type(IsShiftKeyDown) == "function" and IsShiftKeyDown()) then
+--- A right-click or a shift-click on the release passes through to the overlay's row (a plain left
+--- click is the secure action's alone).
+local function passToRow(self, button)
+    if button == "RightButton" or isShift() then
         -- A row with its own click (the LDB panel's, R7-6: its row menu over the tooltip) takes it.
         local onRow = self.row.overlayClick or NS.Interact.OnRowClick
         onRow(self.row, button)
     end
+end
+
+--- Any overlay's release over its row: the pass-through alone.
+local function rowPostClick(self, button, down)
+    if down or not self.row then return end
+    passToRow(self, button)
+end
+
+--- A "char" overlay's release: the panel is open now (the macro ran on the press); the Skills tab last.
+local function charPostClick(self, button, down)
+    if down then return end
+    if button == "LeftButton" and not isShift() and self.switch and self.row then
+        NS.Interact.ShowSkillsTab(self.row.entry.key)
+    end
+    self.switch = nil
+    rowPostClick(self, button, down)
+end
+
+--- A "spell" overlay's release: the cast's trace on a left click, then the pass-through.
+local function spellPostClick(self, button, down)
+    if not down and self.row and button == "LeftButton" then
+        NS.Debug("Click", "crafting overlay %s cast %s", tostring(self.key), tostring(self:GetAttribute("spell")))
+    end
+    rowPostClick(self, button, down)
+end
+
+--- PostClick per overlay kind, built once (performance-§11 shape 1).
+local POST = { char = charPostClick, spell = spellPostClick }
+
+local function postClick(self, button, down)
+    NS.Debug("Click", "overlay %s PostClick %s down=%s", tostring(self.key), tostring(button), tostring(down))
+    local handler = POST[self.kind] or rowPostClick
+    handler(self, button, down)
 end
 
 local function hover(script)
@@ -356,6 +379,28 @@ function SO.Describe(key, row)
     return table.concat(parts, " ")
 end
 
+--- A focus frame's tag: its name, else its type, else "?"; "overlay:<key>" for one of ours; a row's
+--- key appended.
+local function focusTag(f)
+    local name = f.GetName and f:GetName() or nil
+    local tag = name or (f.GetObjectType and f:GetObjectType() or "?")
+    for key, b in pairs(overlays) do if b == f then tag = "overlay:" .. key end end
+    if f.entry then tag = tag .. "(row " .. tostring(f.entry.key) .. ")" end
+    return tag
+end
+
+--- A focus frame's parent's name: "anon" for an unnamed parent, "nil" for none.
+local function focusParentName(f)
+    local parent = f.GetParent and f:GetParent()
+    return parent and parent.GetName and parent:GetName() or (parent and "anon" or "nil")
+end
+
+--- One focus frame as tag@strata/level<parent.
+local function describeFocus(f)
+    local tag, pname = focusTag(f), focusParentName(f)
+    return ("%s@%s/%s<%s"):format(tag, call(f, "GetFrameStrata"), call(f, "GetFrameLevel"), tostring(pname))
+end
+
 --- The frames the client has under the pointer now, topmost first (GetMouseFoci), each as
 --- name-or-type@strata/level: the frame that takes a click is the first.
 function SO.MouseFoci()
@@ -364,15 +409,7 @@ function SO.MouseFoci()
     if type(foci) ~= "table" then return tostring(foci) end
     if foci.GetObjectType then foci = { foci } end
     local out = {}
-    for i, f in ipairs(foci) do
-        local name = f.GetName and f:GetName() or nil
-        local tag = name or (f.GetObjectType and f:GetObjectType() or "?")
-        for key, b in pairs(overlays) do if b == f then tag = "overlay:" .. key end end
-        if f.entry then tag = tag .. "(row " .. tostring(f.entry.key) .. ")" end
-        local parent = f.GetParent and f:GetParent()
-        local pname = parent and parent.GetName and parent:GetName() or (parent and "anon" or "nil")
-        out[i] = ("%s@%s/%s<%s"):format(tag, call(f, "GetFrameStrata"), call(f, "GetFrameLevel"), tostring(pname))
-    end
+    for i, f in ipairs(foci) do out[i] = describeFocus(f) end
     return #out > 0 and table.concat(out, " ") or "none"
 end
 

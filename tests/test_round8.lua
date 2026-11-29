@@ -3,7 +3,7 @@
 -- their sort and filter marks (R8-4); the active filter as a filled badge (R8-2); Open a row from,
 -- Full row or Go icon only, on the main window and the LDB tooltip (R8-1); the waypoint arrow on
 -- LibKa0s-WaypointArrow-1.0, its five looks and its colors (R8-5).
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 

@@ -2,7 +2,7 @@
 -- the rows' Go (map-marker) and Open (book) marks, the detached block's centered title and row
 -- padding, Block order as a boxed list (settings/BoxList.lua, after
 -- ConsumableMaster's Priority list), and the Marks defaults (Spark off, no tier ticks).
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 

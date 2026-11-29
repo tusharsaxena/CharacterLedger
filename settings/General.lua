@@ -56,7 +56,7 @@ local masterRows, masterTail = H.MasterControls({
     notes            = {
         scale  = L["Scales the Character Ledger window."],
         alpha  = L["Opacity of the Character Ledger window."],
-        locked = L["Locks the Character Ledger window in place."],
+        locked = L["Locks every Character Ledger window in place."],
     },
     onResetPosition  = function() NS.MainWindow.ResetPosition() end,
     onResetAll       = confirmResetAll,

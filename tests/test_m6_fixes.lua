@@ -1,7 +1,7 @@
 local _, _ = ...
 -- tests/test_m6_fixes.lua — the M6 audit and review fixes (docs/audits/2026-11-10, docs/reviews/2026-11-10):
 -- every layout and hide write reaches the one seam (SM-01, F-002), and the review's behavior fixes.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 local B, I = NS.Blocks, NS.Interact

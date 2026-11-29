@@ -1,6 +1,6 @@
 local _, NS = ...
 -- modules/MainWindow.lua — NS.MainWindow, the thin shim over the Professions window (item SMW-04 of
--- docs/superpowers/plans/2026-11-26-characterledger-windows.md), and the key bindings. The window itself is
+-- docs/superpowers/plans/2026-11-26-skillmaster-windows.md), and the key bindings. The window itself is
 -- modules/Window.lua's factory, one instance per family; the Professions one keeps the old window's
 -- frame name, its `/cl show` verb, the launcher's Show window entry and the CharacterLedgerToggleWindow binding
 -- (`/cl professions` runs the same toggle; `/cl toggle` is every window's since R5-SM-05). A call that concerned the old one window as a whole (a refresh, the

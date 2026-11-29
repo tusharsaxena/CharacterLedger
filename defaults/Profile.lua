@@ -11,7 +11,7 @@ NS.defaults = {
         -- The six family windows (SMW-04, modules/Window.lua; defaults/Families.lua): each its own size,
         -- columns, summary strip and strata (rows on Layout > Window), and its drop point, `point`, drag-only
         -- geometry no control sets, written by modules/Window.lua alone (architecture-§5's named-owner rule;
-        -- docs/ARCHITECTURE.md names the writer). schemaVersion 14 moved the old one window's
+        -- docs/schema.md names the writer). schemaVersion 14 moved the old one window's
         -- `window.point` and `layout.width/maxHeight/fitHeight/columns/summary/strata` to `professions`.
         -- The summary strip (level, session skill-ups, next rank) is on for the two skill windows only.
         windows = {
@@ -170,8 +170,9 @@ NS.defaults = {
             useClassColorBorder = false,
             -- Off by default, unlike every other companion (feedback round 2, the owner's ruling):
             -- under a skin stating a real bar border (Azeroth, High Contrast, WoW Midnight) the
-            -- companion on would draw that edge over Show border off. A documented deviation from
-            -- options-ui-§16 (docs/ARCHITECTURE.md). No migration: AceDB stripped a stored true.
+            -- companion on would draw that edge over Show border off. An override the owner named
+            -- (FB-19), the opt-out skinning-§9 allows when the ruling is cited beside it, as here
+            -- (docs/schema.md). No migration: AceDB stripped a stored true.
             borderStyleFromSkin = false,
             borderColorFromSkin = true,
             font                = "Ka0s Prototype",

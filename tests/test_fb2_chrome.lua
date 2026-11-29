@@ -1,7 +1,7 @@
 -- tests/test_fb2_chrome.lua — owner feedback round 2, the chrome tasks (plan FB-14..FB-17): the
 -- rows' in-game icons, the attach mark turned from the detach mark, Expand all / Collapse all in the
 -- window's header, and the character's name and class icon on the summary line.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 local B, R, W, D = NS.Blocks, NS.Rows, NS.MainWindow, NS.Detached
@@ -250,4 +250,69 @@ test("fb17: live, the name is the player's through NS.Compat", function()
     withCompat("PlayerName", function() return "Tester" end, function()
         assertEqual(W.Identity().name, "Tester")
     end)
+end)
+
+-- ── AR-09 (F-003): C.SetIcon characterized before its CCN refactor ───────────────────────────
+
+test("ar09: C.SetIcon characterized (art, turned, fitted, badged, a word mark, the glyph fallback)", function()
+    -- red under: a SetIcon refactor that loses the art's tex coords, the ink fit, the glyph swap or
+    -- a word mark's label
+    local C = NS.Chrome
+    local marks, texts = {}, {}
+    local savedMark, savedText, savedIcon = NS.Skin.Mark, NS.Skin.Text, NS.Icon
+    NS.Skin.Mark = function(tex, spec) marks[#marks + 1] = { tex = tex, token = spec and spec.token } end
+    NS.Skin.Text = function(fs, token) texts[#texts + 1] = { fs = fs, token = token } end
+    NS.Icon = function(name) if name == "gone" then return nil end return "art\\" .. name end
+    local ok, err = pcall(function()
+        local b = C.IconButton(M.UIParent, "lock", "L")
+        assertEqual(b.icon:GetTexture(), "art\\lock", "the art")
+        assertEqual(select(1, b.icon:GetSize()), C.ART, "drawn at C.ART")
+        assertEqual(corners(b.icon), UPRIGHT, "upright")
+        assertEqual(b.iconName, "lock")
+        assertEqual(b.glyph, nil, "no glyph made where the art resolves")
+        assertEqual(marks[#marks].tex, b.icon)
+        assertEqual(marks[#marks].token, C.REST, "tinted at rest")
+        local icon = b.icon
+        C.SetIcon(b, "unlock", "U", true)
+        assertEqual(b.icon, icon, "the one texture reused")
+        assertEqual(b.icon:GetTexture(), "art\\unlock")
+        assertEqual(corners(b.icon), TURNED, "turned")
+        assertEqual(b.turned, true)
+        C.SetIcon(b, "gone", "G")                           -- the art does not resolve: the glyph
+        assertEqual(b.glyph:GetText(), "G")
+        assertTrue(b.glyph:IsShown(), "the glyph shown")
+        assertEqual(texts[#texts].fs, b.glyph)
+        assertEqual(texts[#texts].token, C.REST, "the glyph at the rest token")
+        C.SetRestToken(b, "text.heading")
+        C.SetIcon(b, nil, nil)                              -- no icon, no glyph: "?"
+        assertEqual(b.glyph:GetText(), "?")
+        assertEqual(texts[#texts].token, "text.heading", "the button's own rest token")
+        C.SetIcon(b, "lock", "L")                           -- art again: the glyph hidden
+        assertFalse(b.glyph:IsShown(), "the glyph hidden under the art")
+        assertEqual(marks[#marks].token, "text.heading")
+
+        local h = C.HeaderMark(M.UIParent, "ph:funnel", "F")   -- a fitted mark: cropped to its ink
+        local w, hh = h.icon:GetSize()
+        assertEqual(w, C.INK_SIZE, "the longer side INK_SIZE")
+        assertTrue(math.abs(hh - C.INK_SIZE * 48 / 52) < 1e-6, "the shorter in proportion")
+        assertEqual(corners(h.icon), table.concat({ 6/64, 10/64, 6/64, 58/64, 58/64, 10/64, 58/64, 58/64 }, ","))
+        C.SetIcon(h, "ph:funnel", "F", true)
+        assertEqual(corners(h.icon), table.concat({ 58/64, 58/64, 58/64, 10/64, 6/64, 58/64, 6/64, 10/64 }, ","),
+            "a fitted mark turned")
+        C.SetBadge(h, "text.link")
+        C.SetIcon(h, "external-link", "E")
+        assertEqual(select(1, h.icon:GetSize()), C.BADGE_INK, "a badged mark at BADGE_INK")
+        assertEqual(marks[#marks].token, C.BADGE_INK_TOKEN, "a badged mark on the badge's ink token")
+
+        local word = C.IconButton(M.UIParent, "gone", "W")  -- a library mark drawn as its word
+        word.glyph:Hide()
+        word.label, word.glyph = word:CreateFontString(nil, "OVERLAY"), nil
+        C.SetIcon(word, "gone", "Word")
+        assertEqual(word.label:GetText(), "Word", "the word changes")
+        assertEqual(word.glyph, nil, "no glyph made beside a label")
+        C.SetIcon(word, "gone", nil)
+        assertEqual(word.label:GetText(), "?")
+    end)
+    NS.Skin.Mark, NS.Skin.Text, NS.Icon = savedMark, savedText, savedIcon
+    if not ok then error(err, 0) end
 end)

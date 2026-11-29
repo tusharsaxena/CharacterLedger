@@ -2,8 +2,8 @@
 -- tooltip rows renamed for the tooltip each one sizes (Main window tooltip, LDB tooltip), a row
 -- height for each tooltip, no Detached bar height (a detached block takes the main window's bar and
 -- row heights, schemaVersion 4 drops the stored key), and the bar border's style companion off by
--- default (a documented options-ui-§16 deviation, docs/ARCHITECTURE.md).
-local T = _G.SKM_TEST
+-- default (the owner's named override, skinning-§9; docs/schema.md).
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 
@@ -178,7 +178,7 @@ test("bar sizes: schemaVersion 4 drops a stored bars.compactHeight and keeps the
     sv.profiles["Sizes-Custom"], sv.profiles["Sizes-Fresh"] = nil, nil
 end)
 
--- ── the border's style companion: off by default (options-ui-§16 deviation) ─────────────────
+-- ── the border's style companion: off by default (the owner's override, skinning-§9) ─────────
 
 test("bar sizes: Use the skin's border is off by default, so a skin's real style never beats Show border off", function()
     assertFalse(NS.defaults.profile.bars.borderStyleFromSkin, "defaults/Profile.lua")
@@ -229,6 +229,50 @@ test("tooltips: a font size reaches a tooltip's lines and goes back to each line
     assertEqual(fonts.TextLeft1.font[2], 14, "the title's own size back")
     assertEqual(fonts.TextLeft2.font[2], 12, "each line's own size back")
     for k in pairs(fonts) do _G[name .. k] = nil end
+end)
+
+test("tooltips: TooltipFontSize characterized (guards, a string size, first past the title, gaps)", function()
+    -- red under: a TooltipFontSize refactor that drops a guard, sizes line 1 when `first` is 2, or
+    -- trips on a missing or fontless line
+    local C = NS.Chrome
+    C.TooltipFontSize(nil, 12, 1)                           -- no tooltip: nothing, no error
+    C.TooltipFontSize({}, 12, 1)                            -- no GetName: nothing
+    local name = "CharacterLedgerCharTip"
+    local tip = {}
+    function tip:GetName() return name end
+    function tip:NumLines() return 3 end
+    local fonts = {}
+    for n = 1, 3 do
+        local fs = { font = { "Fonts\\ARIALN.TTF", 10 + n, "OUTLINE" } }
+        function fs:GetFont() return self.font[1], self.font[2], self.font[3] end
+        function fs:SetFont(face, size, flags) self.font = { face, size, flags } end
+        _G[name .. "TextLeft" .. n] = fs
+        fonts[n] = fs
+    end
+    local bare = { GetFont = function() return nil end, SetFont = function() error("sized a fontless line") end }
+    _G[name .. "TextRight2"] = bare                         -- a line with no font: left alone
+    _G[name .. "TextRight3"] = { GetFont = function() return "x", 1 end }   -- no SetFont: left alone
+    C.TooltipFontSize(tip, "not a size", 1)
+    assertEqual(fonts[1].font[2], 11, "a size that is not a number leaves every line")
+    C.TooltipFontSize(tip, "15", 2)                          -- a numeric string is a size
+    assertEqual(fonts[1].font[2], 11, "first = 2 leaves the title")
+    assertEqual(fonts[2].font[2], 15, "line 2 at the size, no +2")
+    assertEqual(fonts[3].font[2], 15)
+    assertEqual(fonts[3].font[1], "Fonts\\ARIALN.TTF", "the face kept")
+    assertEqual(fonts[3].font[3], "OUTLINE", "the flags kept")
+    C.TooltipFontSize(tip, 10)                              -- first nil is 1: the title 2 px larger
+    assertEqual(fonts[1].font[2], 12, "title 10 + 2")
+    assertEqual(fonts[2].font[2], 10)
+    C.RestoreTooltipFonts(tip)
+    assertEqual(fonts[1].font[2], 11)
+    assertEqual(fonts[2].font[2], 12, "line 2's own size back, not the first call's 15")
+    assertEqual(fonts[3].font[2], 13)
+    local noLines = {}
+    function noLines:GetName() return name end
+    C.TooltipFontSize(noLines, 20, 1)                       -- no NumLines: no line sized
+    assertEqual(fonts[1].font[2], 11, "no NumLines sizes nothing")
+    C.RestoreTooltipFonts(noLines)
+    for n = 1, 3 do _G[name .. "TextLeft" .. n] = nil; _G[name .. "TextRight" .. n] = nil end
 end)
 
 test("tooltips: the row tooltip's bar takes Tooltips > Bar width; the LDB tooltip widens for its own", function()

@@ -1,4 +1,4 @@
-# Automated tests — Ka0s Skill Master
+# Automated tests — Ka0s Character Ledger
 
 The consolidated out-of-game test record (automated-tests). The vendored runner
 `tests/_kit/run-automated-tests.sh` runs four suites (lint, tests, perf, complexity) and writes a

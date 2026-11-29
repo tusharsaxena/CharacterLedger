@@ -1,7 +1,7 @@
 # Message bus
 
-Character Ledger's modules talk through thirteen messages. Each one is declared once in `core/Bus.lua` as
-`NS.MSG.<KEY>`, through LibKa0s-Bus-1.0's strict catalog, so a misspelled constant raises at the call
+Character Ledger's modules talk through the messages in `NS.MSG` (13 as measured on 2026-11-28). Each
+one is declared once in `core/Bus.lua` as `NS.MSG.<KEY>`, through LibKa0s-Bus-1.0's strict catalog, so a misspelled constant raises at the call
 site instead of becoming a message nobody receives. This file is the register: the hub
 ([ARCHITECTURE.md](ARCHITECTURE.md#message-bus)) keeps a summary and links here (documentation-§3,
 the spill rule; the trigger, more than ten messages, fired on 2026-11-27).
@@ -24,7 +24,7 @@ the spill rule; the trigger, more than ten messages, fired on 2026-11-27).
   models and messages ([data-flow.md](data-flow.md)), so test mode, the simulator and the headless
   harness drive them the same way.
 
-## The thirteen messages
+## The messages
 
 `SkillData` sends `SKILLS_UPDATED` and `SKILL_UP` (the simulator's restoring stop re-sends
 `SKILLS_UPDATED` with the live model), `Bonuses` sends `BONUSES_UPDATED`, `StatData` sends

@@ -7,7 +7,7 @@ The first part below is the collection's Forever quirks catalog (`forever-quirks
 from the standard and replaced wholesale on every revendor (never edit inside its markers); the
 second, `## CharacterLedger-specific quirks`, is this addon's own.
 
-<!-- BEGIN VENDORED: forever quirks catalog v2.117.0 (source: WowAddonStandards) -->
+<!-- BEGIN VENDORED: forever quirks catalog v2.122.0 (source: WowAddonStandards) -->
 > Part of the **[Ka0s WoW Addon Standard](https://github.com/tusharsaxena/WowAddonStandards/blob/master/standards/STANDARDS.md)** — the split standard. This section is vendored whole into the `docs/forever-quirks.md` of every addon that ships on WoW Forever (§1), so its links are absolute. Cross-references use the `filename-§N` form (see the index's section map).
 
 ## Forever quirks
@@ -19,12 +19,12 @@ client needs only that client's catalog, and because a behavior measured on one 
 hold on the other.
 
 *Why this section exists.* Through v2.116.0 the collection had one catalog, client-quirks, written on
-Retail, and one Forever entry inside it (the two-word names, now §4). Ka0s Character Ledger, Forever-only
+Retail, and one Forever entry inside it (the two-word names, now §4). Ka0s Skill Master, Forever-only
 since v2.105.0 (clients-§9), carried that Retail catalog whole in its `docs/midnight-quirks.md` and had
 nowhere upstream to put what it measured on Forever: on 2026-11-10 (build 70862) the client answered a
 secret number and refused an aura read, the Retail secret-value rules measured again on the other client.
 The owner's ruling of 2026-11-10 split the catalog per client, one file per client an addon ships on
-(CharacterLedger `docs/superpowers/plans/2026-11-10-feedback-1.md`, *Owner decisions*).
+(SkillMaster `docs/superpowers/plans/2026-11-10-feedback-1.md`, *Owner decisions*).
 
 ### 1. How an entry is written, promoted and vendored (MUST)
 
@@ -107,23 +107,23 @@ one-repo bar.
 
 **`UnitStat` can answer a secret number.** *Client:* Forever (1.60.1, build 70862). *Measured:* the owner's
 in-game error, 2026-11-10: inside an AceTimer callback, a comparison on the value `UnitStat("player", i)`
-answered raised "attempt to compare field 'value' (a secret number value)" (the error as CharacterLedger's
+answered raised "attempt to compare field 'value' (a secret number value)" (the error as SkillMaster's
 `tests/test_statdata.lua` records it). Whether the player was in combat is not recorded. *Cost:* a raise on every rescan of the
 path that compares the stat; the stat line stops updating. *Do:* client-quirks-§2's rule: test
 `issecretvalue` before any comparison or arithmetic on a stat reader's return, keep the last plain value
 (marked stale) rather than the secret, and rescan on `PLAYER_REGEN_ENABLED`. The combat edge is assumed:
 if the secret persists out of combat, the stale value stands until a later scan reads it plain. *Retail entry:*
-client-quirks-§2, the secret-value family. *Source:* CharacterLedger `docs/forever-quirks.md`, its own
+client-quirks-§2, the secret-value family. *Source:* SkillMaster `docs/forever-quirks.md`, its own
 section's measured findings; promoted under §1's one-repo bar for an engine behavior.
 
 **`C_UnitAuras.GetBuffDataByIndex` can raise instead of answering a secret.** *Client:* Forever (1.60.1,
 build 70862). *Measured:* the owner's in-game error, 2026-11-10: the read raised "Auras cannot be accessed
-when secret while tainted by 'CharacterLedger'". The call fails outright; it does not hand back a secret table
+when secret while tainted by 'SkillMaster'". The call fails outright; it does not hand back a secret table
 to test. *Cost:* a raise that takes down the whole scan, not one missing value, so an `issecretvalue` guard
 on the return never runs. *Do:* call the aura reader through `pcall` and treat a failure as "auras are
 secret now": keep the last plain list and read again after combat (the combat edge is assumed; if the
 raise persists out of combat, the last list stands until a later read succeeds). *Retail entry:* client-quirks-§2, the
-secret-value family. *Source:* CharacterLedger `docs/forever-quirks.md`, its own section's measured findings;
+secret-value family. *Source:* SkillMaster `docs/forever-quirks.md`, its own section's measured findings;
 promoted under §1's one-repo bar for an engine behavior.
 
 ### 4. Names and realms
@@ -176,13 +176,13 @@ Each needs an in-game probe, recorded with the build, or a second repo, before i
   promotes under §1 when a second repo meets it:
   - `C_SkillInfo.GetSkillLineInfo(i)` answers one table with `isCollapsed`, `rank`, `maxRank`, `modifier`,
     `skillID` and `parentSkillLineID`, not the Retail-style `skillRank` / `skillMaxRank`; none of the 1.12
-    skill globals exist. *Measured:* build 70862. *Source:* CharacterLedger.
+    skill globals exist. *Measured:* build 70862. *Source:* SkillMaster.
   - `C_Item.GetWeaponEnchantInfo(weaponSlot)` takes an `Enum.WeaponSlot` (`MainHand` 0, `OffHand` 1,
     `Ranged` 2), raises on 16 and without one, and answers an array of records. *Measured:* build 70862.
-    *Source:* CharacterLedger.
+    *Source:* SkillMaster.
   - Each profession and secondary skill is listed twice in the skill list, the vanilla line and a child line
     whose `parentSkillLineID` is the vanilla one, in either order. *Measured:* build 70862. *Source:*
-    CharacterLedger.
+    SkillMaster.
   - Registering `COMBAT_LOG_EVENT_UNFILTERED` raises `ADDON_ACTION_FORBIDDEN`, which `pcall` does not
     catch. *Measured:* build 70862. *Source:* CombatTrail.
   - `C_DamageMeter` ships whole, its two enums match Retail, and the player source's `amountPerSecond` is
@@ -292,7 +292,7 @@ draft for calling the bare `GetSkillLineInfo` (2026-11-10).
 
 ### Reputations, currencies and Statistics: the Blizzard-source shapes (open probe)
 
-The Reputations, Currencies and Statistics windows (SMW, `docs/superpowers/specs/2026-11-26-characterledger-windows-design.md`)
+The Reputations, Currencies and Statistics windows (SMW, `docs/superpowers/specs/2026-11-26-skillmaster-windows-design.md`)
 are built on the shapes Blizzard's own Forever UI source uses (Gethe/wow-ui-source branch `forever`, the Camelot
 `ReputationFrame`, `TokenFrame` and `Blizzard_Statistics`), behind presence tests. Nothing here is measured in game
 yet: `/cl probe`'s three sections (SMW-01) settle each row, and the owner's run promotes it.
@@ -321,7 +321,7 @@ yet: `/cl probe`'s three sections (SMW-01) settle each row, and the owner's run 
 | `UPDATE_FACTION`, `CURRENCY_DISPLAY_UPDATE` (`currencyType`, nil for a bulk refresh), `CRITERIA_UPDATE` (no payload, noisy) | the refresh events Blizzard's panels use | source, not probed | none (an event is not a one-shot read) |
 
 *Source:* the recon `wf_29cd618e-8fa` of 2026-11-26, recorded in
-`docs/superpowers/specs/2026-11-26-characterledger-windows-recon.md` (its *api* findings).
+`docs/superpowers/specs/2026-11-26-skillmaster-windows-recon.md` (its *api* findings).
 
 What the build does with them (SMW-08..10), so a probe result that differs says what to change:
 

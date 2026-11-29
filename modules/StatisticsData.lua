@@ -1,6 +1,6 @@
 local _, NS = ...
 -- modules/StatisticsData.lua — the Statistics model (item SMW-10 of
--- docs/superpowers/plans/2026-11-26-characterledger-windows.md, the spec's "Statistics (new)"): the character
+-- docs/superpowers/plans/2026-11-26-skillmaster-windows.md, the spec's "Statistics (new)"): the character
 -- panel's Statistics tab (counters such as Times camped, nested as Character > Wealth), never "stats" (those
 -- are Character Stats, modules/StatData.lua). It reads the client through NS.Compat (Forever's
 -- GetStatistic(categoryID, index) -> quantity, skip, statID) and announces STATISTICS_UPDATED.
@@ -262,7 +262,8 @@ function SD:Use(silent)
     end
     rebuild()
     model.built = true
-    if t0 then Perf.Note("statisticsRead", debugprofilestop() - t0) end
+    -- The observed parent (performance-§3): inside a render when Open builds the tree, else top level.
+    if t0 then Perf.Note("statisticsRead", debugprofilestop() - t0, NS.Blocks.RenderBucket() or false) end
     NS.Debug("Statistics", "category tree: %d categories", #cats)
     if not silent then publish() end
     return model
@@ -304,7 +305,8 @@ function SD:Open(store)
         end
     end
     if n > 0 then rebuild() end
-    if t0 then Perf.Note("statisticsRead", debugprofilestop() - t0) end
+    -- The observed parent (performance-§3): the render bucket this read ran inside, or false at top level.
+    if t0 then Perf.Note("statisticsRead", debugprofilestop() - t0, NS.Blocks.RenderBucket() or false) end
     SD:Watch()
     return model
 end
@@ -332,7 +334,8 @@ function SD:Refresh()
         if not (catID and open[catID]) then readPinned(key) end
     end
     rebuild()
-    if t0 then Perf.Note("statisticsRead", debugprofilestop() - t0) end
+    -- The observed parent (performance-§3): a timer's re-read runs inside no render, so top level (false).
+    if t0 then Perf.Note("statisticsRead", debugprofilestop() - t0, NS.Blocks.RenderBucket() or false) end
     publish()
     return model
 end

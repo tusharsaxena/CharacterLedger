@@ -1,7 +1,7 @@
 -- tests/test_round2_icons.lua — the owner's third round-2 follow-up: the rank tiers as shades of
 -- the category's color, the rows' marks in the header's column with the bar's timer inside it, the
 -- Bars > Icons settings, the LDB tooltip in the window's look, and a pin that reaches the feed.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 local assertNear = T.assertNear

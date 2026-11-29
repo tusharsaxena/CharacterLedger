@@ -1,5 +1,5 @@
 -- tests/test_slash.lua — NS.COMMANDS and the dispatcher (slash-commands).
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 local loadDegraded = dofile("tests/degraded_env.lua")
@@ -38,6 +38,14 @@ test("slash: /cl lock and /cl unlock write `locked` through the seam and echo it
     assertTrue(out:find("locked", 1, true) ~= nil, "echo: " .. out)
     NS.Slash:OnSlash("unlock")
     assertTrue(NS.GetSetting("locked") == false, "unlock")
+end)
+
+-- F-008 (review 2026-11-28): `locked` holds every family window (SMW-04), so the help says so.
+-- red under: the help lines read "Lock the window in place" / "Unlock the window so it can be dragged".
+test("slash: the lock and unlock help lines say every window", function()
+    local lock, unlock = NS.COMMANDS[indexOf("lock")][2], NS.COMMANDS[indexOf("unlock")][2]
+    assertTrue(lock:find("every window", 1, true) ~= nil, lock)
+    assertTrue(unlock:find("every window", 1, true) ~= nil, unlock)
 end)
 
 test("slash: /cl test flips test mode, and again turns it off", function()

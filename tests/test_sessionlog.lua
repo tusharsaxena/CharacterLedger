@@ -1,6 +1,6 @@
 -- tests/test_sessionlog.lua — SessionLog: the per-character ring of skill-ups, the session gains, the
 -- rate and the per-skill ETA (design §5.2, plan Task 4.3).
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertNear = T.test, T.assertEqual, T.assertTrue, T.assertNear
 local SL = NS.SessionLog

@@ -4,4 +4,4 @@
 -- root CLAUDE.md provenance line names; the comparison is the kit's, nothing is reimplemented here.
 
 local VendorSync = dofile("tests/_kit/vendor_sync.lua")
-VendorSync.register(_G.SKM_TEST, {})
+VendorSync.register(_G.CL_TEST, {})

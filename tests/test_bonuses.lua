@@ -1,6 +1,6 @@
 -- tests/test_bonuses.lua — Bonuses: a skill's modifier broken down into racial, item, enchant and
 -- buff sources, the remainder as "Other" (design §5.2, plan Task 2.2).
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 

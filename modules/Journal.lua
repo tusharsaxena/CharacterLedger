@@ -224,7 +224,7 @@ J.MakeScrollBar = makeScrollBar   -- the suites read it
 local function savePoint()
     local point, _, relPoint, x, y = frame:GetPoint(1)
     if type(point) ~= "string" then return end
-    -- The Journal's drag-only geometry: this module is its one writer (docs/ARCHITECTURE.md).
+    -- The Journal's drag-only geometry: this module is its one writer (docs/schema.md, Writers).
     NS.db.profile.journal.point = { point = point, relPoint = relPoint or point, x = x or 0, y = y or 0 }
 end
 
@@ -946,20 +946,33 @@ end
 --- Draw the mini bar on an Alts cell (the tree kinds' cells, J.RegisterAltKind).
 function J.CellBar(cell, value, maxValue, color) drawMiniBar(cell, value, maxValue, color) end
 
-local function bindCell(cell, item, key, kind, name)
+-- A column's character record and its snapshot row `key` of `kind` (nil when it has none).
+local function cellSnapshot(item, key, kind)
     local r = item and item.record
     local set = r and r[ALT_SET[kind] or "skills"]
-    local v = type(set) == "table" and set[key] or nil
-    cell.tip = J.AltTip(r, v, key, name, kind)
-    cell.hit:EnableMouse(cell.tip ~= nil)
-    -- Re-bound under the pointer (a repaint, a scroll): the tooltip follows the cell's new row, or goes.
-    if GameTooltip and GameTooltip:IsShown() and GameTooltip:IsOwned(cell.hit) then
-        if cell.tip then cell.hit:GetScript("OnEnter")(cell.hit) else GameTooltip:Hide() end
-    end
+    return r, type(set) == "table" and set[key] or nil
+end
+
+-- Re-bound under the pointer (a repaint, a scroll): the tooltip follows the cell's new row, or goes.
+local function followTooltip(cell)
+    if not (GameTooltip and GameTooltip:IsShown() and GameTooltip:IsOwned(cell.hit)) then return end
+    if cell.tip then cell.hit:GetScript("OnEnter")(cell.hit) else GameTooltip:Hide() end
+end
+
+-- Which face the cell wears: its value, "-" for a skill the character can learn, or a dash.
+local function showFaces(cell, r, v, key, kind)
     local unlearned = r ~= nil and not v and kind == "skill" and J.CanLearn(r, key)
     cell.unlearned:SetShown(unlearned)
     cell.dash:SetShown(r ~= nil and not v and not unlearned)   -- no character in the column: nothing at all
     cell.value:SetShown(v and true or false)
+end
+
+local function bindCell(cell, item, key, kind, name)
+    local r, v = cellSnapshot(item, key, kind)
+    cell.tip = J.AltTip(r, v, key, name, kind)
+    cell.hit:EnableMouse(cell.tip ~= nil)
+    followTooltip(cell)
+    showFaces(cell, r, v, key, kind)
     if not v then return cell.bar:Hide() end
     return (CELL[kind] or CELL.skill)(cell, v)
 end
@@ -1122,7 +1135,7 @@ local function buildChrome()
         settingsTip = L["Open the settings panel"],
         level = LAYERS.LEVEL.CHROME,
         extras = {
-            { key = "lock", icon = "lock", glyph = "L", tip = L["Lock or unlock the window"],
+            { key = "lock", icon = "lock", glyph = "L", tip = L["Lock or unlock every window"],
               onClick = function() NS.SetByPath("locked", not NS.GetSetting("locked")) end },
         },
     })

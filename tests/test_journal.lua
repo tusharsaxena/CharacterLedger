@@ -1,7 +1,7 @@
 -- tests/test_journal.lua — the Journal window (design §6.4): its standalone-window chrome, the two
 -- tabs, the Log list with its range picker and side cards (FB-32), the alts matrix with its mini
 -- bars, characters across and a sub-tab per main-window block (FB-33), and `/cl journal`.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 local J, SL = NS.Journal, NS.SessionLog
@@ -105,6 +105,32 @@ local function rowOf(p, key)
     for _, row in ipairs(activeRows(p)) do if row.key == key then return row end end
 end
 
+--- How many catalog skills are primary professions.
+local function primaryCount()
+    local n = 0
+    for _, cat in pairs(NS.SkillCatalog) do if cat.category == "primary" then n = n + 1 end end
+    return n
+end
+
+--- How many distinct weapon skills the classes in `classes` can train (NS.ClassWeapons_Forever).
+local function trainableWeaponCount(classes)
+    local weapons = {}
+    for _, cls in ipairs(classes) do
+        for _, k in ipairs(NS.ClassWeapons_Forever[cls]) do
+            if NS.SkillCatalog[k].category == "weapon" then weapons[k] = true end
+        end
+    end
+    local n = 0
+    for _ in pairs(weapons) do n = n + 1 end
+    return n
+end
+
+--- Whether the alts matrix lists skill `key` as a row.
+local function listsRow(p, key)
+    for _, k in ipairs(p.rows) do if k == key then return true end end
+    return false
+end
+
 test("journal: the alts matrix has a column per character, a row per skill, a mini bar per skill it has", function()
     -- red under: the pre-FB-33 grid, a row per character and a column per skill
     forgetAll()
@@ -114,9 +140,7 @@ test("journal: the alts matrix has a column per character, a row per skill, a mi
     J.SelectFilter("primary")
     local p = J.Frame().altsPanel
     -- Every primary profession shows (owner feedback round 4: unlearned rows too), Bows does not.
-    local primaries = 0
-    for _, cat in pairs(NS.SkillCatalog) do if cat.category == "primary" then primaries = primaries + 1 end end
-    assertEqual(#p.rows, primaries, "Primary lists every profession, learned or not, and not Bows")
+    assertEqual(#p.rows, primaryCount(), "Primary lists every profession, learned or not, and not Bows")
     local c = columnOf(p, "Samplerealm-Samplehunter Mockstride")
     assertTrue(c ~= nil and p.heads[c]:IsShown(), "a column per character")
     local lw, mining = rowOf(p, "leatherworking"), rowOf(p, "mining")
@@ -131,24 +155,12 @@ test("journal: the alts matrix has a column per character, a row per skill, a mi
     assertFalse(lw.cells[3].value:IsShown() or lw.cells[3].dash:IsShown(), "no third character: an empty column")
     J.SelectFilter("weapon")
     -- The hunter's and the warrior's trainable weapons (NS.ClassWeapons_Forever), Riding excluded.
-    local weapons = {}
-    for _, cls in ipairs({ "HUNTER", "WARRIOR" }) do
-        for _, k in ipairs(NS.ClassWeapons_Forever[cls]) do
-            if NS.SkillCatalog[k].category == "weapon" then weapons[k] = true end
-        end
-    end
-    local nWeapons = 0
-    for _ in pairs(weapons) do nWeapons = nWeapons + 1 end
-    assertEqual(#p.rows, nWeapons, "Weapon Skills lists every weapon either character can train")
-    local wands = false
-    for _, k in ipairs(p.rows) do if k == "wands" then wands = true end end
-    assertFalse(wands, "no Wands: neither a hunter nor a warrior trains them")
+    assertEqual(#p.rows, trainableWeaponCount({ "HUNTER", "WARRIOR" }), "Weapon Skills lists every weapon either character can train")
+    assertFalse(listsRow(p, "wands"), "no Wands: neither a hunter nor a warrior trains them")
     local bows, cq = rowOf(p, "bows"), columnOf(p, "Samplerealm-Mockshield Sampleforge")
     assertTrue(bows.cells[cq].unlearned:IsShown(), "the warrior can train Bows: Unlearned")
     J.SelectFilter("other")
-    local lock = false
-    for _, k in ipairs(p.rows) do if k == "lockpicking" then lock = true end end
-    assertFalse(lock, "no Lockpicking without a rogue")
+    assertFalse(listsRow(p, "lockpicking"), "no Lockpicking without a rogue")
     assertFalse(J.SelectFilter("nope"))
     J.SelectFilter("primary")
     J.SelectTab("log")
@@ -198,6 +210,66 @@ test("journal: a stats sub-tab lists every stat of its block; a snapshot without
     assertTrue(str.cells[ember].bar:IsShown(), "a stat it has draws a mini bar")
     assertTrue(math.abs(str.cells[ember].bar.geom.fill - 0.6) < 1e-9, "at the stat's own scale (pct)")
     assertTrue(str.cells[quill].dash:IsShown(), "an old snapshot with no stats: a dash")
+    J.SelectFilter("primary")
+    J.SelectTab("log")
+    J.Hide()
+    forgetAll()
+end)
+
+-- One Alts cell as its binder left it: which of its four faces shows, whether its hit frame takes the
+-- mouse, whether it carries a tooltip, and its value text. `EnableMouse` is spied per cell (the mock's is
+-- a no-op), so a binder that stopped arming or disarming the hover reads differently.
+local function cellFace(cell)
+    local function on(b) return b and "1" or "0" end
+    return ("u%s d%s v%s b%s m%s t%s %s"):format(on(cell.unlearned:IsShown()), on(cell.dash:IsShown()),
+        on(cell.value:IsShown()), on(cell.bar:IsShown()), on(cell.hit.__mouse), on(cell.tip ~= nil),
+        cell.value:IsShown() and tostring(cell.value:GetText()) or "-")
+end
+
+local function spyMouse(p)
+    for _, row in ipairs(activeRows(p)) do
+        for _, cell in ipairs(row.cells) do
+            rawset(cell.hit, "EnableMouse", function(self, v) self.__mouse = v and true or false end)
+        end
+    end
+    J.Render()
+end
+
+test("journal: characterize bindCell: each Alts cell face per snapshot, learnability and empty column (F-003)", function()
+    -- red under: a bindCell refactor that moves any branch -- an empty column that shows a face or takes the
+    -- mouse, an unlearned skill that reads as a dash or the reverse, a missing stat snapshot that is not a
+    -- dash, a held row with no bar, value or armed hover, or a tooltip on a cell with no row
+    forgetAll()
+    twoAlts()
+    J.Show()
+    J.SelectTab("alts")
+    J.SelectFilter("primary")
+    local p = J.Frame().altsPanel
+    spyMouse(p)
+    local hunter, warrior = columnOf(p, "Samplerealm-Samplehunter Mockstride"), columnOf(p, "Samplerealm-Mockshield Sampleforge")
+    local lw, mining = rowOf(p, "leatherworking"), rowOf(p, "mining")
+    assertEqual(cellFace(lw.cells[hunter]), "u0 d0 v1 b1 m1 t1 146/150", "a held profession")
+    assertEqual(cellFace(mining.cells[hunter]), "u1 d0 v0 b0 m0 t0 -", "a learnable profession not held")
+    assertEqual(cellFace(mining.cells[warrior]), "u0 d0 v1 b1 m1 t1 212/225", "the warrior's Mining")
+    assertEqual(cellFace(lw.cells[3]), "u0 d0 v0 b0 m0 t0 -", "no third character: an empty column")
+    assertEqual(lw.cells[hunter].tip.kind, "skill", "the tooltip names its kind")
+    J.SelectFilter("weapon")
+    spyMouse(p)
+    local bows = rowOf(p, "bows")
+    assertEqual(cellFace(bows.cells[hunter]), "u0 d0 v1 b1 m1 t1 80/110", "a held weapon")
+    assertEqual(cellFace(bows.cells[warrior]), "u1 d0 v0 b0 m0 t0 -", "a weapon the warrior can train")
+    -- A weapon only the warrior trains: on the hunter's column it is neither held nor learnable, so a dash.
+    local hunterCan = {}
+    for _, k in ipairs(NS.ClassWeapons_Forever.HUNTER) do hunterCan[k] = true end
+    local only
+    for _, k in ipairs(p.rows) do if not hunterCan[k] then only = k break end end
+    assertTrue(only ~= nil, "a weapon row the hunter cannot train")
+    assertEqual(cellFace(rowOf(p, only).cells[hunter]), "u0 d1 v0 b0 m0 t0 -", "not learnable: a dash")
+    J.SelectFilter("stats_base")
+    spyMouse(p)
+    local str = rowOf(p, "strength")
+    assertEqual(cellFace(str.cells[hunter]), "u0 d1 v0 b0 m0 t0 -", "a snapshot with no stats: a dash")
+    assertEqual(cellFace(str.cells[3]), "u0 d0 v0 b0 m0 t0 -", "and nothing in an empty column")
     J.SelectFilter("primary")
     J.SelectTab("log")
     J.Hide()

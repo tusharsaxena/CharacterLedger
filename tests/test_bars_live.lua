@@ -4,7 +4,7 @@
 -- descriptor's set, NS.SetByPath, which runs the row's onChange) and asserts what the DRAWN bar
 -- regions now carry on a main-window row and a detached block's row, not
 -- only the resolved style table the earlier cases read.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 local assertNear = T.assertNear

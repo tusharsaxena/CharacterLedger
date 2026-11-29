@@ -1,11 +1,11 @@
 -- tests/test_r5_subdetach.lua — R5-SM-09 (owner feedback round 5, addendum A1, Ka0sAddonsCommonTasks
--- docs/2026-11-26-OWNER_FEEDBACK_ROUND5/A1_CHARACTERLEDGER_MORE.md): "Allow detaching sub categories (e.g. Alliance,
+-- docs/2026-11-26-OWNER_FEEDBACK_ROUND5/A1_SKILLMASTER_MORE.md): "Allow detaching sub categories (e.g. Alliance,
 -- Other here). Or any of the nested sub categories here [Statistics]. or sub categories here [Currencies]." Every
 -- tree header carries the block header's detach mark; a detached sub-category is its own window drawn as a
 -- detached block (moves, joins, resizes, remembers its place and collapse, survives /reload), its rows the
 -- header's subtree, and it leaves the window it came from while detached. Its key is stable: the faction
 -- header's id, the Statistics categoryID, the currency header's name. Test mode's sample fills every tree.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 

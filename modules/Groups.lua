@@ -117,37 +117,33 @@ end
 --- add the dragged window's columns before the first or after the last. A dragged group merges whole
 --- and is gone after; a lone target becomes a new group. Answers the target group's id, or nil for a
 --- refusal (an unknown side, a window merged into itself). Normalize afterwards.
-function M.Merge(groups, dragged, target, side, col)
-    if not G.SIDES[side] or dragged == nil or target == nil or dragged == target then return nil end
-    local draggedGroup = type(groups[dragged]) == "table"
-    local targetGid = type(groups[target]) == "table" and target or nil
-    local targetCol
-    if not targetGid then
-        local gid, c = M.Find(groups, target)
-        targetGid, targetCol = gid, c
-    end
-    if draggedGroup and targetGid == dragged then return nil end
-    local cols
-    if draggedGroup then
-        cols = copyColumns(groups[dragged].columns)
+-- The target's group and, for a grouped target block, its column; nil, nil for a lone block.
+local function resolveTarget(groups, target)
+    if type(groups[target]) == "table" then return target, nil end
+    local gid, c = M.Find(groups, target)
+    return gid, c
+end
+
+-- The dragged window's columns, taken out of the model: a group's copied and the group gone, a block
+-- as one column of one (a block already in the target's group moves within it: its old place emptied first).
+local function takeDragged(groups, dragged)
+    if type(groups[dragged]) == "table" then
+        local cols = copyColumns(groups[dragged].columns)
         groups[dragged] = nil
-    else
-        -- A block already in the target's group moves within it (its old place emptied first).
-        M.Remove(groups, dragged)
-        cols = { { dragged } }
+        return cols
     end
-    if not targetGid then
-        targetGid = M.NewId(groups)
-        groups[targetGid] = { point = false, columns = { { target } } }
-        targetCol = 1
-    end
-    local tcols = groups[targetGid].columns
+    M.Remove(groups, dragged)
+    return { { dragged } }
+end
+
+-- `cols` added to `tcols` on `side`: "left" / "right" as columns before the first or after the last,
+-- "top" / "bottom" flattened into column `c` (already clamped) at its top or bottom.
+local function insertColumns(side, tcols, cols, c)
     if side == "left" then
         for i = #cols, 1, -1 do table.insert(tcols, 1, cols[i]) end
     elseif side == "right" then
-        for _, c in ipairs(cols) do tcols[#tcols + 1] = c end
+        for _, col in ipairs(cols) do tcols[#tcols + 1] = col end
     else
-        local c = math.max(1, math.min(tonumber(col) or targetCol or 1, #tcols))
         local flat = M.Members({ columns = cols })
         local into = tcols[c]
         if side == "top" then
@@ -156,6 +152,20 @@ function M.Merge(groups, dragged, target, side, col)
             for _, id in ipairs(flat) do into[#into + 1] = id end
         end
     end
+end
+
+function M.Merge(groups, dragged, target, side, col)
+    if not G.SIDES[side] or dragged == nil or target == nil or dragged == target then return nil end
+    local targetGid, targetCol = resolveTarget(groups, target)
+    if targetGid == dragged and type(groups[dragged]) == "table" then return nil end
+    local cols = takeDragged(groups, dragged)
+    if not targetGid then
+        targetGid = M.NewId(groups)
+        groups[targetGid] = { point = false, columns = { { target } } }
+        targetCol = 1
+    end
+    local tcols = groups[targetGid].columns
+    insertColumns(side, tcols, cols, math.max(1, math.min(tonumber(col) or targetCol or 1, #tcols)))
     return targetGid
 end
 
@@ -178,26 +188,38 @@ end
 --- Make `groups` well formed, in place: a malformed group goes; a member `valid(id)` refuses (an
 --- unknown or docked block), or already seen in an earlier group, is dropped; an empty column goes;
 --- a group left with fewer than two blocks dissolves. Answers `groups`.
+-- Column `col`'s members kept: a string `valid` takes (any string without `valid`) and not `seen` in
+-- an earlier column or group, marked seen. Answers them and whether anything went.
+local function keepMembers(col, seen, valid)
+    local keep, dropped = {}, false
+    for _, id in ipairs(type(col) == "table" and col or {}) do
+        if type(id) == "string" and not seen[id] and (not valid or valid(id)) then
+            seen[id] = true
+            keep[#keep + 1] = id
+        else
+            dropped = true
+        end
+    end
+    return keep, dropped
+end
+
+-- Group `g`'s kept columns (an empty one goes), its kept member count and whether anything went.
+local function normalizeGroup(g, seen, valid)
+    local cols, n, dropped = {}, 0, false
+    if not (type(g) == "table" and type(g.columns) == "table") then return cols, n, dropped end
+    for _, col in ipairs(g.columns) do
+        local keep, lost = keepMembers(col, seen, valid)
+        if #keep > 0 then cols[#cols + 1] = keep; n = n + #keep end
+        if lost or #keep == 0 or type(col) ~= "table" or #keep ~= #col then dropped = true end
+    end
+    return cols, n, dropped
+end
+
 function M.Normalize(groups, valid)
     local seen = {}
     for _, gid in ipairs(M.Ids(groups)) do
         local g = groups[gid]
-        local cols, n, dropped = {}, 0, false
-        if type(g) == "table" and type(g.columns) == "table" then
-            for _, col in ipairs(g.columns) do
-                local keep = {}
-                for _, id in ipairs(type(col) == "table" and col or {}) do
-                    if type(id) == "string" and not seen[id] and (not valid or valid(id)) then
-                        seen[id] = true
-                        keep[#keep + 1] = id
-                    else
-                        dropped = true
-                    end
-                end
-                if #keep > 0 then cols[#cols + 1] = keep; n = n + #keep else dropped = true end
-                if type(col) ~= "table" or #keep ~= #col then dropped = true end
-            end
-        end
+        local cols, n, dropped = normalizeGroup(g, seen, valid)
         if n < 2 then
             groups[gid] = nil
         else
@@ -799,31 +821,37 @@ local function layColumn(f, c, ids, host)
     return y
 end
 
---- Draw group `gid` into its window: the title, every column's sections and the window's size.
-function G.Render(gid)
-    local f = frames[gid]
-    local g = G.All()[gid]
-    if not (f and g) then return end
-    local t0 = Perf.on and debugprofilestop()
-    local D = NS.Detached
-    release(f)
-    local width = G.Width(gid)   -- every column one width: the grip's (R5-SM-08), else the widest member's
-    local ncols = #g.columns
-    if not f.sizing then f:SetWidth(ncols * width) end
-    f.title:SetText(G.Title(gid))
-    -- Truncated to the band: the marks' room off the right (two marks and the pad).
-    f.title:SetWidth(math.max(40, ncols * width - 16 - 2 * (NS.Chrome.SIZE or 18) - 3 * D.PAD))
+-- Whether any member of group `g` is expanded (Collapse all's chevron then collapses).
+local function anyExpanded(g)
     local any = false
     for _, id in ipairs(M.Members(g)) do
         if not NS.Blocks.Settings(id).collapsed then any = true end
     end
+    return any
+end
+
+-- The band's title and its Collapse all mark, over `ncols` columns `width` wide.
+local function drawBand(f, gid, g, ncols, width)
+    f.title:SetText(G.Title(gid))
+    -- Truncated to the band: the marks' room off the right (two marks and the pad).
+    f.title:SetWidth(math.max(40, ncols * width - 16 - 2 * (NS.Chrome.SIZE or 18) - 3 * NS.Detached.PAD))
+    local any = anyExpanded(g)
     NS.Chrome.SetIcon(f.collapseAll, any and "chevron-down" or "chevron-right", any and "v" or ">")
-    D.ApplyStyle(f)
+end
+
+-- Every column of group `g` laid, `width` wide, and the hosts past the last hidden. Answers the tallest.
+local function layColumns(f, g, width)
     local tallest = 0
     for c, ids in ipairs(g.columns) do
         tallest = math.max(tallest, layColumn(f, c, ids, column(f, c, width)))
     end
-    for c = ncols + 1, #f.cols do f.cols[c]:Hide() end
+    for c = #g.columns + 1, #f.cols do f.cols[c]:Hide() end
+    return tallest
+end
+
+-- The body under the band, the band and the window sized to `tallest` over `ncols` columns.
+local function sizeWindow(f, gid, ncols, tallest)
+    local D = NS.Detached
     local top = D.TopHeight(f)
     f.top = top
     f.body:ClearAllPoints()
@@ -837,8 +865,27 @@ function G.Render(gid)
     f.band:SetHeight(top)
     f:SetHeight(top + tallest + D.PAD)
     applyGrip(f, gid, ncols, top + tallest + D.PAD)
+end
+
+--- Draw group `gid` into its window: the title, every column's sections and the window's size.
+function G.Render(gid)
+    local f = frames[gid]
+    local g = G.All()[gid]
+    if not (f and g) then return end
+    local t0 = Perf.on and debugprofilestop()
+    local outer = t0 and NS.Blocks.SetRenderBucket("detachedRender")   -- a merged window is a detached one
+    release(f)
+    local width = G.Width(gid)   -- every column one width: the grip's (R5-SM-08), else the widest member's
+    local ncols = #g.columns
+    if not f.sizing then f:SetWidth(ncols * width) end
+    drawBand(f, gid, g, ncols, width)
+    NS.Detached.ApplyStyle(f)
+    sizeWindow(f, gid, ncols, layColumns(f, g, width))
     f:SetMovable(not isLocked(gid))
-    if t0 then Perf.Note("detachedRender", debugprofilestop() - t0) end   -- a merged window is a detached one
+    if t0 then
+        NS.Blocks.SetRenderBucket(outer)
+        Perf.Note("detachedRender", debugprofilestop() - t0)   -- a merged window is a detached one
+    end
 end
 
 local function hideFrame(gid)

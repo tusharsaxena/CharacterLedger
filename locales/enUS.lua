@@ -77,8 +77,8 @@ L["List available commands"] = true
 L["Open the settings panel"] = true
 L["Choose a skin: open the skin picker"] = true
 L["Show or hide the Journal: the skill-up log and your alts"] = true
-L["Lock the window in place"] = true
-L["Unlock the window so it can be dragged"] = true
+L["Lock every window in place"] = true
+L["Unlock every window so it can be dragged"] = true
 L["Turn test mode on or off"] = true
 L["Turn the addon on"] = true
 L["Turn the addon off \226\128\148 `/cl enable` turns it back on"] = true
@@ -98,7 +98,7 @@ L["%s: %d lines written to the debug console. Use Copy to share it."] = true
 L["Profiles"] = true
 L["Scales the Character Ledger window."] = true
 L["Opacity of the Character Ledger window."] = true
-L["Locks the Character Ledger window in place."] = true
+L["Locks every Character Ledger window in place."] = true
 L["Reset this profile to the addon's defaults? Everything you have configured in it is discarded \226\128\148 your other profiles are not affected."] = true
 L["All settings reset to defaults."] = true
 
@@ -300,6 +300,7 @@ L["Train %s (Lv %d): %s"] = true
 L["Click to set waypoint · right-click to dismiss"] = true
 L["no trainer known"] = true
 L["%s: %s"] = true
+L["%s. %s"] = true
 -- ---- END T4.2 ----
 
 -- The display: bars, rows, blocks, the window body and the detached frames (T3.1, T3.2).
@@ -317,7 +318,7 @@ L["Stats \194\183 Utility"] = true
 L["Detach this block into its own frame"] = true
 L["Dock this block in the main window"] = true
 L["%s near cap: train %s"] = true
-L["Lock or unlock the window"] = true
+L["Lock or unlock every window"] = true
 L["Open the journal"] = true
 L["temp bonus"] = true
 L["permanent bonus"] = true

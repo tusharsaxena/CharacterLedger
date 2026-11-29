@@ -1,5 +1,5 @@
 -- tests/test_loadorder.lua — the load lists, the load-bearing positions and the TOC's Forever shape.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS = T.NS
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 local Loader = dofile("tests/_kit/loader.lua")

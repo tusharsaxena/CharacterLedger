@@ -1,7 +1,7 @@
 -- tests/test_seams.lua — the seams between the M3 display and the M4 surfaces, wired at integration:
 -- the broker's crafting and unlearned rows, the alert toast's waypoint, the shared mini bar in the
 -- broker tooltip and the Journal, and the main window's Journal button.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 local W, Blk, Br = T.windows, NS.Blocks, NS.Broker

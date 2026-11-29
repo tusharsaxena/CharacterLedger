@@ -11,7 +11,7 @@ position says so beside its TOC line (toc-file-§5).
 | `locales/enUS_Windows.lua` | the six windows' strings, a topic file of `NS.L` (SMW-02) | after `locales/enUS.lua` |
 | `locales/<locale>.lua` | a translation stub per client locale (deDE, esES, esMX, frFR, itIT, koKR, ptBR, ruRU, zhCN, zhTW), gated on its own `GetLocale()` | fills `NS.L` at load, after every enUS file |
 | `core/Namespace.lua` | folder name, version fallback, `[CL]` chat tag, library-missing sentence | first: every file reads it |
-| `core/Compat.lua` | `NS.Compat`: the skill-list shims, one normalized line record from either return shape, the player, enchant, tooltip and speed reads the simulator answers, and the world positions behind the trainer popup's distances (`MapWorldPos`, `PlayerWorldPos`, round 5, R5-15) ([compat-layer.md](compat-layer.md)) | conventional: reached at call time |
+| `core/Compat.lua` | `NS.Compat`: the skill-list shims, one normalized line record from either return shape, the player, enchant, tooltip and speed reads the simulator answers, the world positions behind the trainer popup's distances (`MapWorldPos`, `PlayerWorldPos`, round 5, R5-15), and the reputation, currency and Statistics lists with `PanelShown` (SMW-08..10) ([compat-layer.md](compat-layer.md)) | conventional: reached at call time |
 | `core/SimSetup.lua` | `NS.SimSeam` (LibKa0s-Sim-1.0's seam over `NS.Compat`, the header toggle guarded), or the reference stub | straight after Compat: wraps every member at load |
 | `core/MediaSetup.lua` | `NS.Icon`, `NS.MediaFont`, `RegisterLSM` (LibKa0s-Media-1.0) | before Constants, which resolves `FONT_MONO` from it |
 | `core/Constants.lua` | brand, logo paths, monospace face, minimap path, `LAYERS` (with the player's strata choices and the strata above each) | read at load by the setup files below |
@@ -24,7 +24,7 @@ position says so beside its TOC line (toc-file-§5).
 | `core/PoolSetup.lua` | `NS.Pool` (LibKa0s-Pool-1.0), for the rows and bars to come | conventional |
 | `core/WidgetsSetup.lua` | `NS.Widgets` (LibKa0s-Widgets-1.0): the test and sim strips (docked under each window's title bar, `dock = "title"`), the main window's `Footer` and `FOOTER.HEIGHT`, every data bar (`Bar`, `BarStyle`, `AcquireBar`, `ReleaseBars`, `BarText`, `BarFormatTimer`; AD-80-SM); the degraded stub answers `Footer` with nil and the published `FOOTER` figures, and draws a text-only bar | before the window |
 | `core/LifecycleSetup.lua` | the stand-down latch, `NS.StoodDownRefusal` (LibKa0s-Lifecycle-1.0) | before PerfSetup, which hands it to Perf |
-| `core/PerfSetup.lua` | `NS.Perf` and its buckets (LibKa0s-Perf-1.0; `statisticsRead`, SMW-10) | before any file taking `NS.Perf` as an upvalue |
+| `core/PerfSetup.lua` | `NS.Perf` and its buckets (LibKa0s-Perf-1.0; `statisticsRead`, SMW-10, declared `within = "windowRender"` and its observed parent passed by `SD:Use`, `SD:Open` and `SD:Refresh`, F-002; `repRead` and `currencyRead`, SM-06) | before any file taking `NS.Perf` as an upvalue |
 | `core/DebugLogSetup.lua` | `NS.DebugLog`, `NS.Debug` and its gates (LibKa0s-DebugLog-1.0) | after Constants, State and CoreSetup |
 | `core/CharacterLedger.lua` | AceAddon registration, `OnInitialize` / `OnEnable`, stand-down and stand-up, test mode | after CoreSetup: reclaims `NS.Print` from AceConsole |
 | `core/Database.lua` | AceDB store and the migration runner | conventional |
@@ -39,9 +39,9 @@ position says so beside its TOC line (toc-file-§5).
 | `defaults/Preview_Forever.lua` | `NS.Preview_Forever`: test mode's sample character, a level-22 Dwarf Hunter (the mockups'): skill lines, temp bonuses, stats, a session log and three alts, and the tree families' tabs (SMW-11: reputations under the panel's headers, currencies, a Statistics tab, a pin per tree feed); each names its row in LibKa0s-Sim-1.0's `Sim.Sample("forever")`, whose name and realm `modules/Preview.lua` draws (`P.People`, the one source of sample names, LibKa0s#104; a library-absent load draws a nameless "Sample character" and no alts) | read at call time by Preview and the simulator |
 | `defaults/Families.lua` | `NS.Families`, `NS.FAMILY_ORDER`, `NS.FamilyOf`, `NS.EachFamily`: the six families (Professions, Skills, Character Stats, Currencies, Reputations, Statistics), each with its title, blocks, data provider, row kind, bus message and broker feed (SMW-02) | reads `NS.L` at load; read at load by `modules/Blocks.lua` |
 | `modules/BarStyle.lua` | `NS.BarStyle`: the bars' settings (`profile.bars`) resolved into a LibKa0s-Widgets-1.0 `BarStyle` (`Resolve`, `Opts`; the colors that follow the skin handed over as owner token names, the bonus slots remapped onto `cl.bonusTemp` / `cl.bonusPerm`, Rank tier colors as the widget's `segmented`), `ShowMarkers` (the row tooltip's thresholds switch for its bar, the window's for every other), `TooltipRowHeight`, `PlayerColor` and `Swatch`. The bar itself (base, bonus segment clamped at the end, tier segments, threshold markers, spark, text, expiry timer, the pool) is the library's `W.Bar` / `AcquireBar` / `ReleaseBars` (AD-80-SM, LibKa0s#80); a library-absent load draws `core/WidgetsSetup.lua`'s text-only stub | conventional: reads the widgets, the skin and the profile at call time |
-| `modules/Chrome.lua` | `NS.Chrome`: the title-bar and header icon controls (every mark `REST`, `icon.tint`, at rest and `HOT`, `text.link`, under the pointer, and its `tip` shown above it through LibKa0s-Tooltip-1.0's `AttachTitleTip` in the owner's `gtip.title`, smoke round 1 of the v1.105.0 run; catalog marks, a glyph fallback, a mark turned 180 degrees: the attach mark; `MakeEdges` / `PaintEdges` / `PaintBorder` / `Media`, a frame's own edges and LSM border, re-homed from the old `modules/Bar.lua` (AD-80-SM); every mark's art snapped to the pixel grid, `Snap`, round 5; `HeaderMark`, a block header's mark cropped to its ink box, `INK`, and drawn at one size, `INK_SIZE`, centered, round 6; `SetBadge`, the filled badge an active filter wears: a solid `BADGE_SIZE` square in the mark's rest color, its fill read through `NS.Skin.Color` at each paint and `HOT` under the pointer, the mark refitted to `BADGE_INK` and tinted `BADGE_INK_TOKEN` (`win.bg`) on it, round 8, R8-2) , `MakeResizable`, the one resize helper (a coalesced relayout per frame, the redraw and save on release), and `PinTopLeft(frame)`, the grab's top-left pin (the Journal and the main window), and the window chrome's title bar: `TitleBar(frame)` (the skin's title band, `S.Band`, or a bare frame of its rect with no skin library) that each window's mode strip docks under, `TitleBottom(frame)` (the band's bottom edge read from the band, its height plus its inset; `TITLE_BOTTOM`, 31, only when no band is measured) and `StripOffset(strip)` (a docked strip's `BodyOffset`, 0 when hidden or undocked; AD-88-SM), and `Footer(frame, opts)` / `FooterHeight()`, a window's footer (LibKa0s Widgets' `Footer`, or a bare frame of `FOOTER.HEIGHT` with its left line; AD-89-SM), and where a tooltip opens: `PlaceBeside` (a body element, beside its window group), `PlaceAttached` (a chrome element, centered above it) and `PlaceLauncher` (the broker feed's cell, toward the screen's center), each through LibKa0s-Tooltip-1.0 with an attached-above fallback (AD-92-SM, ARCHITECTURE.md *Tooltip placement*) | conventional |
+| `modules/Chrome.lua` | `NS.Chrome`: the title-bar and header icon controls (every mark `REST`, `icon.tint`, at rest and `HOT`, `text.link`, under the pointer, and its `tip` shown above it through LibKa0s-Tooltip-1.0's `AttachTitleTip` in the owner's `gtip.title`, smoke round 1 of the v1.105.0 run; catalog marks, a glyph fallback, a mark turned 180 degrees: the attach mark; `MakeEdges` / `PaintEdges` / `PaintBorder` / `Media`, a frame's own edges and LSM border, re-homed from the old `modules/Bar.lua` (AD-80-SM); every mark's art snapped to the pixel grid, `Snap`, round 5; `HeaderMark`, a block header's mark cropped to its ink box, `INK`, and drawn at one size, `INK_SIZE`, centered, round 6; `SetBadge`, the filled badge an active filter wears: a solid `BADGE_SIZE` square in the mark's rest color, its fill read through `NS.Skin.Color` at each paint and `HOT` under the pointer, the mark refitted to `BADGE_INK` and tinted `BADGE_INK_TOKEN` (`win.bg`) on it, round 8, R8-2) , `MakeResizable`, the one resize helper (a coalesced relayout per frame, the redraw and save on release), and `PinTopLeft(frame)`, the grab's top-left pin (the Journal and the main window), and the window chrome's title bar: `TitleBar(frame)` (the skin's title band, `S.Band`, or a bare frame of its rect with no skin library) that each window's mode strip docks under, `TitleBottom(frame)` (the band's bottom edge read from the band, its height plus its inset; `TITLE_BOTTOM`, 31, only when no band is measured) and `StripOffset(strip)` (a docked strip's `BodyOffset`, 0 when hidden or undocked; AD-88-SM), and `Footer(frame, opts)` / `FooterHeight()`, a window's footer (LibKa0s Widgets' `Footer`, or a bare frame of `FOOTER.HEIGHT` with its left line; AD-89-SM), and where a tooltip opens: `PlaceBeside` (a body element, beside its window group), `PlaceAttached` (a chrome element, centered above it) and `PlaceLauncher` (the broker feed's cell, toward the screen's center), each through LibKa0s-Tooltip-1.0 with an attached-above fallback (AD-92-SM, [tooltip-placement.md](tooltip-placement.md)) | conventional |
 | `modules/Rows.lua` | `NS.Rows`: one skill or stat row (in-game icon in a thin border, the row's color while Use the row's color is on (off on a new profile, round 7), `Icon(kind, key)`; name, bar, timer; the unlearned variant with its trainer line; every skill row carries one action mark (`ph:sign-in`, `row.act`, round 3), which takes no mouse so the row's click (and on a crafting row the overlay over it) is the action; the mark in the block header's column (`GO_W`, `EDGE`, `BAR_RIGHT`); the icon's look from Bars > Icons, `IconStyle(rowColor, rowH)`; the pin mark, `ph:push-pin` at the name column's right end on a row pinned to its broker, `IsPinned(row)`, `PIN_W`, R5-SM-03), `OpenFrom(row)` (round 8, R8-1: `row.openFrom`, the LDB panel's own, else Layout > Window > Open a row from; in Full row the row's click is the mark's, `NS.Interact.OnMarkClick`, in Go icon only `OnRowClick`), its pool and the pure helpers (values, colors, trainer line, money) | conventional |
-| `modules/Blocks.lua` | `NS.BLOCKS`, `NS.BlockDefs`, `NS.Blocks`: the blocks `NS.BLOCKS` lists, their persisted layout, each block's sort (`SortOf`, `SetSort`, `SortEntries`, the header's sort mark, round 3; `SortMenu`, `SortMenuRows`, `PaintSort`, its menu of every order on every surface, round 6), each block's filter (`FilterOf`, `SetFilter`, `FiltersOf`, `OffersFilter`, `FilterMenu`, `PaintFilter`, `FilterNote`, the header's `ph:funnel` filter mark and its menu, the filled badge while it narrows, round 8, R8-2; the weapon block's, round 5, R5-10; every block's, its set in `FILTER_SETS`, round 7, R7-1), detach / dock / collapse (and `SetAllCollapsed`, the window's Expand / Collapse all control; `SetCollapsedFor` and `DockAll`, a merged window's) through `NS.SetByPath` (`LAYOUT_CHANGED`), the entries each shows, the block header (chevron, title and marks, no text beside the title since round 7, R7-3), the shared row layout pass; repaints every surface on the data and layout messages | declares the block titles through `NS.L` at load; subscribes on its own bus target |
+| `modules/Blocks.lua` | `NS.BLOCKS`, `NS.BlockDefs`, `NS.Blocks`: the blocks `NS.BLOCKS` lists, their persisted layout, each block's sort (`SortOf`, `SetSort`, `SortEntries`, the header's sort mark, round 3; `SortMenu`, `SortMenuRows`, `PaintSort`, its menu of every order on every surface, round 6), each block's filter (`FilterOf`, `SetFilter`, `FiltersOf`, `OffersFilter`, `FilterMenu`, `PaintFilter`, `FilterNote`, the header's `ph:funnel` filter mark and its menu, the filled badge while it narrows, round 8, R8-2; the weapon block's, round 5, R5-10; every block's, its set in `FILTER_SETS`, round 7, R7-1), detach / dock / collapse (and `SetAllCollapsed`, the window's Expand / Collapse all control; `SetCollapsedFor` and `DockAll`, a merged window's) through `NS.SetByPath` (`LAYOUT_CHANGED`), the entries each shows, the block header (chevron, title and marks, no text beside the title since round 7, R7-3), the shared row layout pass, the open render bucket (`SetRenderBucket`, `RenderBucket`: the observed perf parent `SD:Open` passes, F-002); repaints every surface on the data and layout messages | declares the block titles through `NS.L` at load; subscribes on its own bus target |
 | `modules/BlockProviders.lua` | `NS.Blocks.PROVIDERS`: the data providers the block engine dispatches on by a def's `source` (skills, stats): model, entries, hidden set, group of a hidden key (SMW-02) | reads `NS.Blocks` at load |
 | `modules/Tree.lua` | `NS.Tree`: the tree row model the Reputations, Currencies and Statistics windows share (entries `{ depth, header, nodeKey }`, the children of a folded node skipped) and its addon-side folds, `char.fold` (SMW-03) | reads `NS.db` and `NS.Blocks` at call time |
 | `modules/SubBlocks.lua` | `NS.SubBlocks`: detached sub-categories (R5-SM-09): a tree header popped out as its own window, keyed `sub:<family>:<nodeKey>`, the one owner of `layout.subs`; answers `NS.BlockDefs[id]` and `NS.Blocks.Settings(id)` for one, the header's subtree (`Subtree`), a window's tree without its detached subtrees (`Without`) and the Statistics' open-read store (`OpenStore`) | after Tree (its folds); reads NS.Blocks, NS.Detached and NS.Groups at call time |
@@ -114,6 +114,107 @@ probe, run from the shell (`lua tools/trainer_probe.lua <QuestieDB> ...`), check
 QuestieDB's Forever NPC table, cross-checks it with the CMaNGOS 1.12 dump (ItemTree's method), pfQuest and a
 Method.gg names list, and writes `docs/trainer-probe/<run>/` and `defaults/TrainerProvenance_Forever.lua`
 (the modules: `io`, `questiedb`, `cmangos`, `pfquest`, `checks`, `era`, `report`; tests in
-`tests/test_trainer_probe.lua`).
-`libs/` and `tests/_kit/` are vendored from LibKa0s v1.117.0 (the root `CLAUDE.md` provenance line) and never
+`tests/test_trainer_probe.lua`; what it checks and the licensing rule: [trainer-provenance.md](trainer-provenance.md)).
+`libs/` and `tests/_kit/` are vendored from LibKa0s v1.120.0 (the root `CLAUDE.md` provenance line) and never
 edited.
+
+## Window chrome
+
+Spilled from the hub's Module Map ([ARCHITECTURE.md](ARCHITECTURE.md#module-map)): how the windows' title
+bands, title-bar marks and footers are built, the colors written onto `GameTooltip`, and the detached and
+merged windows' style and snap drags.
+
+**Window chrome (LibKa0s v1.105.0 adoption, AD-88-SM and AD-89-SM).** Every window this addon draws
+that shows test or simulated data (the main window, the Journal and the LDB tooltip's Main window
+style) docks its strip with LibKa0s Widgets' TestStrip (`dock = "title"`, Widgets minor 27) under its
+title bar, which is the skin's title band (`NS.Chrome.TitleBar`, `S.Band`). The library anchors the
+strip and places it again on every show, hide and resize. The host never anchors it. Everything
+below the title bar starts at the band's own bottom edge, read from the band where the skin lays it
+(`NS.Chrome.TitleBottom`: its height plus its inset, which is `win.borderSize` for a flat border, as
+`modules/Detached.lua`'s `D.TitleHeight` reads its band). The fixed `NS.Chrome.TITLE_BOTTOM` (31: a
+1 px inset plus `title.height`, 30 px) is used only when no band is measured. A band that moves (a
+skin switch) lays the body out again. The body also moves down by the strip's `BodyOffset` while one
+shows (`NS.Chrome.StripOffset`), as preview-mode's *Where the strip sits* requires.
+
+**Title-bar marks (AD-86-SM, LibKa0s#86).** Every window this addon draws builds its title-bar marks
+with LibKa0s Widgets' `HeaderButtons` through `NS.Chrome.TitleMarks` (standalone-windows, *Title-bar
+controls*): right-aligned, left to right the window's own extras, then settings, then the close in the
+corner, 18 px marks `HEADER.PAD` (6) from the corner and `HEADER.GAP` (6) apart, placed again on the
+skin's band by `S.Header` (the strip's `hb.right`), and recorded as `frame.headerButtons`. The main
+window carries lock, journal and Expand / Collapse all (inward of settings, the rule's order), the
+Journal the lock. The trainer popup is a companion of the skills window (v2.119.0, standalone-windows,
+*A companion window carries no settings mark*; FB-SM-03): `companion = true`, the close alone. The settings mark opens this addon's settings through the
+opener the launcher registers (`core/LauncherSetup.lua`'s `openSettings`, LibKa0s-Core-1.0's
+`OpenSettings`), and the close is built through the one wrapper, `NS.MakeCloseButton` (HeaderButtons'
+`makeClose`). A detached block's band and a merged window's band carry the settings mark in the corner
+and no close (they never had one; docking is their way back), their block-header marks inward of it at
+the same pitch (`NS.Detached.BandMarks`, [Documented deviations](ARCHITECTURE.md#documented-deviations)), `HEADER.GAP` (6 px) between every
+mark with a skin's header or without one (`NS.Detached.PlaceInward`, the no-skin rung). No window opts out of the settings
+mark. The addon builds no LibKa0s `DragHandle`, so no drag-handle settings mark is owed. Without the
+Widgets library the same strip is built from `NS.Chrome`'s own marks at the same pitch.
+
+Window footers are `NS.Chrome.Footer`, which is the library's `Footer`. It has no fill and the skin's
+`divider` hairline, and it is `FOOTER.HEIGHT` (24 px, `NS.Chrome.FooterHeight`) tall across the
+window's bottom edge (standalone-windows, *The footer* and *Window chrome geometry*). Without the
+library it is a bare frame of the same height with its left line and no hairline. There are two:
+
+- **The main window's footer** carries the bonus legend's swatches. The body ends `FOOTER.HEIGHT`
+  plus a 2 px gap above the bottom edge. Its right side clears the resize grip in its corner.
+- **The Journal's Alts footer** carries the hint line ("Snapshots update on login, logout and every
+  skill change..."). Its right side clears the resize grip in its corner. It shows only with the
+  Alts tab. The Alts body ends `FOOTER.HEIGHT` plus 8 px above the bottom edge, which keeps its row
+  count unchanged. The Log tab has no footer, so its body keeps the 12 px pad.
+
+The LDB tooltip's Main window style keeps its own footer, the hint lines from
+`NS.Broker.FooterText`, which wrap and are `textHeight + 8` tall. That footer is inside a tooltip and
+not along a window's bottom edge. The tooltip has no resize grip and no status line, so *The footer*
+does not cover it, and it stays as it is. The launcher is out of this adoption wave's scope.
+
+Lines written onto the stock `GameTooltip` (the row tooltip, a trainer card's, the Journal's column
+header, the arrow's) read the `gtip.*` family (`gtip.title`, `gtip.body`, `gtip.muted`), drawn for
+that frame's dark backing, and keep `sem.*` and `cl.bonus*` where the color is the meaning (the
+owner's U-7, 2026-11-20). A trainer popup card wears the skin's `list.hover` wash while the pointer
+is on it (the owner's U-31, CharacterLedger#9); the Journal's rows are not clicked and take none. The
+settings list's action marks (the Rows page's eyes) take the skin's `icon.tint` through `S.Mark`
+on the panel (`panel = true`), dimmed by alpha, so they keep the client's white while *Ignore
+settings panel* is on.
+
+### Detached and merged windows
+
+`profile.layout.detached` (round 5, R5-7) is one style for every detached window, set on Layout >
+Detached windows. `NS.Detached.ApplyStyle(frame)` paints it on each render: the scale (the frame's
+own `ownScale` times the tab's), the opacity, the background (the skin's `S.Shell` fill while
+`bgFromSkin` is on, else the swatch on a BACKGROUND 2 fill of the frame's own, over the skin's
+gradient and art and under the band), the border (the skin's edge while `borderFromSkin` is on,
+`S.Shell` `noBorder` otherwise, the frame's own edges through `NS.Chrome.PaintBorder`) and the title
+band (`noTopBar` and the frame's `bandParts` hidden for Never; for On hover a 0.1 s `OnUpdate` poll of
+`IsMouseOver` toggles both). `S.Shell` is re-called only when its opts change, and the skin's own
+repaint replays the recorded ones. A merged group's frame takes the same call.
+
+The drags that merge and split (round 5, R5-6b) are `modules/GroupsSnap.lua` (`NS.GroupsSnap`),
+after AuraMaster's container snapping. Its pure core, `Nearest(rect, targets, exclude)`, takes rects in
+UIParent units and answers the nearest target side: the dragged window's facing edge within
+`SNAP_RADIUS` (24) of a side, the two overlapping along the other axis, the window itself (or its own
+group) never a target, and for a top or bottom side the column under the dragged window's center.
+`Classify(dx, dy)` is the section drag's leeway: within `DETACH_RADIUS` (128) of its start it holds,
+past it it is out. The driver starts on a detached window's drag, a merged window's band or frame
+drag (`BeginWindow`) and a section sub-header's drag (`BeginSection`: a ghost of the sub-header
+follows the pointer, edged `sem.good` inside the leeway and `sem.bad` past it). One `OnUpdate`, armed
+only while a drag is on, re-measures at most every 0.05 s and shows a `sem.good` strip on the
+candidate side, a strata above the detached windows. The drop (`Drop`) calls `NS.Groups.Merge` on the
+candidate, or for a section past the leeway with no candidate `NS.Groups.Split` at the ghost's
+top-left; a window with no candidate just keeps its saved drop point. A lock refuses each drag at its
+start; in combat the frame still moves and the merge or split waits on `AfterCombat`. A stand-down
+mid-drag cancels it (`NS.Groups.StandDown`). Secret or unanswered geometry gives no candidate.
+
+## File-size watch
+
+layout-§1's 1000–1500-line on-notice band holds three files as measured on 2026-11-29 (review F-007):
+`modules/Journal.lua` (1458), `modules/Window.lua` (1008) and `tests/test_round6.lua` (1481). None is over
+the cap ([Files over the 1500-line cap](ARCHITECTURE.md#files-over-the-1500-line-cap)). `modules/Journal.lua`
+is 42 lines short of it: when the next Journal feature lands, split the Alts tab out into
+`modules/JournalAlts.lua` along the Log / Alts tab seam, before the feature is added.
+`tests/test_round6.lua` grew to 1481 during the 2026-11-28 remediation (the F-003 helpers) and is 19
+lines short: before the next case lands in it, split the R6-11 waypoint-arrow cases (its `R6-11` and
+`R6-11 review` sections, about 360 lines) out into `tests/test_round6_arrow.lua`, listed after
+`test_round6` in `tests/run.lua`, the way `test_round5` split into its `_style` / `_groups` / `_snap` files.

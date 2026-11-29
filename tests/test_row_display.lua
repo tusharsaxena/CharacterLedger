@@ -2,7 +2,7 @@
 -- skill rows and stat rows alike, in all three modes, on the window's rows (the detached blocks
 -- lay the same rows, NS.Blocks.LayRows) and the broker tooltip's lines; and the schemaVersion 2
 -- step that moves a stored stats.display onto it once.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 

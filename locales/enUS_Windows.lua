@@ -1,5 +1,5 @@
 local _, NS = ...
--- locales/enUS_Windows.lua — the six windows' strings (docs/superpowers/plans/2026-11-26-characterledger-windows.md),
+-- locales/enUS_Windows.lua — the six windows' strings (docs/superpowers/plans/2026-11-26-skillmaster-windows.md),
 -- a topic file of NS.L beside locales/enUS.lua, which is near the file cap. Loaded straight after it.
 
 local L = NS.L

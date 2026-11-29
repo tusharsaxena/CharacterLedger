@@ -1,6 +1,6 @@
 -- tests/test_alerts.lua — Alerts (plan Task 4.2): the rank-cap toast and chat line, the weapon-gap
 -- toast once per skill per session, the switches, the click that sets a waypoint, the stand-down.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 
@@ -77,6 +77,21 @@ test("test_alerts_cap_once: reaching the cap toasts once with the next trainer, 
         assertTrue(lines[1]:find("Leatherworking 150 / 150", 1, true) ~= nil, lines[1])
         assertTrue(lines[1]:find(p.trainer.name, 1, true) ~= nil, "the chat line names the trainer")
     end)
+end)
+
+-- F-009 (review 2026-11-28): the chat line's join is a locale template, so a translation can reorder it.
+-- red under: Alerts.CheckCap formats the literal "%s. %s" instead of L["%s. %s"].
+test("alerts: the cap chat line joins title and detail through the L[\"%s. %s\"] template", function()
+    local saved = rawget(NS.L, "%s. %s")
+    rawset(NS.L, "%s. %s", "%s -- %s")
+    local ok, err = pcall(withAlerts, { skills = lw(150, 150) }, function(_, _, printed)
+        A.OnSkillUp("leatherworking", 149, 150)
+        local lines = printed()
+        assertEqual(#lines, 1, "one chat line")
+        assertTrue(lines[1]:find("Journeyman cap -- Train", 1, true) ~= nil, lines[1])
+    end)
+    rawset(NS.L, "%s. %s", saved)
+    if not ok then error(err, 0) end
 end)
 
 test("alerts: the cap alert comes back for the next cap, never twice for one", function()

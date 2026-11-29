@@ -11,7 +11,7 @@
 -- FB-10: the bar border is off by default; a skin's real bar border style still wins while its
 -- companion is on (skinning-§6).
 -- FB-11: the trainer popup's trainer name has its own color, the skin's accent by default.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 local assertNear = T.assertNear
@@ -169,7 +169,7 @@ test("bar border: off under the default skin's None; a real skin style wins only
         return style, show, size
     end)
     local ok, err = pcall(withWindow, function()
-        -- The companion defaults OFF (the owner's ruling, an options-ui-§16 deviation).
+        -- The companion defaults OFF (the owner's ruling, an override skinning-§9 allows).
         assertFalse(NS.BarStyle.Resolve("row").border, "the companion off by default: Show border off is off")
         assertFalse(follows, "the companion is off by default")
         set("bars.borderStyleFromSkin", true)

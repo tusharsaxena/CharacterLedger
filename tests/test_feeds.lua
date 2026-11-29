@@ -1,8 +1,8 @@
 -- tests/test_feeds.lua — the six broker feeds (item SMW-05 of
--- docs/superpowers/plans/2026-11-26-characterledger-windows.md): one LibDataBroker data source per family,
+-- docs/superpowers/plans/2026-11-26-skillmaster-windows.md): one LibDataBroker data source per family,
 -- built from the registry, each with its own template, sections, pin, flash and clicks; the
 -- schemaVersion 15 step; the split of modules/Broker.lua.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 local B = NS.Broker

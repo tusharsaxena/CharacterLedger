@@ -150,24 +150,32 @@ C.BADGE_SIZE, C.BADGE_INK, C.BADGE_INK_TOKEN = 16, 10, "win.bg"
 
 local savedFonts = setmetatable({}, { __mode = "k" })   -- [tip] = { [fontString] = { face, size, flags } }
 
+local TIP_SIDES = { "TextLeft", "TextRight" }   -- a GameTooltip line's two font strings
+
+local function tooltipName(tip) return tip and tip.GetName and tip:GetName() end
+local function lineCount(tip) return tonumber(tip.NumLines and tip:NumLines()) or 0 end
+
+--- `fs` at `size` in its own face and flags, its own font kept in `saved` the first time. A missing
+--- font string, one without GetFont / SetFont, or one with no font yet is left alone.
+local function sizeFont(saved, fs, size)
+    if not (fs and fs.GetFont and fs.SetFont) then return end
+    local face, was, flags = fs:GetFont()
+    if not face then return end
+    if not saved[fs] then saved[fs] = { face, was, flags } end
+    fs:SetFont(face, size, flags)
+end
+
 --- Lines `first`..last of `tip` (both sides) at `size`, the first line (its title) 2 px larger when
 --- `first` is 1. A size that is not a number, or a font string without fonts, is left alone.
 function C.TooltipFontSize(tip, size, first)
     size = tonumber(size)
-    local name = tip and tip.GetName and tip:GetName()
+    local name = tooltipName(tip)
     if not (size and name) then return end
     local saved = savedFonts[tip] or {}
     savedFonts[tip] = saved
-    for n = first or 1, tonumber(tip.NumLines and tip:NumLines()) or 0 do
-        for _, side in ipairs({ "TextLeft", "TextRight" }) do
-            local fs = _G[name .. side .. n]
-            local face, was, flags
-            if fs and fs.GetFont and fs.SetFont then face, was, flags = fs:GetFont() end
-            if face then
-                if not saved[fs] then saved[fs] = { face, was, flags } end
-                fs:SetFont(face, n == 1 and size + 2 or size, flags)
-            end
-        end
+    for n = first or 1, lineCount(tip) do
+        local lineSize = n == 1 and size + 2 or size
+        for _, side in ipairs(TIP_SIDES) do sizeFont(saved, _G[name .. side .. n], lineSize) end
     end
 end
 
@@ -314,28 +322,34 @@ local function fitInk(tex, icon, turned, size)
     if turned then tex:SetTexCoord(r, l, btm, t) else tex:SetTexCoord(l, r, t, btm) end
 end
 
---- Draw `icon` (a declared catalog name) on the button, or `glyph` where the art does not resolve.
---- `turned` draws the mark rotated 180 degrees; a pooled button set upright again is reset.
-function C.SetIcon(b, icon, glyph, turned)
-    local path = icon and NS.Icon(icon)
-    if path then
-        if not b.icon then
-            b.icon = b:CreateTexture(nil, "OVERLAY")
-            b.icon:SetPoint("CENTER", b, "CENTER", 0, 0)
-            b.icon:SetSize(C.ART, C.ART)
-            C.Snap(b.icon)
-        end
-        b.icon:SetTexture(path)
-        b.iconName, b.turned = icon, turned
-        if b.fit then
-            fitInk(b.icon, icon, turned, b.badgeToken and C.BADGE_INK or C.INK_SIZE)
-        else
-            b.icon:SetTexCoord(unpack(turned and C.TURNED or C.UPRIGHT))
-        end
-        NS.Skin.Mark(b.icon, rest(b))
-        if b.glyph then b.glyph:Hide() end
-        return
+--- `b`'s art texture, made on first use: centered, C.ART square, snapped to the pixel grid.
+local function artTexture(b)
+    if not b.icon then
+        b.icon = b:CreateTexture(nil, "OVERLAY")
+        b.icon:SetPoint("CENTER", b, "CENTER", 0, 0)
+        b.icon:SetSize(C.ART, C.ART)
+        C.Snap(b.icon)
     end
+    return b.icon
+end
+
+--- C.SetIcon's art path: `path` on the texture, fitted to its ink (C.HeaderMark) or upright /
+--- turned, tinted at rest, any glyph hidden.
+local function drawArt(b, path, icon, turned)
+    local tex = artTexture(b)
+    tex:SetTexture(path)
+    b.iconName, b.turned = icon, turned
+    if b.fit then
+        fitInk(tex, icon, turned, b.badgeToken and C.BADGE_INK or C.INK_SIZE)
+    else
+        tex:SetTexCoord(unpack(turned and C.TURNED or C.UPRIGHT))
+    end
+    NS.Skin.Mark(tex, rest(b))
+    if b.glyph then b.glyph:Hide() end
+end
+
+--- C.SetIcon's fallback where the art does not resolve: `glyph` (or "?") as text.
+local function drawGlyph(b, glyph)
     if b.label and not b.glyph then   -- a library mark drawn as its word: the word changes
         b.label:SetText(glyph or "?")
         return
@@ -347,6 +361,13 @@ function C.SetIcon(b, icon, glyph, turned)
     b.glyph:SetText(glyph or "?")
     b.glyph:Show()
     NS.Skin.Text(b.glyph, b.restToken or C.REST)
+end
+
+--- Draw `icon` (a declared catalog name) on the button, or `glyph` where the art does not resolve.
+--- `turned` draws the mark rotated 180 degrees; a pooled button set upright again is reset.
+function C.SetIcon(b, icon, glyph, turned)
+    local path = icon and NS.Icon(icon)
+    if path then drawArt(b, path, icon, turned) else drawGlyph(b, glyph) end
 end
 
 --- Tint `b`'s mark with skin token `token` at rest (the block header's detach mark takes the

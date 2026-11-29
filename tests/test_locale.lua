@@ -17,7 +17,7 @@ local _ = ...
 -- key twice; leave a `true` unreplaced; ungate a stub or gate it on another locale; put a key in a
 -- stub that enUS lacks; drop a `%d` from a translation; route a fresh string without its entry.
 
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local test, assertTrue, assertEqual = T.test, T.assertTrue, T.assertEqual
 
 local TOC = "CharacterLedger.toc"

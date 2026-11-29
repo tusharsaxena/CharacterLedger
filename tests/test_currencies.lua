@@ -1,8 +1,8 @@
 -- tests/test_currencies.lua — the Currencies window (GitHub issue #7; item SMW-09 of
--- docs/superpowers/plans/2026-11-26-characterledger-windows.md): CurrencyData's panel headers, capped bars and plain
+-- docs/superpowers/plans/2026-11-26-skillmaster-windows.md): CurrencyData's panel headers, capped bars and plain
 -- value rows, no gold (the owner's ruling), the expand-read-restore first read, the by-id refresh
 -- CURRENCY_DISPLAY_UPDATE drives, the Journal's session gains, the Alts sub-tab and the optional cap alert.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 
@@ -292,4 +292,19 @@ test("currencies: a simulation never toggles the client's headers (the seam guar
     M.__fireTimers()
     M.C_CurrencyInfo = saved
     if not ok then error(err, 0) end
+end)
+
+test("currencies: an amount moved while the addon is down is read again on stand-up (F-001)", function()
+    -- red under: drop the NS.CurrencyData:Request(true) line from NS.StandUp (core/CharacterLedger.lua):
+    -- CURRENCY_DISPLAY_UPDATE was down, so the model keeps the pre-disable amount after re-enabling.
+    withClient(function()
+        local spy = install(currencies())
+        CD:Read()
+        assertEqual(CD:Get(1901).quantity, 1200, "precondition: the baseline amount")
+        NS.SetByPath("enabled", false)
+        spy.nodes[1901].quantity = 1500   -- earned while stood down: no event reaches the addon
+        NS.SetByPath("enabled", true)
+        M.__fireTimers()
+        assertEqual(CD:Get(1901).quantity, 1500, "the stand-up re-reads every currency")
+    end)
 end)

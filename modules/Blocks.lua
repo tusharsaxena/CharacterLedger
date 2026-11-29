@@ -627,6 +627,22 @@ function B.FilterNote(entries, removed)
     return nil
 end
 
+-- The render bucket whose bracket is open now ("windowRender" | "detachedRender"), else nil: the observed
+-- parent a read reached from a render notes (performance-§3; StatisticsData's SD:Open). Set and cleared only
+-- while a capture is on, so it costs nothing with capture off; the strings are constants (performance-§2).
+local renderBucket
+
+--- Mark `key` the open render bucket (nil when its bracket closes); answers the one it replaces, so a
+--- bracket can put back an enclosing one.
+function B.SetRenderBucket(key)
+    local prev = renderBucket
+    renderBucket = key
+    return prev
+end
+
+--- The render bucket open now, else nil.
+function B.RenderBucket() return renderBucket end
+
 --- The rows block `id` shows, each { kind = "skill"|"stat", entry }, in its sort order, and how many
 --- its filter took out, from `models` (B.Models' shape). `isHidden(kind, key)` (kind "skills" | "stats")
 --- answers which rows are left out: the window's hidden sets when nil, the LDB tooltip's own for the

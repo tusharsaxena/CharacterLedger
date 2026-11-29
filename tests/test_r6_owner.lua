@@ -3,7 +3,7 @@
 -- Secondary Professions; the client's own Skills-tab header ("Secondary Skills") is game data and still files
 -- Cooking, First Aid and Fishing there, and the block's id, its saved settings and its short label stay.
 -- R6-SM-02: the Journal Log's Type column (below).
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 

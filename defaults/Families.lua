@@ -1,6 +1,6 @@
 local _, NS = ...
 -- defaults/Families.lua — the six families, one window and one broker each (item SMW-02 of
--- docs/superpowers/plans/2026-11-26-characterledger-windows.md; the spec's "Families and windows").
+-- docs/superpowers/plans/2026-11-26-skillmaster-windows.md; the spec's "Families and windows").
 --
 -- A family is what one of the character panel's tabs shows: Professions and Skills (the Skills tab,
 -- split), Character Stats (the paper doll), Currencies, Reputations and Statistics (the Statistics tab:

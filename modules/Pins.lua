@@ -1,6 +1,6 @@
 local _, NS = ...
 -- modules/Pins.lua — the pins per broker (GitHub issue #11; item SMW-06 of
--- docs/superpowers/plans/2026-11-26-characterledger-windows.md, the spec's "Brokers and pins"). Each family's
+-- docs/superpowers/plans/2026-11-26-skillmaster-windows.md, the spec's "Brokers and pins"). Each family's
 -- broker feed shows its own pins: an ordered list of up to Pins.MAX keys, per character, in
 -- char.pins[family] (named non-setting state; this file is its one writer). A row's menu toggles its own
 -- pin (modules/Interact.lua), and pinning never removes another pin; the Broker settings page's Pins tab

@@ -1,6 +1,6 @@
 local addonName, NS = ...
 -- modules/Broker.lua — the broker data feeds (design §6.7, plan Task 4.1; feedback round 2, FB-12; owner
--- feedback round 6, R6-9; item SMW-05 of docs/superpowers/plans/2026-11-26-characterledger-windows.md): one
+-- feedback round 6, R6-9; item SMW-05 of docs/superpowers/plans/2026-11-26-skillmaster-windows.md): one
 -- LibDataBroker-1.1 "data source" per family of defaults/Families.lua, built from the registry. "Skill
 -- Master Stats" (Character Stats, relabeled) keeps its name, so a display's placement stays; the
 -- Professions feed, "Character Ledger" until owner feedback round 7 (R7-SM-02), is "Character Ledger Professions",

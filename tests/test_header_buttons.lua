@@ -10,7 +10,7 @@
 --   a detached block's band and a merged window's band (their block-header marks, then settings;
 --     no close, as before).
 -- The library-absent rung builds the same strip from this addon's own marks.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 
@@ -113,7 +113,7 @@ test("AD-86 journal: lock, settings, close on HeaderButtons, and settings opens 
     assertStrip(hb, { "lock", "settings", "close" }, "the Journal")
     assertTrue(hb.extras.lock == f.lockButton and hb.close == f.close and hb.settings == f.settingsButton,
         "the window keeps its names")
-    assertEqual(f.lockButton.tip, NS.L["Lock or unlock the window"], "the lock keeps its words")
+    assertEqual(f.lockButton.tip, NS.L["Lock or unlock every window"], "the lock keeps its words")
     assertEqual(countOpens(function() click(f.settingsButton) end), 1, "one click, the settings panel")
     J.Hide()
 end)

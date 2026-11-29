@@ -2,7 +2,7 @@
 -- right-click reaching the T5.1 Broker page, the polish keys' settings rows (the under-row hint,
 -- the tooltip helpers, the weapon block's compact filter), the Journal page's log length on T5.2's
 -- log constructor, and the diagnostics sections reading test mode and the simulator.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 

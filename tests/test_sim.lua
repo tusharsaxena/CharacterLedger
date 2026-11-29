@@ -2,7 +2,7 @@
 -- LibKa0s-Sim-1.0's host contract: the seam wraps every Compat member (H2), the stubs match the live
 -- surfaces (H9), the refusals (H5), nothing saved across a whole session (H4), the stop restores the
 -- live state, and the three surfaces onto one handler (the verb, the launcher entry, the checkbox).
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 local H = NS.SimHost

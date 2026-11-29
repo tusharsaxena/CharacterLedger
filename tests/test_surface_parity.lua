@@ -1,6 +1,6 @@
 -- tests/test_surface_parity.lua — every degradation stub carries the live surface the addon reaches
 -- (testing-§8), checked against a REAL library-absent load, never a hand-stub.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS = T.NS
 local test, assertTrue = T.test, T.assertTrue
 local loadDegraded = dofile("tests/degraded_env.lua")

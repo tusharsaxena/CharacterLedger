@@ -4,7 +4,7 @@
 -- scale, and its window carries a corner resize grip that writes it, the drop point kept. Locked
 -- (the global lock or the block's own) hides the grip and refuses a grab. The height still follows
 -- the rows. A merged window's columns take its widest member's width.
-local T = _G.SKM_TEST
+local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 
@@ -142,5 +142,133 @@ test("FB-SM-04 a merged window's columns take its widest member's width", functi
     NS.db.profile.layout.groups = {}
     D.Refresh()
     M.__fireTimers()
+    if not ok then error(err, 0) end
+end)
+
+-- D.Refresh characterized ahead of its CCN refactor (F-003, SM-10, review Theme C): which ids show a
+-- window, when a shown one re-anchors, what hides, and the tail calls, each optional module absent too.
+local function refreshRig()
+    local b = NS.db.profile.layout.blocks
+    local rig = { rendered = {}, anchored = {}, released = {}, groups = {}, watch = 0, sync = 0 }
+    local saved = {
+        render = D.Render, ids = D.Ids, down = NS.IsStoodDown, groups = NS.Groups, gOf = G.Of,
+        gRefresh = G.Refresh, subs = NS.SubBlocks, absent = NS.SubBlocks and NS.SubBlocks.Absent,
+        watch = NS.Blocks.UpdateSpeedWatch, overlay = NS.SecureOverlay, release = NS.Rows.ReleaseAll,
+        settings = NS.Blocks.Settings, sync = NS.SecureOverlay and NS.SecureOverlay.Sync,
+    }
+    rig.merged, rig.absentId, rig.down, rig.noSettings = {}, {}, false, {}
+    D.Render = function(id) rig.rendered[#rig.rendered + 1] = id; return saved.render(id) end
+    NS.IsStoodDown = function() return rig.down end
+    G.Of = function(id) return rig.merged[id] end
+    G.Refresh = function(anchor) rig.groups[#rig.groups + 1] = tostring(anchor) end
+    if NS.SubBlocks then NS.SubBlocks.Absent = function(id) return rig.absentId[id] == true end end
+    NS.Blocks.UpdateSpeedWatch = function() rig.watch = rig.watch + 1 end
+    if NS.SecureOverlay then NS.SecureOverlay.Sync = function() rig.sync = rig.sync + 1 end end
+    NS.Rows.ReleaseAll = function(pool) rig.released[pool] = true; return saved.release(pool) end
+    NS.Blocks.Settings = function(id) if rig.noSettings[id] then return nil end return saved.settings(id) end
+    function rig.spy(id)
+        local f = D.Frame(id)
+        local clear = f.ClearAllPoints
+        rawset(f, "ClearAllPoints", function(self)
+            rig.anchored[#rig.anchored + 1] = self.id
+            return clear(self)
+        end)
+        return f
+    end
+    function rig.reset()
+        rig.rendered, rig.anchored, rig.released, rig.groups, rig.watch, rig.sync = {}, {}, {}, {}, 0, 0
+    end
+    function rig.restore()
+        D.Render, D.Ids, NS.IsStoodDown, NS.Groups = saved.render, saved.ids, saved.down, saved.groups
+        G.Of, G.Refresh, NS.SubBlocks = saved.gOf, saved.gRefresh, saved.subs
+        if saved.subs then saved.subs.Absent = saved.absent end
+        NS.Blocks.UpdateSpeedWatch, NS.SecureOverlay = saved.watch, saved.overlay
+        if saved.overlay then saved.overlay.Sync = saved.sync end
+        NS.Rows.ReleaseAll, NS.Blocks.Settings = saved.release, saved.settings
+        for _, id in ipairs(NS.BLOCKS) do
+            b[id].docked = true
+            local f = D.Frame(id)
+            if f then rawset(f, "ClearAllPoints", nil) end
+        end
+        D.Refresh()
+        M.__fireTimers()
+    end
+    return rig, b
+end
+
+test("D.Refresh characterized: who shows, who re-anchors, who hides, and the tail calls", function()
+    -- red under: a D.Refresh refactor that shows a docked, merged, absent or settings-less id, shows
+    -- anything while stood down, re-anchors a shown frame on a data repaint (anchor false), skips a
+    -- hidden one's anchor, leaves a dropped id's frame up, or drops G.Refresh(anchor), the speed watch
+    -- or the overlay sync, or trips when NS.Groups, NS.SubBlocks, NS.IsStoodDown or NS.SecureOverlay is nil
+    local rig, b = refreshRig()
+    local ok, err = pcall(function()
+        b.primary.docked, b.weapon.docked, b.other.docked = false, false, false
+        D.Refresh()
+        local fp, fw, fo = rig.spy("primary"), rig.spy("weapon"), rig.spy("other")
+        assertTrue(fp:IsShown() and fw:IsShown() and fo:IsShown(), "three detached: three shown")
+        assertFalse(D.Frame("secondary") ~= nil and D.Frame("secondary"):IsShown(), "a docked block shows no frame")
+        rig.reset()
+        D.Refresh()                                            -- the default anchor re-anchors all
+        assertEqual(table.concat(rig.anchored, ","), "primary,weapon,other", "nil anchor: every shown one anchored")
+        assertEqual(table.concat(rig.rendered, ","), "primary,weapon,other", "each rendered, in id order")
+        assertEqual(table.concat(rig.groups, ","), "nil", "G.Refresh gets the anchor")
+        assertEqual(rig.watch, 1, "the speed watch updates once")
+        assertEqual(rig.sync, NS.SecureOverlay and 1 or 0, "the overlay syncs once")
+        rig.reset()
+        fw:Hide()
+        D.Refresh(false)                                       -- a data repaint: only the hidden one
+        assertEqual(table.concat(rig.anchored, ","), "weapon", "anchor false: only a hidden frame anchors")
+        assertEqual(table.concat(rig.groups, ","), "false", "G.Refresh gets false")
+        assertTrue(fw:IsShown(), "and shows again")
+        rig.reset()
+        D.Refresh(true)
+        assertEqual(table.concat(rig.anchored, ","), "primary,weapon,other", "anchor true: all anchored")
+        -- Each reason a detached id shows no window: merged, absent, settings-less, docked.
+        rig.merged.primary, rig.absentId.weapon, rig.noSettings.other = "g1", true, true
+        rig.reset()
+        D.Refresh()
+        assertFalse(fp:IsShown(), "a merged member's own frame hides")
+        assertFalse(fw:IsShown(), "an absent id hides")
+        assertFalse(fo:IsShown(), "a settings-less id hides")
+        assertTrue(rig.released[fp.rowPool] and rig.released[fw.rowPool] and rig.released[fo.rowPool],
+            "each hidden frame's rows parked")
+        assertEqual(#rig.rendered, 0, "nothing rendered")
+        rig.merged.primary, rig.absentId.weapon, rig.noSettings.other = nil, nil, nil
+        b.other.docked = true
+        rig.reset()
+        D.Refresh()
+        assertTrue(fp:IsShown() and fw:IsShown(), "back once the reason goes")
+        assertFalse(fo:IsShown(), "a docked block with a frame hides it")
+        assertTrue(rig.released[fo.rowPool], "its rows parked")
+        -- Stood down: nothing shows.
+        rig.down = true
+        rig.reset()
+        D.Refresh()
+        assertFalse(fp:IsShown() or fw:IsShown(), "stood down: every frame hides")
+        assertEqual(#rig.rendered, 0, "and nothing renders")
+        rig.down = false
+        -- An id D.Ids no longer lists (a sub-category docked back): its shown frame hides, rows parked.
+        D.Refresh()
+        D.Ids = function() local out = {} for _, id in ipairs(NS.BLOCKS) do if id ~= "weapon" then out[#out + 1] = id end end return out end
+        rig.reset()
+        D.Refresh()
+        assertTrue(fp:IsShown(), "a listed detached id stays")
+        assertFalse(fw:IsShown(), "an unlisted id's frame hides")
+        assertTrue(rig.released[fw.rowPool], "its rows parked")
+        rig.reset()
+        D.Refresh()
+        assertTrue(rig.released[fw.rowPool] == nil, "an unlisted frame already hidden is left alone")
+        D.Ids = function() local out = {} for _, id in ipairs(NS.BLOCKS) do out[#out + 1] = id end return out end
+        -- Every optional module absent: still draws, no error.
+        NS.Groups, NS.SubBlocks, NS.IsStoodDown, NS.SecureOverlay = nil, nil, nil, nil
+        rig.reset()
+        D.Refresh()
+        assertTrue(fp:IsShown() and fw:IsShown(), "no Groups, SubBlocks, IsStoodDown or overlay: still shown")
+        assertEqual(#rig.groups, 0, "no G.Refresh without NS.Groups")
+        assertEqual(rig.sync, 0, "no overlay sync without NS.SecureOverlay")
+        assertEqual(rig.watch, 1, "the speed watch still updates")
+    end)
+    rig.restore()
     if not ok then error(err, 0) end
 end)
