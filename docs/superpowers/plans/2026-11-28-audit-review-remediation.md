@@ -72,6 +72,6 @@
 | 9 | X1 complexity refactors | done | AR-09 commits 01d83cc..(T4.1-T4.8); complexity 0 warnings |
 | 10 | S1 smoke checks, X2 automated-tests bundle | done | SM-AR-1..10; docs/automated-tests/20261129-030054/ |
 | 11 | Z1 doc sync, push, PR | done | e835420, c4c7e1c..45af62c (critic gaps), lock-tip follow-up; PR opened |
-| 12 | Merge on go-ahead + cleanup | waiting on owner go-ahead | — |
+| 12 | Merge on go-ahead + cleanup | done | 01469fb (PR #18); branch deleted local + origin; smoke SM-AR-1..10 PASS (owner, 2026-11-29) |
 
 Milestone pushes: after steps 4, 6, 8, 10, 11.
