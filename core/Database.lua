@@ -3,7 +3,7 @@ local addonName, NS = ...
 -- The defaults tree is defaults/Profile.lua's NS.defaults, read at InitDB time.
 
 -- The runner's target: the highest step's `to`.
-NS.SCHEMA_VERSION = 19
+NS.SCHEMA_VERSION = 20
 
 --- 1 -> 2 (feedback round 1, FB-3): one Rows show for skill and stat rows. A stored
 --- `stats.display` moves to `bars.rowDisplay` and the old key goes. Only a value other than the
@@ -141,7 +141,7 @@ local function waypointMethodFolded(_, profile)
     if type(w) == "table" and RETIRED_METHOD[rawget(w, "method")] then w.method = nil end
 end
 
---- 11 -> 12 (owner feedback round 7, R7-2): Bars > Icons' Use the row's color
+--- 11 -> 12 (owner feedback round 7, R7-2): Use the row's color (Bars > Main window > Icon border)
 --- (`icons.borderColorFromRow`, true -> false) defaults off for new profiles. AceDB stripped the old
 --- default true, so a profile stored before holds no value and would lose the row's color on
 --- upgrade: it is written the old true, an empty stored profile included (as step 8). A stored value
@@ -263,6 +263,23 @@ local function logRowsKept(sv)
     end
 end
 
+--- 19 -> 20 (GitHub issue #1, per-surface looks): the Journal's Alts bars get their own height,
+--- `bars.journalHeight`; `bars.miniHeight` stays the LDB tooltip's. A copy, not a move. A stored miniHeight
+--- other than its default was the player's choice for both surfaces, so it is copied to journalHeight. The
+--- guard compares to the DEFAULT, never to presence (savedvariables-§1: the active profile may wear AceDB's
+--- defaults): a stored journalHeight equal to the default is no choice. Both literals are read from the
+--- defaults tree, never typed again. A fresh profile passes through.
+local function journalHeightSplit(_, profile)
+    if type(profile) ~= "table" then return end
+    local bars = rawget(profile, "bars")
+    if type(bars) ~= "table" then return end
+    local D = NS.defaults.profile.bars
+    local own = rawget(bars, "journalHeight")
+    if own ~= nil and own ~= D.journalHeight then return end   -- a stored choice wins
+    local mini = rawget(bars, "miniHeight")
+    if type(mini) == "number" and mini ~= D.miniHeight then bars.journalHeight = mini end
+end
+
 -- Each step is idempotent against a fresh default profile. A profile-scoped step sets
 -- `perProfile = true` and runs for every stored profile. A step is handed (sv, profile, from): `from`
 -- is the stamp the run started at (0 on a fresh install).
@@ -286,6 +303,7 @@ local STEPS = {
     { to = 17, run = groupWidthCleaned, perProfile = true },
     { to = 18, run = subsNormalized, perProfile = true },
     { to = 19, run = logRowsKept },
+    { to = 20, run = journalHeightSplit, perProfile = true },
 }
 
 function NS:InitDB()

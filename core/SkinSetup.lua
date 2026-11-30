@@ -41,7 +41,7 @@ if #NS.SKIN_OPTIONS == 0 then NS.SKIN_OPTIONS[1] = { value = DEFAULT, text = NS.
 NS.SKIN_OWNER_TOKENS = {
     ["cl.barFill"]   = { default = { 0.27, 0.59, 0.90, 1 }, follow = "bar.fill" },
     ["cl.barBg"]     = { default = { 0.19, 0.20, 0.25, 0.9 }, follow = "bar.bg" },
-    -- The category and bonus colors while Bars > Colors follows the skin (bars.colors.fromSkin,
+    -- The category and bonus colors while Bars > Main window > Colors follows the skin (bars.colors.fromSkin,
     -- on by default, skinning-§6). Each is the approved mockup's color and follows no library
     -- token, so the categories stay apart under every skin; a skin may still state its own through
     -- the token's `skins`. The player's picks (defaults/Profile.lua, bars.colors) draw while the

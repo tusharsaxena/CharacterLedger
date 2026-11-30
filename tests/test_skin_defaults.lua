@@ -49,7 +49,7 @@ test("skin defaults: the arrow's text color and shadow companions default on, th
     -- red under: no waypoints.arrowFontColorFromSkin / arrowFontShadowFromSkin seed in the defaults
     local PW = NS.defaults.profile.waypoints
     local at = {}
-    for _, row in ipairs(NS.Schema) do at[row.path] = row end
+    for _, row in ipairs(NS.Schema) do if row.path then at[row.path] = row end end   -- a note row has no path
     for _, key in ipairs({ "arrowFontColorFromSkin", "arrowFontShadowFromSkin" }) do
         assertEqual(PW[key], true, key .. " is seeded true")
         local row = at["waypoints." .. key]

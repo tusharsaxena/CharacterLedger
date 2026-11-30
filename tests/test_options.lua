@@ -32,12 +32,20 @@ local NOT_SETTINGS = { point = true, size = true }
 
 local function leafName(path) return path:match("([^%.]+)$") end
 
+-- Defaults whose row lands in a later slice of the same issue, keyed by path to the slice it waits on. An
+-- entry goes when the row lands: the case below fails while both the entry and the row exist.
+local PENDING_ROW = {}
+
 test("test_options_every_bar_style_key_has_row", function()
     -- red under: a bars.* or layout.* default with no row on any page (a look nobody can change).
     local missing = {}
     for _, root in ipairs({ "bars", "layout" }) do
         eachLeaf(NS.defaults.profile[root], root .. ".", function(path)
-            if not NOT_SETTINGS[leafName(path)] and not rowFor(path) then missing[#missing + 1] = path end
+            if PENDING_ROW[path] then
+                assertTrue(not rowFor(path), path .. " has its row now: drop its PENDING_ROW entry")
+            elseif not NOT_SETTINGS[leafName(path)] and not rowFor(path) then
+                missing[#missing + 1] = path
+            end
         end)
     end
     table.sort(missing)
@@ -259,7 +267,12 @@ test("options: the library-absent load keeps every hand-written row; the compose
     -- The detached background and border omit OptionsCompose minor 20's per-part companions.
     -- Round 2 of the trainer probe (GitHub issue #3): the hand-written Show all trainers row, +1 both.
     -- 2026-11-25 (the owner): the hand-written Mark unverified trainers row is gone, -1 both.
-    assertEqual(full, 439, "the full schema (round 2: Show all trainers; FB-SM-04: eight Block width rows; 2026-11-25: no Mark unverified trainers row; SMW-04: six rows per family window in place of the one window's six; SMW-05: a template pair per feed in place of the one; SMW-07: no LDB Open a row from; SMW-08: the Reputations block's seven Layout rows, no sort or filter, and its tooltip section switch; SMW-09: the Currencies block's eight and the Currency cap alert; SMW-10: the Statistics block's eight)")
-    assertEqual(degraded, 366, "the library-absent schema (SMW-04: six rows per family window; SMW-05: a template pair per feed; SMW-07: no LDB Open a row from; SMW-08: the Reputations block's eight; SMW-09: the Currencies block's eight and the Currency cap alert; SMW-10: the Statistics block's eight)")
-    assertEqual(full - degraded, 73, "Master controls (8, Sim mode among them), the Bars blocks (25), the icon border block (8), the trainer name color (3), the detached background and border (9) and the waypoint arrow's blocks (20)")
+    -- GitHub issue #1 (S7b): the Bars page's four surface tabs. Each mirrors main's look less what the
+    -- surface does not draw, plus its switch and hint note (hand-written): Detached windows 23 + 33
+    -- composed, LDB tooltip 23 + 33, Main window tooltip 14 + 16, Journal 11 + 16; the four tooltip
+    -- heights and bars.markersTooltip moved onto them (no net) and bars.journalHeight is new (+1): +170
+    -- full, +72 degraded, the delta +98.
+    assertEqual(full, 613, "the full schema (round 2: Show all trainers; FB-SM-04: eight Block width rows; 2026-11-25: no Mark unverified trainers row; SMW-04: six rows per family window in place of the one window's six; SMW-05: a template pair per feed in place of the one; SMW-07: no LDB Open a row from; SMW-08: the Reputations block's seven Layout rows, no sort or filter, and its tooltip section switch; SMW-09: the Currencies block's eight and the Currency cap alert; SMW-10: the Statistics block's eight; #1 S7b: the four surface tabs; #1 S7c: their four Source tab pickers)")
+    assertEqual(degraded, 442, "the library-absent schema (SMW-04: six rows per family window; SMW-05: a template pair per feed; SMW-07: no LDB Open a row from; SMW-08: the Reputations block's eight; SMW-09: the Currencies block's eight and the Currency cap alert; SMW-10: the Statistics block's eight; #1 S7b: the four surface tabs' hand-written rows; #1 S7c: their four Source tab pickers)")
+    assertEqual(full - degraded, 171, "Master controls (8, Sim mode among them), the Bars blocks (25, and 25 on Detached windows and LDB tooltip each, 16 on Main window tooltip and Journal each), the icon border block (8, and 8 on Detached windows and LDB tooltip each), the trainer name color (3), the detached background and border (9) and the waypoint arrow's blocks (20)")
 end)

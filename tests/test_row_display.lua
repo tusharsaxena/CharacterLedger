@@ -19,7 +19,7 @@ local function withMode(mode, fn)
     if not ok then error(err, 0) end
 end
 
-test("rows show: one setting on the Bars page's Text tab, and stats.display is gone", function()
+test("rows show: one setting on the Bars page's Main window tab, under Content, and stats.display is gone", function()
     local found, old
     for _, row in ipairs(NS.Schema) do
         if row.path == "bars.rowDisplay" then found = row end
@@ -27,7 +27,8 @@ test("rows show: one setting on the Bars page's Text tab, and stats.display is g
     end
     assertTrue(found ~= nil, "bars.rowDisplay has a row")
     assertEqual(found.page, "bars")
-    assertEqual(found.group, NS.L["Text"])
+    assertEqual(found.group, NS.L["Main window"])
+    assertEqual(found.subgroup, NS.L["Content"])
     assertEqual(#found.values, 3)
     assertTrue(old == nil, "stats.display has no row")
     assertTrue(NS.defaults.profile.stats.display == nil, "nor a default")

@@ -345,7 +345,7 @@ function Windows.New(fid)
 
     local function paintLegend()
         if not frame.legend.markerTex then return end   -- a window with no legend (Windows.HasLegend)
-        local style = NS.BarStyle.Resolve("row")
+        local style = NS.BarStyle.Resolve("row", "main")
         -- The threshold entry only while the window's bars draw thresholds (owner feedback round 6, R6-4).
         local marks = style.showMarkers == true
         frame.legend.markerTex:SetShown(marks)
@@ -669,7 +669,7 @@ function Windows.New(fid)
         headers[b.id] = h
         y = y + NS.Blocks.HEADER_H
         if not b.collapsed then
-            y = NS.Blocks.LayRows(b.entries, host, rowPool, y, "row", 0)
+            y = NS.Blocks.LayRows(b.entries, host, rowPool, y, "row", 0, "main")
             if b.note then
                 h:SetNote(b.note)
                 y = y + NS.Blocks.NOTE_H

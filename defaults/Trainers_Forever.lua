@@ -5,8 +5,9 @@ local _, NS = ...
 --
 -- A record: { id, name, npcID, faction = "Alliance"|"Horde"|"Neutral", city, subzone, mapName, mapID,
 -- x, y, cost (copper), teaches = { skill keys }, ranks = { caps it trains }|nil, race = <token>|nil,
--- costByKey, minLevelByKey, learn = { kind = "book", itemID, item }|{ kind = "quest", questID,
--- quest }|nil, verified = <probe tag>|false, unverified = <reason>|nil, source }.
+-- costByKey, minLevelByKey, learn = { kind = "book", itemID, item, cost }|{ kind = "quest", questID,
+-- quest }|nil (each with skill, minSkill, minLevel, source, verified, unverified: issue #4),
+-- verified = <probe tag>|false, unverified = <reason>|nil, source }.
 --
 -- `learn` says the rank is not trained but learned from a book this NPC sells or a quest it gives
 -- (GitHub issue #3, the owner's books comment); the popup, the chat directions and the row tooltip
@@ -31,13 +32,29 @@ local SRC_PROBE = "; npcID, name and coordinates: the trainer probe (NS.DataMeta
 
 -- How a rank is learned where no trainer trains it (QuestieDB data/Forever: the book's vendors and
 -- the quest's starter; the CMaNGOS 1.12 dump agrees, docs/trainer-probe/2026-11-23-r2/report.md).
-local EXPERT_COOKBOOK = { kind = "book", itemID = 16072, item = "Expert Cookbook" }
-local EXPERT_FIRST_AID = { kind = "book", itemID = 16084, item = "Expert First Aid - Under Wraps" }
-local EXPERT_FISHING = { kind = "book", itemID = 16083, item = "Expert Fishing - The Bass and You" }
-local CLAMLETTE_SURPRISE = { kind = "quest", questID = 6610, quest = "Clamlette Surprise" }
-local ANGLER_EXTREME = { kind = "quest", questID = 6607, quest = "Nat Pagle, Angler Extreme" }
-local TRIAGE_ALLIANCE = { kind = "quest", questID = 6624, quest = "Triage" }
-local TRIAGE_HORDE = { kind = "quest", questID = 6622, quest = "Triage" }
+-- GitHub issue #4: each source's price (cost, copper; a book's only, a quest costs nothing) and its
+-- requirement (minLevel, nil where the source sets none; skill and minSkill, the rank it needs) come
+-- from the seeds run (docs/validate-seeds.md, docs/seed-research/2026-11-29-forever): a book's from
+-- DB2 ItemSparse (BuyPrice, RequiredLevel, RequiredSkill, RequiredSkillRank; the vendor's list price,
+-- before any reputation discount), a quest's from ForeverDB (the quest row's minLevel, qx's
+-- requiredSkill), as DB2 holds no quest. `verified` is the run's tag when the shipped values still
+-- equal the source's (defaults/TrainerEvidence_Forever.lua's `learn`, set in add() below), else false.
+local SRC_BOOK = "DB2 ItemSparse (wago.tools wowf 1.60.1.71139), docs/seed-research/2026-11-29-forever"
+local SRC_QUEST = "foreverdb@v2026.11.27.57 quest + qx (QuestieDB), docs/seed-research/2026-11-29-forever"
+local EXPERT_COOKBOOK = { kind = "book", itemID = 16072, item = "Expert Cookbook", skill = "cooking",
+    minSkill = 125, cost = 10000, source = SRC_BOOK }
+local EXPERT_FIRST_AID = { kind = "book", itemID = 16084, item = "Expert First Aid - Under Wraps", skill = "firstAid",
+    minSkill = 125, cost = 10000, source = SRC_BOOK }
+local EXPERT_FISHING = { kind = "book", itemID = 16083, item = "Expert Fishing - The Bass and You", skill = "fishing",
+    minSkill = 125, minLevel = 20, cost = 10000, source = SRC_BOOK }
+local CLAMLETTE_SURPRISE = { kind = "quest", questID = 6610, quest = "Clamlette Surprise", skill = "cooking",
+    minSkill = 225, minLevel = 35, source = SRC_QUEST }
+local ANGLER_EXTREME = { kind = "quest", questID = 6607, quest = "Nat Pagle, Angler Extreme", skill = "fishing",
+    minSkill = 225, minLevel = 35, source = SRC_QUEST }
+local TRIAGE_ALLIANCE = { kind = "quest", questID = 6624, quest = "Triage", skill = "firstAid",
+    minSkill = 225, minLevel = 35, source = SRC_QUEST }
+local TRIAGE_HORDE = { kind = "quest", questID = 6622, quest = "Triage", skill = "firstAid",
+    minSkill = 225, minLevel = 35, source = SRC_QUEST }
 
 -- Ranks a trainer trains: J to 150, E to 225, A to 300; the gathering "<X> Trainer" to 300 (G), a
 -- secondary-skill trainer to 150 (S). A craft's Artisan is the Master trainers' outside the capitals
@@ -72,9 +89,23 @@ local META = NS.DataMeta and NS.DataMeta.Trainers_Forever
 -- verified when ForeverDB confirms its NPC, name, spot and side, or a `keep` ruling settles the one
 -- field it disagrees on. Its probe reason stays readable as `probe`.
 local EVIDENCE = NS.TrainerEvidence_Forever or { confirmed = {} }
+local LEARN_EVIDENCE = EVIDENCE.learn or {}
+
+-- A learn source's flag (GitHub issue #4): the tag of the seeds run that found its price and
+-- requirement equal to the source's (books "book.<itemID>", quests "quest.<questID>"), else false.
+local function verifyLearn(learn)
+    if learn.verified ~= nil then return end   -- shared by its vendors or givers: once
+    local tag = LEARN_EVIDENCE[(learn.kind == "book" and "book." .. learn.itemID) or "quest." .. learn.questID]
+    if tag then
+        learn.verified = tag
+    else
+        learn.verified, learn.unverified = false, "no seeds run confirms its price and requirement"
+    end
+end
 
 local function add(rec)
     rec.id = rec.id or slug(rec.name)
+    if rec.learn then verifyLearn(rec.learn) end
     rec.source = rec.source .. SRC_PROBE
     if PROV.confirmed[rec.id] and META and META.verified then
         rec.verified = META.verified

@@ -178,8 +178,10 @@ The README's `## How the bars work` is the player-facing version of this page.
   Waypoints page (Arrow settings...), and Hide arrow unticks `waypoints.arrow`.
 - The broker tooltip and the Journal's alt grid draw LibKa0s-Widgets-1.0's `Bar` in `NS.BarStyle`'s `mini` style: the broker from
   `NS.Rows.SkillValues` / `StatValues` with `NS.Rows.FillColor`, the Journal from the snapshot's rank,
-  cap and category. Both follow `profile.bars` (the colors, `miniHeight`, the broker tooltip's `brokerRowHeight`, the fill direction) as the
-  window's rows do. While `bars.colors.fromSkin` is on (the default) a category fills in the skin's
+  cap and category. Each follows its own surface's look through `NS.Look` (the broker's `"broker"`, the Journal's
+  `"journal"`: main's `profile.bars` while linked, `profile.surfaces.<s>.bars` otherwise; the colors, the fill
+  direction), and its sizes from `profile.bars`: `miniHeight` and `brokerRowHeight` are the LDB tooltip's,
+  `journalHeight` the Journal's. While `bars.colors.fromSkin` is on (the default) a category fills in the skin's
   `cl.cat.<category>` owner token and a bonus in `cl.bonusTemp` / `cl.bonusPerm`, each the mockup's
   color under every skin unless the skin states its own (`core/SkinSetup.lua`).
 - The main window's journal mark calls `NS.Journal.Toggle`.

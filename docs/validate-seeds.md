@@ -34,9 +34,16 @@ design mockups, and nothing in it mirrors a DB2 row.
   - `defaults/Fishing_Forever.lua`: each zone's `uiMapID` and enUS name against UiMap.
   - `defaults/SkillCatalog_Forever.lua`: every `skillLineID` and riding `aliasID` against SkillLine,
     and the open and icon spell ids against SpellName.
+  - `defaults/Trainers_Forever.lua`'s `learn` tables (GitHub issue #4): each book's item id, name,
+    `cost`, `minLevel`, `skill` and `minSkill` against its ItemSparse row (`BuyPrice`, `RequiredLevel`,
+    0 meaning none, `RequiredSkill`, a child line such as Forever's First Aid 2942 counting as its
+    parent, and `RequiredSkillRank`). A quest is checked against ForeverDB only (below): DB2 holds no
+    quest. Each verdict keeps the values it compared, and `seeds.py evidence` writes the sources whose
+    shipped values equal them into `defaults/TrainerEvidence_Forever.lua`'s `learn`, the tag of the
+    source that settled each (`wowf@<build>` or `foreverdb@<tag>`), which is the source's `verified`.
   - **Measured and design values are never checked against DB2 and never proposed**: trainer
-    positions (x, y), costs, ranks, minimum levels, the gathering `need` values and the zone fishing
-    levels. The client's tables do not hold them. The trainers are measured or sourced records, so
+    positions (x, y), the trainers' costs, ranks and minimum levels, the gathering `need` values and
+    the zone fishing levels (the learn books' price and requirement, above, are client data). The client's tables do not hold them. The trainers are measured or sourced records, so
     the tool proposes **no trainer candidates**.
   - **ForeverDB evidence** (clients-§10's second source, for what DB2 cannot hold), when `derive`
     gets `--foreverdb`:
@@ -47,6 +54,10 @@ design mockups, and nothing in it mirrors a DB2 row.
       `umaa`), and its `teaches` against `spf`'s `ProfessionTrainers` and `WeaponMasters`
       (`fdb-role`);
     - each gathering node's and herb's name against ForeverDB's object names, `obj` (`fdb-node`).
+    - each learn quest's title against ForeverDB's `quest` (`fdb-quest`), its `minLevel` against the
+      row's minLevel (`fdb-quest-level`), its `skill` and `minSkill` against `qx`'s requiredSkill
+      (`fdb-quest-skill`). Without `--foreverdb` a quest's verdict is `unchecked` and it is not
+      confirmed.
       The `need` values are not checked: ForeverDB's `oskill` is empty at v2026.11.24.46.
     - ForeverDB is **evidence, not truth**: it never overrides a DB2 answer, and every disagreement
       is a flag that needs a ruling; nothing applies automatically.
@@ -132,8 +143,8 @@ python3 tools/seeds/seeds.py derive --flavor forever --bundle docs/seed-research
 
 The helper reads ForeverDB at the tag (or, with `--from-install <AddOns/ForeverDB>`, an installed
 copy, read-only) into its own cache outside the repo; `seeds.py` reads only that cache and refuses
-one whose `foreverdb.json` no longer matches its `SOURCES.json`. `derive` fetches the eight tables once per build into `tools/seeds/.cache/` (git-ignored, streamed, always
-`?build=`, an identifying User-Agent), freezes them as `raw/*.csv.gz` (about 0.7 MB), and writes
+one whose `foreverdb.json` no longer matches its `SOURCES.json`. `derive` fetches the nine tables once per build into `tools/seeds/.cache/` (git-ignored, streamed, always
+`?build=`, an identifying User-Agent), freezes them as `raw/*.csv.gz` (about 1.2 MB with ItemSparse), and writes
 `SOURCES.md` and `candidates.json`. `--replay` re-derives from `raw/` alone, offline. The coverage
 gate checks sentinel rows of the build (Stormwind City, Booty Bay, Fishing, Alchemy, …) and a floor
 on what the seed parse reads; **if it fails, stop**: the reader or the fetch needs fixing. Report
@@ -164,6 +175,9 @@ python3 tools/seeds/seeds.py rule --tsv <scratchpad>/rulings.tsv --bundle docs/s
     it, with the client's spelling in the reason, unless the row is plainly in the wrong place.
   - `skill`: a `teaches` key that is no catalog key: fix it by hand, then keep.
   - `skill-name`, `skill-unknown`, `alias-*`, `spell-*`: fix the id or name by hand, then keep.
+  - `learn-item`, `learn-cost`, `learn-level`, `learn-skill`, `fdb-quest`, `fdb-quest-level`,
+    `fdb-quest-skill` (a learn book or quest): fix the value by hand to the source's, citing it, then
+    keep (`keep` only). A value no source holds ships as nil, never a guess.
   - `fdb-npc`, `fdb-name`, `fdb-side`, `fdb-spot`, `fdb-role`, `fdb-node` (ForeverDB): the fix
     policy above. A name, side or point the evidence supports is fixed by hand and kept; a recorded
     owner ruling is kept citing it; a flag the data cannot decide is kept as `needs owner review`.
@@ -196,8 +210,9 @@ endings and layout, and a second `apply` changes nothing.
 ### Stage
 
 `tools/seeds/forever_rulings.json`, `docs/seed-research/<date>-forever`, plus
-`defaults/Trainers_Forever.lua`, `defaults/Fishing_Forever.lua`, `defaults/Gathering_Forever.lua` and any test, smoke or citation edit
-when `apply` or a hand fix changed one. Commit message:
+`defaults/Trainers_Forever.lua`, `defaults/Fishing_Forever.lua`, `defaults/Gathering_Forever.lua`,
+`defaults/TrainerEvidence_Forever.lua` (`seeds.py evidence`) and any test, smoke or citation edit
+when `apply`, `evidence` or a hand fix changed one. Commit message:
 `Seeds (forever): re-validated against <build> (<date>)`.
 
 ## Gate

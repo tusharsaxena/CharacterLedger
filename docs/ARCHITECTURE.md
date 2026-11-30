@@ -49,7 +49,10 @@ wrapped at load by the simulator's seam (`core/SimSetup.lua`);
 `defaults/Profile.lua` is the defaults tree and `defaults/*_Forever.lua` the data tables (the skill
 catalog, the class weapon lists, trainers, ranks, gathering, fishing, racials, stat definitions);
 `modules/` holds the display (the bar style `NS.BarStyle`, this addon's settings for LibKa0s-Widgets-1.0's
-Bar, which draws every data bar; the title-bar controls `NS.Chrome`, the
+Bar, which draws every data bar, and beside it `NS.Look`, the one resolver every bar reads its look through:
+each of the five surfaces (main window, detached and merged windows, row tooltip, LDB tooltip, Journal)
+draws main's `profile.bars` / `profile.icons` while its `surfaces.<s>.linked` is on (the default), else its own
+`profile.surfaces.<s>` subtree, GitHub issue #1; the title-bar controls `NS.Chrome`, the
 blocks `NS.Blocks`, the rows `NS.Rows`, the detached frames, the merged windows `NS.Groups` and their drags `NS.GroupsSnap`, the
 main window, the secure crafting
 overlays, the click map `NS.Interact`, the row tooltip, the trainer popup, `NS.Waypoints` and
@@ -301,10 +304,12 @@ sources, the plan and its status ledger) and `docs/investigations/`. Of these, `
 | standalone-windows (*Which marks a window owes*, v2.115.0) | A detached block window, a secondary window, carries no close mark in its header: `NS.Detached.BandMarks` builds its band with `close = false` (called from the detached frame's band build in `modules/Detached.lua`), so its marks are the settings mark and the block's own (dock, collapse, sort, filter, restore). | The dock mark is the designed way back: docking returns the block to the main window, which carries the close. A close would hide a block the player never docked back, leaving it out of both windows. | Owner waiver of 2026-11-19 (Ka0sAddonsCommonTasks `docs/2026-11-19-ADOPTION_FEEDBACK/`, its owner rulings; item AF-WVR-SM), named in the bullet's waiver list | A detached window gains state a dock cannot restore, or the standard drops the waiver |
 | standalone-windows (*Which marks a window owes*, v2.115.0) | A merged (group) window, a secondary window, carries no close mark in its header: its band is built through the same `NS.Detached.BandMarks` (called from the merged window's band build in `modules/Groups.lua`), `close = false`, so its marks are the settings mark, Dock all and Collapse all. | Dock all is the designed way back, as for a detached block: it returns every merged block to the main window, which carries the close. | Owner waiver of 2026-11-19 (Ka0sAddonsCommonTasks `docs/2026-11-19-ADOPTION_FEEDBACK/`, its owner rulings; item AF-WVR-SM), named in the bullet's waiver list | A merged window gains state Dock all cannot restore, or the standard drops the waiver |
 | launcher-§6 | The `toggle` verb shows or hides every family window (`NS.Windows.ToggleAll`: all six hidden while any shows, else all six shown). The launcher's *Show window* entry and the Show window key binding toggle the Professions window, through the handler `/cl professions` runs, so the menu entry, a verb and the key still share one handler; a press while stood down answers the line `toggle` answers. | Owner's round 5 ("Rename /cl toggle to /cl professions. /cl toggle should open all windows."); the key binding stays on Professions (the lead's call), and the launcher menu has room for one Show window row. | 2026-11-26 (owner, round 5, R5-SM-05) | The standard rules on an addon with several primary windows, or the owner asks for the Show window entry or its binding to open every window. |
+| options-ui-§16, options-ui-§22 | On Bars > LDB tooltip, the template's *Custom text* box is shown while its preset picker reads Custom, under either Tooltip style; under Classic it is an inert row (the Classic style draws no text). | The box needs two conditions (preset is Custom AND Tooltip style is Main window), and LibKa0s `shownWhen` has no AND form: only the single form and `any` (OptionsSwitch.lua). Hand-rolling the AND is what §22 forbids. | 2026-11-30 (owner ruling L1, #1 surface looks) | tusharsaxena/LibKa0s#125 lands (a `shownWhen` AND form); then the box gets both clauses and the row is removed |
 | slash-commands-§8 | `/cl lock` and `/cl unlock` lock the windows only; the waypoint arrow has its own Lock (`waypoints.arrowLock`, on Trainers and Waypoints › Arrow position and in the arrow's right-click menu), which `/cl lock` does not reach. | Owner decision (round 9): the arrow is moved and locked on its own, apart from the windows, and the library widget owns that lock for every consumer. | 2026-11-14 (owner, round 9) | The standard rules on per-widget locks, or the owner asks for `/cl lock` to hold the arrow too. |
 
 ### Files over the 1500-line cap
 
-Nothing is over the cap today (as measured on 2026-11-29). Three files sit in layout-§1's 1000–1500
-band, `tests/test_round6.lua` (1481) closest and `modules/Journal.lua` (1458) next; the watch and its planned split are in `module-map.md`, under
-*File-size watch*.
+Nothing is over the cap today (as measured on 2026-11-30). Five files sit in layout-§1's 1000–1500
+band: `tests/test_round6.lua` (1484) closest, then `modules/Journal.lua` (1458), `tests/test_surface_looks.lua`
+(1219), `tests/test_surface_options.lua` (1081) and `modules/Window.lua` (1008). The watch and its planned
+splits are in `module-map.md`, under *File-size watch*.

@@ -17,7 +17,7 @@ the checks below that cover each item:
 | The lure timer | SM-DISP-2, SM-SIM-1, SM-FB2-1 |
 | Click targets in and out of combat | SM-DISP-5, SM-DISP-6, SM-DISP-8, SM-DISP-56, SM-AR-6, SM-AR-7 |
 | Rows page (round 9) | SM-DISP-59 |
-| Trainer data (the offline probe, GitHub issue #3) | SM-TPROBE-1, SM-TPROBE-2, SM-TPROBE-3, SM-TPROBE-4, SM-TPROBE-5, SM-TPROBE-6, SM-TPROBE-7, SM-TPROBE-8, SM-TPROBE-9, SM-TPROBE-10, SM-TPROBE-11, SM-TPROBE-12, SM-TPROBE-13, SM-TPROBE-14 |
+| Trainer data (the offline probe, GitHub issue #3) | SM-TPROBE-1, SM-TPROBE-2, SM-TPROBE-3, SM-TPROBE-4, SM-TPROBE-5, SM-TPROBE-6, SM-TPROBE-7, SM-TPROBE-8, SM-TPROBE-9, SM-TPROBE-10, SM-TPROBE-11, SM-TPROBE-12, SM-TPROBE-13, SM-TPROBE-14, SM-TPROBE-15, SM-TPROBE-16 |
 | Trainer data (seed validation with ForeverDB, 2026-11-25) | SM-SEEDFDB-1, SM-SEEDFDB-2 |
 | Waypoints (TomTom by name, AF-SM-TOMTOM) | SM-DISP-7, SM-OPT-5, SM-SEAM-2, SM-DISP-47, SM-DISP-57, SM-DISP-58, SM-DISP-60, SM-DISP-61, SM-DISP-62, SM-DISP-63, SM-DISP-64, SM-DISP-65 |
 | Each skin | SM-SKIN-1, SM-SKIN-2, SM-SKIN-3, SM-SKIN-4, SM-SKIN-5, SM-SKIN-6, SM-SKIN-7, SM-SKIN-8, SM-FB2-3 |
@@ -120,10 +120,10 @@ the checks below that cover each item:
   profession out of combat (`/cl debug` logs `[Click] crafting overlay ... cast ...`), and in combat
   says why it cannot. Fishing's lure timer sits inside its bar's right end. Detach a block: its title sits
   in the middle of the band, and the first and last rows have a little room above and below.
-- **SM-DISP-15** (round 2) Bars > Marks: tick Rank tier colors. Every profession bar draws to 300
+- **SM-DISP-15** (round 2) Bars > Main window > Marks: tick Rank tier colors. Every profession bar draws to 300
   (Leatherworking 121/150 fills two fifths): Apprentice to 75 in the category's own color, each tier
-  after it a shade darker; the text still reads the real cap. A weapon bar is unchanged. Colors >
-  Color mode By progress: the tiers go and the bars fill to their caps again.
+  after it a shade darker; the text still reads the real cap. A weapon bar is unchanged. Bars > Main window >
+  Colors > Color mode By progress: the tiers go and the bars fill to their caps again.
 - **SM-DISP-16** (round 2) Right-click Cooking > Pin to the broker feed with a `{pinned}` feed text:
   the feed shows Cooking at once.
 - **SM-DISP-17** (round 2) Hover the broker feed: each section sits under the window's block title
@@ -153,9 +153,10 @@ the checks below that cover each item:
   pick there reorders the main window's block too. Click the mark again with the menu open: it closes.
 - **SM-DISP-36** (round 6, R6-4) On a new profile, Melee Hit's bar in the main window carries no
   threshold mark and the footer legend shows no "threshold" entry; hover the row: the tooltip's bar
-  carries the marks and lists them. Bars > Marks > Thresholds in the window on: the marks show on the
-  window's, a detached block's and a merged window's bars and the legend gains "threshold".
-  Thresholds in the row tooltip off: the tooltip's bar and lines lose them. An old profile that had
+  carries the marks and lists them. Bars > Main window > Marks > Thresholds in the window on: the marks
+  show on the window's, a detached block's and a merged window's bars (Bars > Detached windows linked,
+  the default) and the legend gains "threshold". Bars > Main window tooltip > Marks > Thresholds in the
+  row tooltip off: the tooltip's bar and lines lose them. An old profile that had
   Threshold markers off has both new switches off after the update.
 - **SM-DISP-35** (round 6, R6-8) Create a new profile (Profiles > New) and switch to it: every block,
   Spell and Defense included, is expanded in the window and in the LDB tooltip. Switch back to an
@@ -169,8 +170,8 @@ the checks below that cover each item:
   window, the LDB tooltip, and on the Rows, Bars and Broker pages.
 - **SM-DISP-24** (round 5, R5-5) Detach the Weapon block and drag it about the screen: every row's
   action mark (the arrow into a bracket) draws as crisp as the main window's wherever the frame is
-  dropped, the bracket's right stroke as bright as its left, nothing cut at the right edge. Bars >
-  Row height 21: the marks still sit centered in their rows, crisp.
+  dropped, the bracket's right stroke as bright as its left, nothing cut at the right edge. Bars > Main
+  window > Size > Row height (px) 21: the marks still sit centered in their rows, crisp.
 - **SM-DISP-25** (round 5, R5-7) Detach two blocks, then Layout > Detached windows. Window scale 1.5:
   both grow at once, a block with its own Block scale 0.8 to 1.2. Window opacity 0.5: both fade, rows
   and band included. Background: turn off Use the skin's background and pick a red swatch: both
@@ -460,10 +461,11 @@ the checks below that cover each item:
 - **SM-ALR-1** (round 3) Level up with Unarmed at 4 points: no weapon toast (Alerts > Weapons that
   alert: Skip untrained weapons, the default). Equipped weapons only: only the worn weapons toast.
   Mute Bows on Alerts > Muted weapons: Bows never toasts.
-- **SM-OPT-15** (round 2) Bars > Icons: Icon size 24 (capped at the row's height), Icon zoom 20 (the
-  art fills the well), Border thickness 2; untick Use the row's color and Use the skin's color and
+- **SM-OPT-15** (round 2) Bars > Main window > Icon: Icon size (px) 24 (capped at the row's height),
+  Icon zoom (%) 20 (the art fills the well); Bars > Main window > Icon border: Border thickness (px) 2;
+  untick Use the row's color and Use the skin's color and
   pick a swatch: every icon takes it. Untick Show icons: the names move left into the icons' place.
-- **SM-OPT-22** (round 7, R7-2) Make a new profile: Bars > Icons > Use the row's color is unticked and
+- **SM-OPT-22** (round 7, R7-2) Make a new profile: Bars > Main window > Icon border > Use the row's color is unticked and
   the icons are edged in the skin's icon border. A profile from before this build still has it ticked
   (its icons edged in their rows' colors) unless you had unticked it.
 - **SM-OPT-14** (round 2; the Rows page since round 5) Rows: one boxed row per skill, its
@@ -482,11 +484,13 @@ Every data bar is LibKa0s-Widgets-1.0's `Bar` now, styled from the Bars page by 
   lure (temp) and blue for the racial (permanent), the `107 +25 / 150` text and the lure's timer
   inside the bar's far end. The same on a detached block, the row tooltip's bar, the Journal's Alts
   mini bars and the LDB tooltip's mini bars. The window's legend swatches match the bonus colors.
-- **SM-BAR-2** (new, the one visible change) Bars > Show border on, thickness 1: each bar's edge is
+- **SM-BAR-2** (new, the one visible change) Bars > Main window > Bar border > Show border on,
+  Border thickness (px) 1: each bar's edge is
   one physical pixel, crisp at any UI scale (it was one UI unit, which a fractional scale blurred
   or doubled); thickness 3 draws three pixels.
 - **SM-BAR-3** (new) With the window open, switch the skin (`/cl skin`, Apply): every bar repaints
-  in the new skin at once, no `/reload`. Bars > Rank tier colors on (Color mode By category): a
+  in the new skin at once, no `/reload`. Bars > Main window > Marks > Rank tier colors on (Colors > Color
+  mode By category): a
   profession bar splits into a shade per rank tier entered, on a scale to 300.
 
 ## Tooltip placement (AD-92-SM, LibKa0s#92)
@@ -637,10 +641,11 @@ In each check, the tooltip's words are what they were before this change.
   look (the skin's background, border and text, the same icon size, no red or green wash or edge).
   Only the small label ("WEAPON SKILL GAP", "SKILL UP") and the numbers keep red and green, the
   delta in brackets: "Daggers 74 / 110 (-36)", "Bows 81 / 110 (+1)". Switch skins: all three follow.
-- **SM-OPT-1** Open Bars: no preview bar sits above the tabs (round 4). Drag Bar height and change
-  Color mode to Flat with Use the skin's color off: the open window restyles at once.
-- **SM-OPT-2** Bars > Bar > Border: turn Use the skin's border off, pick a non-Solid style and a
-  thickness of 3: every bar's edge changes. Bars > Text: turn Use the skin's font off, pick a font.
+- **SM-OPT-1** Open Bars: no preview bar sits above the tabs (round 4). Drag Bars > Main window > Size >
+  Bar height (px) and change Bars > Main window > Colors > Color mode to Flat with Use the skin's color off: the open window restyles at once.
+- **SM-OPT-2** Bars > Main window > Bar border: turn Use the skin's border off, pick a non-Solid style
+  and a thickness of 3: every bar's edge changes. Bars > Main window > Font: turn Use the skin's font
+  off, pick a font.
 - **SM-OPT-3** Layout > Block order: drag Weapon Skills to the top; the window reorders. Layout >
   Blocks: turn off Dock in the window for one block, it pops out; turn it back on in combat and it
   docks after combat.
@@ -650,7 +655,7 @@ In each check, the tooltip's words are what they were before this change.
   the chat line, no map pin and no arrow. No "(unverified)" shows (the owner, 2026-11-25: the Mark unverified trainers row is gone).
 - **SM-OPT-6** A fresh profile: no bar draws a border under any skin, Azeroth, High Contrast and
   WoW Midnight included (Show border and Use the skin's border are both off by default). Tick Use
-  the skin's border under High Contrast: its edge draws. Set Bars > Main window tooltip bar height to 12, hover a Defense or Other row, then hover the
+  the skin's border under High Contrast: its edge draws. Set Bars > Main window tooltip > Size > Bar height (px) to 12, hover a Defense or Other row, then hover the
   broker feed without the row tooltip closing first: no purple bar or blob over the feed's tooltip.
 - **SM-OPT-7** Open the trainer popup: each trainer's name is in the skin's accent, apart from the
   place line. Trainers and Waypoints > Trainer popup: turn Use the skin's color off and pick a color:
@@ -664,8 +669,9 @@ In each check, the tooltip's words are what they were before this change.
 
 ## Settings closing M5
 
-- **SM-OPT-8** Bars > Bar > Fill > Fill direction: Right to left. Every bar (the window, a detached
-  block, a row tooltip, the Journal's Alts and a broker tooltip) fills from its right edge, the bonus
+- **SM-OPT-8** Bars > Main window > Fill > Fill direction: Right to left. Every bar (the window, a
+  detached block, a row tooltip, the Journal's Alts and a broker tooltip, every Bars tab linked, the
+  default) fills from its right edge, the bonus
   segment running on to its left and the spark at the fill's left end; tier ticks and markers sit
   mirrored. Left to right puts them back.
 - **SM-OPT-9** Layout > Window > Columns: Two columns. The window doubles in width and the docked
@@ -676,15 +682,15 @@ In each check, the tooltip's words are what they were before this change.
   row's Go: the trainer popup still opens over the window. With the window at Low, click
   Leatherworking: it still opens (the crafting overlay sits one strata over the window's). Detached block
   strata does the same for a detached block.
-- **SM-OPT-11** Bars > Colors: with Use the skin's colors on (the default) the bars show the
+- **SM-OPT-11** Bars > Main window > Colors: with Use the skin's colors on (the default) the bars show the
   mockup's category colors; turn it off and change the Weapon skills swatch: the weapon bars take it.
 - **SM-OPT-12** During a simulation (`/cl sim`, start the trip), right-click a row: Pin to the
   broker feed is grayed out and does nothing. With test mode on, the feed starts `Fishing 107+25/150`
   and a `{equippedWeapon}` template reads `Guns 105+5/110`, whatever your own pin and weapon.
-- **SM-OPT-13** Bars > Size: set LDB tooltip bar height to 12 and LDB tooltip row height to 24, then
-  hover the broker feed: its bars are 12 px and its skill and stat lines spaced 24 px apart, the
+- **SM-OPT-13** Set *Tooltip style* (Tooltips > LDB tooltip) to Classic, then Bars > LDB tooltip > Size: set Bar
+  height (px) to 12 and Row height (px) to 24, then hover the broker feed: its bars are 12 px and its skill and stat lines spaced 24 px apart, the
   title, section and footer lines unchanged; hover a skill row's tooltip in the main window, then
-  any item: no line is stretched. Set Main window tooltip row height to 30 and hover a skill row:
+  any item: no line is stretched. Set Bars > Main window tooltip > Size > Row height (px) to 30 and hover a skill row:
   the bar's line grows and the bar stays centered in it. Pop a block out: its bars and rows are the
   main window's Bar height and Row height (there is no Detached bar height).
 
@@ -900,6 +906,31 @@ you see on each Result line; none is passed until you say so.
   Apprentice in Alchemy's Show all trainers list.
   Result: PASSED (owner, 2026-11-25: "assume all the SM checks pass").
 
+### Rank colors (GitHub issue #4, 2026-11-29)
+
+- **SM-TPROBE-15** Fishing or Cooking at 150 with Show all trainers ticked, Bars > Main window > Marks >
+  Rank tier colors unticked (the popup follows Bars > Main window whatever the other tabs say): every rank heading (Artisan (300), Expert (225), Journeyman (150), Apprentice (75))
+  is in the skin's heading color. Tick Rank tier colors (Color mode By category): with the popup open,
+  Apprentice takes the secondary professions' bar color and each heading below it a shade darker,
+  each matching that tier's segment on the Fishing bar; only the heading text changes, not the cards.
+  Change the Secondary Professions palette color (Use the skin's colors off): the headings follow at
+  once. Switch skins: they follow the new skin's category color. Color mode By progress, or untick
+  Rank tier colors: the headings are back on the heading color. Every heading stays legible.
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
+
+### Book and quest prices (GitHub issue #4, 2026-11-29)
+
+- **SM-TPROBE-16** Fishing at 150 / 150: in the trainer popup, Old Man Heming's card reads "Sells Expert
+  Fishing - The Bass and You (1g, requires level 20 and Fishing 125)" and Nat Pagle's "Quest: Nat Pagle,
+  Angler Extreme (requires level 35 and Fishing 225)". Cooking at 150 / 150: Shandrina or Wulan sells the
+  Expert Cookbook "(1g, requires Cooking 125)"; with Show all trainers ticked, Dirge Quikcleave's line reads
+  "Quest: Clamlette Surprise (requires level 35 and Cooking 225)". First Aid at 150 / 150: Deneb Walker or
+  Balai Lok'Wein sells Expert First Aid - Under Wraps "(1g, requires First Aid 125)", and the Triage giver's
+  line reads "(requires level 35 and First Aid 225)". If you buy a book, the price you pay matches (a
+  reputation discount may lower it; note it if so). The row tooltip and Print to chat still name the book
+  or quest without the price.
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
+
 ### Seed validation with ForeverDB (2026-11-25)
 
 The 2026-11-25 seed run (`docs/seed-research/2026-11-25-forever/ANALYSIS.md`) checked every trainer
@@ -984,7 +1015,7 @@ ForeverDB` are gone; a book rank's sources and a trainer's position come from Ch
 - **SM-SKIN-3** (LibKa0s v1.108.0, SD-RV-SM) `/cl skin`: Apply a skin with a glossy bar look (Glass).
   Every data bar (the window's rows, a detached block, the row tooltip's bar, the broker tooltip's
   mini bars, the Journal's mini bars) shows the skin's gloss over its fill; back on Ka0s Default the
-  gloss goes. Show border off on the Bars page still draws no bar border under every skin.
+  gloss goes. Bars > Main window > Bar border > Show border off still draws no bar border under every skin.
   Result: PASSED (owner, 2026-11-24).
 - **SM-SKIN-4** (SD-RV-SM) Settings > Layout > Detached windows: the Background block shows one Use
   the skin's background and the Border block one Use the skin's border, with no extra Use the skin's
@@ -1028,11 +1059,11 @@ Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/`, items FB-SM-01 to FB-SM
   the close alone, no gear. The close and Escape still close it, and it still closes with the main
   window.
   Result:
-- **SM-FB-3** (FB-SM-02, P) Bars > Fill with Color mode Flat, then tick Use class color on the Bar
+- **SM-FB-3** (FB-SM-02, P) Bars > Main window > Fill with Colors > Color mode Flat, then tick Use class color on the Bar
   color, Background color, Border color and Font color blocks while each Use the skin's color stays
   ticked: the bars' fill, background, border and text draw your class color (green on a hunter).
   Untick Use class color: the skin's colors come back. Do the same on Layout > Detached windows
-  (Background, Border), Bars > Icons (Border color, with Use the row's color off) and Trainers and
+  (Background, Border), Bars > Main window > Icon border (Border color, with Use the row's color off) and Trainers and
   Waypoints > Trainers > Trainer name color: each draws the class color while the skin's is ticked.
   Result:
 - **SM-FB-4** (FB-SM-06, S3) Open Settings > Character Ledger > Trainers and Waypoints: two tabs,
@@ -1416,7 +1447,7 @@ none is passed until you say so.
 - **SM-R6-1** (new, R6-SM-01) `/cl show`: the Professions window's second group header reads "Secondary
   Professions" over Cooking, First Aid and Fishing (no "Secondary Skills" anywhere Character Ledger draws its own label).
   Detach it: the window is titled "Secondary Professions". Hover the Professions LDB feed: its second section reads
-  "Secondary Professions". Settings, Broker, Tooltip: the switch reads "Secondary professions"; Bars, Colors: the swatch
+  "Secondary Professions". Settings, Broker, Tooltip: the switch reads "Secondary professions"; Bars > Main window > Colors: the swatch
   reads "Secondary professions". Settings, General, Keybindings: hover Toggle Professions window: "primary and
   secondary professions". The Journal's Alts sub-tab still reads "Secondary", and the Statistics window's Skills
   category still lists the game's own "Secondary Skills" statistics. Every saved layout (detached, merged, folded,
@@ -1545,3 +1576,80 @@ none is passed until you say so.
   `/cl professions`: neither window drags. (c) Train a skill to its cap with a next rank available (or `/cl sim` and
   step to the cap step): the chat line reads `<Skill> <rank> / <max>. Train <Rank> (Lv N)`, unchanged in enUS; on a
   deDE or frFR client it renders through the enUS fallback with no `nil` and no raw key. Result: PASS (owner, 2026-11-29: "smoke tests pass")
+
+## Per-surface looks (GitHub issue #1, 2026-11-30)
+
+The Bars page has one tab per surface: Main window, Detached windows, Main window tooltip, LDB tooltip
+and Journal. Each tab other than Main window opens with *Link to Main window* (on by default) and ends
+with *Copy settings from* (design `docs/superpowers/specs/2026-11-29-surface-looks-design.md` §10).
+
+- **SM-LOOK-1** (new) A fresh profile: all four *Link to Main window* switches are ticked, and every
+  surface looks exactly as before the change: the main window, a detached block, a merged window, the
+  row tooltip, the LDB tooltip in both Tooltip styles, and the Journal's Alts tab. Each tab other than
+  Main window shows the hint "Linked to Main window. Untick Link to Main window above to give this tab
+  its own look." directly under its switch, with no heading between them.
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
+- **SM-LOOK-2** (new) Customize Bars > Main window (Fill > Fill direction Right to left, a Bar texture).
+  On Bars > Detached windows, untick *Link to Main window*: the rows below lift in place and the hint
+  goes. Detached blocks **and merged windows** now draw at the addon defaults, not at the main window's
+  look. Set Fill direction and a Bar texture on the Detached windows tab: detached blocks and merged
+  windows change, and the main window does not.
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
+- **SM-LOOK-3** (new) Bars > Detached windows > Copy settings from (the last subsection on the tab):
+  *Source tab* reads Bars > Main window. Hover *Copy settings…*: the tooltip lists what is copied and
+  what is not. Click it, then *Copy*: the detached blocks match the main window. Repeat and choose
+  *Cancel*: nothing changes. Pick Bars > Journal as the source and copy: only the settings the Journal
+  tab shows change (the Journal tab has no Expiry timer, Bar text, Font or Icon rows).
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
+- **SM-LOOK-4** (new) Bars > Detached windows: tick *Link to Main window* again. The detached blocks
+  return to the main window's look, the rows dim in place, and the hint returns.
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
+- **SM-LOOK-5** (new) Bars > Main window tooltip: untick *Link to Main window*; under Bar border tick
+  *Show border*, untick *Use the skin's color* and pick a *Border color* (or, under Colors, untick
+  *Use the skin's colors* and pick a swatch). Hover a row: the tooltip's bar changes and the window's
+  rows do not. While linked, the
+  Size rows (Bar height (px), Row height (px)) and Marks > Thresholds in the row tooltip stay editable.
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
+- **SM-LOOK-6** (new) Bars > LDB tooltip:
+  (a) With *Tooltip style* (Tooltips > LDB tooltip) on Classic, the rows only the Main window style draws
+  (Bar text, Text position, Font, Icon, Icon border, Expiry timer) are hidden with their headings, and
+  the Size rows are shown.
+  (b) On Tooltips > LDB tooltip, set Tooltip style to Main window, then open Bars > LDB tooltip again:
+  those rows are shown, and the Size heading and its two rows are gone.
+  (c) Untick *Link to Main window* and change a Colors swatch (Use the skin's colors off): the open LDB
+  tooltip closes, and the next hover shows the new color. The Journal's Alts bars are unaffected.
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
+- **SM-LOOK-7** (new) Bars > Journal: no Marks heading; Fill ends with *Bar height (px)* and *Spark*;
+  Colors has no Temporary bonus or Permanent bonus swatch. Untick *Link to Main window* and set Colors >
+  Color mode Flat: the Journal's Alts mini bars and its currency bars change, and the LDB tooltip's
+  Classic bars do not. The Journal's Bar height (px) changes only the Journal.
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
+- **SM-LOOK-8** (new) Tooltips page: the four height rows are gone from Main window tooltip and LDB
+  tooltip, and the page's Defaults tooltip names Bars > Main window tooltip and Bars > LDB tooltip.
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
+- **SM-LOOK-9** (new) With a few tabs unlinked and customized, click the Bars page's Defaults: every
+  tab resets, every *Link to Main window* is ticked again, and the moved heights reset. One redraw, no
+  flicker.
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
+- **SM-LOOK-10** (new) A profile stored before this build with a custom LDB tooltip bar height
+  (`bars.miniHeight` 6): after login, Bars > Journal > Fill > Bar height (px) reads 6 and Bars > LDB
+  tooltip > Size > Bar height (px) still reads 6 (schemaVersion 20, `journalHeightSplit`).
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
+- **SM-LOOK-11** (new) Unlink one tab (say Bars > Detached windows) with its *Use the skin's …*
+  companions ticked (the default), then switch the skin (`/cl skin`, Apply): that surface follows the
+  new skin, and so does the main window.
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
+- **SM-LOOK-12** (new) A profile from before schemaVersion 12 (its `icons.borderColorFromRow` stored
+  true): untick *Link to Main window* on Bars > Detached windows. The detached icon borders change from
+  the row's color to the skin's icon border. Bars > Detached windows > Copy settings from, *Source tab*
+  Bars > Main window, *Copy settings…*, *Copy*: the row's color comes back.
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
+- **SM-LOOK-13** (new) In combat: the Bars page's tab strip is locked by the library, *Copy settings…*
+  does nothing, and no taint warning appears. Out of combat, click *Copy settings…*, leave the popup
+  open, enter combat and click *Copy*: chat prints "Not available in combat." and nothing changes.
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
+- **SM-LOOK-14** (new) Bars > LDB tooltip under Tooltip style Classic, with a custom (non-preset) Bar
+  text template stored: the *Custom text* box shows though Classic draws no text (the documented
+  deviation in `docs/ARCHITECTURE.md`, until LibKa0s#125). *Expiry timer* is hidden under Classic and
+  shown under Main window style.
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").

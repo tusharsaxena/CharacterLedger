@@ -187,10 +187,35 @@ function Trainers.LearnNote(t)
     return nil
 end
 
+--- GitHub issue #4: what a book or quest source costs and requires, from the seeds-run values in its
+--- `learn` table (defaults/Trainers_Forever.lua): "1g, requires level 20 and Fishing 125". A value
+--- the sources do not hold is nil in the data and is left out; nil when none is known.
+function Trainers.LearnDetail(t)
+    local learn = t and t.learn
+    if not learn then return nil end
+    local L = NS.L
+    local def = learn.skill and NS.SkillCatalog[learn.skill]
+    local skill = def and learn.minSkill and (L[def.name] or def.name)
+    local req
+    if learn.minLevel and skill then
+        req = L["requires level %d and %s %d"]:format(learn.minLevel, skill, learn.minSkill)
+    elseif skill then
+        req = L["requires %s %d"]:format(skill, learn.minSkill)
+    elseif learn.minLevel then
+        req = L["requires level %d"]:format(learn.minLevel)
+    end
+    local cost = learn.cost and NS.Rows.Money(learn.cost)
+    if cost and req then return L["%s, %s"]:format(cost, req) end
+    return cost or req
+end
+
 --- `text` with record `t`'s LearnNote before it, joined by a middle dot; `text` alone for a trainer.
+--- The note carries its LearnDetail in brackets (GitHub issue #4): the trainer popup's source line.
 function Trainers.WithLearn(t, text)
     local learn = Trainers.LearnNote(t)
     if not learn then return text end
+    local detail = Trainers.LearnDetail(t)
+    if detail then learn = NS.L["%s (%s)"]:format(learn, detail) end
     if text == nil or text == "" then return learn end
     return learn .. " \194\183 " .. text
 end

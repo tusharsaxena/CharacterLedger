@@ -20,7 +20,7 @@ read_globals = {
   "InCombatLockdown",
   "C_AddOns",
   "debugprofilestop",            -- the perf bracket's clock (performance-§2)
-  "Settings", "StaticPopup_Show", "YES", "NO",
+  "Settings", "StaticPopup_Show", "YES", "NO", "CANCEL",
   -- the probe's reads (modules/Probe.lua): the skill list, the build, and every API it reports on
   "GetBuildInfo", "GetLocale", "GetNumSkillLines", "GetSkillLineInfo", "ExpandSkillHeader",
   "CollapseSkillHeader", "GetWeaponEnchantInfo", "C_Map", "GetUnitSpeed",

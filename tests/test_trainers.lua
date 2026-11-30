@@ -287,14 +287,16 @@ test("trainer probe books: a card for a book vendor or a rank quest's giver says
     withRankPopup("fishing", 150, 150, function()
         local by = {}
         for _, c in ipairs(NS.TrainerPopup.Cards()) do by[c.trainer.name] = c end
-        assertEqual(by["Old Man Heming"].alsoText, "Sells Expert Fishing - The Bass and You")
-        assertEqual(by["Nat Pagle"].alsoText, "Quest: Nat Pagle, Angler Extreme")
-        assertEqual(by["Nat Pagle"].also:GetText(), "Quest: Nat Pagle, Angler Extreme", "the card's second line")
+        -- GitHub issue #4: the source line carries the book's price and the requirement.
+        assertEqual(by["Old Man Heming"].alsoText, "Sells Expert Fishing - The Bass and You (1g, requires level 20 and Fishing 125)")
+        assertEqual(by["Nat Pagle"].alsoText, "Quest: Nat Pagle, Angler Extreme (requires level 35 and Fishing 225)")
+        assertEqual(by["Nat Pagle"].also:GetText(), "Quest: Nat Pagle, Angler Extreme (requires level 35 and Fishing 225)",
+            "the card's second line")
     end)
     withRankPopup("firstAid", 150, 150, function()
         for _, c in ipairs(NS.TrainerPopup.Cards()) do
             if c.trainer.name == "Deneb Walker" then
-                assertEqual(c.alsoText, "Sells Expert First Aid - Under Wraps")
+                assertEqual(c.alsoText, "Sells Expert First Aid - Under Wraps (1g, requires First Aid 125)")
             end
         end
     end)
@@ -305,7 +307,52 @@ test("trainer probe books: a card for a book vendor or a rank quest's giver says
     assertEqual(NS.Trainers.LearnNote({ name = "A trainer" }), nil, "a trainer has no learn note")
     assertEqual(NS.Trainers.WithLearn({ name = "A trainer" }, "Also teaches: Daggers"), "Also teaches: Daggers")
     assertEqual(NS.Trainers.WithLearn(heming, "Also teaches: Daggers"),
-        "Sells Expert Fishing - The Bass and You \194\183 Also teaches: Daggers")
+        "Sells Expert Fishing - The Bass and You (1g, requires level 20 and Fishing 125) \194\183 Also teaches: Daggers")
+end)
+
+-- GitHub issue #4 (open item 2): a book or quest source's price and requirement, derived by the seeds
+-- run (docs/validate-seeds.md: DB2 ItemSparse for a book, ForeverDB for a quest) and verified by it.
+-- red under: the learn tables without cost / minLevel / minSkill (the data before #4), or a
+-- TrainerEvidence_Forever.lua with no `learn` block (every source verified = false).
+test("issue #4: each book and quest source carries its price and requirement, sourced and verified", function()
+    local want = {
+        [16072] = { cost = 10000, minSkill = 125, skill = "cooking" },
+        [16084] = { cost = 10000, minSkill = 125, skill = "firstAid" },
+        [16083] = { cost = 10000, minSkill = 125, minLevel = 20, skill = "fishing" },
+        [6610] = { minSkill = 225, minLevel = 35, skill = "cooking" },
+        [6607] = { minSkill = 225, minLevel = 35, skill = "fishing" },
+        [6624] = { minSkill = 225, minLevel = 35, skill = "firstAid" },
+        [6622] = { minSkill = 225, minLevel = 35, skill = "firstAid" },
+    }
+    local seen = 0
+    local done = {}
+    for _, t in ipairs(NS.Trainers_Forever) do
+        local l = t.learn
+        if l and not done[l] then
+            done[l] = true
+            seen = seen + 1
+            local id = l.itemID or l.questID
+            local w = want[id]
+            assertTrue(w ~= nil, "an expected source: " .. tostring(id))
+            assertEqual(l.skill, t.teaches[1], id .. " requires the skill it teaches")
+            for _, f in ipairs({ "cost", "minLevel", "minSkill" }) do assertEqual(l[f], w[f], id .. " " .. f) end
+            assertEqual(type(l.source), "string", id .. " names its source")
+            local tag = l.kind == "book" and "^wowf@1%.60%.1%." or "^foreverdb@v"
+            assertTrue(type(l.verified) == "string" and l.verified:find(tag) ~= nil, id .. " verified: " .. tostring(l.verified))
+        end
+    end
+    assertEqual(seen, 7, "every book and quest source")
+end)
+
+test("issue #4: LearnDetail says what it knows and leaves an unknown value out", function()
+    local Tr = NS.Trainers
+    local function rec(learn) return { name = "X", teaches = { "fishing" }, learn = learn } end
+    assertNil(Tr.LearnDetail({ name = "A trainer" }), "a trainer")
+    assertNil(Tr.LearnDetail(rec({ kind = "book", item = "B" })), "nothing sourced: nothing said")
+    assertEqual(Tr.LearnDetail(rec({ kind = "book", item = "B", cost = 15000 })), "1g 50s")
+    assertEqual(Tr.LearnDetail(rec({ kind = "quest", quest = "Q", minLevel = 35 })), "requires level 35")
+    assertEqual(Tr.LearnDetail(rec({ kind = "quest", quest = "Q", skill = "fishing", minSkill = 225 })), "requires Fishing 225")
+    assertEqual(Tr.WithLearn(rec({ kind = "quest", quest = "Q" }), ""), "Quest: Q", "no detail, no brackets")
 end)
 
 -- ---------------------------------------------------------------------------------------------

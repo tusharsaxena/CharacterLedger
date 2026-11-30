@@ -37,6 +37,12 @@ WHAT THIS IS
         openSpell  spell-unknown / spell-name   the open spell id is no SpellName row, or its name
                                                 is not the spell the catalog casts
         iconSpell  spell-unknown                the icon spell id is no SpellName row
+        learn      learn-item / learn-cost /    a learn book (defaults/Trainers_Forever.lua's `learn`
+                   learn-level / learn-skill    tables, GitHub issue #4) is no ItemSparse row or is
+                                                named otherwise, or its cost, minLevel, or skill and
+                                                minSkill differ from the row's BuyPrice, RequiredLevel
+                                                (0 = none), RequiredSkill (a child line counts as its
+                                                parent) and RequiredSkillRank
     A flag is ruled `keep` or `remove`. `remove` exists only for a trainer or fishing row (the
     one change `apply` can make without inventing data); a catalog, alias or spell flag is fixed by
     hand in the seed file, and its flag disappears on the next derive.
@@ -60,6 +66,13 @@ WHAT THIS IS
                                 SPOT_TOLERANCE map-% away (spm points, else spw projected via umaa)
                    fdb-role     spf ProfessionTrainers / WeaponMasters disagree with `teaches`
         gathering  fdb-node     a node or herb name (defaults/Gathering_Forever.lua) is no obj name
+        learn      fdb-quest / fdb-quest-level / fdb-quest-skill   a learn quest is no quest row or is
+                                titled otherwise, or its minLevel or skill and minSkill differ from the
+                                quest row's minLevel or qx's requiredSkill (DB2 holds no quest, so a
+                                quest is checked only with --foreverdb; without it, `unchecked`)
+    Each learn source's verdict keeps the values it compared (`learn.verdicts`), and `evidence`
+    confirms a source whose shipped values now equal them (the price and requirement are fixed by
+    hand, then the flag ruled `keep`).
     ForeverDB's data is GPL-3.0: candidates.json keeps per-id verdicts and flags quoting only the
     compared field, SOURCES.md the tag, commit and sha256s, and no row is ever written.
 
@@ -130,6 +143,8 @@ TABLES = (
     ("SkillLine", "DisplayName_lang, CategoryID, ParentSkillLineID: the catalog's skill-line ids"),
     ("SpellName", "Name_lang: the catalog's open and icon spell ids"),
     ("Creature", "Name_lang: the trainers' names, reported only (the client table holds no trainers)"),
+    ("ItemSparse", "Display_lang, BuyPrice, RequiredLevel, RequiredSkill, RequiredSkillRank: the learn books' "
+                   "price and requirement (GitHub issue #4)"),
 )
 
 # Ids the build must have, chosen from the game: a short or wrong table is a failed run, never a
@@ -144,14 +159,15 @@ SENTINELS = (
     ("SkillLine", "356", "DisplayName_lang", "Fishing"),
     ("SkillLine", "43", "DisplayName_lang", "Swords"),
     ("SpellName", "2259", "Name_lang", "Alchemy"),
+    ("ItemSparse", "16072", "Display_lang", "Expert Cookbook"),
 )
 # The seed parse's own floor: names the parser must find, and the least it must read.
 SEED_SENTINELS = {"trainers": ("Woo Ping", "Nat Pagle", "Randal Hunter", "Tel'Athir", "Genn Fairweather"),
                   "fishing": (1429, 1453, 1423)}
-SEED_MINIMUMS = {"trainers": 190, "fishing": 40, "catalog": 31, "gathering": 30}
+SEED_MINIMUMS = {"trainers": 190, "fishing": 40, "catalog": 31, "gathering": 30, "learn": 7}
 
 CANDIDATE_LISTS = ("fishing", "catalog")
-FLAG_LISTS = ("trainers", "fishing", "catalog", "alias", "openSpell", "iconSpell", "gathering")
+FLAG_LISTS = ("trainers", "fishing", "catalog", "alias", "openSpell", "iconSpell", "gathering", "learn")
 REMOVABLE_LISTS = ("trainers", "fishing")
 CANDIDATE_RULINGS = ("reject",)
 FLAG_RULINGS = ("keep", "remove")
@@ -432,6 +448,29 @@ def read_trainers(text: str) -> list[dict]:
     return out
 
 
+_LEARN_DEF = re.compile(r"^local (\w+) = \{ kind = ", re.M)
+
+
+def read_learn(text: str) -> list[dict]:
+    """Every `learn` table of defaults/Trainers_Forever.lua (`local X = { kind = "book"|"quest", ... }`,
+    GitHub issue #4): `{id: book.<itemID>|quest.<questID>, kind, ident, name, skill, minSkill,
+    minLevel, cost}`, in file order."""
+    out = []
+    for m in _LEARN_DEF.finditer(text):
+        tab = read_lua(text, text.index("{", m.start()))[0].fields
+        kind = tab.get("kind")
+        if kind not in ("book", "quest"):
+            raise SystemExit("seed parse: learn table %s has kind %r; update read_learn." % (m.group(1), kind))
+        ident = tab.get("itemID" if kind == "book" else "questID")
+        name = tab.get("item" if kind == "book" else "quest")
+        if not isinstance(ident, int) or not name:
+            raise SystemExit("seed parse: learn table %s names no id or name; update read_learn." % m.group(1))
+        out.append({"id": "%s.%d" % (kind, ident), "kind": kind, "ident": ident, "name": name,
+                    "skill": tab.get("skill"), "minSkill": tab.get("minSkill"), "minLevel": tab.get("minLevel"),
+                    "cost": tab.get("cost")})
+    return out
+
+
 def read_gathering(text: str) -> list[dict]:
     """Every node row of defaults/Gathering_Forever.lua: `{id: <list>.<slug>, list, name, need}`."""
     tab = _read_at(text, "NS.Gathering_Forever =")
@@ -484,7 +523,8 @@ def read_seeds(defaults: Path = DEFAULTS) -> dict:
     def text(name: str) -> str:
         return (defaults / name).read_bytes().decode("utf-8").replace("\r\n", "\n")
 
-    seeds = {"trainers": read_trainers(text("Trainers_Forever.lua")),
+    trainers = text("Trainers_Forever.lua")
+    seeds = {"trainers": read_trainers(trainers), "learn": read_learn(trainers),
              "fishing": read_fishing(text("Fishing_Forever.lua")),
              "catalog": read_catalog(text("SkillCatalog_Forever.lua")),
              "gathering": read_gathering(text("Gathering_Forever.lua"))}
@@ -583,6 +623,10 @@ class DB:
                        for r in iter_rows(tables["SkillLine"])}
         self.spells = {int(r["ID"]): r["Name_lang"] for r in iter_rows(tables["SpellName"])}
         self.creatures = {r["Name_lang"] for r in iter_rows(tables["Creature"])}
+        self.items = {int(r["ID"]): {"name": r["Display_lang"], "buy": int(r["BuyPrice"] or 0),
+                                     "level": int(r["RequiredLevel"] or 0), "skill": int(r["RequiredSkill"] or 0),
+                                     "rank": int(r["RequiredSkillRank"] or 0)}
+                      for r in iter_rows(tables["ItemSparse"])}
         self._raw = tables
 
     def sentinels(self) -> list[str]:
@@ -590,7 +634,8 @@ class DB:
                  "AreaTable": lambda i: self.areas.get(i, {}).get("name"),
                  "Map": lambda i: self.maps.get(i),
                  "SkillLine": lambda i: self.skills.get(i, {}).get("name"),
-                 "SpellName": lambda i: self.spells.get(i)}
+                 "SpellName": lambda i: self.spells.get(i),
+                 "ItemSparse": lambda i: self.items.get(i, {}).get("name")}
         missing = ["%s %s is %r, expected %r" % (t, i, facts[t](int(i)), want)
                    for t, i, _col, want in SENTINELS if facts[t](int(i)) != want]
         if not self.wmo.get("The Great Forge"):
@@ -725,6 +770,66 @@ def catalog_candidates(db: DB, cat: dict) -> list[dict]:
 
 
 # ---------------------------------------------------------------------------
+# Learn sources (GitHub issue #4): a book's price and requirement, a quest's requirement
+# ---------------------------------------------------------------------------
+# Each verdict keeps the values it compared (`evidence`) and the tag of the source it read
+# (`wowf@<build>` for DB2, `foreverdb@<tag>` for ForeverDB), so `evidence` confirms a source only
+# while its shipped values still equal them. A value the source holds as none (a RequiredLevel of 0,
+# a quest's price) is None, and the seed ships it as nil: never a guess.
+
+LEARN_FIELDS = ("cost", "minLevel", "skill", "minSkill")
+
+
+def _learn_compare(lst_kind: str, row: dict, evidence: dict, skill_ids: dict, kinds: dict) -> tuple[list, dict]:
+    """`(flags, fields)`: each of evidence's fields against the shipped row's; `skill` compares the
+    catalog key's skill-line id with the evidence's top-level line."""
+    flags, fields = [], {}
+    for field, value in evidence.items():
+        shipped = skill_ids.get(row["skill"]) if field == "skill" else row.get(field)
+        ok = shipped == value
+        fields[field] = "ok" if ok else "mismatch"
+        if not ok:
+            kind = kinds["skill" if field in ("skill", "minSkill") else field]
+            flags.append(_flag(kind, "learn", row["id"], row["name"], "%s: shipped %s; %s says %s" % (
+                field, "skill line %s (%s)" % (shipped, row["skill"]) if field == "skill" else
+                ("none" if shipped is None else shipped), lst_kind, "none" if value is None else value)))
+    return flags, fields
+
+
+def learn_flags(db: DB, learn: list[dict], skill_ids: dict, build: str) -> tuple[list, dict]:
+    """`(flags, verdicts)` for each learn book against its ItemSparse row; a quest gets
+    `{"status": "unchecked"}` (DB2 holds no quest; fdb_learn_flags checks it)."""
+    flags, verdicts = [], {}
+    kinds = {"cost": "learn-cost", "minLevel": "learn-level", "skill": "learn-skill"}
+    for row in learn:
+        if row["kind"] != "book":
+            verdicts[row["id"]] = {"status": "unchecked"}
+            continue
+        item = db.items.get(row["ident"])
+        if item is None or item["name"] != row["name"]:
+            verdicts[row["id"]] = {"status": "missing" if item is None else "name-mismatch", "source": "wowf@" + build}
+            flags.append(_flag("learn-item", "learn", row["id"], row["name"], "item %d is no ItemSparse row" % row["ident"]
+                               if item is None else "ItemSparse %d is %r" % (row["ident"], item["name"])))
+            continue
+        line = item["skill"]
+        parent = db.skills.get(line, {}).get("parent", 0)
+        evidence = {"cost": item["buy"] or None, "minLevel": item["level"] or None,
+                    "skill": (parent or line) or None, "minSkill": item["rank"] or None}
+        f, fields = _learn_compare("ItemSparse %d" % row["ident"], row, evidence, skill_ids, kinds)
+        flags += f
+        verdicts[row["id"]] = {"status": "found", "source": "wowf@" + build, "evidence": evidence, "fields": fields}
+    return flags, verdicts
+
+
+def _qx_skill(qx) -> tuple:
+    """qx slot 14's requiredSkill `{id, value}` as `(id, value)`, else `(None, None)`."""
+    req = qx[13] if isinstance(qx, list) and len(qx) > 13 else None
+    if isinstance(req, list) and len(req) >= 2 and isinstance(req[0], int):
+        return req[0], req[1]
+    return None, None
+
+
+# ---------------------------------------------------------------------------
 # ForeverDB: the second evidence source for what DB2 cannot hold (clients-§10)
 # ---------------------------------------------------------------------------
 # ForeverDB (github.com/foreverfraddons/forever-db) is GPL-3.0 data. The tool reads the parsed copy
@@ -762,6 +867,8 @@ class ForeverDB:
         spf = db.get("spf") or {}
         self.prof_trainers = spf.get("ProfessionTrainers") or {}
         self.weapon_masters = spf.get("WeaponMasters") or {}
+        self.quests = db.get("quest") or {}     # title, level, minLevel
+        self.qx = db.get("qx") or {}            # QuestieDB's quest details; slot 14 is requiredSkill
         self.obj_names: set = set()
         for row in (db.get("obj") or {}).values():
             if isinstance(row, list) and row and isinstance(row[0], str):
@@ -881,6 +988,33 @@ def fdb_gathering_flags(fdb: ForeverDB, nodes: list[dict]) -> tuple[list, dict]:
     return flags, verdicts
 
 
+def fdb_learn_flags(fdb: ForeverDB, learn: list[dict], skill_ids: dict) -> tuple[list, dict]:
+    """`(flags, verdicts)` for each learn quest: its title against ForeverDB's quest row, its
+    minLevel against the row's, its skill and minSkill against qx's requiredSkill. A quest costs
+    nothing, so it carries no price to compare."""
+    flags, verdicts = [], {}
+    kinds = {"minLevel": "fdb-quest-level", "skill": "fdb-quest-skill"}
+    for row in learn:
+        if row["kind"] != "quest":
+            continue
+        q = fdb.quests.get(str(row["ident"]))
+        if not isinstance(q, list) or not q or q[0] != row["name"]:
+            verdicts[row["id"]] = {"status": "missing" if not isinstance(q, list) or not q else "name-mismatch",
+                                   "source": "foreverdb@%s" % fdb.tag}
+            flags.append(_flag("fdb-quest", "learn", row["id"], row["name"], "quest %d is no ForeverDB quest row" % row["ident"]
+                               if verdicts[row["id"]]["status"] == "missing" else "ForeverDB quest %d is titled %r"
+                               % (row["ident"], q[0])))
+            continue
+        line, rank = _qx_skill(fdb.qx.get(str(row["ident"])))
+        min_level = q[2] if len(q) > 2 and isinstance(q[2], int) and q[2] > 0 else None
+        evidence = {"minLevel": min_level, "skill": line, "minSkill": rank}
+        f, fields = _learn_compare("ForeverDB quest %d" % row["ident"], row, evidence, skill_ids, kinds)
+        flags += f
+        verdicts[row["id"]] = {"status": "found", "source": "foreverdb@%s" % fdb.tag, "evidence": evidence,
+                               "fields": fields}
+    return flags, verdicts
+
+
 def derive_doc(db: DB, seeds: dict, flavor: str, build: str, created: str, date: str, fdb: ForeverDB = None) -> dict:
     missing = db.sentinels() + check_seed_floor(seeds)
     if missing:
@@ -891,21 +1025,27 @@ def derive_doc(db: DB, seeds: dict, flavor: str, build: str, created: str, date:
              + catalog_flags(db, cat))
     candidates = fishing_candidates(db, seeds["fishing"]) + catalog_candidates(db, cat)
     matched = sorted(t["name"] for t in seeds["trainers"] if t["name"] in db.creatures)
+    lflags, lverdicts = learn_flags(db, seeds["learn"], cat["skillLineIDs"], build)
+    flags += lflags
     evidence = None
     if fdb is not None:
         tflags, tverdicts = fdb_trainer_flags(fdb, seeds["trainers"], cat["skillLineIDs"])
         gflags, gverdicts = fdb_gathering_flags(fdb, seeds["gathering"])
-        flags += tflags + gflags
+        qflags, qverdicts = fdb_learn_flags(fdb, seeds["learn"], cat["skillLineIDs"])
+        lverdicts.update(qverdicts)
+        flags += tflags + gflags + qflags
         evidence = dict(fdb.summary(), verdicts={"trainers": tverdicts, "gathering": gverdicts})
     doc = {
         "flavor": flavor, "product": FLAVORS[flavor], "build": build, "buildCreated": created, "date": date,
         "tool": "tools/seeds/seeds.py derive",
         "shipped": {"trainers": len(seeds["trainers"]), "fishing": len(seeds["fishing"]),
                     "catalog": len(cat["skillLineIDs"]), "alias": len(cat["aliasIDs"]),
-                    "openSpell": len(cat["openSpellIDs"]), "iconSpell": len(cat["iconSpellIDs"])},
+                    "openSpell": len(cat["openSpellIDs"]), "iconSpell": len(cat["iconSpellIDs"]),
+                    "learn": len(seeds["learn"])},
         "creature": {"tableRows": len(db.creatures), "trainersMatched": matched,
                      "note": "the client's Creature table holds companions and mounts, not trainers: report only"},
         "candidates": candidates, "flags": flags,
+        "learn": {"verdicts": lverdicts},
     }
     if evidence is not None:
         doc["shipped"]["gathering"] = len(seeds["gathering"])
@@ -1373,7 +1513,25 @@ def trainer_evidence(doc: dict, rulings: dict) -> list[str]:
     return sorted(out)
 
 
-def format_evidence_lua(doc: dict, ids: list[str], bundle_name: str, eol: str = "\r\n") -> str:
+def learn_evidence(doc: dict, learn: list[dict], skill_ids: dict) -> dict:
+    """`{learn id: source tag}` for each learn source (GitHub issue #4) whose bundle verdict found it
+    and whose shipped values (`learn`, read now) equal every value the source gave: the price and
+    requirement are fixed by hand after the derive, so the shipped file, not the derive-time flag,
+    decides. A source left unchecked (a quest without ForeverDB) or missing is not confirmed."""
+    verdicts = (doc.get("learn") or {}).get("verdicts", {})
+    out = {}
+    for row in learn:
+        v = verdicts.get(row["id"]) or {}
+        if v.get("status") != "found":
+            continue
+        ok = all((skill_ids.get(row["skill"]) if f == "skill" else row.get(f)) == value
+                 for f, value in v.get("evidence", {}).items())
+        if ok:
+            out[row["id"]] = v["source"]
+    return out
+
+
+def format_evidence_lua(doc: dict, ids: list[str], bundle_name: str, eol: str = "\r\n", learn: dict = None) -> str:
     fdb = doc.get("foreverdb") or {}
     tag = fdb.get("tag") or "unknown"
     lines = [
@@ -1392,14 +1550,25 @@ def format_evidence_lua(doc: dict, ids: list[str], bundle_name: str, eol: str = 
     ]
     for ident in ids:
         lines.append('        ["%s"] = true,' % ident)
-    lines += ["    },", "}", ""]
+    lines.append("    },")
+    if learn is not None:
+        lines += ["    -- The learn books and quests (GitHub issue #4) whose shipped price and requirement equal the",
+                  "    -- source's: DB2 ItemSparse for a book (wowf@<build>), ForeverDB's quest and qx for a quest.",
+                  "    learn = {"]
+        for ident in sorted(learn):
+            lines.append('        ["%s"] = "%s",' % (ident, learn[ident]))
+        lines.append("    },")
+    lines += ["}", ""]
     return eol.join(lines)
 
 
 def cmd_evidence(args) -> int:
     doc = load_candidates(args.bundle)
     ids = trainer_evidence(doc, load_rulings(args.rulings))
-    write_repo_text(args.out, format_evidence_lua(doc, ids, args.bundle.name))
+    seeds = read_seeds(args.defaults)
+    learn = learn_evidence(doc, seeds["learn"], seeds["catalog"]["skillLineIDs"])
+    write_repo_text(args.out, format_evidence_lua(doc, ids, args.bundle.name, learn=learn))
+    log("%d of %d learn sources confirmed -> %s" % (len(learn), len(seeds["learn"]), args.out))
     log("%d of %d trainers confirmed by ForeverDB %s -> %s" % (len(ids), len(
         (doc.get("foreverdb") or {}).get("verdicts", {}).get("trainers", {})), (doc.get("foreverdb") or {}).get("tag"), args.out))
     return 0

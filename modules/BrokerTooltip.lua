@@ -38,12 +38,12 @@ end
 local function drawMiniBar(tip, n, values)
     local line = lineRegion(tip, n)
     if not line then return false end
-    local bar = NS.Widgets.AcquireBar(barPool, tip, NS.BarStyle.Opts("mini"))
+    local bar = NS.Widgets.AcquireBar(barPool, tip, NS.BarStyle.Opts("mini", "broker"))
     bar:SetFrameLevel(tip:GetFrameLevel() + LAYERS.LEVEL.OVERLAY)
     bar:ClearAllPoints()
     bar:SetPoint("LEFT", line, "LEFT", B.NAME_W, 0)
     bar:SetPoint("RIGHT", tip, "RIGHT", -B.VALUE_W, 0)
-    bar.skmLine = n
+    bar.clLine = n
     bar:SetValues(values)
     barsDrawn = barsDrawn + 1
     return true
@@ -56,7 +56,7 @@ function B.BarsDrawn() return barsDrawn end
 function B.ValueInset(tip)
     local name, widest = tip.GetName and tip:GetName(), 0
     for _, bar in ipairs(barPool.active or {}) do
-        local fs = name and bar.skmLine and _G[name .. "TextRight" .. bar.skmLine]
+        local fs = name and bar.clLine and _G[name .. "TextRight" .. bar.clLine]
         local w = fs and fs.GetStringWidth and tonumber(fs:GetStringWidth()) or 0
         if w > widest then widest = w end
     end
@@ -68,7 +68,7 @@ end
 local function fitBars(tip)
     local inset = B.ValueInset(tip)
     for _, bar in ipairs(barPool.active or {}) do
-        local line = bar.skmLine and lineRegion(tip, bar.skmLine)
+        local line = bar.clLine and lineRegion(tip, bar.clLine)
         if line then
             bar:ClearAllPoints()
             bar:SetPoint("LEFT", line, "LEFT", B.NAME_W, 0)
@@ -193,7 +193,7 @@ local function pinMark(tip, n, key)
     t:ClearAllPoints()
     t:SetPoint("RIGHT", line, "LEFT", B.NAME_W - NS.Rows.PIN_GAP, 0)
     NS.Skin.Mark(t, NS.Chrome.REST)
-    t.skmLine = n
+    t.clLine = n
     t:Show()
     return t
 end
@@ -337,7 +337,7 @@ end
 --- A skill's bar values, and the token its bonus number is colored in (temp or permanent).
 local function skillBar(e)
     local values = NS.Rows.SkillValues(e)
-    values.color = NS.Rows.FillColor(e)
+    values.color = NS.Rows.FillColor(e, nil, "broker")
     return values, values.bonusKind == "temp" and "cl.bonusTemp" or "cl.bonusPerm"
 end
 
@@ -360,8 +360,8 @@ end
 
 -- A line honors Rows show (bars.rowDisplay) as the window's rows do: Bar only leaves the value
 -- column empty, Value only draws no mini bar. An unlearned skill's "Not learned" is no value.
-local function showsBar() return NS.Rows.Display() ~= "text" end
-local function showsValue() return NS.Rows.Display() ~= "bar" end
+local function showsBar() return NS.Rows.Display("broker") ~= "text" end
+local function showsValue() return NS.Rows.Display("broker") ~= "bar" end
 
 local function addSkillRow(tip, e, i)
     local values, bonus = skillBar(e)
@@ -437,7 +437,7 @@ local function addStatRow(tip, e, i)
     stripe(tip, n, i)
     if showsBar() then
         local values = NS.Rows.StatValues(e)
-        values.color = NS.Rows.FillColor(e, true)
+        values.color = NS.Rows.FillColor(e, true, "broker")
         drawMiniBar(tip, n, values)
     end
     pinMark(tip, n, e.key)
@@ -466,7 +466,7 @@ local function addTreeRow(tip, r, i)
     local n = tip:NumLines()
     sizeRow(tip, n)
     stripe(tip, n, i)
-    local values = showsBar() and spec.values and spec.values(e)
+    local values = showsBar() and spec.values and spec.values(e, "broker")
     if values then
         values.text = ""
         drawMiniBar(tip, n, values)

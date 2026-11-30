@@ -373,6 +373,11 @@ L["%d yd"] = true
 -- GitHub issue #3, the owner's books comment: how a rank is learned where no trainer trains it.
 L["Sells %s"] = true
 L["Quest: %s"] = true
+-- GitHub issue #4: a book or quest source's price and requirement (NS.Trainers.LearnDetail).
+L["requires level %d and %s %d"] = true
+L["requires %s %d"] = true
+L["requires level %d"] = true
+L["%s (%s)"] = true
 -- Round 2: a rank no trainer trains (NS.Trainers.NoTrainerNote), and the trainers listed under it.
 L["%s %s"] = true
 L["No trainer teaches %s."] = true
@@ -440,9 +445,7 @@ L["Shows or hides the Journal: the skill-up log and your alts."] = true
 
 -- ---- T5.1 the settings pages (settings/Layout.lua, Bars.lua, Skills.lua, Broker.lua, Alerts.lua,
 -- Journal.lua, Trainers.lua) and the rows they drive ----
-L["Bar"] = true
 L["Colors"] = true
-L["Text"] = true
 L["Marks"] = true
 L["Draw this in the skin's look. %s is not read while this is on."] = true
 L["Size"] = true
@@ -452,10 +455,11 @@ L["Row height (px)"] = true
 L["Height of one skill or stat row, its bar included, in the main window and the detached blocks."] = true
 L["Height of the bar in the tooltip of a main window or detached row."] = true
 L["Height of the bar's line in the tooltip of a main window or detached row. Never shorter than its bar."] = true
-L["Height of the bars in the LDB (broker) tooltip's Classic style, and in the Journal's Alts tab."] = true
+L["Height of the bars in the LDB (broker) tooltip, Classic style."] = true
+L["Height of the Alts bars in the Journal window."] = true
 L["Height of one skill or stat line in the LDB (broker) tooltip, Classic style. Never shorter than its bar."] = true
 L["Fill"] = true
-L["The fill color while Color mode (Colors) is Flat. Not read while Use the skin's color is on."] = true
+L["The fill color while Color mode is Flat. Not read while Use the skin's color is on."] = true
 L["The color behind the fill. Not read while Use the skin's color is on."] = true
 L["The border's color. Not read while Use the skin's color is on."] = true
 L["The bar text's color. Not read while Use the skin's color is on."] = true
@@ -465,9 +469,10 @@ L["Background"] = true
 L["Background color"] = true
 L["Border"] = true
 L["Border color"] = true
-L["Palette"] = true
+L["Bar border"] = true
+L["Icon border"] = true
 L["Color mode"] = true
-L["How a bar's fill is colored: by its category, by progress to its cap, by the chance of a skill-up, or one flat color (Bar > Fill)."] = true
+L["How a bar's fill is colored: by its category, by progress to its cap, by the chance of a skill-up, or one flat color (Bar color)."] = true
 L["By category"] = true
 L["By progress"] = true
 L["By skill-up chance"] = true
@@ -489,7 +494,7 @@ L["Permanent bonus"] = true
 L["The bonus segment of a permanent bonus: a racial, an item."] = true
 L["Content"] = true
 L["Rows show"] = true
-L["What every skill and stat row draws, in the window, the detached blocks and the broker tooltips: the bar and its value, the bar alone, or the value alone in the bar's place."] = true
+L["What every skill and stat row draws: the bar and its value, the bar alone, or the value alone in the bar's place."] = true
 L["Bar text"] = true
 L["What a skill's bar says, shown here for 107 +25 / 150. Custom writes your own. A stat's bar shows its value."] = true
 L["Tokens: {rank}, {bonus} (+25), {max}, {pct} (percent of the cap) and {left} (points to the cap). Press Enter to apply."] = true
@@ -507,14 +512,14 @@ L["Font color"] = true
 L["Use the skin's shadow"] = true
 L["Font shadow"] = true
 L["Thresholds in the window"] = true
-L["A stat's marks (the hit cap, the resist cap, crit immunity) on its bar in the main window, the detached and merged windows, the LDB tooltip and the journal."] = true
+L["A stat's marks (the hit cap, the resist cap, crit immunity) on its bar in the main window, and on the bars of every tab linked to it: Bars > Detached windows and Bars > LDB tooltip."] = true
+L["A stat's marks (the hit cap, the resist cap, crit immunity) on this tab's bars."] = true
 L["Thresholds in the row tooltip"] = true
 L["A stat's marks (the hit cap, the resist cap, crit immunity) on the bar and as lines in the tooltip shown when you hover a row."] = true
 L["Expiry timer"] = true
 L["The time a temporary bonus has left, beside its bar."] = true
 L["Spark"] = true
 L["Rank tier colors"] = true
-L["Icons"] = true
 L["Icon"] = true
 L["Show icons"] = true
 L["Draw each row's in-game icon at its left end."] = true
@@ -525,10 +530,30 @@ L["How much of the art's edge is cropped away on each side. 7 trims the old icon
 L["The icon border's color. Not read while Use the row's color or Use the skin's color is on."] = true
 L["Use the row's color"] = true
 L["Edge each icon in its row's own color (its category, progress or skill-up chance, as Color mode says). Use the skin's color and Border color are not read while this is on."] = true
-L["Draw a profession's bar to 300 whatever its cap, its fill split by rank tier: Apprentice to 75 in its category's color, then Journeyman, Expert and Artisan each a shade darker. Works only while Color mode (Colors) is By category."] = true
+L["Draw a profession's bar to 300 whatever its cap, its fill split by rank tier: Apprentice to 75 in its category's color, then Journeyman, Expert and Artisan each a shade darker. The trainer popup's rank headings take the same shades. Works only while Color mode is By category."] = true
+L["Draw a profession's bar to 300 whatever its cap, its fill split by rank tier: Apprentice to 75 in its category's color, then Journeyman, Expert and Artisan each a shade darker. Works only while Color mode is By category."] = true
 L["A thin line riding the end of the fill."] = true
 L["Bars"] = true
-L["Restore every Bars setting on this profile to its default."] = true
+L["Restore every Bars setting on this profile to its default: every tab's look, each Link to Main window, and the heights."] = true
+-- Bars > each surface tab's link switch and its hint (GitHub issue #1, rulings D1 and H1).
+L["Link to Main window"] = true
+L["Draw this tab's bars with the look set on Bars > Main window. While this is on, the dimmed rows below are not read."] = true
+L["Linked to Main window. Untick Link to Main window above to give this tab its own look."] = true
+-- Bars > each surface tab's Copy settings from (GitHub issue #1, ruling C1; options-ui-§21).
+L["Copy settings from"] = true
+L["Source tab"] = true
+L["The tab whose settings Copy settings\226\128\166 brings onto this one."] = true
+L["Copy settings\226\128\166"] = true
+L["Copies the chosen tab's settings onto %s: %s."] = true
+L["Not copied: %s."] = true
+L["A setting the chosen tab does not show is left as it is."] = true
+L["The chosen tab's own settings are copied, even while its Link to Main window is on."] = true
+L["Copied even while Tooltip style (Tooltips > LDB tooltip) is Classic hides them: %s."] = true
+L["While Link to Main window is on, nothing changes on screen until you untick it."] = true
+L["Copy settings from %s onto %s? This replaces the copied settings there."] = true
+L["Copy"] = true
+-- A list's last pair, joined (NS.JoinList).
+L["%s and %s"] = true
 L["Window"] = true
 L["Blocks"] = true
 L["Block order"] = true
@@ -730,7 +755,7 @@ L["Width of the bar in the tooltip of a main window or detached row."] = true
 L["Size of Character Ledger's lines in the tooltip of a main window or detached row. The game's other tooltips keep theirs."] = true
 L["Width of the bars in the LDB (broker) tooltip, Classic style. The tooltip widens to fit them; a wide value column can stretch them further."] = true
 L["Size of the text in the LDB (broker) tooltip, Classic style. The Main window style takes the window's fonts."] = true
-L["Restore every Tooltips setting on this profile to its default."] = true
+L["Restore every Tooltips setting on this profile to its default. The tooltips' bar and row heights are set on Bars > Main window tooltip and Bars > LDB tooltip."] = true
 
 -- owner feedback round 4: the section header's restore mark (modules/Blocks.lua)
 L["1 hidden row. Click to show it again."] = true

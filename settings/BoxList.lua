@@ -141,8 +141,8 @@ registerText(CAPTION, "GameFontNormalSmall", "CENTER", "muted")
 -- ---------------------------------------------------------------------------------------------
 
 function List.Cancel(ctx)
-    if ctx and ctx.skmList then ctx.skmList:Cancel() end
-    if ctx then ctx.skmList = nil end
+    if ctx and ctx.clList then ctx.clList:Cancel() end
+    if ctx then ctx.clList = nil end
 end
 
 --- One controller per render: it boxes every row, and with `opts.onMove` gives each a drag handle.
@@ -157,9 +157,9 @@ function List.Begin(ctx, opts)
         handleTooltip = opts.onMove and NS.L["Drag to reorder"] or nil,
         onMove = opts.onMove or function() end,
     })
-    list.skmReorders = opts.onMove ~= nil
-    list.skmActionW, list.skmLabelW = opts.actionWidth, opts.labelWidth
-    ctx.skmList = list
+    list.clReorders = opts.onMove ~= nil
+    list.clActionW, list.clLabelW = opts.actionWidth, opts.labelWidth
+    ctx.clList = list
     return list
 end
 
@@ -220,7 +220,7 @@ function List.Row(scroll, list, spec)
     row:SetLayout("Flow")
     row:SetFullWidth(true)
     row:SetHeight(List.ROW_H)
-    local reorders = list and list.skmReorders
+    local reorders = list and list.clReorders
     slot(AceGUI, row, reorders and handleGutter() or List.LEAD_W)
     local label = AceGUI:Create(WIDGET)
     label:SetText(spec.text)
@@ -231,7 +231,7 @@ function List.Row(scroll, list, spec)
     label:SetRelativeWidth(List.LabelWidth(list, #actions))
     row:AddChild(label)
     local marks = {}
-    for _, a in ipairs(actions) do marks[#marks + 1] = action(AceGUI, row, a, list and list.skmActionW) end
+    for _, a in ipairs(actions) do marks[#marks + 1] = action(AceGUI, row, a, list and list.clActionW) end
     scroll:AddChild(row)
     if list then
         list:AddRow(row.frame, { ghostText = spec.text, height = List.ROW_H, dimmed = spec.dimmed,
@@ -245,8 +245,8 @@ end
 --- one-mark default.
 function List.LabelWidth(list, n)
     if n == 0 then return 0.9 end
-    if list and list.skmLabelW then return list.skmLabelW end
-    return list and list.skmReorders and 0.78 or 0.84
+    if list and list.clLabelW then return list.clLabelW end
+    return list and list.clReorders and 0.78 or 0.84
 end
 
 --- One unboxed line in `scroll`, laid as a row is (the lead, the text at the name's width, then one
@@ -259,13 +259,13 @@ function List.Header(scroll, list, spec)
     row:SetLayout("Flow")
     row:SetFullWidth(true)
     row:SetHeight(List.ROW_H)
-    slot(AceGUI, row, list and list.skmReorders and handleGutter() or List.LEAD_W)
+    slot(AceGUI, row, list and list.clReorders and handleGutter() or List.LEAD_W)
     local label = AceGUI:Create(spec.heading and HEADING or CAPTION)
     label:SetText(spec.text)
     local columns = spec.columns or {}
     label:SetRelativeWidth(List.LabelWidth(list, #columns))
     row:AddChild(label)
-    local width = list and list.skmActionW or List.ACTION_W
+    local width = list and list.clActionW or List.ACTION_W
     local cells = {}
     for _, c in ipairs(columns) do
         if c.image then

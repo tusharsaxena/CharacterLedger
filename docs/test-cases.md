@@ -59,7 +59,7 @@ Total.
 
 ### test_row_display.lua (8)
 
-- rows show: one setting on the Bars page's Text tab, and stats.display is gone
+- rows show: one setting on the Bars page's Main window tab, under Content, and stats.display is gone
 - rows show: Bar and value draws a skill row's bar and its text, and a stat row's
 - rows show: Bar only draws the bar with no text, for skills and stats
 - rows show: Value only draws the value in the bar's place, for skills and stats
@@ -202,7 +202,7 @@ Total.
 - skills: WoW Forever's struct reads its real ranks, and a profession's child line is one row
 - skills: a child line with an unknown name still maps through its parent skill-line ID
 
-### test_trainers.lua (36)
+### test_trainers.lua (38)
 
 - test_trainers_fist_alliance: Alliance fist weapons are taught in Ironforge and Darnassus
 - test_trainers_fist_alliance: the home city of the player's race sorts first
@@ -227,6 +227,8 @@ Total.
 - trainer provenance: every trainer is verified, by the probe or by the seeds evidence (GitHub issue #10)
 - trainer provenance: no trainer is shown as unverified (the owner, 2026-11-25)
 - trainer probe books: a card for a book vendor or a rank quest's giver says how the rank is learned (#3)
+- issue #4: each book and quest source carries its price and requirement, sourced and verified
+- issue #4: LearnDetail says what it knows and leaves an unknown value out
 - round2 artisan: Alliance Artisan Leatherworking is Drakk Stonehand in the Hinterlands, not Telonis
 - round2 artisan: no capital trainer trains a craft to Artisan; each side has a Master who does
 - round2 artisan: the capitals' Artisan-titled trainers train Expert (225)
@@ -386,7 +388,7 @@ Total.
 
 ### test_bars_sizes.lua (9)
 
-- bar sizes: each tooltip's heights sit in its own group on the Tooltips page, no detached height
+- bar sizes: each tooltip's heights sit on its own Bars tab, the Journal's too, no detached height
 - bar sizes: a detached block's bar and row take the main window's bar and row heights
 - bar sizes: LDB tooltip row height sizes every skill or stat line, and a release hands them back
 - bar sizes: Main window tooltip row height sizes the bar's line, and a clear hands it back
@@ -411,7 +413,7 @@ Total.
 - round2 icons: a tier's shade is the category color darkened, the first tier the color itself
 - round2 icons: a row's mark stands in the header's column, the bar one inset short of it
 - round2 icons: the bar's timer sits inside its far end, and the near end when the text sits right
-- round2 icons: the Icons tab's rows, their defaults the old fixed look
+- round2 icons: the Main window tab's Icon and Icon border rows, their defaults the old fixed look
 - round2 icons: size, zoom, border and its color reach the drawn icon; off hides it
 - round2 icons: the LDB tooltip draws the window's block titles on header bands and stripes every other row
 - round2 icons: a skill's name in the LDB tooltip is white, a weapon below its cap included
@@ -599,6 +601,88 @@ Total.
 - round6 arrow review: a profile switch to one with the arrow off hands the pin back to the game's arrow
 - round6 arrow review: a profile switch re-applies the shown arrow's scale and position
 - round6 arrow review: right-clicking test mode's sample over a real waypoint brings the real arrow back
+
+### test_trainer_tiers.lua (3)
+
+- trainer tiers: Rank tier colors paint each rank heading its tier's shade, live, and off gives the heading token back
+- trainer tiers: the headings follow the palette and a skin switch
+- trainer tiers: the rank headings follow main's Rank tier colors, never a surface's (GitHub issue #1)
+
+### test_surface_looks.lua (38)
+
+- surface looks (a): each surface's bars look deep-equals main's default, unshared
+- surface looks (a): the color tables are each their own copy
+- surface looks (a): detached and broker carry main's icons, unshared; rowTooltip and journal none
+- surface looks (a): every surface is linked by default, in the defaults and on the live profile
+- surface looks (a): no surface table holds a size or markersTooltip
+- surface looks (a): the Journal's own bar height defaults to miniHeight's
+- surface looks (f): the schema version is 20 and a run stamps it
+- surface looks (f): a stored miniHeight choice is copied to journalHeight, a default one is not
+- surface looks (f): a stored journalHeight choice wins; one equal to the default is no choice
+- surface looks (f): the step is idempotent and reaches non-active profiles
+- surface looks (c): Look.Bars is main's table for main and nil, and for a linked surface
+- surface looks (c): an unlinked surface reads its own table; a stored linked=false is off
+- surface looks (c): Look.Icons is the surface's own only for detached and broker, unlinked
+- surface looks (c): Resolve's height follows the kind and surface table, never the switch
+- surface looks (c): Resolve and Opts read an unlinked surface's look, main's while linked
+- surface looks (c): the border and the colors thread the surface's look table
+- surface looks (c): Swatch and PlayerColor read the surface, main with none
+- surface looks (c): ShowMarkers on the row tooltip follows markersTooltip whatever the switch says
+- surface looks (c): TierColors and TierColor read the surface's tierColors, colorMode and palette
+- surface looks (c): with no surface argument every BarStyle function reads main, as before #1
+- surface looks (d): FillColor, Display and IconStyle read the surface they are handed
+- surface looks (d): an acquired row draws its surface's look; a pooled row takes the new surface
+- surface looks (d): a stat row and a skill row's bar color follow the row's surface
+- surface looks (d): a skill row's Value only text takes the surface's template
+- surface looks (d): a tree row's icon and bar follow its surface (treeIcon, spec.values)
+- surface looks (d): Blocks.LayRows hands its surface to every row it acquires
+- surface looks (d): a detached block's rows draw the detached look, the main window's main's
+- surface looks (d): a merged window's rows follow the detached surface
+- surface looks (d): the detached Show icons off hides only the detached icons
+- surface looks (d): the broker override reaches the Classic mini bars and the Main window style rows
+- surface looks (d): the broker's Rows show and a tree row's bar reach the Classic tooltip
+- surface looks (d): the journal override reaches the Alts mini bars and currency bars, not the LDB
+- surface looks (d): the Journal's mini bars draw at journalHeight, the LDB's at miniHeight
+- surface looks (d): the row tooltip override reaches its bar's style, its fill and the bonus tones
+- surface looks (d): a currency row's tooltip bar takes the rowTooltip surface's flat Bar color
+- surface looks (g): a journal-surface write's one LAYOUT_CHANGED restyles the open Journal (J.Refresh)
+- surface looks (g): NS.ClosesLdb runs each row's own onChange, then closes the LDB tooltip once
+- surface looks (g): a write to a Tooltips LDB row closes the LDB tooltip once and still repaints
+
+### test_surface_options.lua (32)
+
+- surface looks (e): the Main window tab holds every Bars path of before, Size first, in the §4.1 order
+- surface looks (e): the Main window tab's descriptions name no retired tab (§21) and are true of main
+- surface looks (e): no source string names a retired Bars tab (the §4.3 rename grep, gate 1)
+- surface looks (e): the Bars page's tabs are the five surfaces, Main window first (§4.1)
+- surface looks (e): each surface tab opens with Link to Main window, then the hint, unheaded
+- surface looks (e): the hint goes when the switch widget unticks, and comes back when it ticks
+- surface looks (b): each tab's mirror rows are main's look re-prefixed, less what it does not draw
+- surface looks (b): every stored mirror row's default deep-equals its path's default; the carve-out is exact
+- surface looks (e): every mirror row is dimmed while linked, and reads as its main twin when unlinked
+- surface looks (e): the gate keeps the prior dims: a fromSkin companion, Show icons, a falsy and a function prior
+- surface looks (e): a swatch and its class-color companion are dimmed while linked (F1)
+- surface looks (e): unticking the switch widget lifts the tab's rows in place, before the next frame
+- surface looks (e): the switch, the hint, the Size rows and the tooltip's thresholds are never dimmed
+- surface looks (e): the applies matrix (§4.4): the Journal's Fill ends in its height and spark
+- surface looks (e): the LDB tab's Main-window-only rows are hidden under Classic, its heights under Main window
+- surface looks (e): the LDB Custom text box keeps its preset condition alone (L1, a Documented deviation)
+- surface looks (e): no orphan heading: a subsection whose rows are hidden draws no heading
+- surface looks (e): a Tooltip style change on the Tooltips page reaches the hidden Bars page
+- surface looks (e): the tooltip heights and thresholds moved to the Bars page; the Journal's height is bounded as miniHeight
+- surface looks (e): the Bars Defaults resets every tab, each switch and the moved heights; both tooltips say so
+- surface looks (e): no subsection restates its tab's stem, repeats its neighbor, or holds one row
+- surface looks (e): each tab's bar text preset is its own
+- surface looks (e): the mirror descriptions are true of a mirror tab (§4.5)
+- surface looks (g): a write to a Bars LDB tab row closes the LDB tooltip once, the switch included
+- surface looks (e): each surface tab ends with Copy settings from, its picker declaring the heading, the button after it
+- surface looks (e): each tab's Copy settings tooltip says exactly what is and is not copied
+- surface looks (e): Copy settings from Bars > Main window brings main's look over, deep-copied
+- surface looks (e): Copy settings from a narrower tab writes only the rows that tab has
+- surface looks (e): Copy settings writes no path that is not a copy row
+- surface looks (e): on the LDB tab under Classic the hidden Main-window-only rows are copied too
+- surface looks (e): a copy is one redraw; Cancel writes nothing; the LDB copy closes the LDB tooltip
+- surface looks (e): Copy settings is refused in combat, at the click and at the accept
 
 ### test_round7.lua (32)
 
@@ -1369,7 +1453,7 @@ Total.
 - skin values: no typed value outside the kit's categories and the host's rows
 - skin values: the check is falsifiable, a planted value of each shape is reported
 
-### test_skin_switch.lua (25)
+### test_skin_switch.lua (33)
 
 - skin switch: the check is falsifiable, a surface that redraws a literal is reported
 - skin switch: the check is falsifiable, a bar whose texture never moves is reported
@@ -1377,20 +1461,28 @@ Total.
 - skin switch: the main window changes with the Scope ignored
 - skin switch: a detached block changes
 - skin switch: a detached block changes with the Scope ignored
+- skin switch: a detached block, unlinked changes
+- skin switch: a detached block, unlinked changes with the Scope ignored
 - skin switch: a merged window changes
 - skin switch: a merged window changes with the Scope ignored
 - skin switch: the journal changes
 - skin switch: the journal changes with the Scope ignored
+- skin switch: the journal, unlinked changes
+- skin switch: the journal, unlinked changes with the Scope ignored
 - skin switch: the trainer popup changes
 - skin switch: the trainer popup changes with the Scope ignored
 - skin switch: the alert toast changes
 - skin switch: the alert toast changes with the Scope ignored
 - skin switch: the row tooltip's bar changes
 - skin switch: the row tooltip's bar changes with the Scope ignored
+- skin switch: the row tooltip's bar, unlinked changes
+- skin switch: the row tooltip's bar, unlinked changes with the Scope ignored
 - skin switch: the broker feed tooltip changes
 - skin switch: the broker feed tooltip changes with the Scope ignored
 - skin switch: the broker feed tooltip in the Classic style changes
 - skin switch: the broker feed tooltip in the Classic style changes with the Scope ignored
+- skin switch: the broker feed tooltip in the Classic style, unlinked changes
+- skin switch: the broker feed tooltip in the Classic style, unlinked changes with the Scope ignored
 - skin switch: the waypoint arrow changes
 - skin switch: the waypoint arrow changes with the Scope ignored
 - skin switch: a settings list row's eye marks changes
@@ -1424,7 +1516,7 @@ Total.
 | test_probe.lua | 10 |
 | test_probe_sections.lua | 11 |
 | test_skilldata.lua | 27 |
-| test_trainers.lua | 36 |
+| test_trainers.lua | 38 |
 | test_trainer_probe.lua | 18 |
 | test_helpers.lua | 8 |
 | test_bonuses.lua | 16 |
@@ -1445,6 +1537,9 @@ Total.
 | test_round5_snap.lua | 19 |
 | test_round5_followups.lua | 27 |
 | test_round6.lua | 53 |
+| test_trainer_tiers.lua | 3 |
+| test_surface_looks.lua | 38 |
+| test_surface_options.lua | 32 |
 | test_round7.lua | 32 |
 | test_round8.lua | 22 |
 | test_round9.lua | 14 |
@@ -1501,7 +1596,7 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | test_skin_values.lua | 3 |
-| test_skin_switch.lua | 25 |
+| test_skin_switch.lua | 33 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1106** |
+| **Total** | **1189** |

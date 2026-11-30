@@ -91,6 +91,17 @@ Kit.skinValues = { rows = {
 -- holds a family: the category and meaning hues are drawn beside skin-following parts that move.
 local installIcon = dofile("tests/fixture_icon_widget.lua")
 local boxList = {}
+-- The Journal's Alts mini bars on show (its rows' cells), for the unlinked journal case.
+local function journalBars()
+    local bars = {}
+    for _, row in ipairs(NS.Journal.Frame().altsPanel.pool.active) do
+        for _, cell in ipairs(row.cells) do
+            if cell.bar:IsShown() then bars[#bars + 1] = cell.bar end
+        end
+    end
+    assert(#bars > 0, "the journal case draws no Alts mini bar")
+    return unpack(bars)
+end
 Kit.skinSwitch = {
     owner = "CharacterLedger",
     skin  = function() return mocks.LibStub("LibKa0s-Skin-1.0") end,
@@ -113,6 +124,18 @@ Kit.skinSwitch = {
             NS.db.profile.layout.blocks.other.docked = true
             NS.Detached.Refresh()
         end },
+        -- Per-surface looks (GitHub issue #1, design §6 (h)): each surface unlinked from Main window draws
+        -- its own look, its *FromSkin companions at their defaults (on), so it must still follow the skin.
+        { name = "a detached block, unlinked", expect = "texture", build = function()
+            NS.db.profile.surfaces.detached.linked = false
+            NS.db.profile.layout.blocks.other.docked = false
+            NS.Detached.Refresh()
+            return NS.Detached.Frame("other")
+        end, reset = function()
+            NS.db.profile.layout.blocks.other.docked = true
+            NS.db.profile.surfaces.detached.linked = nil
+            NS.Detached.Refresh()
+        end },
         -- A merged window (round 5, R5-6): two detached blocks as one.
         { name = "a merged window", expect = "texture", build = function()
             local b = NS.db.profile.layout.blocks
@@ -129,6 +152,23 @@ Kit.skinSwitch = {
             NS.Journal.Show()
             return NS.Journal.Frame()
         end, reset = function() NS.Journal.Hide() end },
+        -- The journal's own look draws only on the Alts tab's mini bars, so this case answers those bars
+        -- alone (test mode's sample alts): the shell follows the skin either way and would hide a bar
+        -- that stood still.
+        -- red under: NS.Look.Bars handing an unlinked surface its look with every *FromSkin key off
+        { name = "the journal, unlinked", build = function()
+            NS.db.profile.surfaces.journal.linked = false
+            NS.Preview.Apply(true)
+            NS.Journal.Show()
+            NS.Journal.SelectTab("alts")
+            NS.Journal.SelectFilter("primary")
+            return journalBars()
+        end, reset = function()
+            NS.Journal.SelectTab("log")
+            NS.Journal.Hide()
+            NS.Preview.Apply(false)
+            NS.db.profile.surfaces.journal.linked = nil
+        end },
         { name = "the trainer popup", expect = "texture", build = function()
             NS.TrainerPopup.Show("fistWeapons")
             return NS.TrainerPopup.Frame()
@@ -155,6 +195,21 @@ Kit.skinSwitch = {
             NS.MainWindow.Hide()
             NS.Preview.Apply(false)
         end },
+        { name = "the row tooltip's bar, unlinked", build = function()
+            NS.db.profile.surfaces.rowTooltip.linked = false
+            NS.Preview.Apply(true)
+            NS.MainWindow.Show()
+            local row = NS.MainWindow.Rows()[1]
+            NS.RowTooltip.Show(row)
+            return NS.RowTooltip.Bar()
+        end, paint = function()
+            NS.RowTooltip.Show(NS.MainWindow.Rows()[1])
+        end, reset = function()
+            mocks.GameTooltip:Hide()
+            NS.MainWindow.Hide()
+            NS.Preview.Apply(false)
+            NS.db.profile.surfaces.rowTooltip.linked = nil
+        end },
         -- The feed's own tooltip frame (broker.tooltip.skin, on by default): its shell, its lines
         -- and the pooled mini bars parented to it. The shared GameTooltip is never painted.
         { name = "the broker feed tooltip", expect = "texture", build = function()
@@ -180,6 +235,23 @@ Kit.skinSwitch = {
             NS.Broker.HideTooltip()
             NS.Preview.Apply(false)
             NS.db.profile.tooltips.ldb.style = NS.defaults.profile.tooltips.ldb.style
+        end },
+        -- The pooled mini bars alone: the tooltip's shell, stripes and hover wash follow the skin either
+        -- way and would hide a bar that stood still.
+        -- red under: NS.Look.Bars handing an unlinked surface its look with every *FromSkin key off
+        { name = "the broker feed tooltip in the Classic style, unlinked", build = function()
+            NS.db.profile.surfaces.broker.linked = false
+            NS.db.profile.tooltips.ldb.style = "classic"
+            NS.Preview.Apply(true)
+            NS.Broker.OnEnter(mocks.UIParent)
+            return unpack(NS.Broker.Bars())
+        end, paint = function()
+            NS.Broker.OnEnter(mocks.UIParent)
+        end, reset = function()
+            NS.Broker.HideTooltip()
+            NS.Preview.Apply(false)
+            NS.db.profile.tooltips.ldb.style = NS.defaults.profile.tooltips.ldb.style
+            NS.db.profile.surfaces.broker.linked = nil
         end },
         -- The waypoint arrow on test mode's sample trainer (SD-SK-SM.4): its art's far and near
         -- colors, and its distance text's face, color and shadow (SD-SK-SM.2, SM.3), re-applied by
@@ -259,6 +331,9 @@ Kit.run{
         "test_round5_snap",
         "test_round5_followups",
         "test_round6",
+        "test_trainer_tiers",
+        "test_surface_looks",
+        "test_surface_options",
         "test_round7",
         "test_round8",
         "test_round9",

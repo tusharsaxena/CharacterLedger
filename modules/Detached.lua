@@ -168,7 +168,7 @@ function D.LayEntries(id, host, rowPool, y, note)
         note:SetPoint("TOPRIGHT", host, "TOPRIGHT", -8, -(y + D.ROW_PAD))
         return y + D.ROW_PAD + NS.Blocks.NOTE_H
     end
-    return NS.Blocks.LayRows(entries, host, rowPool, y + D.ROW_PAD, D.STYLE, D.PAD) + D.ROW_PAD
+    return NS.Blocks.LayRows(entries, host, rowPool, y + D.ROW_PAD, D.STYLE, D.PAD, "detached") + D.ROW_PAD
 end
 
 --- A muted line on `parent` for an emptied filter, hidden until D.LayEntries shows it.

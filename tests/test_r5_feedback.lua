@@ -356,10 +356,10 @@ test("r5 sm-03: the Classic LDB tooltip draws the pin mark on its pinned lines, 
                 local got = {}
                 for _, t in ipairs(Br.PinMarks(tip)) do
                     assertTrue(t:IsShown() == true, fid .. ": a drawn mark shows")
-                    got[t.skmLine] = true
+                    got[t.clLine] = true
                     local p, rel, rp, x = t:GetPoint(1)
                     assertEqual(p, "RIGHT", fid .. ": the mark's right edge")
-                    assertTrue(rel == _G[Br.TIP_NAME .. "TextLeft" .. t.skmLine] and rp == "LEFT",
+                    assertTrue(rel == _G[Br.TIP_NAME .. "TextLeft" .. t.clLine] and rp == "LEFT",
                         fid .. ": measured from its line's left edge")
                     assertEqual(x, Br.NAME_W - NS.Rows.PIN_GAP, fid .. ": at the name column's end, never after the text")
                 end

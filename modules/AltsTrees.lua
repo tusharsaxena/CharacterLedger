@@ -41,7 +41,7 @@ J.RegisterAltKind("currency", "currencies", function(cell, v)
     local q, max = tonumber(v.quantity) or 0, tonumber(v.maxQuantity) or 0
     cell.value:SetText(max > 0 and ("%s / %s"):format(NS.Tree.Number(q), NS.Tree.Number(max)) or NS.Tree.Number(q))
     if max <= 0 then return cell.bar:Hide() end
-    J.CellBar(cell, math.min(q, max), max, NS.BarStyle.Swatch("barColor", "cl.barFill", "useClassColorBar"))
+    J.CellBar(cell, math.min(q, max), max, NS.BarStyle.Swatch("barColor", "cl.barFill", "useClassColorBar", "journal"))
 end, function(v, key, name)   -- the Currencies window's row (CurrencyData's kind): a bar where it has a cap
     local q, max = tonumber(v.quantity) or 0, tonumber(v.maxQuantity) or 0
     return { key = key, name = v.name or name, quantity = q, maxQuantity = max, icon = v.icon, hasBar = max > 0 }

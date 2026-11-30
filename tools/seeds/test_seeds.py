@@ -49,9 +49,21 @@ TABLES = {
                  "Poisons,40,9,0,128\n\"Dwarven Racial\",101,9,0,146\nAlchemy,2937,11,171,0\n",
     "SpellName": "ID,Name_lang\n2259,Alchemy\n7620,Fishing\n",
     "Creature": "ID,Name_lang\n7380,Siamese\n",
+    # GitHub issue #4: the learn books' price and requirement. 900300's price and level disagree with
+    # the shipped BOOK; 900301 requires the child Alchemy line (2937, as Forever's First Aid book does).
+    "ItemSparse": "ID,Display_lang,BuyPrice,SellPrice,RequiredLevel,RequiredSkill,RequiredSkillRank\n"
+                  "16072,\"Expert Cookbook\",10000,2500,0,185,125\n"
+                  "900300,\"Invented Angling Primer\",10000,2500,20,356,125\n"
+                  "900301,\"Invented Brewing Notes\",100,25,0,2937,50\n",
 }
 
 TRAINERS = '''local _, NS = ...
+local BOOK = { kind = "book", itemID = 900300, item = "Invented Angling Primer", skill = "fishing", minSkill = 125,
+    cost = 5000 }
+local NOTES = { kind = "book", itemID = 900301, item = "Invented Brewing Notes", skill = "alchemy", minSkill = 50,
+    cost = 100 }
+local ERRAND = { kind = "quest", questID = 900400, quest = "Invented Errand", skill = "fishing", minSkill = 200,
+    minLevel = 30 }
 local J, E, A = { 75, 150 }, { 75, 150, 225 }, { 75, 150, 225, 300 }
 local G, S = A, J
 local function city(c, rows)
@@ -154,6 +166,10 @@ FOREVERDB = {
     "obj": {"900200": ["Glimmer Vein"], "900201": ["Dusk Petal"]},
     "spf": {"ProfessionTrainers": {"900001": 171, "900002": 356},
             "WeaponMasters": {"900004": [43, 55]}},
+    # GitHub issue #4: an invented quest (title, level, minLevel) whose qx requiredSkill (slot 14)
+    # wants Fishing 225 where the shipped ERRAND says 200.
+    "quest": {"900400": ["Invented Errand", 40, 30]},
+    "qx": {"900400": [None] * 13 + [[356, 225]]},
 }
 
 
@@ -188,7 +204,8 @@ class Fixture(unittest.TestCase):
         for name, text in (("Trainers_Forever.lua", TRAINERS), ("Fishing_Forever.lua", FISHING),
                            ("SkillCatalog_Forever.lua", CATALOG), ("Gathering_Forever.lua", GATHERING)):
             (self.defaults / name).write_bytes(crlf(text))
-        floor = mock.patch.multiple(seeds, SEED_MINIMUMS={"trainers": 1, "fishing": 1, "catalog": 1, "gathering": 1},
+        floor = mock.patch.multiple(seeds, SEED_MINIMUMS={"trainers": 1, "fishing": 1, "catalog": 1, "gathering": 1,
+                                                                  "learn": 1},
                                     SEED_SENTINELS={"trainers": ("Hesk Dunmarrow",), "fishing": (1429,)})
         floor.start()
         self.addCleanup(floor.stop)
@@ -496,6 +513,93 @@ class TrainerEvidenceTest(unittest.TestCase):
         self.assertIn('tag = "foreverdb@v1", build = "1.60.1.1"', text)
         self.assertIn('["ok"] = true,', text)
         self.assertTrue(text.endswith("\r\n") and "\n" not in text.replace("\r\n", ""))
+
+
+class LearnSources(Fixture):
+    """GitHub issue #4: a book's price and requirement against DB2 ItemSparse, a quest's against
+    ForeverDB (DB2 holds no quest), and the confirmed set the evidence file carries."""
+
+    def learn(self):
+        return {r["id"]: r for r in seeds.read_seeds(self.defaults)["learn"]}
+
+    def flags(self, fdb=None):
+        return {(f["kind"], f["id"]): f for f in self.doc(fdb)["flags"] if f["list"] == "learn"}
+
+    def test_reads_the_learn_tables(self):
+        rows = self.learn()
+        self.assertEqual(sorted(rows), ["book.900300", "book.900301", "quest.900400"])
+        self.assertEqual(rows["book.900300"]["cost"], 5000)
+        self.assertIsNone(rows["book.900300"]["minLevel"])
+        self.assertEqual(rows["quest.900400"]["minLevel"], 30)
+        self.assertEqual(rows["quest.900400"]["skill"], "fishing")
+
+    def test_the_shipped_learn_tables_parse(self):
+        rows = seeds.read_learn((seeds.DEFAULTS / "Trainers_Forever.lua").read_bytes().decode("utf-8")
+                                .replace("\r\n", "\n"))
+        self.assertEqual(sorted(r["id"] for r in rows), ["book.16072", "book.16083", "book.16084", "quest.6607",
+                                                         "quest.6610", "quest.6622", "quest.6624"])
+        self.assertTrue(all(r["skill"] for r in rows))
+
+    def test_book_flags_against_itemsparse(self):
+        flags = self.flags()
+        self.assertIn(("learn-cost", "book.900300"), flags)
+        self.assertIn("10000", flags[("learn-cost", "book.900300")]["detail"])
+        self.assertIn(("learn-level", "book.900300"), flags)          # shipped none, DB2 20
+        self.assertNotIn(("learn-skill", "book.900300"), flags)
+        for kind in ("learn-item", "learn-cost", "learn-level", "learn-skill"):
+            self.assertNotIn((kind, "book.900301"), flags)            # a child skill line is its parent's
+
+    def test_a_missing_book_is_flagged(self):
+        path = self.tmp / "ItemSparse.short.csv.gz"
+        with gzip.open(path, "wb") as fh:
+            fh.write(TABLES["ItemSparse"].replace("900301,", "900999,").encode("utf-8"))
+        self.tables["ItemSparse"] = path
+        self.assertIn(("learn-item", "book.900301"), self.flags())
+
+    def test_quests_need_foreverdb(self):
+        doc = self.doc()
+        self.assertEqual(doc["learn"]["verdicts"]["quest.900400"], {"status": "unchecked"})
+        self.assertFalse([k for k in self.flags() if k[1] == "quest.900400"])
+        flags = self.flags(seeds.ForeverDB(write_foreverdb(self.tmp / "fdb")))
+        self.assertIn(("fdb-quest-skill", "quest.900400"), flags)
+        self.assertIn("225", flags[("fdb-quest-skill", "quest.900400")]["detail"])
+        self.assertNotIn(("fdb-quest-level", "quest.900400"), flags)
+        self.assertNotIn(("fdb-quest", "quest.900400"), flags)
+
+    def test_a_learn_flag_is_keep_only(self):
+        r = {}
+        with self.assertRaises(SystemExit):
+            seeds.set_ruling(r, "shipped:learn-cost:learn:book.900300", "remove", "no")
+        seeds.set_ruling(r, "shipped:learn-cost:learn:book.900300", "keep", "fixed by hand")
+
+    def test_evidence_confirms_only_what_matches_the_shipped_values(self):
+        fdb = seeds.ForeverDB(write_foreverdb(self.tmp / "fdb"))
+        doc = self.doc(fdb)
+        seeds_now = seeds.read_seeds(self.defaults)
+        got = seeds.learn_evidence(doc, seeds_now["learn"], seeds_now["catalog"]["skillLineIDs"])
+        self.assertEqual(got, {"book.900301": "wowf@1.60.1.70938"})
+        # fixed by hand to the evidence: the book and the quest are confirmed, each by its own source
+        fixed = TRAINERS.replace("minSkill = 125,\n    cost = 5000", "minSkill = 125,\n    cost = 10000, minLevel = 20") \
+                        .replace("minSkill = 200,", "minSkill = 225,")
+        (self.defaults / "Trainers_Forever.lua").write_bytes(crlf(fixed))
+        seeds_now = seeds.read_seeds(self.defaults)
+        got = seeds.learn_evidence(doc, seeds_now["learn"], seeds_now["catalog"]["skillLineIDs"])
+        self.assertEqual(got, {"book.900300": "wowf@1.60.1.70938", "book.900301": "wowf@1.60.1.70938",
+                               "quest.900400": "foreverdb@v2099.01.01.1"})
+
+    def test_the_evidence_file_carries_the_learn_tags(self):
+        text = seeds.format_evidence_lua({"build": "1", "foreverdb": {"tag": "v1"}}, ["ok"], "2026-01-01-forever",
+                                         learn={"book.16072": "wowf@1", "quest.6610": "foreverdb@v1"})
+        self.assertIn('["book.16072"] = "wowf@1",', text)
+        self.assertIn('["quest.6610"] = "foreverdb@v1",', text)
+
+    def test_coverage_gate_needs_itemsparse(self):
+        path = self.tmp / "ItemSparse.empty.csv.gz"
+        with gzip.open(path, "wb") as fh:
+            fh.write(b"ID,Display_lang,BuyPrice,SellPrice,RequiredLevel,RequiredSkill,RequiredSkillRank\n")
+        self.tables["ItemSparse"] = path
+        with self.assertRaises(SystemExit):
+            self.doc()
 
 if __name__ == "__main__":
     unittest.main()

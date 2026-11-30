@@ -302,11 +302,12 @@ function CD.ValueText(e)
     return NS.Tree.Number(e.quantity)
 end
 
---- The bar's values for a capped currency (quantity of maxQuantity), or nil for a plain value row.
-function CD.BarValues(e)
+--- The bar's values for a capped currency (quantity of maxQuantity), or nil for a plain value row. Its flat
+--- Bar color is `surface`'s (the kind spec's values(e, surface), GitHub issue #1; main's for none).
+function CD.BarValues(e, surface)
     if not e.hasBar then return nil end
     return { value = math.min(e.quantity or 0, e.maxQuantity), max = e.maxQuantity, text = CD.ValueText(e),
-             color = NS.BarStyle.Swatch("barColor", "cl.barFill", "useClassColorBar") }
+             color = NS.BarStyle.Swatch("barColor", "cl.barFill", "useClassColorBar", surface) }
 end
 
 -- The amount, and a capped currency's cap (in the warning tone at the cap) with its bar.

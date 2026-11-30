@@ -816,12 +816,13 @@ end
 -- ---------------------------------------------------------------------------------------------
 
 --- Lay `entries` out as rows in `host` from `y` (px down from its top), each `inset` px in from
---- both sides. An entry's `marked` draws the row's equipped marker. Answers the y under the last row; each row keeps its own top as `row.layY` (the
+--- both sides, drawn on `surface` (GitHub issue #1; the kind's default surface for none). An entry's
+--- `marked` draws the row's equipped marker. Answers the y under the last row; each row keeps its own top as `row.layY` (the
 --- main window's ShowAndScrollTo reads it).
-function B.LayRows(entries, host, rowPool, y, styleKey, inset)
+function B.LayRows(entries, host, rowPool, y, styleKey, inset, surface)
     inset = inset or 0
     for i, r in ipairs(entries) do
-        local row = NS.Rows.Acquire(rowPool, host, styleKey)
+        local row = NS.Rows.Acquire(rowPool, host, styleKey, surface)
         row:ClearAllPoints()
         row:SetPoint("TOPLEFT", host, "TOPLEFT", inset, -y)
         row:SetPoint("TOPRIGHT", host, "TOPRIGHT", -inset, -y)

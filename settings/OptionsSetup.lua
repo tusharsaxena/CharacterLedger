@@ -46,6 +46,27 @@ function NS.Live(rows, onChange)
     return rows
 end
 
+--- Wrap every row of `rows` so its write also closes the open LDB tooltip (the next hover redraws it);
+--- answers `rows`. The one seam for the Tooltips page's LDB tab and the Bars page's (issue #1, design 4.7).
+function NS.ClosesLdb(rows)
+    for _, r in ipairs(rows) do
+        local live = r.onChange
+        r.onChange = function(...)
+            if live then live(...) end
+            if NS.Broker and NS.Broker.HideTooltip then NS.Broker.HideTooltip() end
+        end
+    end
+    return rows
+end
+
+--- `list` as prose: "a", "a and b", "a, b and c" (the last pair joined by L["%s and %s"]).
+function NS.JoinList(list)
+    local n = #list
+    if n == 0 then return "" end
+    if n == 1 then return list[1] end
+    return NS.L["%s and %s"]:format(table.concat(list, ", ", 1, n - 1), list[n])
+end
+
 -- ---------------------------------------------------------------------------------------------
 -- A text template as a presets dropdown plus "Custom" (feedback round 1, FB-2). A template row
 -- used to be a bare `type = "string"` row, which the library draws as a dropdown with nothing in it

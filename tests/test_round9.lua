@@ -77,7 +77,7 @@ test("round9 arrow: the Text and Position blocks sit under the look, at Characte
         { "waypoints.arrowLock", "lock", L["Arrow position"] },
     }
     local at = {}
-    for i, row in ipairs(NS.Schema) do at[row.path] = { row = row, i = i } end
+    for i, row in ipairs(NS.Schema) do if row.path then at[row.path] = { row = row, i = i } end end   -- a note row has no path
     local D, PW = WA.lib.DEFAULTS, NS.defaults.profile.waypoints
     local last = at["waypoints.arrowScale"].i
     for _, w in ipairs(want) do

@@ -7,14 +7,16 @@ local _, NS = ...
 -- anywhere on the row does it too (Full row, the default) or the row's own opens nothing (Go icon
 -- only). Pooled (NS.Pool, ordered).
 --
--- NS.Rows.NewPool() / Acquire(pool, parent, styleKey) / ReleaseAll(pool)
+-- NS.Rows.NewPool() / Acquire(pool, parent, styleKey, surface) / ReleaseAll(pool)
 -- row:SetSkill(entry), row:SetStat(entry), row:SetTree(treeRow) (a tree family's, SMW-08), row:SetStripe(index),
 -- row.entry, row.kind ("skill"|"stat"|a tree kind), row.tree (a tree row's NS.Tree.Rows record),
+-- row.surface (the surface whose look it draws, GitHub issue #1: Acquire's, else its kind's default),
 -- R.OpenFrom(row) -> "row"|"icon" (row.openFrom, a host's own, else Layout > Window's)
--- Pure helpers the tooltip, the broker and the journal reuse: SkillValues(entry), FillColor(entry),
--- StatValues(entry), UnlearnedText(entry), TrainerFor(entry), Place(trainer), Money(copper),
--- HelperHint(entry), Display() (Rows show: "both" | "bar" | "text", bars.rowDisplay),
--- Icon(kind, key) (the row's in-game icon texture; the alert toast draws it too).
+-- Pure helpers the tooltip, the broker and the journal reuse: SkillValues(entry), FillColor(entry, isStat,
+-- surface), StatValues(entry), UnlearnedText(entry), TrainerFor(entry), Place(trainer), Money(copper),
+-- HelperHint(entry), Display(surface) (Rows show: "both" | "bar" | "text", the surface's rowDisplay),
+-- IconStyle(rowColor, rowH, surface), Icon(kind, key) (the row's in-game icon texture; the alert toast
+-- draws it too). A look read names its surface (NS.Look); none reads main's look, as before #1.
 -- row.marked (set before SetSkill, cleared on release): the equipped weapon's "> " marker.
 -- The optional gathering hint (profile.skills.helperHint, design §12 item 4) is one muted line
 -- under a Skinning, Mining, Herbalism or Fishing row, read from NS.SkillHelpers; the row grows by
@@ -117,12 +119,13 @@ function R.UnlearnedText(e)
     return table.concat(parts, " \194\183 ")
 end
 
-local function bars() return (NS.db and NS.db.profile.bars) or NS.defaults.profile.bars end
-local function icons() return (NS.db and NS.db.profile.icons) or NS.defaults.profile.icons end
+-- The sizes alone (rowHeight): never a look key. Every look read names its surface (NS.Look, #1).
+local function sizes() return (NS.db and NS.db.profile.bars) or NS.defaults.profile.bars end
 
---- What a row's icon draws (Bars > Icons, feedback round 2): shown, its size (never taller than
+--- What a row's icon draws (a Bars tab's Icon and Icon border, feedback round 2): shown, its size (never taller than
 --- the row), its crop each side, and its border's show, style, thickness and color. `rowColor` is
---- the row's own fill color, the border's color while Use the row's color is on.
+--- the row's own fill color, the border's color while Use the row's color is on. Read off `surface`'s
+--- icons look (NS.Look.Icons; main's for none).
 --- The icon border's color: the row's own, else the class color (FB-SM-02: class first), else the
 --- skin's icon border, else the swatch.
 local function iconBorderColor(p, rowColor)
@@ -134,8 +137,8 @@ local function iconBorderColor(p, rowColor)
     return NS.WithClassColor(p.borderColor, p.useClassColorBorder)
 end
 
-function R.IconStyle(rowColor, rowH)
-    local p, S = icons(), NS.Skin
+function R.IconStyle(rowColor, rowH, surface)
+    local p, S = NS.Look.Icons(surface), NS.Skin
     local size = math.min(tonumber(p.size) or R.ICON, rowH or math.huge)
     local crop = math.max(0, math.min(tonumber(p.zoom) or 7, 30)) / 100
     local follow = p.borderStyleFromSkin ~= false
@@ -195,15 +198,16 @@ end
 
 --- The fill color for a row in the profile's color mode: by category (the skin's cl.cat.<category>
 --- token while `colors.fromSkin` is on, else the player's color), by progress, by skill-up likelihood (gray / green / yellow /
---- orange against the cap) or flat (the Bar color, through its skin and class-color companions).
-function R.FillColor(e, isStat)
-    local mode = bars().colorMode
-    if mode == "flat" then return NS.BarStyle.Swatch("barColor", "cl.barFill", "useClassColorBar") end
+--- orange against the cap) or flat (the Bar color, through its skin and class-color companions). Read off
+--- `surface`'s look (NS.Look.Bars; main's for none).
+function R.FillColor(e, isStat, surface)
+    local mode = NS.Look.Bars(surface).colorMode
+    if mode == "flat" then return NS.BarStyle.Swatch("barColor", "cl.barFill", "useClassColorBar", surface) end
     local p = isStat and (tonumber(e.pct) or 0) / 100 or ((e.max or 0) > 0 and e.rank / e.max or 0)
     if mode == "progress" then return ladder(PROGRESS, p) end
     if mode == "likelihood" and not isStat then return ladder(LIKELIHOOD, p) end
     local cat = isStat and "stats" or (e.category or "other")
-    return NS.BarStyle.PlayerColor(cat, "cl.cat." .. cat)
+    return NS.BarStyle.PlayerColor(cat, "cl.cat." .. cat, surface)
 end
 
 --- The bar's values for a skill entry, and the earliest temp expiry (or nil). The bonus is the
@@ -243,11 +247,11 @@ local function placeName(row, shown)
     end
 end
 
---- The icon well: the entry's icon, gray while unlearned, sized, cropped and edged as Bars > Icons
+--- The icon well: the entry's icon, gray while unlearned, sized, cropped and edged as its surface's Icon rows
 --- says (by default 16 px, the 0.07 crop and a 1 px border in the row's color, FB-14).
 local function paintIcon(row, color, kind, key, learned, tex)
-    local h = row.baseH or bars().rowHeight or 20
-    local st = R.IconStyle(color or NS.SkinColor("cl.barFill"), h)
+    local h = row.baseH or sizes().rowHeight or 20
+    local st = R.IconStyle(color or NS.SkinColor("cl.barFill"), h, row.surface)
     local f = row.iconFrame
     f:SetShown(st.show)
     placeName(row, st.show)
@@ -311,13 +315,14 @@ end
 local function setHint(row, text)
     row.hint:SetText(text or "")
     row.hint:SetShown(text ~= nil)
-    row:SetHeight((row.baseH or bars().rowHeight or 20) + (text and R.HINT_H or 0))
+    row:SetHeight((row.baseH or sizes().rowHeight or 20) + (text and R.HINT_H or 0))
 end
 
 --- What every skill and stat row draws (bars.rowDisplay, the Bars page's Rows show): "both" (the
---- bar and its value), "bar" (the bar, no text) or "text" (the value alone, in the bar's place).
-function R.Display()
-    local mode = bars().rowDisplay
+--- bar and its value), "bar" (the bar, no text) or "text" (the value alone, in the bar's place), on
+--- `surface`'s look (main's for none).
+function R.Display(surface)
+    local mode = NS.Look.Bars(surface).rowDisplay
     if mode == nil then return "both" end
     return mode
 end
@@ -336,7 +341,7 @@ function Row:SetSkill(e)
     setName(self, e.name, self.marked)
     fitName(self, R.NAME_W)
     setHint(self, R.HelperHint(e))
-    local color = R.FillColor(e)
+    local color = R.FillColor(e, nil, self.surface)
     paintIcon(self, color, "skill", e.key, e.learned)
     if e.learned == false then
         setLearnedLook(self, false)
@@ -347,10 +352,11 @@ function Row:SetSkill(e)
     end
     setLearnedLook(self, true)
     local v, expires = R.SkillValues(e)
-    local mode = R.Display()
+    local mode = R.Display(self.surface)
     setAct(self, true)
     if mode == "text" then
-        return showValueOnly(self, NS.Widgets.BarText(v.value or 0, v.bonus, v.max or 0, bars().textTemplate))
+        local template = NS.Look.Bars(self.surface).textTemplate
+        return showValueOnly(self, NS.Widgets.BarText(v.value or 0, v.bonus, v.max or 0, template))
     end
     v.color = color
     if mode == "bar" then v.text = "" end
@@ -365,11 +371,11 @@ function Row:SetStat(e)
     setName(self, e.label, false)
     fitName(self, R.NAME_W)
     setHint(self, nil)
-    local color = R.FillColor(e, true)
+    local color = R.FillColor(e, true, self.surface)
     paintIcon(self, color, "stat", e.key, true)
     setLearnedLook(self, true)
     setAct(self, true)
-    local mode = R.Display()
+    local mode = R.Display(self.surface)
     self.bar:SetTimer(nil)
     if mode == "text" then return showValueOnly(self, e.display) end
     local v = R.StatValues(e)
@@ -445,7 +451,7 @@ end
 
 local function treeIcon(row, spec, e)
     local tex = spec.icon and spec.icon(e)
-    if not (tex and icons().show ~= false) then return nil end
+    if not (tex and NS.Look.Icons(row.surface).show ~= false) then return nil end
     paintIcon(row, nil, row.kind, e.key, true, tex)
     return tex
 end
@@ -465,8 +471,8 @@ function Row:SetTree(r)
     setAct(self, false)
     subDetachMark(self):SetShown(r.header == true and e.nodeKey ~= nil and NS.SubBlocks ~= nil)
     self.bar:SetTimer(nil)
-    local v = spec.values and spec.values(e)
-    local mode = R.Display()
+    local v = spec.values and spec.values(e, self.surface)
+    local mode = R.Display(self.surface)
     if not v or mode == "text" then
         return showValueOnly(self, spec.valueText and spec.valueText(e) or "")
     end
@@ -621,13 +627,13 @@ local function buildAct(row)
     row.act = act
 end
 
-local function build(parent, styleKey)
+local function build(parent, styleKey, surface)
     local row = CreateFrame("Button", nil, parent)
     for k, fn in pairs(Row) do row[k] = fn end
     row:RegisterForClicks("AnyUp")
     buildIcon(row)
     buildText(row)
-    row.bar = NS.Widgets.Bar(row, NS.BarStyle.Opts(styleKey))
+    row.bar = NS.Widgets.Bar(row, NS.BarStyle.Opts(styleKey, surface))
     row.bar:SetPoint("LEFT", row.name, "RIGHT", R.PAD, 0)
     row.bar:SetPoint("RIGHT", row, "RIGHT", -R.BAR_RIGHT, 0)
     buildAct(row)
@@ -640,15 +646,19 @@ end
 
 function R.NewPool() return NS.Pool.New() end
 
---- A row from `pool`, parented to `parent`, its bar restyled to `styleKey` and its height the
---- profile's row height (a detached block's compact row too: one Row height for both).
-function R.Acquire(pool, parent, styleKey)
-    local row = NS.Pool.Acquire(pool, function() return build(parent, styleKey) end)
+--- A row from `pool`, parented to `parent`, drawn on `surface` (the kind's default surface for none,
+--- NS.Look.KIND_SURFACE), its bar restyled to `styleKey` on that surface and its height the profile's row
+--- height (a detached block's compact row too: one Row height for both).
+function R.Acquire(pool, parent, styleKey, surface)
+    surface = surface or NS.Look.KIND_SURFACE[styleKey] or "main"
+    local row = NS.Pool.Acquire(pool, function() return build(parent, styleKey, surface) end)
+    -- Stamped on every acquire, so a pooled row never keeps the surface it was last drawn on.
+    row.surface = surface
     row:SetParent(parent)
-    row.bar:ApplyStyle(NS.BarStyle.Resolve(styleKey))
+    row.bar:ApplyStyle(NS.BarStyle.Resolve(styleKey, surface))
     local c = NS.SkinColor("cl.iconBg")   -- every acquire, so a skin switch reaches a pooled row
     if c then row.iconBg:SetColorTexture(c[1], c[2], c[3], c[4] or 1) end
-    local h = bars().rowHeight or 20
+    local h = sizes().rowHeight or 20
     -- The icon and the action mark sit in the row's first line, so a hint line can grow it below.
     row.baseH = h
     row.iconFrame:ClearAllPoints()

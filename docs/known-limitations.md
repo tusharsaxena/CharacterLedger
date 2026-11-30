@@ -153,6 +153,11 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
   has her teach Alchemy to 75, her title says Expert), Sayoc's Staves (absent from the 1.12 dump) and
   Annora. The owner's ruling on the two disagreements (2026-11-24, "trust the dump"): Bena Winterhoof
   keeps the dump's Apprentice and Sayoc teaches no Staves. Costs and level gates are not checked offline.
+- **Book and quest prices and requirements (GitHub issue #4).** The three Expert books' price and
+  requirement come from DB2 ItemSparse (`BuyPrice`, the vendor's list price: an in-game reputation
+  discount is not applied), the four Artisan quests' from ForeverDB alone (its quest and qx tables,
+  QuestieDB data), because DB2 holds no quest; the seeds run (`docs/seed-research/2026-11-29-forever/`)
+  marks each `verified` with its source's tag. A value no source holds ships as nil and is not shown.
 - The Reputations, Currencies and Statistics windows are built on the shapes Blizzard's Forever UI source uses,
   not on a measurement (docs/forever-quirks.md, "Reputations, currencies and Statistics"): which currencies Forever
   lists, whether friendship or major-faction bars occur, whether `GetFactionDataByID` answers under a collapsed

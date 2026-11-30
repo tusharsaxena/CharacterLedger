@@ -12,7 +12,7 @@ return function()
     local M = base()
     M.STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF"
     M.UISpecialFrames = {}
-    M.YES, M.NO = "Yes", "No"
+    M.YES, M.NO, M.CANCEL = "Yes", "No", "Cancel"
     M.StaticPopupDialogs = {}
     -- The player's race and faction, which every client answers: a render of a model with a racial
     -- bonus (Guns, a Dwarf's) reads them, whichever suite published the model (suites swap these).
@@ -21,8 +21,19 @@ return function()
     -- The pointer in screen px (round 5, R5-6b: a section dragged out of a merged window).
     M.__cursor = { 0, 0 }
     M.GetCursorPosition = function() return M.__cursor[1], M.__cursor[2] end
+    -- StaticPopup_Show(name, text_arg1, text_arg2, data), as the client takes it: the dialog's text is
+    -- formatted with the two text arguments exactly (a third placeholder raises, as on the client), and
+    -- each show is recorded in M.__popupShows as { name, text_arg1, text_arg2, data, text }.
     M.__popups = {}
-    M.StaticPopup_Show = function(name) M.__popups[#M.__popups + 1] = name end
+    M.__popupShows = {}
+    M.StaticPopup_Show = function(name, textArg1, textArg2, data)
+        M.__popups[#M.__popups + 1] = name
+        local info = M.StaticPopupDialogs[name]
+        local text = info and info.text
+        if type(text) == "string" then text = text:format(textArg1, textArg2) end
+        M.__popupShows[#M.__popupShows + 1] = { name = name, text_arg1 = textArg1, text_arg2 = textArg2,
+                                                data = data, text = text }
+    end
     -- The TOC fields the addon reads through NS.Meta.
     M.__metadata = {
         Version = "0.1.0",
