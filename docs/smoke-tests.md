@@ -916,7 +916,7 @@ you see on each Result line; none is passed until you say so.
   Change the Secondary Professions palette color (Use the skin's colors off): the headings follow at
   once. Switch skins: they follow the new skin's category color. Color mode By progress, or untick
   Rank tier colors: the headings are back on the heading color. Every heading stays legible.
-  Result: pending (owner).
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
 
 ### Book and quest prices (GitHub issue #4, 2026-11-29)
 
@@ -929,7 +929,7 @@ you see on each Result line; none is passed until you say so.
   line reads "(requires level 35 and First Aid 225)". If you buy a book, the price you pay matches (a
   reputation discount may lower it; note it if so). The row tooltip and Print to chat still name the book
   or quest without the price.
-  Result: pending (owner).
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
 
 ### Seed validation with ForeverDB (2026-11-25)
 
@@ -1588,28 +1588,28 @@ with *Copy settings from* (design `docs/superpowers/specs/2026-11-29-surface-loo
   row tooltip, the LDB tooltip in both Tooltip styles, and the Journal's Alts tab. Each tab other than
   Main window shows the hint "Linked to Main window. Untick Link to Main window above to give this tab
   its own look." directly under its switch, with no heading between them.
-  Result: pending (owner).
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
 - **SM-LOOK-2** (new) Customize Bars > Main window (Fill > Fill direction Right to left, a Bar texture).
   On Bars > Detached windows, untick *Link to Main window*: the rows below lift in place and the hint
   goes. Detached blocks **and merged windows** now draw at the addon defaults, not at the main window's
   look. Set Fill direction and a Bar texture on the Detached windows tab: detached blocks and merged
   windows change, and the main window does not.
-  Result: pending (owner).
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
 - **SM-LOOK-3** (new) Bars > Detached windows > Copy settings from (the last subsection on the tab):
   *Source tab* reads Bars > Main window. Hover *Copy settings…*: the tooltip lists what is copied and
   what is not. Click it, then *Copy*: the detached blocks match the main window. Repeat and choose
   *Cancel*: nothing changes. Pick Bars > Journal as the source and copy: only the settings the Journal
   tab shows change (the Journal tab has no Expiry timer, Bar text, Font or Icon rows).
-  Result: pending (owner).
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
 - **SM-LOOK-4** (new) Bars > Detached windows: tick *Link to Main window* again. The detached blocks
   return to the main window's look, the rows dim in place, and the hint returns.
-  Result: pending (owner).
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
 - **SM-LOOK-5** (new) Bars > Main window tooltip: untick *Link to Main window*; under Bar border tick
   *Show border*, untick *Use the skin's color* and pick a *Border color* (or, under Colors, untick
   *Use the skin's colors* and pick a swatch). Hover a row: the tooltip's bar changes and the window's
   rows do not. While linked, the
   Size rows (Bar height (px), Row height (px)) and Marks > Thresholds in the row tooltip stay editable.
-  Result: pending (owner).
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
 - **SM-LOOK-6** (new) Bars > LDB tooltip:
   (a) With *Tooltip style* (Tooltips > LDB tooltip) on Classic, the rows only the Main window style draws
   (Bar text, Text position, Font, Icon, Icon border, Expiry timer) are hidden with their headings, and
@@ -1618,38 +1618,38 @@ with *Copy settings from* (design `docs/superpowers/specs/2026-11-29-surface-loo
   those rows are shown, and the Size heading and its two rows are gone.
   (c) Untick *Link to Main window* and change a Colors swatch (Use the skin's colors off): the open LDB
   tooltip closes, and the next hover shows the new color. The Journal's Alts bars are unaffected.
-  Result: pending (owner).
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
 - **SM-LOOK-7** (new) Bars > Journal: no Marks heading; Fill ends with *Bar height (px)* and *Spark*;
   Colors has no Temporary bonus or Permanent bonus swatch. Untick *Link to Main window* and set Colors >
   Color mode Flat: the Journal's Alts mini bars and its currency bars change, and the LDB tooltip's
   Classic bars do not. The Journal's Bar height (px) changes only the Journal.
-  Result: pending (owner).
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
 - **SM-LOOK-8** (new) Tooltips page: the four height rows are gone from Main window tooltip and LDB
   tooltip, and the page's Defaults tooltip names Bars > Main window tooltip and Bars > LDB tooltip.
-  Result: pending (owner).
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
 - **SM-LOOK-9** (new) With a few tabs unlinked and customized, click the Bars page's Defaults: every
   tab resets, every *Link to Main window* is ticked again, and the moved heights reset. One redraw, no
   flicker.
-  Result: pending (owner).
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
 - **SM-LOOK-10** (new) A profile stored before this build with a custom LDB tooltip bar height
   (`bars.miniHeight` 6): after login, Bars > Journal > Fill > Bar height (px) reads 6 and Bars > LDB
   tooltip > Size > Bar height (px) still reads 6 (schemaVersion 20, `journalHeightSplit`).
-  Result: pending (owner).
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
 - **SM-LOOK-11** (new) Unlink one tab (say Bars > Detached windows) with its *Use the skin's …*
   companions ticked (the default), then switch the skin (`/cl skin`, Apply): that surface follows the
   new skin, and so does the main window.
-  Result: pending (owner).
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
 - **SM-LOOK-12** (new) A profile from before schemaVersion 12 (its `icons.borderColorFromRow` stored
   true): untick *Link to Main window* on Bars > Detached windows. The detached icon borders change from
   the row's color to the skin's icon border. Bars > Detached windows > Copy settings from, *Source tab*
   Bars > Main window, *Copy settings…*, *Copy*: the row's color comes back.
-  Result: pending (owner).
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
 - **SM-LOOK-13** (new) In combat: the Bars page's tab strip is locked by the library, *Copy settings…*
   does nothing, and no taint warning appears. Out of combat, click *Copy settings…*, leave the popup
   open, enter combat and click *Copy*: chat prints "Not available in combat." and nothing changes.
-  Result: pending (owner).
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
 - **SM-LOOK-14** (new) Bars > LDB tooltip under Tooltip style Classic, with a custom (non-preset) Bar
   text template stored: the *Custom text* box shows though Classic draws no text (the documented
   deviation in `docs/ARCHITECTURE.md`, until LibKa0s#125). *Expiry timer* is hidden under Classic and
   shown under Main window style.
-  Result: pending (owner).
+  Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
