@@ -1,0 +1,1 @@
+SD124-CL pass: docs-only (5 md files, no lua/toc/payload/frozen edits, eol crlf as declared); kit rev 68 + LibKa0s v1.124.0, line counts, BandMarks row, test-cases/badge verified; gate re-run 1205 passed/0 failed/1 skipped (1206), luacheck 0/0 in 213 files, seeds 35 passed
