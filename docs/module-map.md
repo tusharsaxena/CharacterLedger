@@ -45,7 +45,7 @@ position says so beside its TOC line (toc-file-§5).
 | `modules/BlockProviders.lua` | `NS.Blocks.PROVIDERS`: the data providers the block engine dispatches on by a def's `source` (skills, stats): model, entries, hidden set, group of a hidden key (SMW-02) | reads `NS.Blocks` at load |
 | `modules/Tree.lua` | `NS.Tree`: the tree row model the Reputations, Currencies and Statistics windows share (entries `{ depth, header, nodeKey }`, the children of a folded node skipped) and its addon-side folds, `char.fold` (SMW-03) | reads `NS.db` and `NS.Blocks` at call time |
 | `modules/SubBlocks.lua` | `NS.SubBlocks`: detached sub-categories (R5-SM-09): a tree header popped out as its own window, keyed `sub:<family>:<nodeKey>`, the one owner of `layout.subs`; answers `NS.BlockDefs[id]` and `NS.Blocks.Settings(id)` for one, the header's subtree (`Subtree`), a window's tree without its detached subtrees (`Without`) and the Statistics' open-read store (`OpenStore`) | after Tree (its folds); reads NS.Blocks, NS.Detached and NS.Groups at call time |
-| `modules/Detached.lua` | `NS.Detached`: a detached block's own HUD frame, its drag-only drop point (`StorePoint`: a split's landing), and the shared Detached windows style (`ApplyStyle`, round 5) | conventional |
+| `modules/Detached.lua` | `NS.Detached`: a detached block's own HUD frame, its drag-only drop point (`StorePoint`: a split's landing), the shared Detached windows style (`ApplyStyle`, round 5), and the band strip a detached block's and a merged window's header share (`BandMarks` / `BandMark`: LibKa0s Widgets' `HeaderButtons` extras at WidgetsHeader 3, else `NS.Chrome`'s fitted marks, HB-CL) | conventional |
 | `modules/Groups.lua` | `NS.Groups`: merged detached windows (round 5, R5-6): the pure model `NS.Groups.Model` (merge on a side, split, normalize), the one owner of `layout.groups`, and the merged window (one band titled by the sections' short names with Collapse all and Dock all, a sub-header per section with chevron, title, filter (the weapon section), sort and split marks, columns side by side, the right-click menu); the Detached windows style | conventional: reads NS.Blocks and NS.Detached at call time |
 | `modules/GroupsSnap.lua` | `NS.GroupsSnap`: the merged windows' drags (round 5, R5-6b, after AuraMaster's container snapping): the pure snap core (`Nearest`: the nearest target side within `SNAP_RADIUS` 24 with overlap along the other axis; `Column`; `Classify`: the `DETACH_RADIUS` 128 leeway), the throttled drag driver (`BeginWindow`, `BeginSection`, `Drop`, `Cancel`), the `sem.good` side highlight and the section ghost | conventional: reads NS.Groups and NS.Detached at call time |
 | `modules/SecureOverlay.lua` | `NS.SecureOverlay`: the crafting and character-panel rows' secure buttons (made, laid and shown only out of combat; over the hovered row's mark, or the whole row in Full row, `CoverFor(row)`, round 8, R8-1; a spell overlay's `PreClick` casts on a plain left click only) and the combat queue `AfterCombat` | registers its two combat events on its own bus target at load |
@@ -217,15 +217,15 @@ mid-drag cancels it (`NS.Groups.StandDown`). Secret or unanswered geometry gives
 
 ## File-size watch
 
-layout-§1's 1000–1500-line on-notice band holds five files as measured on 2026-11-30 (review F-007, then
-GitHub issue #1's two surface suites): `tests/test_round6.lua` (1484), `modules/Journal.lua` (1458),
-`tests/test_surface_looks.lua` (1219), `tests/test_surface_options.lua` (1081) and `modules/Window.lua`
+layout-§1's 1000–1500-line on-notice band holds five files as measured on 2026-12-02 (review F-007, then
+GitHub issue #1's two surface suites): `tests/test_round6.lua` (1487), `modules/Journal.lua` (1458),
+`tests/test_surface_looks.lua` (1219), `tests/test_surface_options.lua` (1087) and `modules/Window.lua`
 (1008). None is over
 the cap ([Files over the 1500-line cap](ARCHITECTURE.md#files-over-the-1500-line-cap)). `modules/Journal.lua`
 is 42 lines short of it: when the next Journal feature lands, split the Alts tab out into
 `modules/JournalAlts.lua` along the Log / Alts tab seam, before the feature is added.
-`tests/test_round6.lua` grew to 1481 during the 2026-11-28 remediation (the F-003 helpers), and to 1484
-with GitHub issue #1, and is 16 lines short: before the next case lands in it, split the R6-11 waypoint-arrow cases (its `R6-11` and
+`tests/test_round6.lua` grew to 1481 during the 2026-11-28 remediation (the F-003 helpers), to 1484
+with GitHub issue #1 and to 1487 with HB-CL (2026-12-01), and is 13 lines short: before the next case lands in it, split the R6-11 waypoint-arrow cases (its `R6-11` and
 `R6-11 review` sections, about 360 lines) out into `tests/test_round6_arrow.lua`, listed after
 `test_round6` in `tests/run.lua`, the way `test_round5` split into its `_style` / `_groups` / `_snap` files.
 `tests/test_surface_looks.lua` (1219) already shed its Bars-page cases into `tests/test_surface_options.lua`

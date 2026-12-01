@@ -27,6 +27,14 @@
   block's mark. New suite `tests/test_tooltip_fonts.lua` (8 cases); the two SetFont-mock cases of
   `tests/test_bars_sizes.lua` retired. Gate: 1197 passed / 0 failed / 1 skipped (1198); luacheck 0/0 in 212 files;
   seed tests 35 passed. Smoke SM-RV124A-CL-1..4 owed.
+- **HB-CL:** the detached block's band and the merged window's band are LibKa0s `W.HeaderButtons` extras
+  (WidgetsHeader 3, LibKa0s#114, feature-detected) built by `NS.Detached.BandMarks`: `texCoord` crops (`NS.Chrome.Crop`),
+  `SetBadge` for the filter, `SetArt` for the chevron and sort swaps, `SetShownState` for the restore mark, `onLayout`
+  for the skin's `S.Header`. `D.PlaceInward` and the standalone-windows *Title-bar controls* Documented deviation row are
+  retired. New suite `tests/test_hb_bands.lua`. Smoke SM-HB-CL-1..5 owed.
+- **Gates at the end of M2 (as measured by SD124-CL, 2026-12-02):** `KA0S_KIT_CLIENT=forever lua tests/run.lua` (bounded)
+  1205 passed / 0 failed / 1 skipped (1206); `ka0s-bounded luacheck .` 0 warnings / 0 errors in 213 files; seed tests
+  35 passed; the 1500-line cap holds.
 - **Gates (RV124-CL, the re-vendor):** `KA0S_KIT_CLIENT=forever lua tests/run.lua` (bounded) 1191 passed / 0 failed / 1 skipped (1192);
   `ka0s-bounded luacheck .` 0 warnings / 0 errors in 211 files; seed tests 35 passed; the 1500-line cap holds
   (`test_layout_cap`).
