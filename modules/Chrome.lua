@@ -13,6 +13,11 @@ local addonName, NS = ...
 --                                                                      in `token` behind the mark, the
 --                                                                      mark in the header's background
 --                                                                      (nil takes it off; round 8, R8-2)
+-- NS.Chrome.Crop(icon, turned) -> { l, r, t, b }                     a mark's ink box as texture coords
+-- NS.Chrome.SetMarkShown(button, on)                                  show / hide a mark (a band's library
+--                                                                      mark by its shown flag, HB-CL)
+-- NS.Chrome.LibraryMarks(stateMarks) -> bool                          whether a strip is the library's
+--   (SetIcon / SetBadge / SetRestToken draw a band's library mark, WidgetsHeader 3, from the same tokens)
 -- NS.Chrome.Snap(texture)                                              snap art to the pixel grid
 -- NS.Chrome.MakeResizable(frame, spec) -> grip                         the one resize helper
 -- NS.Chrome.PinTopLeft(frame)                                         re-anchor by the top-left corner
@@ -363,12 +368,29 @@ end
 --- A header mark's art (C.HeaderMark): `icon` cropped to its ink box (C.INK, the whole square for a
 --- mark it does not list), its longer side `size` (C.INK_SIZE), turned 180 degrees with `turned`.
 local function fitInk(tex, icon, turned, size)
-    local box = C.INK[icon] or { 0, 0, INK_SQUARE, INK_SQUARE }
-    local l, t, r, btm = box[1] / INK_SQUARE, box[2] / INK_SQUARE, box[3] / INK_SQUARE, box[4] / INK_SQUARE
-    local w, h = r - l, btm - t
+    local c = C.Crop(icon, turned)
+    local w, h = math.abs(c[2] - c[1]), math.abs(c[4] - c[3])
     local scale = (size or C.INK_SIZE) / math.max(w, h)
     tex:SetSize(w * scale, h * scale)
-    if turned then tex:SetTexCoord(r, l, btm, t) else tex:SetTexCoord(l, r, t, btm) end
+    tex:SetTexCoord(c[1], c[2], c[3], c[4])
+end
+
+--- `icon`'s ink box as texture coordinates { left, right, top, bottom } in 0..1 (C.INK, the whole
+--- square for a mark it does not list), reversed on both axes with `turned`: what this addon's mark
+--- crops to, and what a library mark takes as its `texCoord` (WidgetsHeader 3), so both draw one box.
+function C.Crop(icon, turned)
+    local box = C.INK[icon] or { 0, 0, INK_SQUARE, INK_SQUARE }
+    local l, t, r, btm = box[1] / INK_SQUARE, box[2] / INK_SQUARE, box[3] / INK_SQUARE, box[4] / INK_SQUARE
+    if turned then return { r, l, btm, t } end
+    return { l, r, t, btm }
+end
+
+--- Whether `b` is a library header mark that carries its own state (WidgetsHeader 3: SetArt,
+--- SetBadge, SetShownState): a detached or merged window's band mark. Every other mark is this
+--- module's, and the shared painters below draw both kinds from the same tokens.
+local function stateMark(b)
+    -- Set on the mark itself by HeaderButton (a frame's metatable answers no such method).
+    return type(b) == "table" and type(rawget(b, "SetArt")) == "function" and type(rawget(b, "SetBadge")) == "function"
 end
 
 --- `b`'s art texture, made on first use: centered, C.ART square, snapped to the pixel grid.
@@ -413,25 +435,45 @@ local function drawGlyph(b, glyph)
 end
 
 --- Draw `icon` (a declared catalog name) on the button, or `glyph` where the art does not resolve.
---- `turned` draws the mark rotated 180 degrees; a pooled button set upright again is reset.
+--- `turned` draws the mark rotated 180 degrees; a pooled button set upright again is reset. A library
+--- band mark (HB-CL) swaps its art and its ink-box crop together through its own `SetArt`.
 function C.SetIcon(b, icon, glyph, turned)
+    if stateMark(b) then
+        if icon then b:SetArt(icon, C.Crop(icon, turned)) end
+        return
+    end
     local path = icon and NS.Icon(icon)
     if path then drawArt(b, path, icon, turned) else drawGlyph(b, glyph) end
 end
 
 --- Tint `b`'s mark with skin token `token` at rest (the block header's detach mark takes the
 --- title's `text.heading` until smoke round 1's ruling 4); under the pointer it is C.HOT. nil goes
---- back to C.REST, `icon.tint`.
+--- back to C.REST, `icon.tint`. A library band mark rests at `icon.tint` by its own paint, the
+--- token every caller passes (C.REST), so it is left alone.
 function C.SetRestToken(b, token)
+    if stateMark(b) then return end
     b.restToken = token
     if b.icon then NS.Skin.Mark(b.icon, rest(b)) end
+end
+
+--- Show or hide `b`: a library band mark through its shown flag (WidgetsHeader 3), so its strip
+--- closes the gap and re-lays; this module's mark directly.
+function C.SetMarkShown(b, on)
+    if stateMark(b) and type(rawget(b, "SetShownState")) == "function" then
+        b:SetShownState(on and true or false)
+    else
+        b:SetShown(on and true or false)
+    end
 end
 
 --- The filled badge on `b` (owner feedback round 8, R8-2): with `token`, a solid C.BADGE_SIZE square
 --- in that skin token under the mark, the mark refitted to C.BADGE_INK and drawn in the header's
 --- background (C.BADGE_INK_TOKEN); under the pointer the square is C.HOT. nil takes it off:
 --- the mark at its own size and rest tint again. A mark drawn as a glyph (no art) wears no badge.
+--- A library band mark (HB-CL) takes the same token through its own `SetBadge`: the same 16 px
+--- square (HEADER.BADGE) and 10 px art (HEADER.BADGE_ART) in `win.bg`, `text.link` under the pointer.
 function C.SetBadge(b, token)
+    if stateMark(b) then return b:SetBadge(token or false) end
     if not b.icon then token = nil end
     b.badgeToken = token
     if token and not b.badge then
@@ -535,7 +577,17 @@ local function plainList(frame, spec, hb)
     local extras = spec.extras or {}
     for i = #extras, 1, -1 do
         local x = extras[i]
-        local b = C.IconButton(frame, x.icon, x.glyph, x.onClick, x.tip)
+        local b
+        if x.texCoord then
+            -- A band's state mark (HB-CL) without WidgetsHeader 3: this module's fitted mark, its
+            -- crop, badge and showing the state the library mark would carry.
+            b = C.HeaderMark(frame, x.icon, x.glyph, x.onClick, x.tip)
+            if x.turned then C.SetIcon(b, x.icon, x.glyph, true) end
+            if x.badge then C.SetBadge(b, x.badge == true and C.REST or x.badge) end
+            if x.shown == false then b:Hide() end
+        else
+            b = C.IconButton(frame, x.icon, x.glyph, x.onClick, x.tip)
+        end
         hb.extras[x.key] = b
         list[#list + 1] = { key = x.key, btn = b }
     end
@@ -566,7 +618,12 @@ end
 ---   settingsOptOut, hideOnSettings, settingsTip,
 ---   companion = true,              a companion window: no settings mark and no settingsOptOut
 ---                                  (WidgetsHeader minor 2; FB-SM-03)
----   extras = { { key, icon, glyph, tip, onClick }, ... },   left to right, inward of settings
+---   extras = { { key, icon, glyph, tip, onClick }, ... },   left to right, inward of settings;
+---                                  a state mark (HB-CL) adds `texCoord` (C.Crop), `turned`, `badge`
+---                                  and `shown` (WidgetsHeader 3)
+---   stateMarks = true,             the extras carry state: the library builds them only at
+---                                  WidgetsHeader 3, else this module's marks do
+---   onLayout = fn(hb),             after each re-lay of the library strip (a mark shown or hidden)
 ---   level = n,                     each mark's frame level over the window's (LAYERS.LEVEL.CHROME)
 ---   point, y                       the corner the marks stand in before the skin's Header places
 ---                                  them on its band (TOPRIGHT, C.TITLE_MARK_Y)
@@ -578,17 +635,35 @@ function C.TitleMarks(frame, spec)
         makeClose = NS.MakeCloseButton, close = spec.close, settings = spec.settings,
         settingsOptOut = spec.settingsOptOut, hideOnSettings = spec.hideOnSettings,
         settingsTip = spec.settingsTip, extras = spec.extras, companion = spec.companion,
+        onLayout = spec.onLayout,
     }
-    local W = NS.Widgets
     local hb
-    if W and type(W.HeaderButtons) == "function" then hb = W.HeaderButtons(frame, full) else hb = plainMarks(frame, full) end
+    if C.LibraryMarks(spec.stateMarks) then hb = NS.Widgets.HeaderButtons(frame, full) else hb = plainMarks(frame, full) end
     if spec.settingsTip then C.SetTip(hb.settings, spec.settingsTip) end
-    for _, x in ipairs(spec.extras or {}) do C.SetTip(hb.extras[x.key], x.tip) end
+    for _, x in ipairs(spec.extras or {}) do
+        local b = hb.extras[x.key]
+        C.SetTip(b, x.tip)
+        -- A library mark's art snapped to the pixel grid as this module's is (R5-5): a band stands
+        -- anywhere it is dropped, and unsnapped 1-texel strokes straddle two pixels.
+        if b and b.icon and stateMark(b) then C.Snap(b.icon) end
+    end
     if spec.level then
         local level = frame:GetFrameLevel() + spec.level
-        for _, e in ipairs(hb.right) do e.frame:SetFrameLevel(level) end
+        for _, b in pairs(hb.extras) do b:SetFrameLevel(level) end   -- a hidden extra has no `right` entry
+        if hb.settings then hb.settings:SetFrameLevel(level) end
+        if hb.close then hb.close:SetFrameLevel(level) end
     end
     return hb
+end
+
+--- Whether the strip is the library's: Widgets' HeaderButtons, and for marks that carry state
+--- (`stateMarks`) WidgetsHeader 3 or later, since minor 2 ignores `badge`, `texCoord` and `shown`
+--- and draws every extra shown, whole and unbadged while an older copy can win LibStub.
+function C.LibraryMarks(stateMarks)
+    local W = NS.Widgets
+    if not (W and type(W.HeaderButtons) == "function") then return false end
+    if not stateMarks then return true end
+    return ((W.MODULES and tonumber(W.MODULES.WidgetsHeader)) or 0) >= 3
 end
 
 -- ---------------------------------------------------------------------------------------------

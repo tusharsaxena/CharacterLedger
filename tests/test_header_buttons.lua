@@ -7,8 +7,8 @@
 --   the main window (lock, journal, expand / collapse all, settings, close),
 --   the Journal (lock, settings, close),
 --   the trainer popup (close alone: a companion of the skills window, FB-SM-03),
---   a detached block's band and a merged window's band (their block-header marks, then settings;
---     no close, as before).
+--   a detached block's band and a merged window's band (their block-header marks as the strip's
+--     extras, then settings; no close, as before; HB-CL, tests/test_hb_bands.lua).
 -- The library-absent rung builds the same strip from this addon's own marks.
 local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
@@ -162,11 +162,12 @@ end
 
 test("AD-86 detached and merged bands: a settings mark in the corner, opening the settings", function()
     withBands(function(band, merged)
-        for _, w in ipairs({ { "a detached block's band", band }, { "a merged window's band", merged } }) do
-            local what, f = w[1], w[2]
+        for _, w in ipairs({ { "a detached block's band", band, "restore,filter,sort,collapse,dock,settings" },
+                             { "a merged window's band", merged, "collapseAll,dockAll,settings" } }) do
+            local what, f, order = w[1], w[2], w[3]
             local hb = f.headerButtons
             assertTrue(type(hb) == "table", what .. ": the library's strip")
-            assertEqual(join(hb.order), "settings", what .. ": settings alone, no close (it has none)")
+            assertEqual(join(hb.order), order, what .. ": its marks (HB-CL), then settings, no close (it has none)")
             assertTrue(hb.close == nil, what .. ": no close is added")
             assertTrue(hb.settings ~= nil and hb.settings == f.settingsButton, what .. ": the settings mark")
             assertEqual(hb.offsets.settings, -Widgets.HEADER.PAD, what .. ": in the corner")
@@ -210,39 +211,6 @@ test("AD-86 detached and merged bands: the skin's header places settings in the 
             assertEqual(got[inner], -(H.PAD + H.SIZE + H.GAP), what .. ": the dock mark next, GAP inward")
         end
         assertEqual(got[band.collapse], -(H.PAD + 2 * (H.SIZE + H.GAP)), "the detached band's collapse mark next")
-    end)
-end)
-
-test("AD-86 detached and merged bands: without a skin's header, every mark GAP inward of the one before", function()
-    -- Review fix: the no-skin rung (S.Header placed nothing) stood the dock GAP from settings but the
-    -- other marks 2 px apart; D.PlaceInward, which both bands' builds call, keeps the strip's one pitch.
-    withBands(function(band, merged)
-        local _, gap = NS.Chrome.HeaderPitch()
-        assertEqual(gap, Widgets.HEADER.GAP, "the strip's pitch is the library's")
-        local chains = {
-            { "a detached block's band", band.settingsButton,
-              { band.dock, band.collapse, band.sort, band.filter, band.restore } },
-            { "a merged window's band", merged.settingsButton, { merged.dockAll, merged.collapseAll } },
-        }
-        for _, c in ipairs(chains) do
-            local what, anchorMark, marks = c[1], c[2], c[3]
-            local placed = {}
-            for _, m in ipairs(marks) do
-                rawset(m, "SetPoint", function(self, point, rel, _, x)
-                    if point == "RIGHT" then placed[self] = { rel, x } end
-                end)
-            end
-            local ok, err = pcall(D.PlaceInward, anchorMark, marks, gap)
-            for _, m in ipairs(marks) do rawset(m, "SetPoint", nil) end
-            if not ok then error(err, 0) end
-            local prev = anchorMark
-            for i, m in ipairs(marks) do
-                local p = placed[m]
-                assertTrue(p ~= nil and p[1] == prev, what .. ": mark " .. i .. " left of the one before")
-                assertEqual(p[2], -gap, what .. ": mark " .. i .. " GAP inward")
-                prev = m
-            end
-        end
     end)
 end)
 

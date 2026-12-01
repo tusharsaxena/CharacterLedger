@@ -26,3 +26,26 @@ decline (owner rulings of 2026-11-06 and 2026-12-01); `plan-data/declined.tsv` l
   `block:Hang` for the row tooltip's bar was **not** used: a hung region is hidden by the next frame's sweep, while the
   bar must go on the clear itself (FB-9), so `onClear` hides it. Without the major, no line is sized and the width is
   set plainly and reset by the tooltip's own hooks (`NS.Chrome`'s library-absent arm), as the repo degrades elsewhere.
+
+## Notes from implementing HB-CL
+
+- **Adopted** as the owner ruled: the detached band's dock, collapse, sort, filter and restore marks and the
+  merged band's dock all and collapse all are `W.HeaderButtons` extras, built by `NS.Detached.BandMarks`
+  with `texCoord` (`NS.Chrome.Crop`, the ink box out of `C.INK`, reversed for the attach marks), the
+  restore mark `shown = false`, and `onLayout` handing the re-laid `hb.right` (the strip's own list, refilled
+  in place) to the skin's `S.Header` again. `D.PlaceInward` and the bands' `NS.Chrome.HeaderMark` builds
+  are retired, and the standalone-windows *Title-bar controls* Documented deviation row is removed.
+- **Two paint paths, one look.** The window header's block headers, a merged section's sub-header and a
+  row's fold are no HeaderButtons strip and keep `NS.Chrome.HeaderMark`. The shared painters
+  (`B.PaintSort`, `B.PaintFilter`, `B.PaintRestore`, the chevron swaps) call `NS.Chrome.SetIcon`, `SetBadge`,
+  `SetMarkShown` and `SetTip`, which take a library mark's arm (`SetArt`, `SetBadge`, `SetShownState`,
+  `__tip`) and otherwise draw the host mark. Both read the same tokens and sizes: rest `icon.tint`, hot
+  `text.link`, badge square in the same token (`icon.tint`, passed by name to both), 16 px, art 10 px in
+  `win.bg`, unbadged art 12 px. `tests/test_hb_bands.lua` holds the main header's badged funnel and the
+  band's to equal fills, tints and sizes, at rest and hot, and through a skin switch.
+- **Feature detect.** `NS.Chrome.LibraryMarks(true)` takes the library strip only at
+  `MODULES.WidgetsHeader >= 3`; with minor 2 winning LibStub, or no library, the band strip is this addon's
+  fitted marks with the same state (`plainMarks`), as before.
+- **One host touch on a library mark:** its art is snapped to the pixel grid (`NS.Chrome.Snap`, round 5's
+  R5-5), which the library's art texture does not do and a band dropped anywhere needs. Texture, crop and
+  size stay the library's.

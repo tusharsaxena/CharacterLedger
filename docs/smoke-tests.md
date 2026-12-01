@@ -1677,3 +1677,31 @@ objects and the width goes back for the next owner.
 - **SM-RV124A-CL-4** (new) The same with Apply skin on (the feed's own skinned tooltip): the lines are drawn
   at Font size in the skin's faces (the title in the title face), and a skin switch (`/cl skin`, Apply)
   while it is closed leaves the next hover at the size in the new skin's faces.
+
+## Band header marks on the library strip (HB-CL, 2026-12-01)
+
+A detached block's band (dock, collapse, sort, filter, restore) and a merged window's band (dock all,
+collapse all) are LibKa0s `HeaderButtons` extras now (WidgetsHeader 3, LibKa0s#114): the badge, the
+ink-box crop and the shown flag are the library mark's own. The window header's block headers, a merged
+section's sub-header and a row's fold keep this addon's marks, so the same states are drawn by two paint
+paths that read the same tokens; these checks compare them.
+
+- **SM-HB-CL-1** (new) Detach Weapon skills. Its band reads, left to right: title, funnel, sort, chevron,
+  attach mark (the detach arrow turned, pointing down-left), settings. Every mark the same size, on one
+  vertical center, crisp (no half-pixel blur) wherever the window is dropped, and the spacing between marks
+  the same as before. Hover each: it lights orange (`text.link`) and its tooltip opens above it.
+- **SM-HB-CL-2** (new) On that band pick the funnel's *Learned*: the funnel sits on a filled square in the
+  marks' rest color, drawn dark on it. Hover: the square lights, the funnel stays dark. With the main
+  window open and Secondary skills set to *Below cap*, the main window header's funnel and the band's
+  look identical (square size, colors, funnel size). Switch skin (`/cl skin`, another skin, Apply): both
+  keep their badge in the new skin's colors. Set *All*: the badge goes and the funnel is its own size again.
+- **SM-HB-CL-3** (new) Hide a weapon row (row menu, Hide). The band's eye mark appears left of the funnel
+  with no gap, its tooltip "1 hidden row...". Click it: the row comes back, the eye goes, and the funnel
+  sits where it was with no gap left. With Layout > Detached windows > Title band *On hover*, the eye
+  follows the band (hidden with the pointer away, back with it over the window while a row is hidden).
+- **SM-HB-CL-4** (new) Click the band's chevron: it turns to point right and the rows fold; again: back
+  down. Click the sort mark: its art follows the order picked. Click the attach mark: the block docks.
+- **SM-HB-CL-5** (new) Merge two detached windows. The merged band reads: title, collapse-all chevron,
+  attach mark (turned), settings, all one size and pitch. Collapse every section from the chevron: it
+  turns right; expand one section from its sub-header: it turns down again. Click the attach mark: every
+  section docks.

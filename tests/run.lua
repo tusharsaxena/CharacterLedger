@@ -372,6 +372,7 @@ Kit.run{
         "test_dropdown_selected",
         "test_window_chrome",
         "test_header_buttons",
+        "test_hb_bands",
         "test_tooltips",
         "test_no_foreverdb",
         "test_skin_defaults",

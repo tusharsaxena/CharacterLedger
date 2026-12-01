@@ -496,7 +496,7 @@ function B.PaintSort(mark, id)
     if not mark then return end
     local mode = B.SortOf(id)
     NS.Chrome.SetIcon(mark, B.SORT_ICON[mode], "=")
-    mark.tip = L["Sorted: %s. Click to sort."]:format(B.SORT_LABEL[mode])
+    NS.Chrome.SetTip(mark, L["Sorted: %s. Click to sort."]:format(B.SORT_LABEL[mode]))
 end
 
 -- ---------------------------------------------------------------------------------------------
@@ -609,13 +609,13 @@ end
 function B.PaintFilter(mark, id)
     if not mark then return end
     local on = B.FILTERABLE[id] == true
-    mark:SetShown(on)
+    NS.Chrome.SetMarkShown(mark, on)
     if not on then return end
     local mode = B.FilterOf(id)
     NS.Chrome.SetRestToken(mark, mark.baseToken)
     NS.Chrome.SetBadge(mark, mode ~= "all" and (mark.baseToken or "icon.tint") or nil)
     NS.Chrome.SetIcon(mark, B.FILTER_ICON, "Y")
-    mark.tip = L["Showing: %s. Click to filter."]:format(B.FILTER_LABEL[mode])
+    NS.Chrome.SetTip(mark, L["Showing: %s. Click to filter."]:format(B.FILTER_LABEL[mode]))
 end
 
 -- The muted line an emptied block shows under its header (round 5, R5-10).
@@ -726,9 +726,9 @@ end
 --- saying how many. Shared by the window's header and the detached frame's band.
 function B.PaintRestore(mark, id)
     local n = #(B.HiddenKeys(id))
-    mark:SetShown(n > 0)
-    mark.tip = n == 1 and L["1 hidden row. Click to show it again."]
-        or L["%d hidden rows. Click to show them again."]:format(n)
+    NS.Chrome.SetMarkShown(mark, n > 0)
+    NS.Chrome.SetTip(mark, n == 1 and L["1 hidden row. Click to show it again."]
+        or L["%d hidden rows. Click to show them again."]:format(n))
 end
 
 -- A header's own fold (`onFold`, the LDB tooltip's: SMW-07, its section folds there alone) or the block's
