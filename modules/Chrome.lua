@@ -23,8 +23,12 @@ local addonName, NS = ...
 -- NS.Chrome.TitleMarks(frame, spec) -> hb                              a window's title-bar marks
 --                                                                      (Widgets' HeaderButtons)
 -- NS.Chrome.HeaderPitch() -> pad, gap / .SetTip(button, words)         the strip's pitch; a mark's words
--- NS.Chrome.TooltipFontSize(tip, size, first) / .RestoreTooltipFonts(tip)   a tooltip's lines at a
---                                                                      size (Tooltips page), and back
+-- NS.Chrome.TipBlock() -> block | nil                                LibKa0s-TooltipBlock's block, the
+--                                                                      shared GameTooltip's fonts and width
+-- NS.Chrome.TooltipFontSize(tip, size, surface)                        a tooltip's lines at a size
+--                                                                      (Tooltips page), put back on its clear
+-- NS.Chrome.TipWidth(tip, width) / .MarkTip(tip, onClear)              its least width, reset on its clear;
+--                                                                      onClear(tip) once it hides or clears
 -- NS.Chrome.PlaceBeside(tip, el, group) / .PlaceAttached(tip, el)    where a shown tooltip opens:
 --   / .PlaceLauncher(tip, cell)                                        beside the window group (a body
 --                                                                      element), above the control (a
@@ -143,48 +147,93 @@ local INK_SQUARE = 64
 C.BADGE_SIZE, C.BADGE_INK, C.BADGE_INK_TOKEN = 16, 10, "win.bg"
 
 -- ---------------------------------------------------------------------------------------------
--- A tooltip's font size (the Tooltips page, owner feedback round 4). GameTooltip's line font strings
--- are the game's, shared with every addon: each one sized here keeps its own face, size and flags
--- to go back to, and RestoreTooltipFonts puts them back when the tooltip clears or hides.
+-- A tooltip's font size and least width (the Tooltips page, owner feedback round 4), through
+-- LibKa0s-TooltipBlock-1.0's block (RV124A-CL). GameTooltip's line font strings and its minimum width
+-- are the game's, shared with every addon: the block points a line at a font object of its own (never
+-- SetFont on the string, which beat the string's own font object until a reload) and puts each
+-- string's object and the width back when the tooltip hides or clears. Without the major (a copy that
+-- cannot load it), no line is sized and the width is set plainly, reset by the tooltip's own hooks.
 -- ---------------------------------------------------------------------------------------------
 
-local savedFonts = setmetatable({}, { __mode = "k" })   -- [tip] = { [fontString] = { face, size, flags } }
+local tipBlock
+local onClears = setmetatable({}, { __mode = "k" })   -- [tip] = fn(tip), until the tooltip clears
+local plainTips = setmetatable({}, { __mode = "k" })  -- library-absent: [tip] = { widened }
 
-local TIP_SIDES = { "TextLeft", "TextRight" }   -- a GameTooltip line's two font strings
+local function blockLib() return LibStub and LibStub("LibKa0s-TooltipBlock-1.0", true) end
 
-local function tooltipName(tip) return tip and tip.GetName and tip:GetName() end
-local function lineCount(tip) return tonumber(tip.NumLines and tip:NumLines()) or 0 end
-
---- `fs` at `size` in its own face and flags, its own font kept in `saved` the first time. A missing
---- font string, one without GetFont / SetFont, or one with no font yet is left alone.
-local function sizeFont(saved, fs, size)
-    if not (fs and fs.GetFont and fs.SetFont) then return end
-    local face, was, flags = fs:GetFont()
-    if not face then return end
-    if not saved[fs] then saved[fs] = { face, was, flags } end
-    fs:SetFont(face, size, flags)
+--- Run (once) what MarkTip asked for on `tip`'s clear.
+local function cleared(tip)
+    local fn = onClears[tip]
+    onClears[tip] = nil
+    if fn then fn(tip) end
 end
 
---- Lines `first`..last of `tip` (both sides) at `size`, the first line (its title) 2 px larger when
---- `first` is 1. A size that is not a number, or a font string without fonts, is left alone.
-function C.TooltipFontSize(tip, size, first)
-    size = tonumber(size)
-    local name = tooltipName(tip)
-    if not (size and name) then return end
-    local saved = savedFonts[tip] or {}
-    savedFonts[tip] = saved
-    for n = first or 1, lineCount(tip) do
-        local lineSize = n == 1 and size + 2 or size
-        for _, side in ipairs(TIP_SIDES) do sizeFont(saved, _G[name .. side .. n], lineSize) end
+--- The addon's one block, made on first need; nil without the major.
+function C.TipBlock()
+    if tipBlock then return tipBlock end
+    local TB = blockLib()
+    if not (TB and TB.NewBlock) then return nil end
+    tipBlock = TB.NewBlock({ name = addonName, owner = addonName, onClear = cleared })
+    return tipBlock
+end
+
+-- Library-absent: `tip`'s own OnHide and OnTooltipCleared, hooked once, reset the width it was given
+-- and run MarkTip's onClear.
+local function plainClear(tip)
+    local st = plainTips[tip]
+    if st and st.widened then
+        st.widened = false
+        tip:SetMinimumWidth(0)
     end
+    cleared(tip)
 end
 
---- Every line `tip` had sized back at its own font.
-function C.RestoreTooltipFonts(tip)
-    local saved = tip and savedFonts[tip]
-    if not saved then return end
-    for fs, f in pairs(saved) do fs:SetFont(f[1], f[2], f[3]) end
-    savedFonts[tip] = nil
+local function plainWatch(tip)
+    local st = plainTips[tip]
+    if st then return st end
+    st = { widened = false }
+    plainTips[tip] = st
+    if tip.HookScript then
+        tip:HookScript("OnHide", plainClear)
+        if tip.HasScript and tip:HasScript("OnTooltipCleared") then tip:HookScript("OnTooltipCleared", plainClear) end
+    end
+    return st
+end
+
+--- Call onClear(tip) once, when `tip` next hides or clears (a SetOwner on a shown GameTooltip clears it
+--- without a hide): the block's mark, or the tooltip's own hooks without the major.
+function C.MarkTip(tip, onClear)
+    if not tip then return end
+    onClears[tip] = onClear
+    local b = C.TipBlock()
+    if b then b:Mark(tip, addonName) else plainWatch(tip) end
+end
+
+--- `tip`'s least width, put back to 0 when it hides or clears (the next owner's tooltip is not wide
+--- for no reason it can find). Answers whether it was set.
+function C.TipWidth(tip, width)
+    local b = C.TipBlock()
+    if b then return b:MinWidth(tip, width) end
+    if not (tip and tip.SetMinimumWidth and tonumber(width)) then return false end
+    tip:SetMinimumWidth(width)
+    plainWatch(tip).widened = true
+    return true
+end
+
+--- Every line of `tip` (both sides) at `size`, its first line (the title) 2 px larger, in the block's
+--- fonts for `surface` ("row", "ldb"): one font object per surface, title or body, and side, since a
+--- role's object is shared by every tooltip and each tooltip has its own Font size. Not a number, no
+--- tooltip or no block: left alone. The block puts each line back on the tooltip's clear.
+function C.TooltipFontSize(tip, size, surface)
+    size = tonumber(size)
+    local b, TB = C.TipBlock(), blockLib()
+    if not (size and tip and b) then return end
+    for n = 1, TB.NumLines(tip) or 0 do
+        local part, px = "Body", size
+        if n == 1 then part, px = "Title", size + 2 end
+        b:LineFont(tip, TB.LeftLine(tip, n), surface .. part .. "Left", px)
+        b:LineFont(tip, TB.RightLine(tip, n), surface .. part .. "Right", px)
+    end
 end
 
 -- The hover tooltip (ruling 3, SR-L2): LibKa0s-Tooltip-1.0's AttachTitleTip, the library's own

@@ -386,7 +386,7 @@ Total.
 - FB-SM-04 a merged window's columns take its widest member's width
 - D.Refresh characterized: who shows, who re-anchors, who hides, and the tail calls
 
-### test_bars_sizes.lua (9)
+### test_bars_sizes.lua (7)
 
 - bar sizes: each tooltip's heights sit on its own Bars tab, the Journal's too, no detached height
 - bar sizes: a detached block's bar and row take the main window's bar and row heights
@@ -394,9 +394,18 @@ Total.
 - bar sizes: Main window tooltip row height sizes the bar's line, and a clear hands it back
 - bar sizes: schemaVersion 4 drops a stored bars.compactHeight and keeps the rest
 - bar sizes: Use the skin's border is off by default, so a skin's real style never beats Show border off
-- tooltips: a font size reaches a tooltip's lines and goes back to each line's own font
-- tooltips: TooltipFontSize characterized (guards, a string size, first past the title, gaps)
 - tooltips: the row tooltip's bar takes Tooltips > Bar width; the LDB tooltip widens for its own
+
+### test_tooltip_fonts.lua (8)
+
+- tooltip fonts: the row tooltip draws every line at its Font size, the title 2 px larger, and widens for its bar
+- tooltip fonts: the row tooltip's hide gives the next owner its own fonts, no least width and no bar
+- tooltip fonts: a SetOwner over the shown row tooltip clears it: fonts, width and bar go back
+- tooltip fonts: the LDB tooltip's Classic style draws its lines at its own Font size and least width
+- tooltip fonts: a sized line is drawn in a font object, never an explicit font, and gets its own object back
+- tooltip fonts: the LDB tooltip's Classic style gives the next owner no least width
+- tooltip fonts: the two tooltips size in their own fonts (one font object per tooltip and side)
+- tooltip fonts: Chrome's font size guards (no tooltip, no name, not a number)
 
 ### test_round2_layout.lua (7)
 
@@ -666,7 +675,7 @@ Total.
 - surface looks (e): the switch, the hint, the Size rows and the tooltip's thresholds are never dimmed
 - surface looks (e): the applies matrix (§4.4): the Journal's Fill ends in its height and spark
 - surface looks (e): the LDB tab's Main-window-only rows are hidden under Classic, its heights under Main window
-- surface looks (e): the LDB Custom text box keeps its preset condition alone (L1, a Documented deviation)
+- surface looks (e): the LDB Custom text box shows only under Main window and Custom (L1, shownWhen.all)
 - surface looks (e): no orphan heading: a subsection whose rows are hidden draws no heading
 - surface looks (e): a Tooltip style change on the Tooltips page reaches the hidden Bars page
 - surface looks (e): the tooltip heights and thresholds moved to the Bars page; the Journal's height is bounded as miniHeight
@@ -1495,6 +1504,11 @@ Total.
 - client globals: every allowlist row has a reason and a finding to excuse
 - client globals: the check is falsifiable, a planted bare call is flagged for both clients
 
+### test_toc_paths.lua (2)
+
+- toc paths: every core/modules/settings path a TOC comment names exists
+- toc paths: the check is falsifiable, a planted stale path fails and a live one passes
+
 ## Totals
 
 | Suite | Cases |
@@ -1527,7 +1541,8 @@ Total.
 | test_class_first.lua | 5 |
 | test_trainers_tabs.lua | 2 |
 | test_detached_width.lua | 7 |
-| test_bars_sizes.lua | 9 |
+| test_bars_sizes.lua | 7 |
+| test_tooltip_fonts.lua | 8 |
 | test_round2_layout.lua | 7 |
 | test_round2_icons.lua | 10 |
 | test_round3.lua | 10 |
@@ -1598,5 +1613,6 @@ Total.
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 33 |
 | test_client_globals.lua | 3 |
+| test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1189** |
+| **Total** | **1197** |

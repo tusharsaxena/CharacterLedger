@@ -226,9 +226,9 @@ library's composers; the applies matrix (design §4.4) leaves out what a surface
   switch says).
 - **LDB tooltip**: Size (`bars.miniHeight`, `bars.brokerRowHeight`, moved from the Tooltips page),
   shown under the Classic style only; the bar text, its position, Font, *Expiry timer*, Icon and Icon
-  border are the Main window style's and hidden under Classic. The *Custom text* box keeps its preset
-  condition alone, so it can show, inert, under Classic (a Documented deviation, LibKa0s `shownWhen`
-  has no AND). Every write on the tab closes the open LDB tooltip (`NS.ClosesLdb`).
+  border are the Main window style's and hidden under Classic. The *Custom text* box shows only while its
+  preset reads Custom **and** the style is Main window (`shownWhen = { all = ... }`, OptionsSwitch
+  minor 2, LibKa0s#125; ruling L1). Every write on the tab closes the open LDB tooltip (`NS.ClosesLdb`).
 - **Journal**: Fill ends with *Bar height (px)* (`bars.journalHeight`, 3 to 16 as `miniHeight`) and
   *Spark*, its one mark; Colors has no bonus swatches; no Content, Font, Marks or icons.
 

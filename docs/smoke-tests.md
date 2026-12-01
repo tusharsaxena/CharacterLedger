@@ -1653,3 +1653,27 @@ with *Copy settings from* (design `docs/superpowers/specs/2026-11-29-surface-loo
   deviation in `docs/ARCHITECTURE.md`, until LibKa0s#125). *Expiry timer* is hidden under Classic and
   shown under Main window style.
   Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
+
+## LibKa0s v1.124.0 adoptions (RV124A-CL, 2026-12-01)
+
+The *Custom text* box takes the AND form of `shownWhen` (OptionsSwitch minor 2, LibKa0s#125), which
+retires SM-LOOK-14's documented deviation. Tooltips > Font size and the least width on the shared
+GameTooltip go through LibKa0s-TooltipBlock-1.0's block, so the game's tooltip lines keep their own font
+objects and the width goes back for the next owner.
+
+- **SM-RV124A-CL-1** (new) Bars > LDB tooltip with a custom (non-preset) Bar text template stored. Under
+  Tooltip style Classic the *Custom text* box is gone. Set Tooltip style to Main window (Tooltips > LDB
+  tooltip), then open Bars > LDB tooltip again: the box shows with your template. Pick a preset in Bar
+  text: the box goes. Bars > Main window shows its own *Custom text* box whenever its Bar text reads Custom.
+- **SM-RV124A-CL-2** (new) Tooltips > Main window tooltip > Font size 16. Hover a skill row in the main
+  window: the row tooltip's lines are larger, its title 2 px larger than the rest, and the bar sits under
+  the numbers line at Tooltips > Bar width with room to spare. Move off, then hover a bag item: the item
+  tooltip's lines are the game's normal size and it is not widened. Set Font size back to 12, hover the row
+  again, then reload (`/reload`) and hover a bag item: still the normal size (no size stuck until reload).
+- **SM-RV124A-CL-3** (new) Tooltips > LDB tooltip: Tooltip style Classic, Apply skin off, Font size 14.
+  Hover the Professions broker: the plain tooltip's lines are at the size, its mini bars at their usual
+  width. Move off, then hover a bag item or a unit: that tooltip is its own normal width (not about 380 px
+  wide) and its own font size.
+- **SM-RV124A-CL-4** (new) The same with Apply skin on (the feed's own skinned tooltip): the lines are drawn
+  at Font size in the skin's faces (the title in the title face), and a skin switch (`/cl skin`, Apply)
+  while it is closed leaves the next hover at the size in the new skin's faces.

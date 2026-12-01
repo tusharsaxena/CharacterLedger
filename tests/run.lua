@@ -322,6 +322,7 @@ Kit.run{
         "test_trainers_tabs",
         "test_detached_width",
         "test_bars_sizes",
+        "test_tooltip_fonts",
         "test_round2_layout",
         "test_round2_icons",
         "test_round3",

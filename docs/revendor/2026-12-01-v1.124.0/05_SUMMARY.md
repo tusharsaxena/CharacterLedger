@@ -14,9 +14,19 @@
 - **Icons:** `LibKa0s icons:` line kept unchanged (27 names); `LibKa0s sounds: none.` kept. The tag's prune kept 30
   icon files and removed the undeclared icons and every sound. No provenance split, no README credit change, no dead
   stub mirror.
-- **Adopted / declined:** not decided here. Candidates and adoptions are the run's milestone M2, which the owner ruled
-  upfront (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/00_PLAN.md`). M2 adds `02_CANDIDATES.md`,
-  `03_DECISIONS.md` and `04_EXECUTION_PLAN.md` to this bundle.
-- **Gates:** `KA0S_KIT_CLIENT=forever lua tests/run.lua` (bounded) 1191 passed / 0 failed / 1 skipped (1192);
+- **Adopted / declined:** decided upfront by the owner's and the lead's rulings of 2026-12-01 (Ka0sAddonsCommonTasks
+  `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/00_PLAN.md`), not by an interview; see `02_CANDIDATES.md`,
+  `03_DECISIONS.md` and `04_EXECUTION_PLAN.md`. Adopted: shownwhen-all and tooltipblock-fonts-width (`RV124A-CL`, the
+  clear-win ruling) and header-mark-badge (`HB-CL`, the owner's Header mark badges ruling). Nothing declined; two
+  surfaces dropped by discovery as no win (tooltip-placeor, snapnearest). No issue filed.
+- **RV124A-CL:** the LDB tab's *Custom text* box takes `shownWhen = { all = { preset Custom, style Main window } }`
+  (OptionsSwitch minor 2, feature-detected), retiring the options-ui-§16/§22 Documented deviation. Tooltips > Font size
+  and the least width on the shared GameTooltip go through a LibKa0s-TooltipBlock-1.0 block (`NS.Chrome.TipBlock`,
+  `TooltipFontSize`, `TipWidth`, `MarkTip`): role fonts in place of an explicit `SetFont`, each line's font object and
+  the width put back on the clear (the Classic LDB tooltip's width was never reset), and `ensureHooks` replaced by the
+  block's mark. New suite `tests/test_tooltip_fonts.lua` (8 cases); the two SetFont-mock cases of
+  `tests/test_bars_sizes.lua` retired. Gate: 1197 passed / 0 failed / 1 skipped (1198); luacheck 0/0 in 212 files;
+  seed tests 35 passed. Smoke SM-RV124A-CL-1..4 owed.
+- **Gates (RV124-CL, the re-vendor):** `KA0S_KIT_CLIENT=forever lua tests/run.lua` (bounded) 1191 passed / 0 failed / 1 skipped (1192);
   `ka0s-bounded luacheck .` 0 warnings / 0 errors in 211 files; seed tests 35 passed; the 1500-line cap holds
   (`test_layout_cap`).
