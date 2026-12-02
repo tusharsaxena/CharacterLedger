@@ -313,10 +313,13 @@ end
 --- tooltip goes, and before each redraw).
 function B.ReleaseLines()
     unsizeRows()
-    -- Tooltips > Font size undone on whichever tooltip carried it (a no-op on one never sized).
-    local ownTip = B.OwnTip()
-    if ownTip then NS.Chrome.RestoreTooltipFonts(ownTip) end
-    if GameTooltip then NS.Chrome.RestoreTooltipFonts(GameTooltip) end
+    -- Tooltips > Font size undone on whichever tooltip carried it (a no-op on one never sized; the
+    -- block also does it when the tooltip clears or hides).
+    local block, ownTip = NS.Chrome.TipBlock(), B.OwnTip()
+    if block then
+        if ownTip then block:RestoreFonts(ownTip) end
+        if GameTooltip then block:RestoreFonts(GameTooltip) end
+    end
     releaseBands()
     releasePinMarks()
     hideHovers()
@@ -588,7 +591,7 @@ function B.FillTooltip(tip, which)
     B.ReleaseLines()
     barsDrawn = 0
     local rows = {}
-    if tip.SetMinimumWidth then tip:SetMinimumWidth(B.MinWidth()) end
+    NS.Chrome.TipWidth(tip, B.MinWidth())   -- reset when the tooltip clears or hides, for the next owner
     local title, gained = B.Heading()
     tip:AddDoubleLine(B.Colored("gtip.title", title), B.Colored("gtip.muted", gained))
     B.AddTestModeLine(tip)

@@ -567,23 +567,29 @@ testBars("surface looks (e): the LDB tab's Main-window-only rows are hidden unde
     end)
 end)
 
-testBars("surface looks (e): the LDB Custom text box keeps its preset condition alone (L1, a Documented deviation)", function()
-    -- As ruled (L1): LibKa0s shownWhen has no AND, so the box shows while the preset reads Custom under
-    -- either style. red under: a hand-rolled AND, or the box losing its preset condition.
-    local why = " (docs/ARCHITECTURE.md Documented deviations, options-ui-§16/§22; re-check when "
-        .. "tusharsaxena/LibKa0s#125 lands: then the box takes both clauses and this case is rewritten)"
+testBars("surface looks (e): the LDB Custom text box shows only under Main window and Custom (L1, shownWhen.all)", function()
+    -- As ruled (L1): the box shows while the preset reads Custom AND the style is Main window, the AND form
+    -- of OptionsSwitch minor 2 (LibKa0s#125, RV124A-CL). red under: the preset condition alone (the box
+    -- drawn inert under Classic, the retired Documented deviation), a hand-rolled AND, or the box losing
+    -- its preset condition.
     local box = NS.FindSchemaRow("surfaces.broker.bars.textTemplate")
-    assertEqual(deepDiff(box.shownWhen, { path = "surfaces.broker.bars.textPreset", equals = NS.CUSTOM_PRESET },
-        "shownWhen"), nil, "the box's shownWhen is the preset condition alone" .. why)
+    assertEqual(deepDiff(box.shownWhen, { all = {
+        { path = "surfaces.broker.bars.textPreset", equals = NS.CUSTOM_PRESET }, WINDOW_ONLY } },
+        "shownWhen"), nil, "the box's shownWhen is both clauses")
+    local main = NS.FindSchemaRow("bars.textTemplate")
+    assertEqual(deepDiff(main.shownWhen, { path = "bars.textPreset", equals = NS.CUSTOM_PRESET }, "shownWhen"), nil,
+        "the main window's box keeps its preset condition alone: no style there")
+    local want = { classic = { custom = 0, preset = 0 }, window = { custom = 1, preset = 0 } }
     for _, style in ipairs({ "classic", "window" }) do
         NS.SetByPath("tooltips.ldb.style", style)
         NS.SetByPath("surfaces.broker.bars.textTemplate", "{rank} of {max} odd")
         onBars(TAB.broker, function(_, from)
-            assertEqual(#drawn(from, "EditBox", L["Custom text"]), 1, style .. ": a custom template draws the box" .. why)
+            assertEqual(#drawn(from, "EditBox", L["Custom text"]), want[style].custom,
+                style .. ": a custom template draws the box only under Main window")
         end)
-        NS.SetByPath("tooltips.ldb.style", style)
+        NS.SetByPath("tooltips.ldb.style", style)   -- onBars put the page back: the stored preset template
         onBars(TAB.broker, function(_, from)
-            assertEqual(#drawn(from, "EditBox", L["Custom text"]), 0, style .. ": a preset template hides it" .. why)
+            assertEqual(#drawn(from, "EditBox", L["Custom text"]), want[style].preset, style .. ": a preset template hides it")
         end)
     end
 end)

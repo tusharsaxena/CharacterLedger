@@ -322,6 +322,7 @@ Kit.run{
         "test_trainers_tabs",
         "test_detached_width",
         "test_bars_sizes",
+        "test_tooltip_fonts",
         "test_round2_layout",
         "test_round2_icons",
         "test_round3",
@@ -371,6 +372,7 @@ Kit.run{
         "test_dropdown_selected",
         "test_window_chrome",
         "test_header_buttons",
+        "test_hb_bands",
         "test_tooltips",
         "test_no_foreverdb",
         "test_skin_defaults",
@@ -394,5 +396,6 @@ Kit.run{
         { name = "test_skin_values", dir = "tests/_kit/" },
         { name = "test_skin_switch", dir = "tests/_kit/" },
         { name = "test_client_globals", dir = "tests/_kit/" },
+        { name = "test_toc_paths", dir = "tests/_kit/" },
     },
 }

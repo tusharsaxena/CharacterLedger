@@ -251,33 +251,16 @@ local function tipSettings()
     return t and t.row or NS.defaults.profile.tooltips.row
 end
 
-local widened = false
-
+--- The one tooltip bar, on GameTooltip, down with its sized line. It goes with the tooltip's CONTENT,
+--- not only with the tooltip: SetOwner on a shown GameTooltip clears it (OnTooltipCleared) without
+--- hiding it, and a bar hidden by OnHide alone stayed on screen over whatever the tooltip showed next,
+--- the broker feed's rows among them (feedback round 2, FB-9). NS.Chrome.MarkTip runs it on either.
 local function hideBar()
     if tipBar then tipBar:Hide() end
     if sizedLine then sizedLine:SetHeight(0) sizedLine = nil end
-    -- GameTooltip is shared: its lines' fonts and its minimum width go back for the next owner.
-    if GameTooltip then NS.Chrome.RestoreTooltipFonts(GameTooltip) end
-    if widened and GameTooltip and GameTooltip.SetMinimumWidth then GameTooltip:SetMinimumWidth(0) end
-    widened = false
-end
-
---- The one tooltip bar, on GameTooltip. It goes with the tooltip's CONTENT, not only with the
---- tooltip: SetOwner on a shown GameTooltip clears it (OnTooltipCleared) without hiding it, and a
---- bar hidden by OnHide alone stayed on screen over whatever the tooltip showed next, the broker
---- feed's rows among them (feedback round 2, FB-9).
-local hooked = false
-local function ensureHooks()
-    if hooked then return end
-    hooked = true
-    GameTooltip:HookScript("OnHide", hideBar)
-    if GameTooltip.HasScript and GameTooltip:HasScript("OnTooltipCleared") then
-        GameTooltip:HookScript("OnTooltipCleared", hideBar)
-    end
 end
 
 local function ensureBar()
-    ensureHooks()
     if tipBar then return tipBar end
     tipBar = NS.Widgets.Bar(GameTooltip, Bar.Opts("tooltip", "rowTooltip"))
     return tipBar
@@ -355,15 +338,13 @@ function RT.ShowEntry(owner, entry, kind, opts)
         end
     end
     if barAt then sizeBarLine(barAt) end
-    -- Tooltips > Font size on this tooltip's lines, and room for Tooltips > Bar width (both undone
-    -- by hideBar when the tooltip clears or hides).
-    ensureHooks()
+    -- Tooltips > Font size on this tooltip's lines, and room for Tooltips > Bar width. GameTooltip is
+    -- shared: its lines' fonts and its least width go back for the next owner, and the bar goes down,
+    -- when it clears or hides (LibKa0s-TooltipBlock's block, through NS.Chrome).
     local t = tipSettings()
-    NS.Chrome.TooltipFontSize(GameTooltip, t.fontSize, 1)
-    if barAt and GameTooltip.SetMinimumWidth then
-        GameTooltip:SetMinimumWidth((tonumber(t.barWidth) or 200) + 20)
-        widened = true
-    end
+    NS.Chrome.MarkTip(GameTooltip, hideBar)
+    NS.Chrome.TooltipFontSize(GameTooltip, t.fontSize, "row")
+    if barAt then NS.Chrome.TipWidth(GameTooltip, (tonumber(t.barWidth) or 200) + 20) end
     GameTooltip:Show()
     NS.Chrome.PlaceBeside(GameTooltip, owner, opts.group)
     if barAt then placeBar(entry, kind, barAt) end

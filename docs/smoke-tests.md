@@ -1653,3 +1653,55 @@ with *Copy settings from* (design `docs/superpowers/specs/2026-11-29-surface-loo
   deviation in `docs/ARCHITECTURE.md`, until LibKa0s#125). *Expiry timer* is hidden under Classic and
   shown under Main window style.
   Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
+
+## LibKa0s v1.124.0 adoptions (RV124A-CL, 2026-12-01)
+
+The *Custom text* box takes the AND form of `shownWhen` (OptionsSwitch minor 2, LibKa0s#125), which
+retires SM-LOOK-14's documented deviation. Tooltips > Font size and the least width on the shared
+GameTooltip go through LibKa0s-TooltipBlock-1.0's block, so the game's tooltip lines keep their own font
+objects and the width goes back for the next owner.
+
+- **SM-RV124A-CL-1** (new) Bars > LDB tooltip with a custom (non-preset) Bar text template stored. Under
+  Tooltip style Classic the *Custom text* box is gone. Set Tooltip style to Main window (Tooltips > LDB
+  tooltip), then open Bars > LDB tooltip again: the box shows with your template. Pick a preset in Bar
+  text: the box goes. Bars > Main window shows its own *Custom text* box whenever its Bar text reads Custom.
+- **SM-RV124A-CL-2** (new) Tooltips > Main window tooltip > Font size 16. Hover a skill row in the main
+  window: the row tooltip's lines are larger, its title 2 px larger than the rest, and the bar sits under
+  the numbers line at Tooltips > Bar width with room to spare. Move off, then hover a bag item: the item
+  tooltip's lines are the game's normal size and it is not widened. Set Font size back to 12, hover the row
+  again, then reload (`/reload`) and hover a bag item: still the normal size (no size stuck until reload).
+- **SM-RV124A-CL-3** (new) Tooltips > LDB tooltip: Tooltip style Classic, Apply skin off, Font size 14.
+  Hover the Professions broker: the plain tooltip's lines are at the size, its mini bars at their usual
+  width. Move off, then hover a bag item or a unit: that tooltip is its own normal width (not about 380 px
+  wide) and its own font size.
+- **SM-RV124A-CL-4** (new) The same with Apply skin on (the feed's own skinned tooltip): the lines are drawn
+  at Font size in the skin's faces (the title in the title face), and a skin switch (`/cl skin`, Apply)
+  while it is closed leaves the next hover at the size in the new skin's faces.
+
+## Band header marks on the library strip (HB-CL, 2026-12-01)
+
+A detached block's band (dock, collapse, sort, filter, restore) and a merged window's band (dock all,
+collapse all) are LibKa0s `HeaderButtons` extras now (WidgetsHeader 3, LibKa0s#114): the badge, the
+ink-box crop and the shown flag are the library mark's own. The window header's block headers, a merged
+section's sub-header and a row's fold keep this addon's marks, so the same states are drawn by two paint
+paths that read the same tokens; these checks compare them.
+
+- **SM-HB-CL-1** (new) Detach Weapon skills. Its band reads, left to right: title, funnel, sort, chevron,
+  attach mark (the detach arrow turned, pointing down-left), settings. Every mark the same size, on one
+  vertical center, crisp (no half-pixel blur) wherever the window is dropped, and the spacing between marks
+  the same as before. Hover each: it lights orange (`text.link`) and its tooltip opens above it.
+- **SM-HB-CL-2** (new) On that band pick the funnel's *Learned*: the funnel sits on a filled square in the
+  marks' rest color, drawn dark on it. Hover: the square lights, the funnel stays dark. With the main
+  window open and Secondary skills set to *Below cap*, the main window header's funnel and the band's
+  look identical (square size, colors, funnel size). Switch skin (`/cl skin`, another skin, Apply): both
+  keep their badge in the new skin's colors. Set *All*: the badge goes and the funnel is its own size again.
+- **SM-HB-CL-3** (new) Hide a weapon row (row menu, Hide). The band's eye mark appears left of the funnel
+  with no gap, its tooltip "1 hidden row...". Click it: the row comes back, the eye goes, and the funnel
+  sits where it was with no gap left. With Layout > Detached windows > Title band *On hover*, the eye
+  follows the band (hidden with the pointer away, back with it over the window while a row is hidden).
+- **SM-HB-CL-4** (new) Click the band's chevron: it turns to point right and the rows fold; again: back
+  down. Click the sort mark: its art follows the order picked. Click the attach mark: the block docks.
+- **SM-HB-CL-5** (new) Merge two detached windows. The merged band reads: title, collapse-all chevron,
+  attach mark (turned), settings, all one size and pitch. Collapse every section from the chevron: it
+  turns right; expand one section from its sub-header: it turns down again. Click the attach mark: every
+  section docks.

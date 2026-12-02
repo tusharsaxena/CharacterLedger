@@ -14,8 +14,8 @@ local _, NS = ...
 -- NS.Detached.Entries(id) -> the entries a detached frame draws, and how many the header's filter
 --   took out (NS.Blocks.FilterOf, round 5, R5-10); .StorePoint(id, p) (a split's landing)
 -- NS.Detached.ApplyStyle(f) / .Style() / .TopHeight(f) -> the shared Detached windows style (R5-7)
--- NS.Detached.BandMarks(f, marks) -> gap: a band's settings mark (HeaderButtons) and its marks (AD-86-SM)
--- NS.Detached.PlaceInward(anchor, marks, gap): the marks at the strip's pitch when no skin header placed them
+-- NS.Detached.BandMarks(f, extras) -> hb: a band's strip, settings and its marks (HeaderButtons, HB-CL)
+-- NS.Detached.BandMark(key, icon, glyph, onClick, tip, turned) -> extra: one band mark, cropped to its ink
 -- NS.Detached.Width(id) / .WidestOf(ids) / .ApplyLock(): the block's width and its grip (FB-SM-04)
 -- NS.Detached.SnapWidth(w): a width on the Blocks row's step grid inside its range (a merged window's grip too)
 
@@ -180,76 +180,62 @@ function D.NewNote(parent)
     return note
 end
 
---- A band's marks on the strip (AD-86-SM, LibKa0s#86; standalone-windows, *Title-bar controls*):
---- LibKa0s Widgets' HeaderButtons builds the settings mark in the corner (no close: a detached or a
---- merged window never had one, and docking is its way back), and the band's own block-header marks
---- (`marks`, outermost first) stand inward of it at the strip's pitch, placed with it by the skin's
---- Header, `f.title` clear of them. Those marks stay this addon's (NS.Chrome.HeaderMark): their art
---- fitted to its ink box, the filter's filled badge and the restore mark's own showing are state the
---- library's mark does not carry (docs/ARCHITECTURE.md, Documented deviations). Answers the gap.
-function D.BandMarks(f, marks)
+--- A band's marks on the strip (AD-86-SM, LibKa0s#86; HB-CL, LibKa0s#114; standalone-windows,
+--- *Title-bar controls*): LibKa0s Widgets' HeaderButtons builds the settings mark in the corner (no
+--- close: a detached or a merged window never had one, and docking is its way back) and the band's
+--- block-header marks inward of it, as its extras (`extras`, left to right), at the strip's pitch.
+--- Each extra's art is cropped to its ink box (`texCoord`, NS.Chrome.Crop, the dock mark's reversed),
+--- the filter's filled badge is the mark's own (`SetBadge`) and the restore mark's showing is its shown
+--- flag (`SetShownState`), so a hidden mark takes no slot. The skin's Header places the strip on its
+--- band, `f.title` clear of it, and again after each re-lay (`onLayout`). The marks are set on `f` by
+--- key. Without WidgetsHeader 3 the strip is this addon's marks (NS.Chrome.TitleMarks).
+function D.BandMarks(f, extras)
     local pad, gap = NS.Chrome.HeaderPitch()
+    -- Where the title stands with no skin; the skin's Header anchors it again on its band.
+    f.title:ClearAllPoints()
+    f.title:SetPoint("TOPLEFT", f, "TOPLEFT", 8, -5)
+    local function header(hb)
+        NS.Skin.Header(f, { title = f.title, align = "LEFT", right = hb.right, pad = pad, gap = gap })
+    end
     local hb = NS.Chrome.TitleMarks(f, {
         close = false, settingsTip = NS.L["Open the settings panel"],
-        level = LAYERS.LEVEL.CHROME, y = -2,
+        level = LAYERS.LEVEL.CHROME, y = -2, extras = extras, stateMarks = true, onLayout = header,
     })
     f.settingsButton = hb.settings
-    local right = {}
-    for _, e in ipairs(hb.right) do right[#right + 1] = e end
-    for _, b in ipairs(marks) do right[#right + 1] = b end
-    NS.Skin.Header(f, { title = f.title, align = "LEFT", right = right, pad = pad, gap = gap })
-    return gap
+    for _, x in ipairs(extras) do f[x.key] = hb.extras[x.key] end
+    header(hb)
+    return hb
 end
 
---- The no-skin rung of D.BandMarks (S.Header placed nothing): each of `marks`, outermost first, `gap`
---- left of the one before, the first `gap` left of `anchor` (the settings mark), so the strip keeps
---- one pitch with or without a skin. Shared by the detached band and the merged window's band.
-function D.PlaceInward(anchor, marks, gap)
-    local prev = anchor
-    for _, b in ipairs(marks) do
-        b:SetPoint("RIGHT", prev, "LEFT", -gap, 0)
-        prev = b
-    end
+--- One band mark as a HeaderButtons extra: `icon` cropped to its ink box (turned with `turned`).
+function D.BandMark(key, icon, glyph, onClick, tip, turned)
+    return { key = key, icon = icon, glyph = glyph, onClick = onClick, tip = tip, turned = turned or nil,
+             texCoord = NS.Chrome.Crop(icon, turned) }
 end
 
 local function buildBand(f)
     f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     f.title:SetText(NS.BlockDefs[f.id].title)
     NS.Skin.Text(f.title, "heading")
-    -- The attach mark: the header's detach mark (external-link) turned 180 degrees (FB-15).
-    f.dock = NS.Chrome.HeaderMark(f, "external-link", "-", function() NS.Blocks:Dock(f.id) end,
-        NS.L["Dock this block in the main window"])
-    NS.Chrome.SetIcon(f.dock, "external-link", "-", true)
-    f.collapse = NS.Chrome.HeaderMark(f, "chevron-down", "v", function() NS.Blocks:ToggleCollapsed(f.id) end)
-    -- The block's sort mark, as on its header in the window (owner feedback round 3).
-    f.sort = NS.Chrome.HeaderMark(f, "list", "=", function(b) NS.Blocks.SortMenu(f.id, b) end)
-    -- The block's filter mark, on a block that has a filter (every block since round 7, R7-1).
+    local mark = D.BandMark
+    -- Left to right: restore (owner feedback round 4; built hidden, shown while rows are hidden),
+    -- filter (every block since round 7, R7-1), sort (owner feedback round 3), collapse, and the
+    -- attach mark, the header's detach mark (external-link) turned 180 degrees (FB-15). Every mark
+    -- rests in `icon.tint` and lights in `text.link` (smoke round 1's ruling 4); the filter's badge
+    -- is that same rest color (round 8, R8-2/R8-3).
+    local extras = {}
+    local restore = mark("restore", "eye", "o", function() NS.Blocks.RestoreHidden(f.id) end)
+    restore.shown = false
+    extras[1] = restore
     if NS.Blocks.FILTERABLE[f.id] then
-        f.filter = NS.Chrome.HeaderMark(f, NS.Blocks.FILTER_ICON, "Y", function(b) NS.Blocks.FilterMenu(f.id, b) end)
-        f.filter:SetFrameLevel(f:GetFrameLevel() + LAYERS.LEVEL.CHROME)
+        extras[#extras + 1] = mark("filter", NS.Blocks.FILTER_ICON, "Y", function(b) NS.Blocks.FilterMenu(f.id, b) end)
     end
-    -- The restore mark (owner feedback round 4), leftmost so its hiding leaves no gap.
-    f.restore = NS.Chrome.HeaderMark(f, "eye", "o", function() NS.Blocks.RestoreHidden(f.id) end)
-    f.restore:SetFrameLevel(f:GetFrameLevel() + LAYERS.LEVEL.CHROME)
-    f.restore:Hide()
-    -- Every mark at rest in the main window header's color (owner feedback round 8, R8-3), which is
-    -- now every mark's `icon.tint` (smoke round 1's ruling 4); under the pointer `text.link`, as
-    -- there. The filter's own rest color is its badge's.
-    for _, b in ipairs({ f.dock, f.collapse, f.sort, f.filter, f.restore }) do
-        NS.Chrome.SetRestToken(b, NS.Chrome.REST)
-    end
+    extras[#extras + 1] = mark("sort", "list", "=", function(b) NS.Blocks.SortMenu(f.id, b) end)
+    extras[#extras + 1] = mark("collapse", "chevron-down", "v", function() NS.Blocks:ToggleCollapsed(f.id) end)
+    extras[#extras + 1] = mark("dock", "external-link", "-", function() NS.Blocks:Dock(f.id) end,
+        NS.L["Dock this block in the main window"], true)
+    D.BandMarks(f, extras)
     if f.filter then f.filter.baseToken = NS.Chrome.REST end
-    f.dock:SetFrameLevel(f:GetFrameLevel() + LAYERS.LEVEL.CHROME)
-    f.collapse:SetFrameLevel(f:GetFrameLevel() + LAYERS.LEVEL.CHROME)
-    f.sort:SetFrameLevel(f:GetFrameLevel() + LAYERS.LEVEL.CHROME)
-    local marks = { f.dock, f.collapse, f.sort }
-    if f.filter then marks[#marks + 1] = f.filter end
-    marks[#marks + 1] = f.restore
-    local gap = D.BandMarks(f, marks)
-    if not f.dock:GetPoint(1) then
-        D.PlaceInward(f.settingsButton, marks, gap)
-        f.title:SetPoint("TOPLEFT", f, "TOPLEFT", 8, -5)
-    end
 end
 
 --- The title band's height: the skin's band (S.Band, its `title.height` plus the border inset), never
@@ -489,7 +475,7 @@ local function build(id)
     f.bandParts = { f.title, f.settingsButton, f.dock, f.collapse, f.sort }
     if f.filter then f.bandParts[#f.bandParts + 1] = f.filter end
     f.onBand = function(self, shown)
-        if shown then NS.Blocks.PaintRestore(self.restore, self.id) else self.restore:Hide() end
+        if shown then NS.Blocks.PaintRestore(self.restore, self.id) else NS.Chrome.SetMarkShown(self.restore, false) end
     end
     makeResizable(f)
     frames[id] = f
@@ -507,7 +493,7 @@ function D.Render(id)
     f.title:SetText(NS.BlockDefs[id].title)   -- a sub-category's name can arrive after its window (R5-SM-09)
     NS.Chrome.SetIcon(f.collapse, collapsed and "chevron-right" or "chevron-down",
         collapsed and ">" or "v")
-    f.collapse.tip = nil   -- the chevron says it (R5-SM-01: no hint tooltip on a fold)
+    NS.Chrome.SetTip(f.collapse, nil)   -- the chevron says it (R5-SM-01: no hint tooltip on a fold)
     NS.Blocks.PaintSort(f.sort, id)
     if f.filter then NS.Blocks.PaintFilter(f.filter, id) end
     f.ownScale = settings(id).scale or 1

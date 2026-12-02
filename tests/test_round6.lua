@@ -263,16 +263,19 @@ local function croppedToInk(tex, box)
 end
 
 --- One mark as a header draws it: fitted, its ink cropped exactly, its longer side C.INK_SIZE,
---- centered on its control.
+--- centered on its control. A detached or merged band's mark is the library strip's (HB-CL), handed
+--- its ink box as `texCoord`.
 local function checkMark(where, b)
     if not (b and b.icon) then return 0 end
-    assertTrue(b.fit == true, where .. ": built as a header mark")
+    local library = type(rawget(b, "SetArt")) == "function"
+    assertTrue(b.fit == true or library, where .. ": built as a header mark")
     local icon = inkNameOf(b.icon:GetTexture())
     assertTrue(icon ~= nil, where .. ": its art has an ink box (" .. tostring(b.icon:GetTexture()) .. ")")
     local w, h = b.icon:GetSize()
     assertTrue(near(math.max(w, h), C.INK_SIZE), ("%s: %s's longer side is %d, drew %gx%g"):format(where, icon, C.INK_SIZE, w, h))
     local point, rel, relPoint, x, y = b.icon:GetPoint(1)
-    assertTrue(point == "CENTER" and rel == b and relPoint == "CENTER" and x == 0 and y == 0, where .. ": centered on its control")
+    assertTrue(point == "CENTER" and (rel == b or (library and rel == nil)) and (relPoint == "CENTER" or (library and relPoint == nil))
+        and (x or 0) == 0 and (y or 0) == 0, where .. ": centered on its control")
     assertTrue(croppedToInk(b.icon, C.INK[icon]), where .. ": " .. icon .. " cropped to its ink box")
     return 1
 end

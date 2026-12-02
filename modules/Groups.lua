@@ -661,16 +661,6 @@ local function buildBand(f)
     NS.Skin.Text(f.title, "heading")
     if f.title.SetWordWrap then f.title:SetWordWrap(false) end
     f.title:SetJustifyH("LEFT")
-    -- The attach mark: external-link turned 180 degrees, a detached window's dock mark.
-    f.dockAll = NS.Chrome.HeaderMark(f, "external-link", "-", function() G.DockAll(f.gid) end,
-        L["Dock every section in the main window"])
-    NS.Chrome.SetIcon(f.dockAll, "external-link", "-", true)
-    f.collapseAll = NS.Chrome.HeaderMark(f, "chevron-down", "v", function() G.CollapseAll(f.gid) end,
-        L["Collapse or expand every section"])
-    -- Both marks at rest in the main window header's color (owner feedback round 8, R8-3): every
-    -- mark's `icon.tint` since smoke round 1's ruling 4.
-    NS.Chrome.SetRestToken(f.dockAll, NS.Chrome.REST)
-    NS.Chrome.SetRestToken(f.collapseAll, NS.Chrome.REST)
     -- The band's own click target (under the marks): a right-click opens the menu, a drag moves the
     -- window as the frame's own does.
     f.band = CreateFrame("Button", nil, f)
@@ -681,15 +671,16 @@ local function buildBand(f)
     f.band:SetScript("OnDragStart", function() onDragStart(f) end)
     f.band:SetScript("OnDragStop", function() onDragStop(f) end)
     f.band:SetFrameLevel(f:GetFrameLevel() + LAYERS.LEVEL.CONTENT)
-    f.dockAll:SetFrameLevel(f:GetFrameLevel() + LAYERS.LEVEL.CHROME)
-    f.collapseAll:SetFrameLevel(f:GetFrameLevel() + LAYERS.LEVEL.CHROME)
-    -- The settings mark in the corner, the two marks inward of it (AD-86-SM; NS.Detached.BandMarks).
-    local marks = { f.dockAll, f.collapseAll }
-    local gap = NS.Detached.BandMarks(f, marks)
-    if not f.dockAll:GetPoint(1) then
-        NS.Detached.PlaceInward(f.settingsButton, marks, gap)
-        f.title:SetPoint("TOPLEFT", f, "TOPLEFT", 8, -5)
-    end
+    -- The settings mark in the corner and, inward of it, Collapse all and the attach mark
+    -- (external-link turned 180 degrees, a detached window's dock mark), both HeaderButtons extras
+    -- at rest in `icon.tint` (owner feedback round 8, R8-3; smoke round 1's ruling 4; HB-CL).
+    local mark = NS.Detached.BandMark
+    NS.Detached.BandMarks(f, {
+        mark("collapseAll", "chevron-down", "v", function() G.CollapseAll(f.gid) end,
+            L["Collapse or expand every section"]),
+        mark("dockAll", "external-link", "-", function() G.DockAll(f.gid) end,
+            L["Dock every section in the main window"], true),
+    })
 end
 
 -- ---------------------------------------------------------------------------------------------

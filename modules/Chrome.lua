@@ -13,6 +13,11 @@ local addonName, NS = ...
 --                                                                      in `token` behind the mark, the
 --                                                                      mark in the header's background
 --                                                                      (nil takes it off; round 8, R8-2)
+-- NS.Chrome.Crop(icon, turned) -> { l, r, t, b }                     a mark's ink box as texture coords
+-- NS.Chrome.SetMarkShown(button, on)                                  show / hide a mark (a band's library
+--                                                                      mark by its shown flag, HB-CL)
+-- NS.Chrome.LibraryMarks(stateMarks) -> bool                          whether a strip is the library's
+--   (SetIcon / SetBadge / SetRestToken draw a band's library mark, WidgetsHeader 3, from the same tokens)
 -- NS.Chrome.Snap(texture)                                              snap art to the pixel grid
 -- NS.Chrome.MakeResizable(frame, spec) -> grip                         the one resize helper
 -- NS.Chrome.PinTopLeft(frame)                                         re-anchor by the top-left corner
@@ -23,8 +28,12 @@ local addonName, NS = ...
 -- NS.Chrome.TitleMarks(frame, spec) -> hb                              a window's title-bar marks
 --                                                                      (Widgets' HeaderButtons)
 -- NS.Chrome.HeaderPitch() -> pad, gap / .SetTip(button, words)         the strip's pitch; a mark's words
--- NS.Chrome.TooltipFontSize(tip, size, first) / .RestoreTooltipFonts(tip)   a tooltip's lines at a
---                                                                      size (Tooltips page), and back
+-- NS.Chrome.TipBlock() -> block | nil                                LibKa0s-TooltipBlock's block, the
+--                                                                      shared GameTooltip's fonts and width
+-- NS.Chrome.TooltipFontSize(tip, size, surface)                        a tooltip's lines at a size
+--                                                                      (Tooltips page), put back on its clear
+-- NS.Chrome.TipWidth(tip, width) / .MarkTip(tip, onClear)              its least width, reset on its clear;
+--                                                                      onClear(tip) once it hides or clears
 -- NS.Chrome.PlaceBeside(tip, el, group) / .PlaceAttached(tip, el)    where a shown tooltip opens:
 --   / .PlaceLauncher(tip, cell)                                        beside the window group (a body
 --                                                                      element), above the control (a
@@ -143,48 +152,93 @@ local INK_SQUARE = 64
 C.BADGE_SIZE, C.BADGE_INK, C.BADGE_INK_TOKEN = 16, 10, "win.bg"
 
 -- ---------------------------------------------------------------------------------------------
--- A tooltip's font size (the Tooltips page, owner feedback round 4). GameTooltip's line font strings
--- are the game's, shared with every addon: each one sized here keeps its own face, size and flags
--- to go back to, and RestoreTooltipFonts puts them back when the tooltip clears or hides.
+-- A tooltip's font size and least width (the Tooltips page, owner feedback round 4), through
+-- LibKa0s-TooltipBlock-1.0's block (RV124A-CL). GameTooltip's line font strings and its minimum width
+-- are the game's, shared with every addon: the block points a line at a font object of its own (never
+-- SetFont on the string, which beat the string's own font object until a reload) and puts each
+-- string's object and the width back when the tooltip hides or clears. Without the major (a copy that
+-- cannot load it), no line is sized and the width is set plainly, reset by the tooltip's own hooks.
 -- ---------------------------------------------------------------------------------------------
 
-local savedFonts = setmetatable({}, { __mode = "k" })   -- [tip] = { [fontString] = { face, size, flags } }
+local tipBlock
+local onClears = setmetatable({}, { __mode = "k" })   -- [tip] = fn(tip), until the tooltip clears
+local plainTips = setmetatable({}, { __mode = "k" })  -- library-absent: [tip] = { widened }
 
-local TIP_SIDES = { "TextLeft", "TextRight" }   -- a GameTooltip line's two font strings
+local function blockLib() return LibStub and LibStub("LibKa0s-TooltipBlock-1.0", true) end
 
-local function tooltipName(tip) return tip and tip.GetName and tip:GetName() end
-local function lineCount(tip) return tonumber(tip.NumLines and tip:NumLines()) or 0 end
-
---- `fs` at `size` in its own face and flags, its own font kept in `saved` the first time. A missing
---- font string, one without GetFont / SetFont, or one with no font yet is left alone.
-local function sizeFont(saved, fs, size)
-    if not (fs and fs.GetFont and fs.SetFont) then return end
-    local face, was, flags = fs:GetFont()
-    if not face then return end
-    if not saved[fs] then saved[fs] = { face, was, flags } end
-    fs:SetFont(face, size, flags)
+--- Run (once) what MarkTip asked for on `tip`'s clear.
+local function cleared(tip)
+    local fn = onClears[tip]
+    onClears[tip] = nil
+    if fn then fn(tip) end
 end
 
---- Lines `first`..last of `tip` (both sides) at `size`, the first line (its title) 2 px larger when
---- `first` is 1. A size that is not a number, or a font string without fonts, is left alone.
-function C.TooltipFontSize(tip, size, first)
-    size = tonumber(size)
-    local name = tooltipName(tip)
-    if not (size and name) then return end
-    local saved = savedFonts[tip] or {}
-    savedFonts[tip] = saved
-    for n = first or 1, lineCount(tip) do
-        local lineSize = n == 1 and size + 2 or size
-        for _, side in ipairs(TIP_SIDES) do sizeFont(saved, _G[name .. side .. n], lineSize) end
+--- The addon's one block, made on first need; nil without the major.
+function C.TipBlock()
+    if tipBlock then return tipBlock end
+    local TB = blockLib()
+    if not (TB and TB.NewBlock) then return nil end
+    tipBlock = TB.NewBlock({ name = addonName, owner = addonName, onClear = cleared })
+    return tipBlock
+end
+
+-- Library-absent: `tip`'s own OnHide and OnTooltipCleared, hooked once, reset the width it was given
+-- and run MarkTip's onClear.
+local function plainClear(tip)
+    local st = plainTips[tip]
+    if st and st.widened then
+        st.widened = false
+        tip:SetMinimumWidth(0)
     end
+    cleared(tip)
 end
 
---- Every line `tip` had sized back at its own font.
-function C.RestoreTooltipFonts(tip)
-    local saved = tip and savedFonts[tip]
-    if not saved then return end
-    for fs, f in pairs(saved) do fs:SetFont(f[1], f[2], f[3]) end
-    savedFonts[tip] = nil
+local function plainWatch(tip)
+    local st = plainTips[tip]
+    if st then return st end
+    st = { widened = false }
+    plainTips[tip] = st
+    if tip.HookScript then
+        tip:HookScript("OnHide", plainClear)
+        if tip.HasScript and tip:HasScript("OnTooltipCleared") then tip:HookScript("OnTooltipCleared", plainClear) end
+    end
+    return st
+end
+
+--- Call onClear(tip) once, when `tip` next hides or clears (a SetOwner on a shown GameTooltip clears it
+--- without a hide): the block's mark, or the tooltip's own hooks without the major.
+function C.MarkTip(tip, onClear)
+    if not tip then return end
+    onClears[tip] = onClear
+    local b = C.TipBlock()
+    if b then b:Mark(tip, addonName) else plainWatch(tip) end
+end
+
+--- `tip`'s least width, put back to 0 when it hides or clears (the next owner's tooltip is not wide
+--- for no reason it can find). Answers whether it was set.
+function C.TipWidth(tip, width)
+    local b = C.TipBlock()
+    if b then return b:MinWidth(tip, width) end
+    if not (tip and tip.SetMinimumWidth and tonumber(width)) then return false end
+    tip:SetMinimumWidth(width)
+    plainWatch(tip).widened = true
+    return true
+end
+
+--- Every line of `tip` (both sides) at `size`, its first line (the title) 2 px larger, in the block's
+--- fonts for `surface` ("row", "ldb"): one font object per surface, title or body, and side, since a
+--- role's object is shared by every tooltip and each tooltip has its own Font size. Not a number, no
+--- tooltip or no block: left alone. The block puts each line back on the tooltip's clear.
+function C.TooltipFontSize(tip, size, surface)
+    size = tonumber(size)
+    local b, TB = C.TipBlock(), blockLib()
+    if not (size and tip and b) then return end
+    for n = 1, TB.NumLines(tip) or 0 do
+        local part, px = "Body", size
+        if n == 1 then part, px = "Title", size + 2 end
+        b:LineFont(tip, TB.LeftLine(tip, n), surface .. part .. "Left", px)
+        b:LineFont(tip, TB.RightLine(tip, n), surface .. part .. "Right", px)
+    end
 end
 
 -- The hover tooltip (ruling 3, SR-L2): LibKa0s-Tooltip-1.0's AttachTitleTip, the library's own
@@ -314,12 +368,29 @@ end
 --- A header mark's art (C.HeaderMark): `icon` cropped to its ink box (C.INK, the whole square for a
 --- mark it does not list), its longer side `size` (C.INK_SIZE), turned 180 degrees with `turned`.
 local function fitInk(tex, icon, turned, size)
-    local box = C.INK[icon] or { 0, 0, INK_SQUARE, INK_SQUARE }
-    local l, t, r, btm = box[1] / INK_SQUARE, box[2] / INK_SQUARE, box[3] / INK_SQUARE, box[4] / INK_SQUARE
-    local w, h = r - l, btm - t
+    local c = C.Crop(icon, turned)
+    local w, h = math.abs(c[2] - c[1]), math.abs(c[4] - c[3])
     local scale = (size or C.INK_SIZE) / math.max(w, h)
     tex:SetSize(w * scale, h * scale)
-    if turned then tex:SetTexCoord(r, l, btm, t) else tex:SetTexCoord(l, r, t, btm) end
+    tex:SetTexCoord(c[1], c[2], c[3], c[4])
+end
+
+--- `icon`'s ink box as texture coordinates { left, right, top, bottom } in 0..1 (C.INK, the whole
+--- square for a mark it does not list), reversed on both axes with `turned`: what this addon's mark
+--- crops to, and what a library mark takes as its `texCoord` (WidgetsHeader 3), so both draw one box.
+function C.Crop(icon, turned)
+    local box = C.INK[icon] or { 0, 0, INK_SQUARE, INK_SQUARE }
+    local l, t, r, btm = box[1] / INK_SQUARE, box[2] / INK_SQUARE, box[3] / INK_SQUARE, box[4] / INK_SQUARE
+    if turned then return { r, l, btm, t } end
+    return { l, r, t, btm }
+end
+
+--- Whether `b` is a library header mark that carries its own state (WidgetsHeader 3: SetArt,
+--- SetBadge, SetShownState): a detached or merged window's band mark. Every other mark is this
+--- module's, and the shared painters below draw both kinds from the same tokens.
+local function stateMark(b)
+    -- Set on the mark itself by HeaderButton (a frame's metatable answers no such method).
+    return type(b) == "table" and type(rawget(b, "SetArt")) == "function" and type(rawget(b, "SetBadge")) == "function"
 end
 
 --- `b`'s art texture, made on first use: centered, C.ART square, snapped to the pixel grid.
@@ -364,25 +435,45 @@ local function drawGlyph(b, glyph)
 end
 
 --- Draw `icon` (a declared catalog name) on the button, or `glyph` where the art does not resolve.
---- `turned` draws the mark rotated 180 degrees; a pooled button set upright again is reset.
+--- `turned` draws the mark rotated 180 degrees; a pooled button set upright again is reset. A library
+--- band mark (HB-CL) swaps its art and its ink-box crop together through its own `SetArt`.
 function C.SetIcon(b, icon, glyph, turned)
+    if stateMark(b) then
+        if icon then b:SetArt(icon, C.Crop(icon, turned)) end
+        return
+    end
     local path = icon and NS.Icon(icon)
     if path then drawArt(b, path, icon, turned) else drawGlyph(b, glyph) end
 end
 
 --- Tint `b`'s mark with skin token `token` at rest (the block header's detach mark takes the
 --- title's `text.heading` until smoke round 1's ruling 4); under the pointer it is C.HOT. nil goes
---- back to C.REST, `icon.tint`.
+--- back to C.REST, `icon.tint`. A library band mark rests at `icon.tint` by its own paint, the
+--- token every caller passes (C.REST), so it is left alone.
 function C.SetRestToken(b, token)
+    if stateMark(b) then return end
     b.restToken = token
     if b.icon then NS.Skin.Mark(b.icon, rest(b)) end
+end
+
+--- Show or hide `b`: a library band mark through its shown flag (WidgetsHeader 3), so its strip
+--- closes the gap and re-lays; this module's mark directly.
+function C.SetMarkShown(b, on)
+    if stateMark(b) and type(rawget(b, "SetShownState")) == "function" then
+        b:SetShownState(on and true or false)
+    else
+        b:SetShown(on and true or false)
+    end
 end
 
 --- The filled badge on `b` (owner feedback round 8, R8-2): with `token`, a solid C.BADGE_SIZE square
 --- in that skin token under the mark, the mark refitted to C.BADGE_INK and drawn in the header's
 --- background (C.BADGE_INK_TOKEN); under the pointer the square is C.HOT. nil takes it off:
 --- the mark at its own size and rest tint again. A mark drawn as a glyph (no art) wears no badge.
+--- A library band mark (HB-CL) takes the same token through its own `SetBadge`: the same 16 px
+--- square (HEADER.BADGE) and 10 px art (HEADER.BADGE_ART) in `win.bg`, `text.link` under the pointer.
 function C.SetBadge(b, token)
+    if stateMark(b) then return b:SetBadge(token or false) end
     if not b.icon then token = nil end
     b.badgeToken = token
     if token and not b.badge then
@@ -486,7 +577,17 @@ local function plainList(frame, spec, hb)
     local extras = spec.extras or {}
     for i = #extras, 1, -1 do
         local x = extras[i]
-        local b = C.IconButton(frame, x.icon, x.glyph, x.onClick, x.tip)
+        local b
+        if x.texCoord then
+            -- A band's state mark (HB-CL) without WidgetsHeader 3: this module's fitted mark, its
+            -- crop, badge and showing the state the library mark would carry.
+            b = C.HeaderMark(frame, x.icon, x.glyph, x.onClick, x.tip)
+            if x.turned then C.SetIcon(b, x.icon, x.glyph, true) end
+            if x.badge then C.SetBadge(b, x.badge == true and C.REST or x.badge) end
+            if x.shown == false then b:Hide() end
+        else
+            b = C.IconButton(frame, x.icon, x.glyph, x.onClick, x.tip)
+        end
         hb.extras[x.key] = b
         list[#list + 1] = { key = x.key, btn = b }
     end
@@ -517,7 +618,12 @@ end
 ---   settingsOptOut, hideOnSettings, settingsTip,
 ---   companion = true,              a companion window: no settings mark and no settingsOptOut
 ---                                  (WidgetsHeader minor 2; FB-SM-03)
----   extras = { { key, icon, glyph, tip, onClick }, ... },   left to right, inward of settings
+---   extras = { { key, icon, glyph, tip, onClick }, ... },   left to right, inward of settings;
+---                                  a state mark (HB-CL) adds `texCoord` (C.Crop), `turned`, `badge`
+---                                  and `shown` (WidgetsHeader 3)
+---   stateMarks = true,             the extras carry state: the library builds them only at
+---                                  WidgetsHeader 3, else this module's marks do
+---   onLayout = fn(hb),             after each re-lay of the library strip (a mark shown or hidden)
 ---   level = n,                     each mark's frame level over the window's (LAYERS.LEVEL.CHROME)
 ---   point, y                       the corner the marks stand in before the skin's Header places
 ---                                  them on its band (TOPRIGHT, C.TITLE_MARK_Y)
@@ -529,17 +635,35 @@ function C.TitleMarks(frame, spec)
         makeClose = NS.MakeCloseButton, close = spec.close, settings = spec.settings,
         settingsOptOut = spec.settingsOptOut, hideOnSettings = spec.hideOnSettings,
         settingsTip = spec.settingsTip, extras = spec.extras, companion = spec.companion,
+        onLayout = spec.onLayout,
     }
-    local W = NS.Widgets
     local hb
-    if W and type(W.HeaderButtons) == "function" then hb = W.HeaderButtons(frame, full) else hb = plainMarks(frame, full) end
+    if C.LibraryMarks(spec.stateMarks) then hb = NS.Widgets.HeaderButtons(frame, full) else hb = plainMarks(frame, full) end
     if spec.settingsTip then C.SetTip(hb.settings, spec.settingsTip) end
-    for _, x in ipairs(spec.extras or {}) do C.SetTip(hb.extras[x.key], x.tip) end
+    for _, x in ipairs(spec.extras or {}) do
+        local b = hb.extras[x.key]
+        C.SetTip(b, x.tip)
+        -- A library mark's art snapped to the pixel grid as this module's is (R5-5): a band stands
+        -- anywhere it is dropped, and unsnapped 1-texel strokes straddle two pixels.
+        if b and b.icon and stateMark(b) then C.Snap(b.icon) end
+    end
     if spec.level then
         local level = frame:GetFrameLevel() + spec.level
-        for _, e in ipairs(hb.right) do e.frame:SetFrameLevel(level) end
+        for _, b in pairs(hb.extras) do b:SetFrameLevel(level) end   -- a hidden extra has no `right` entry
+        if hb.settings then hb.settings:SetFrameLevel(level) end
+        if hb.close then hb.close:SetFrameLevel(level) end
     end
     return hb
+end
+
+--- Whether the strip is the library's: Widgets' HeaderButtons, and for marks that carry state
+--- (`stateMarks`) WidgetsHeader 3 or later, since minor 2 ignores `badge`, `texCoord` and `shown`
+--- and draws every extra shown, whole and unbadged while an older copy can win LibStub.
+function C.LibraryMarks(stateMarks)
+    local W = NS.Widgets
+    if not (W and type(W.HeaderButtons) == "function") then return false end
+    if not stateMarks then return true end
+    return ((W.MODULES and tonumber(W.MODULES.WidgetsHeader)) or 0) >= 3
 end
 
 -- ---------------------------------------------------------------------------------------------

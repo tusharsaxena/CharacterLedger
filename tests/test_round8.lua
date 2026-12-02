@@ -53,9 +53,9 @@ test("round8 header marks: a detached band's marks rest in the main window heade
         B8:Detach("weapon")
         M.__fireTimers()
         local f = D8.Frame("weapon")
+        -- The band's marks are the library strip's (HB-CL): its one paint rests every mark in icon.tint.
         for _, k in ipairs({ "dock", "collapse", "sort", "filter", "restore" }) do
-            assertEqual(f[k].restToken, "icon.tint", k .. ": the marks' rest color (smoke round 1, ruling 4)")
-            assertEqual(tintOf(f[k].icon), color("icon.tint"), k .. ": drawn so")
+            assertEqual(tintOf(f[k].icon), color("icon.tint"), k .. ": the marks' rest color (smoke round 1, ruling 4)")
         end
         assertEqual(f.filter.baseToken, "icon.tint", "the filter's own rest color")
         -- Hover as on the window: text.link under the pointer (ruling 4), icon.tint again after.
@@ -79,8 +79,7 @@ test("round8 header marks: a merged window's band and section sub-headers match 
         assertTrue(gid ~= nil, "merged")
         local f = G8.Frame(gid)
         for _, k in ipairs({ "dockAll", "collapseAll" }) do
-            assertEqual(f[k].restToken, "icon.tint", k .. ": the marks' rest color (smoke round 1, ruling 4)")
-            assertEqual(tintOf(f[k].icon), color("icon.tint"), k .. ": drawn so")
+            assertEqual(tintOf(f[k].icon), color("icon.tint"), k .. ": the marks' rest color (smoke round 1, ruling 4)")
         end
         W8.Show()
         W8.Refresh(true)
@@ -192,7 +191,11 @@ local function assertBadge(mark, where)
     assertEqual(fillOf(mark.badge), color(mark.baseToken), where .. ": the square in the mark's rest color")
     assertEqual(tintOf(mark.icon), color(C8.BADGE_INK_TOKEN), where .. ": the funnel in the header's background")
     assertEqual(longSide(mark.icon), C8.BADGE_INK, where .. ": the funnel inset on the square")
-    assertEqual(mark.restToken, mark.baseToken, where .. ": no accent tint any more")
+    if type(rawget(mark, "GetBadge")) == "function" then   -- a band's library mark (HB-CL)
+        assertEqual(mark:GetBadge(), mark.baseToken, where .. ": the badge in the mark's rest token")
+    else
+        assertEqual(mark.restToken, mark.baseToken, where .. ": no accent tint any more")
+    end
     local badgeLayer, iconLayer = mark.badge:GetDrawLayer(), mark.icon:GetDrawLayer()
     assertTrue(badgeLayer == "ARTWORK" and iconLayer == "OVERLAY", where .. ": the square under the funnel")
     assertTrue(mark.tip:find(NS.L["Showing: %s. Click to filter."]:match("^[^%%]+"), 1, true) ~= nil, where .. ": the tip still names it")

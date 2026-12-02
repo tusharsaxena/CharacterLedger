@@ -15,7 +15,8 @@ local _, NS = ...
 -- tooltips.ldb.*.
 --
 -- The main window tooltip is the game's shared GameTooltip: its font size reaches Character Ledger's own
--- lines only, and each goes back to its own size when the tooltip clears (NS.Chrome.TooltipFontSize).
+-- lines only, and each goes back to its own font object when the tooltip clears (NS.Chrome.TooltipFontSize,
+-- LibKa0s-TooltipBlock's block).
 local L = NS.L
 local PT, PBR = NS.defaults.profile.tooltips, NS.defaults.profile.broker
 local PAGE = "tooltips"

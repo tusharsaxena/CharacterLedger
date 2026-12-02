@@ -572,7 +572,7 @@ local function drawLines(tip, which)
     tip:Show()
     if tip == ownTip then paintTip(tip) end
     -- Tooltips > Font size, after the skin's fonts, then one more layout pass for both.
-    NS.Chrome.TooltipFontSize(tip, tipSettings().fontSize, 1)
+    NS.Chrome.TooltipFontSize(tip, tipSettings().fontSize, "ldb")
     tip:Show()   -- a shown tooltip lays itself out again for the new fonts
     for _, row in ipairs(rows) do B.AddHit(tip, row) end
 end

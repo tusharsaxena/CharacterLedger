@@ -81,12 +81,27 @@ local function barPreset(value)
     return { value = value, text = NS.Widgets.BarText(107, 25, 150, value) }
 end
 
---- Show every row of `block` only while `when` holds (the LDB tab's style-only rows), keeping a
---- row's own switch (the template's Custom text box: ruling L1, LibKa0s shownWhen has no AND).
+--- Whether the winning LibKa0s-Options copy reads `shownWhen = { all = ... }` (OptionsSwitch minor 2,
+--- LibKa0s#125). Minor 1 reads an `all` node as no switch, so its row would always be drawn.
+local function hasAllForm()
+    local O = LibStub and LibStub("LibKa0s-Options-1.0", true)
+    local mods = type(O) == "table" and O.MODULES
+    return type(mods) == "table" and (tonumber(mods.OptionsSwitch) or 0) >= 2
+end
+
+--- Show every row of `block` only while `when` holds (the LDB tab's style-only rows). A row with a
+--- switch of its own (the template's Custom text box) takes both, `{ all = { own, when } }` (ruling L1:
+--- the box shows only under Custom and the Main window style); on an older winning copy it keeps its
+--- own switch alone.
 local function shownWhen(block, when)
     if not when then return block end
+    local both = hasAllForm()
     for _, r in ipairs(block) do
-        if r.shownWhen == nil then r.shownWhen = when end
+        if r.shownWhen == nil then
+            r.shownWhen = when
+        elseif both then
+            r.shownWhen = { all = { r.shownWhen, when } }
+        end
     end
     return block
 end
@@ -134,7 +149,7 @@ local APPLIES = {
 
 --- A look's text rows: the bar text (its presets and Custom) and position in Content, then the Font
 --- subsection. On the LDB tab both are the Main window style's alone (`a.textShown`); the Custom text
---- box keeps its own preset switch (ruling L1, a Documented deviation).
+--- box takes its own preset switch and the style's (ruling L1).
 local function textRows(spec, a)
     local pre, D, G, CONTENT = spec.prefix, spec.D, spec.group, L["Content"]
     local rows = NS.TemplateRows({
@@ -306,8 +321,8 @@ local function lookRows(spec)
         return block
     end
     --- Note what the LDB's Classic style hides in a block: a subsection it hides whole by its heading,
-    --- and in Content (still drawn under Classic, for Rows show and the L1 Custom text box) the hidden
-    --- rows by their labels. A row whose own shownWhen is not the style's (the Custom box) is not hidden.
+    --- and in Content (still drawn under Classic, for Rows show) the hidden rows by their labels. The
+    --- Custom text box, whose shownWhen joins the style's to its own, is named by Bar text's label.
     local function hiddenUnder(block, when)
         if not when then return end
         local subs, CONTENT = spec.hidden.subs, L["Content"]

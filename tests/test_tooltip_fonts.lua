@@ -1,0 +1,277 @@
+-- tests/test_tooltip_fonts.lua — Tooltips > Font size and the least width on the shared GameTooltip
+-- (owner feedback round 4), the row tooltip and the LDB tooltip's Classic style: what each line is
+-- drawn in while the tooltip is up, and what the next owner of GameTooltip finds once it hides or
+-- clears. Drawn through LibKa0s-TooltipBlock-1.0's block (RV124A-CL): a line is pointed at a font
+-- object of the block's, never given an explicit SetFont (which beat the string's own font object
+-- until a reload), and the width is put back for the next owner.
+local T = _G.CL_TEST
+local NS, M = T.NS, T.mocks
+local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
+
+local FACE = "Fonts\\FRIZQT__.TTF"
+local LINES = 40
+
+local function set(path, value)
+    local ok, err = NS.SetByPath(path, value)
+    assertTrue(ok, "write " .. path .. ": " .. tostring(err))
+    M.__fireTimers()
+end
+
+--- A font object as the client's CreateFont makes one: a font, a shadow and a justification.
+local function fontObject(face, size, flags)
+    local o = { font = { face, size, flags or "" }, shadow = { 1, -1 }, shadowColor = { 0, 0, 0, 1 }, justify = "LEFT" }
+    function o:SetFont(f, s, fl) self.font = { f, s, fl or "" } end
+    function o:GetFont() return self.font[1], self.font[2], self.font[3] end
+    function o:SetShadowOffset(x, y) self.shadow = { x, y } end
+    function o:GetShadowOffset() return self.shadow[1], self.shadow[2] end
+    function o:SetShadowColor(r, g, b, a) self.shadowColor = { r, g, b, a } end
+    function o:GetShadowColor() return unpack(self.shadowColor) end
+    function o:SetJustifyH(j) self.justify = j end
+    function o:GetJustifyH() return self.justify end
+    return o
+end
+
+--- The client's CreateFont, for the length of `fn` (the kit has none): the block makes its role fonts
+--- with it. Put back afterward, so no other suite's skin path sees it.
+local function withCreateFont(fn)
+    local prev = rawget(M, "CreateFont")
+    rawset(M, "CreateFont", function(name)
+        local o = fontObject(FACE, 12)
+        if name then _G[name] = o end
+        return o
+    end)
+    local ok, err = pcall(fn)
+    rawset(M, "CreateFont", prev)
+    if not ok then error(err, 0) end
+end
+
+--- `tip` dressed as the client's GameTooltip named `name`: its lines' font strings (TextLeftN and
+--- TextRightN, each in the client's font object: the header's for line 1, the body's below), a line
+--- count, SetOwner and ClearLines clearing it (OnTooltipCleared), a shown one's Hide firing OnHide, a recorded
+--- minimum width. Answers the strings by key ("Left1", "Right2", ...), the two font objects, and the
+--- undo.
+local function dress(tip, name)
+    local holder = M.CreateFrame("Frame", nil, M.UIParent)
+    local header, body = fontObject(FACE, 14), fontObject(FACE, 12)
+    local strings = {}
+    for n = 1, LINES do
+        for _, side in ipairs({ "Left", "Right" }) do
+            local fs = holder:CreateFontString()
+            fs:SetFontObject(n == 1 and header or body)
+            _G[name .. "Text" .. side .. n] = fs
+            strings[side .. n] = fs
+        end
+    end
+    local lines = 0
+    local function clear(self)
+        lines = 0
+        self:__fire("OnTooltipCleared")
+    end
+    local methods = {
+        GetName = function() return name end,
+        NumLines = function() return lines end,
+        AddLine = function() lines = lines + 1 end,
+        AddDoubleLine = function() lines = lines + 1 end,
+        ClearLines = clear,
+        SetOwner = function(self, o) self.__owner = o clear(self) end,
+        GetOwner = function(self) return self.__owner end,
+        IsOwned = function(self, o) return self.__owner == o end,
+        Hide = function(self)   -- as the client: a hidden frame's Hide fires nothing
+            if not self.__shown then return end
+            self.__shown = false
+            self:__fire("OnHide")
+        end,
+        HasScript = function(_, script) return script == "OnHide" or script == "OnTooltipCleared" end,
+        SetMinimumWidth = function(self, w) self.minWidth = w end,
+        GetFrameLevel = function() return 1 end,   -- the base GameTooltip has no layers (the mini bars read it)
+    }
+    local saved = {}
+    for k, f in pairs(methods) do saved[k] = rawget(tip, k) rawset(tip, k, f) end
+    tip.minWidth = 0
+    local function undo()
+        tip:Hide()
+        for k in pairs(methods) do rawset(tip, k, saved[k]) end
+        tip.minWidth = nil
+        for k in pairs(strings) do _G[name .. "Text" .. k] = nil end
+    end
+    return strings, { header = header, body = body }, undo
+end
+
+--- The size a font string is drawn at: its explicit font, else its font object's (the client's rule).
+local function drawnSize(fs) return select(2, fs:GetFont()) end
+
+local function windowRow(key)
+    for _, row in ipairs(NS.MainWindow.Rows()) do
+        if row.kind == "skill" and row.entry and row.entry.key == key then return row end
+    end
+end
+
+--- The row tooltip of a learned skill on the sample character, on a dressed GameTooltip, at Tooltips >
+--- Main window tooltip > Font size `size`: fn(strings, objects).
+local function withRowTip(size, fn)
+    withCreateFont(function()
+        NS.Preview.Apply(true)
+        NS.MainWindow.Show()
+        local strings, objects, undo = dress(M.GameTooltip, "GameTooltip")
+        set("tooltips.row.fontSize", size)
+        local ok, err = pcall(fn, strings, objects)
+        undo()
+        set("tooltips.row.fontSize", NS.defaults.profile.tooltips.row.fontSize)
+        NS.MainWindow.Hide()
+        NS.Preview.Apply(false)
+        M.__fireTimers()
+        if not ok then error(err, 0) end
+    end)
+end
+
+--- The LDB tooltip's Classic style on the plain GameTooltip (Apply skin off), dressed, at Tooltips >
+--- LDB tooltip > Font size `size`: fn(strings, objects).
+local function withClassicTip(size, fn)
+    withCreateFont(function()
+        local ldb, bt = NS.db.profile.tooltips.ldb, NS.db.profile.broker.tooltip
+        local style, skin = ldb.style, bt.skin
+        ldb.style, bt.skin = "classic", false
+        NS.Preview.Apply(true)
+        local strings, objects, undo = dress(M.GameTooltip, "GameTooltip")
+        set("tooltips.ldb.fontSize", size)
+        local ok, err = pcall(fn, strings, objects)
+        NS.Broker.HideTooltip()
+        undo()
+        set("tooltips.ldb.fontSize", NS.defaults.profile.tooltips.ldb.fontSize)
+        ldb.style, bt.skin = style, skin
+        NS.Preview.Apply(false)
+        M.__fireTimers()
+        if not ok then error(err, 0) end
+    end)
+end
+
+-- ── characterization: what is drawn while up, and what comes back ───────────────────────────
+
+test("tooltip fonts: the row tooltip draws every line at its Font size, the title 2 px larger, and widens for its bar", function()
+    -- red under: a size that misses a side or a line, a title not 2 px over the body, or no room for
+    -- Tooltips > Bar width (the bar would overhang the tooltip)
+    withRowTip(16, function(fs)
+        NS.RowTooltip.Show(windowRow("leatherworking"))
+        local n = M.GameTooltip:NumLines()
+        assertTrue(n > 3, "the row tooltip has lines")
+        assertEqual(drawnSize(fs.Left1), 18, "the title line 2 px larger")
+        assertEqual(drawnSize(fs.Right1), 18, "both sides of the title")
+        for k = 2, n do
+            assertEqual(drawnSize(fs["Left" .. k]), 16, "line " .. k .. " at the size")
+            assertEqual(drawnSize(fs["Right" .. k]), 16, "line " .. k .. "'s right side at the size")
+        end
+        assertEqual(drawnSize(fs["Left" .. (n + 1)]), 12, "a line past the tooltip's own is left alone")
+        assertEqual(M.GameTooltip.minWidth, NS.defaults.profile.tooltips.row.barWidth + 20,
+            "room for Tooltips > Bar width")
+    end)
+end)
+
+test("tooltip fonts: the row tooltip's hide gives the next owner its own fonts, no least width and no bar", function()
+    -- red under: a size left on GameTooltip's shared strings, a least width left for whoever shows
+    -- GameTooltip next, or the bar left over the next tooltip (FB-9)
+    withRowTip(16, function(fs)
+        NS.RowTooltip.Show(windowRow("leatherworking"))
+        assertTrue(NS.RowTooltip.Bar():IsShown(), "the bar is up")
+        M.GameTooltip:Hide()
+        assertEqual(drawnSize(fs.Left1), 14, "the title's own size back")
+        assertEqual(drawnSize(fs.Left2), 12, "each line's own size back")
+        assertEqual(drawnSize(fs.Right3), 12)
+        assertEqual(M.GameTooltip.minWidth, 0, "no least width for the next owner")
+        assertFalse(NS.RowTooltip.Bar():IsShown(), "the bar goes with the tooltip")
+    end)
+end)
+
+test("tooltip fonts: a SetOwner over the shown row tooltip clears it: fonts, width and bar go back", function()
+    -- red under: state undone on OnHide alone (SetOwner on a shown GameTooltip clears it without a hide)
+    withRowTip(16, function(fs)
+        NS.RowTooltip.Show(windowRow("leatherworking"))
+        M.GameTooltip:SetOwner(M.UIParent, "ANCHOR_NONE")   -- another addon takes the shown tooltip
+        assertEqual(drawnSize(fs.Left2), 12, "the line's own size back on the clear")
+        assertEqual(M.GameTooltip.minWidth, 0, "the width back on the clear")
+        assertFalse(NS.RowTooltip.Bar():IsShown(), "the bar down on the clear")
+    end)
+end)
+
+test("tooltip fonts: the LDB tooltip's Classic style draws its lines at its own Font size and least width", function()
+    -- red under: the LDB lines at the row tooltip's size, or no least width for the mini bars
+    withClassicTip(11, function(fs)
+        NS.Broker.OnEnter(M.UIParent)
+        assertTrue(NS.Broker.Tip() == M.GameTooltip, "drawn on the plain GameTooltip")
+        local n = M.GameTooltip:NumLines()
+        assertTrue(n > 2, "the Classic lines")
+        assertEqual(drawnSize(fs.Left1), 13, "the title 2 px larger")
+        assertEqual(drawnSize(fs.Left2), 11, "a body line at the LDB size")
+        assertEqual(drawnSize(fs["Right" .. n]), 11, "the last line's right side")
+        assertEqual(M.GameTooltip.minWidth, NS.Broker.MinWidth(), "the least width the bars draw")
+        NS.Broker.HideTooltip()
+        assertEqual(drawnSize(fs.Left1), 14, "the title's own size back")
+        assertEqual(drawnSize(fs.Left2), 12, "the line's own size back")
+    end)
+end)
+
+-- ── the block (RV124A-CL): own font objects back, and the width reset ───────────────────────
+
+test("tooltip fonts: a sized line is drawn in a font object, never an explicit font, and gets its own object back", function()
+    -- red under: SetFont on the client's shared string (an explicit font beats the string's font object
+    -- for good, so a later skin or addon setting that string's object drew nothing until a reload)
+    withRowTip(16, function(fs, objects)
+        NS.RowTooltip.Show(windowRow("leatherworking"))
+        assertTrue(rawget(fs.Left2, "__font") == nil, "no explicit font while up")
+        assertTrue(fs.Left2:GetFontObject() ~= objects.body, "drawn in another font object while up")
+        M.GameTooltip:Hide()
+        for _, k in ipairs({ "Left1", "Right1", "Left2", "Right2", "Left3" }) do
+            assertTrue(rawget(fs[k], "__font") == nil, k .. ": no explicit font left on the shared string")
+        end
+        assertTrue(fs.Left1:GetFontObject() == objects.header, "the title's own font object back")
+        assertTrue(fs.Left2:GetFontObject() == objects.body, "the line's own font object back")
+        objects.body:SetFont(FACE, 10, "")   -- the client's object moves (a skin, another addon)
+        assertEqual(drawnSize(fs.Left2), 10, "the string follows its own object again")
+    end)
+end)
+
+test("tooltip fonts: the LDB tooltip's Classic style gives the next owner no least width", function()
+    -- red under: the Classic style's SetMinimumWidth left on the shared GameTooltip, so the next
+    -- addon's tooltip opened 380 px wide for no reason it could find
+    withClassicTip(11, function(fs)
+        NS.Broker.OnEnter(M.UIParent)
+        assertEqual(M.GameTooltip.minWidth, NS.Broker.MinWidth(), "widened while up")
+        NS.Broker.HideTooltip()
+        assertEqual(M.GameTooltip.minWidth, 0, "the width back on the hide")
+        assertTrue(rawget(fs.Left2, "__font") == nil, "and no explicit font left")
+    end)
+end)
+
+test("tooltip fonts: the two tooltips size in their own fonts (one font object per tooltip and side)", function()
+    -- red under: one shared role font for both tooltips, so the row tooltip's size moved the LDB lines
+    -- (a role's font object is shared by every tooltip that uses it)
+    local roles = {}
+    withRowTip(16, function(fs)
+        NS.RowTooltip.Show(windowRow("leatherworking"))
+        roles.rowTitle, roles.rowBody, roles.rowRight = fs.Left1:GetFontObject(), fs.Left2:GetFontObject(),
+            fs.Right2:GetFontObject()
+    end)
+    withClassicTip(11, function(fs)
+        NS.Broker.OnEnter(M.UIParent)
+        roles.ldbBody = fs.Left2:GetFontObject()
+    end)
+    assertTrue(roles.rowTitle ~= roles.rowBody, "the title and the body in their own objects")
+    assertTrue(roles.rowBody ~= roles.rowRight, "each side in its own object (a side may come in another face)")
+    assertTrue(roles.rowBody ~= roles.ldbBody, "the LDB tooltip's body in its own object")
+    assertEqual(select(2, roles.rowBody:GetFont()), 16, "the row body object stays at the row size")
+end)
+
+test("tooltip fonts: Chrome's font size guards (no tooltip, no name, not a number)", function()
+    -- red under: a guard dropped (a nil tooltip or a non-number size raising, or sizing lines)
+    local C = NS.Chrome
+    C.TooltipFontSize(nil, 12, "row")
+    C.TooltipFontSize({}, 12, "row")
+    withRowTip(16, function(fs)
+        M.GameTooltip:AddLine("one")
+        M.GameTooltip:AddLine("two")
+        C.TooltipFontSize(M.GameTooltip, "not a size", "row")
+        assertEqual(drawnSize(fs.Left2), 12, "a size that is not a number leaves every line")
+        C.TooltipFontSize(M.GameTooltip, "15", "row")
+        assertEqual(drawnSize(fs.Left2), 15, "a numeric string is a size")
+        assertEqual(drawnSize(fs.Left1), 17, "the title 2 px larger")
+    end)
+end)
