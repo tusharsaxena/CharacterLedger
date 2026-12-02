@@ -1,0 +1,1 @@
+RV1241-CL pass: libs/LibKa0s + tests/_kit byte-identical to v1.124.1 archive (media pruned to the 27 declared icons, sounds none); provenance v1.124.1, icons line intact; only 2 current-version doc lines + bundle moved, no tests touched; eol per .gitattributes; gate (Forever): 1205 passed/0 failed/1 skipped of 1206, luacheck 0/0 in 213 files, seeds pytest 35 passed
