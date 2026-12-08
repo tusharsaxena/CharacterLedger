@@ -385,6 +385,7 @@ Kit.run{
         "test_surface_parity",
         "test_vendor_sync",
         "test_lintconfig",
+        "test_pending_timers",
         -- slash-commands-§7: drives OnEnable and full disable/enable cycles on the shared
         -- environment, so it runs after every suite that reads a registration set.
         "test_disabled",

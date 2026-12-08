@@ -63,7 +63,7 @@ local overlays = {}   -- [skill key] = button, made once, never destroyed (frame
 local queue, order = {}, {}
 local dirty = false
 local moving = {}     -- [host frame] = true while it is being dragged
-local raisePending = false
+local raisePending   -- the next-frame re-level's AceTimer handle (a stand-down's CancelAllTimers drops it)
 local hovered         -- the crafting row under the pointer: the one row armed (see the header)
 
 function SO.Overlay(key) return overlays[key] end
@@ -465,16 +465,17 @@ function SO:SetMoving(host, isMoving)
 end
 
 local function afterRaise()
-    raisePending = false
+    raisePending = nil
     SO:Sync()
 end
 
 --- A host was (or may have been) raised: re-level its overlays now and once more next frame.
 function SO:OnRaise()
     SO:Sync()
-    if raisePending or not (NS.addon and NS.addon.ScheduleTimer) then return end
-    raisePending = true
-    NS.addon:ScheduleTimer(afterRaise, 0)
+    if not (NS.addon and NS.addon.ScheduleTimer) then return end
+    -- A handle with no time left is one CancelAllTimers dropped, not one still waiting (review F-005).
+    if raisePending and NS.addon:TimeLeft(raisePending) > 0 then return end
+    raisePending = NS.addon:ScheduleTimer(afterRaise, 0)
 end
 
 --- Keep the overlays above `host`'s rows whenever it is raised or shown.

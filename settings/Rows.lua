@@ -34,10 +34,12 @@ Rows.COLUMN_W, Rows.LABEL_W = 84, 0.62
 -- owed a render for its next show (review, R5-followups: a write from elsewhere left a shown page's
 -- eyes stale). Inside a bracket (a heading's show-all, the page's Defaults) the writes coalesce
 -- into one render on the next frame, as NS.ApplyLook does.
-local pending = false
+-- The next-frame render's AceTimer handle; a handle with no time left is one a stand-down's
+-- CancelAllTimers dropped, not one still waiting (review F-005).
+local pending
 
 local function render()
-    pending = false
+    pending = nil
     local ctx = Rows.ctx
     if ctx then H.RefreshPanel(ctx, true) end
 end
@@ -46,9 +48,8 @@ local function stale()
     if not Rows.ctx then return end
     local S = NS.SchemaRuntime
     if not (S and S.InBulk and S.InBulk() and NS.addon and NS.addon.ScheduleTimer) then return render() end
-    if pending then return end
-    pending = true
-    NS.addon:ScheduleTimer(render, 0)
+    if pending and NS.addon:TimeLeft(pending) > 0 then return end
+    pending = NS.addon:ScheduleTimer(render, 0)
 end
 
 local function windowChanged()

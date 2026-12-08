@@ -1389,6 +1389,12 @@ Total.
 - lintconfig: .luacheckrc has no top-level ignore; a per-file stanza ignores only 212/self
 - lintconfig: the check is falsifiable, a planted top-level or wide ignore is reported
 
+### test_pending_timers.lua (3)
+
+- pending timers: SecureOverlay's next-frame re-level arms again after CancelAllTimers dropped it
+- pending timers: a bulk's LAYOUT_CHANGED still lands after CancelAllTimers dropped the last one
+- pending timers: the Rows page's bulk render still lands after CancelAllTimers dropped the last one
+
 ### test_disabled.lua (9)
 
 - disabled 1: the enabled addon registers something to stand down from
@@ -1625,6 +1631,7 @@ Total.
 | test_surface_parity.lua | 12 |
 | test_vendor_sync.lua | 3 |
 | test_lintconfig.lua | 2 |
+| test_pending_timers.lua | 3 |
 | test_disabled.lua | 9 |
 | test_diagnostics.lua | 10 |
 | test_diagnostics_contract.lua | 8 |
@@ -1637,4 +1644,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1211** |
+| **Total** | **1214** |
