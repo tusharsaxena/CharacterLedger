@@ -217,9 +217,9 @@ mid-drag cancels it (`NS.Groups.StandDown`). Secret or unanswered geometry gives
 
 ## File-size watch
 
-layout-§1's 1000–1500-line on-notice band holds five files as measured on 2026-12-02 (review F-007, then
+layout-§1's 1000–1500-line on-notice band holds five files as measured on 2026-12-08 (review F-007, then
 GitHub issue #1's two surface suites): `tests/test_round6.lua` (1487), `modules/Journal.lua` (1458),
-`tests/test_surface_looks.lua` (1219), `tests/test_surface_options.lua` (1087) and `modules/Window.lua`
+`tests/test_surface_looks.lua` (1219), `tests/test_surface_options.lua` (1096) and `modules/Window.lua`
 (1008). None is over
 the cap ([Files over the 1500-line cap](ARCHITECTURE.md#files-over-the-1500-line-cap)). `modules/Journal.lua`
 is 42 lines short of it: when the next Journal feature lands, split the Alts tab out into

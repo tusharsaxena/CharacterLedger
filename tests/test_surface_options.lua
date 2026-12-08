@@ -353,6 +353,37 @@ testBars("surface looks (e): the hint goes when the switch widget unticks, and c
     end
 end)
 
+--- The mirror paths surface `s` should carry: main's look rows re-prefixed, less its OMIT list and, on a surface
+--- without icons, the icon rows (CL-4: split out of the case below to keep it under CCN 15).
+local function wantedMirrors(s, mainLook)
+    local omit = set(OMIT[s])
+    local want = {}
+    for _, p in ipairs(mainLook) do
+        local skip = omit[p] or (NO_ICONS[s] and p:match("^icons%."))
+        if not skip then
+            want[(p:gsub("^bars%.", "surfaces." .. s .. ".bars."):gsub("^icons%.", "surfaces." .. s .. ".icons."))] = true
+        end
+    end
+    return want
+end
+
+--- Surface `s`'s tab carries exactly `want` besides its link switch and its own rows, and its own rows sit on it.
+local function assertMirrors(s, want)
+    local own = set(OWN[s])
+    local got = {}
+    for _, r in ipairs(tabRows(TAB[s])) do
+        if r.path and r.path ~= linkPath(s) and not own[r.path] then
+            assertTrue(want[r.path], TAB[s] .. ": a row the surface does not draw, or no mirror: " .. r.path)
+            got[r.path] = true
+        end
+    end
+    for p in pairs(want) do assertTrue(got[p], TAB[s] .. ": main's look row has no mirror: " .. p) end
+    for _, p in ipairs(OWN[s]) do
+        local r = NS.FindSchemaRow(p)
+        assertTrue(r ~= nil and r.group == TAB[s] and r.page == "bars", p .. " sits on " .. TAB[s])
+    end
+end
+
 testBars("surface looks (b): each tab's mirror rows are main's look re-prefixed, less what it does not draw", function()
     -- red under: a main look row with no mirror on a tab that draws it, or a row a surface does not draw
     -- generated anyway (the §4.4 applies matrix: an inert row, options-ui-§16/§22).
@@ -361,29 +392,7 @@ testBars("surface looks (b): each tab's mirror rows are main's look re-prefixed,
         if not set(SIZE_ROWS)[r.path] then mainLook[#mainLook + 1] = r.path end
     end
     assertTrue(#mainLook > 40, "main's look rows are walked")
-    for _, s in ipairs(SURFACES) do
-        local omit = set(OMIT[s])
-        local want = {}
-        for _, p in ipairs(mainLook) do
-            local skip = omit[p] or (NO_ICONS[s] and p:match("^icons%."))
-            if not skip then
-                want[(p:gsub("^bars%.", "surfaces." .. s .. ".bars."):gsub("^icons%.", "surfaces." .. s .. ".icons."))] = true
-            end
-        end
-        local own = set(OWN[s])
-        local got = {}
-        for _, r in ipairs(tabRows(TAB[s])) do
-            if r.path and r.path ~= linkPath(s) and not own[r.path] then
-                assertTrue(want[r.path], TAB[s] .. ": a row the surface does not draw, or no mirror: " .. r.path)
-                got[r.path] = true
-            end
-        end
-        for p in pairs(want) do assertTrue(got[p], TAB[s] .. ": main's look row has no mirror: " .. p) end
-        for _, p in ipairs(OWN[s]) do
-            local r = NS.FindSchemaRow(p)
-            assertTrue(r ~= nil and r.group == TAB[s] and r.page == "bars", p .. " sits on " .. TAB[s])
-        end
-    end
+    for _, s in ipairs(SURFACES) do assertMirrors(s, wantedMirrors(s, mainLook)) end
 end)
 
 testBars("surface looks (b): every stored mirror row's default deep-equals its path's default; the carve-out is exact", function()
