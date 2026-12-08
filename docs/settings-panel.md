@@ -139,7 +139,9 @@ The Block order tab is a host tab keyed by its group (the rows `layout.blocks.<i
 (`settings/BoxList.lua`, ConsumableMaster's Priority list look: a 28 px box, a 4 px gap, the `segment`
 handle), dragged through LibKa0s-Widgets-1.0's `ReorderList` (options-ui-§18); a drop calls
 `NS.Blocks:Move(from, to)`, and the row's eye writes `layout.blocks.<id>.shown`. The Rows page's tabs,
-one per block with rows, are host tabs keyed by their group the same way (see [Rows](#rows)). Each controller is canceled
+one per block with rows, are host tabs keyed by their group the same way (see [Rows](#rows)). The note
+above each list, and the one above the Broker page's Pins lists, is `H.TextRow(ctx, text, { gapBelow = true })`:
+the library's row gap, `ROW_VSPACER` (8 px), under it (LibKa0s#127, OptionsWidgets minor 47), never a copied number. Each controller is canceled
 before every render (`spec.beforeRender`).
 
 The Weapon skills subsection adds *Equipped and below cap only*

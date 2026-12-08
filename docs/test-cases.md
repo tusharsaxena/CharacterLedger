@@ -1395,6 +1395,12 @@ Total.
 - pending timers: a bulk's LAYOUT_CHANGED still lands after CancelAllTimers dropped the last one
 - pending timers: the Rows page's bulk render still lands after CancelAllTimers dropped the last one
 
+### test_note_gaps.lua (3)
+
+- note gaps: the Block order note sits ROW_VSPACER above its list, and no note is flush (LibKa0s#127)
+- note gaps: the Rows note sits ROW_VSPACER above its list, and no note is flush (LibKa0s#127)
+- note gaps: the Broker pins note sits ROW_VSPACER above its list, and no note is flush (LibKa0s#127)
+
 ### test_disabled.lua (9)
 
 - disabled 1: the enabled addon registers something to stand down from
@@ -1632,6 +1638,7 @@ Total.
 | test_vendor_sync.lua | 3 |
 | test_lintconfig.lua | 2 |
 | test_pending_timers.lua | 3 |
+| test_note_gaps.lua | 3 |
 | test_disabled.lua | 9 |
 | test_diagnostics.lua | 10 |
 | test_diagnostics_contract.lua | 8 |
@@ -1644,4 +1651,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1214** |
+| **Total** | **1217** |

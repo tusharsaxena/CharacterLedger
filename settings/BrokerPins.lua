@@ -62,8 +62,7 @@ function Page.Render(ctx)
     Page.ctx = ctx
     local scroll = H.EnsureScroll(ctx)
     if not scroll then return end
-    H.TextRow(ctx, L["Each broker shows its own pins, up to %d, in this order: {pinned} joins them, {pinned1} to {pinned5} show one each, and the tooltip lists them first. Pin a row from its menu in its window (right-click). Pins are kept per character."]:format(NS.Pins.MAX))
-    if H.AddSpacer then H.AddSpacer(scroll, 4) end
+    H.TextRow(ctx, L["Each broker shows its own pins, up to %d, in this order: {pinned} joins them, {pinned1} to {pinned5} show one each, and the tooltip lists them first. Pin a row from its menu in its window (right-click). Pins are kept per character."]:format(NS.Pins.MAX), { gapBelow = true })   -- the row gap under the note (LibKa0s#127)
     local list = NS.OptionsList.Begin(ctx, {})
     for _, feed in ipairs(Page.Model()) do
         NS.OptionsList.Header(scroll, list, { text = feed.title, heading = true })

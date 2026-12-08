@@ -1721,3 +1721,11 @@ paths that read the same tokens; these checks compare them.
   through its secure button." Open the panel on the Skills tab yourself and click the weapon row's mark
   again: its line is selected, no line printed.
   Result:
+
+## LibKa0s v1.129.0 re-vendor (RV-CharacterLedger, 2026-12-08)
+
+- **SM-RV129-CL-1** (new, LibKa0s#127: the note's row gap) Open Options > Character Ledger > Layout >
+  Block order, then Rows (any block's tab), then Broker > Pins. On each the note at the top sits one row
+  gap (8 px) above the first boxed row or column header, the same gap a schema row leaves under its line:
+  not flush on it, and not the doubled gap of two spacers. Switch skin once and look again.
+  Result:
