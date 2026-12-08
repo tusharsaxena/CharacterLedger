@@ -413,7 +413,7 @@ Total.
 - round3 marks: every row carries the one action mark (ph:sign-in), a stat row too (round 4)
 - round2 layout: a detached block's body starts under the skin's band, its rows padded above and below
 - round2 layout: Spark is off by default, the tier ticks are gone, Rank tier colors is a Marks row
-- round2 layout: Layout > Block order draws one boxed row per block in order, its eye showing or hiding it
+- round2 layout: Layout > All windows > Block order draws one boxed row per block in order, its eye showing or hiding it
 - round4 restore: a block hiding rows shows an eye mark that brings them back; none otherwise
 - round4 restore: a stat block's mark brings back its own stats
 
@@ -585,7 +585,7 @@ Total.
 - round6 ldb look: a row's left and right clicks open nothing
 - round6 ldb look: the window's weapon filter and sort reach both styles
 - round6 ldb look: past its Height the body scrolls, by the wheel and by the skin's scroll bar
-- round6 ldb look: the classic-only rows are dimmed in the Main window style, width and height in Classic
+- round6 ldb look: the classic-only rows are hidden in the Main window style, width and height in Classic
 - round6 ldb look: schemaVersion 8 keeps every stored profile on Classic; a fresh install starts on it new
 - round6 stats feed: its own data source, its tooltip the four stat blocks, its clicks its window's
 - round6 stats feed: a stat row's menu pins its stat to the feed per character; with none it reads Character Stats
@@ -656,7 +656,7 @@ Total.
 - surface looks (d): a currency row's tooltip bar takes the rowTooltip surface's flat Bar color
 - surface looks (g): a journal-surface write's one LAYOUT_CHANGED restyles the open Journal (J.Refresh)
 - surface looks (g): NS.ClosesLdb runs each row's own onChange, then closes the LDB tooltip once
-- surface looks (g): a write to a Tooltips LDB row closes the LDB tooltip once and still repaints
+- surface looks (g): a write to a moved LDB tooltip row closes the LDB tooltip once and still repaints
 
 ### test_surface_options.lua (32)
 
@@ -677,8 +677,8 @@ Total.
 - surface looks (e): the LDB tab's Main-window-only rows are hidden under Classic, its heights under Main window
 - surface looks (e): the LDB Custom text box shows only under Main window and Custom (L1, shownWhen.all)
 - surface looks (e): no orphan heading: a subsection whose rows are hidden draws no heading
-- surface looks (e): a Tooltip style change on the Tooltips page reaches the hidden Bars page
-- surface looks (e): the tooltip heights and thresholds moved to the Bars page; the Journal's height is bounded as miniHeight
+- surface looks (e): a Tooltip style change on Broker > Tooltip reaches the hidden Bars page
+- surface looks (e): the tooltip sizes and thresholds moved to the Bars page; the Journal's height is bounded as miniHeight
 - surface looks (e): the Bars Defaults resets every tab, each switch and the moved heights; both tooltips say so
 - surface looks (e): no subsection restates its tab's stem, repeats its neighbor, or holds one row
 - surface looks (e): each tab's bar text preset is its own
@@ -736,7 +736,7 @@ Total.
 - round8 ldb tooltip: the main window's headers keep their sort and filter marks
 - round8 filter badge: the window header's funnel on a solid square while it narrows, hover readable
 - round8 filter badge: a detached band and a merged sub-header wear the same badge
-- round8 open a row from: Layout > Window's Open a row from, Full row by default (the LDB tooltip's went, SMW-07)
+- round8 open a row from: Layout > All windows' Open a row from, Full row by default (the LDB tooltip's went, SMW-07)
 - round8 open a row from: Full row lays the crafting cast over the whole row, Go icon only over the icon
 - round8 open a row from: a Full row click opens what the go icon opens; Go icon only, the row opens nothing
 - round8 open a row from: shift-click links and right-click opens the menu in both modes, on the row and its overlay
@@ -746,7 +746,7 @@ Total.
 - round8 open a row from: the row tooltip's click hint says the mode
 - round8 open a row from: a tooltip row opens nothing and arms no cast, in either window mode
 - round8 arrow: the profile's arrow defaults are the library's, Raised and the skin's colors
-- round8 arrow: the Waypoint arrow subgroup is the library's settings block at Character Ledger's paths
+- round8 arrow: the Arrow subgroup is the library's settings block at Character Ledger's paths
 - round8 arrow: each of the five looks reaches the shown arrow through its setting
 - round8 arrow: the skin's colors off draws the far and near swatches, faded by distance
 - round8 arrow: a profile switch re-applies the arrow's look
@@ -1296,8 +1296,8 @@ Total.
 ### test_m5_seams.lua (7)
 
 - m5 seam: the broker's right-click opens the registered Broker page through the library's opener
-- m5 seam: Skills > Hint under the row drives the row hint live, off by default
-- m5 seam: Skills > Gathering and fishing hints switches the tooltip's helper lines, apart from the row hint
+- m5 seam: Layout > Professions > Hint under the row drives the row hint live, off by default
+- m5 seam: Layout > Professions > Gathering and fishing hints switches the tooltip's helper lines, apart from the row hint
 - m5 seam: Layout > Weapon skills > Equipped and below cap only refilters the detached block live
 - m5 seam: journal.size is the grip's drag state, never a row
 - m5 seam: Journal > log length caps the live log, also while a simulation's override is in place
@@ -1400,6 +1400,17 @@ Total.
 - note gaps: the Block order note sits ROW_VSPACER above its list, and no note is flush (LibKa0s#127)
 - note gaps: the Rows note sits ROW_VSPACER above its list, and no note is flush (LibKa0s#127)
 - note gaps: the Broker pins note sits ROW_VSPACER above its list, and no note is flush (LibKa0s#127)
+
+### test_settings_rework.lua (8)
+
+- settings rework: Layout's strip is All windows, one tab per window, then Detached windows
+- settings rework: each Layout tab's subsections, in order, each one contiguous
+- settings rework: All windows draws Spacing and clicks, then Block order's heading and its drag list once
+- settings rework: Broker > Tooltip opens on Style and size, then one subsection per feed, the trees merged
+- settings rework: Bars keeps its strip; each tooltip tab's Size holds its bar width and font size
+- settings rework: the Alerts tab's four subjects, each under its heading
+- settings rework: Trainers and Waypoints head every row; Show all trainers leads the popup, solo
+- settings rework: the dependent rows name their parent, the moved rows their new place (options-ui-§21)
 
 ### test_disabled.lua (9)
 
@@ -1639,6 +1650,7 @@ Total.
 | test_lintconfig.lua | 2 |
 | test_pending_timers.lua | 3 |
 | test_note_gaps.lua | 3 |
+| test_settings_rework.lua | 8 |
 | test_disabled.lua | 9 |
 | test_diagnostics.lua | 10 |
 | test_diagnostics_contract.lua | 8 |
@@ -1651,4 +1663,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1217** |
+| **Total** | **1225** |

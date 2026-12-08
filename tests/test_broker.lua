@@ -271,10 +271,15 @@ test("broker: a tooltip Hide row per catalog skill and per stat, on the Rows pag
         local t = "broker.feeds." .. fid
         assertTrue(paths[t .. ".template"] ~= nil and paths[t .. ".preset"] ~= nil, fid .. "'s own template (SMW-05)")
     end
-    local tips = {}
-    for _, row in ipairs(NS.SchemaForPage("tooltips")) do tips[row.path] = row end
-    assertTrue(tips["broker.tooltip.skin"] ~= nil, "the skin switch, on the Tooltips page (round 4)")
-    assertTrue(paths["broker.tooltip.skin"] == nil, "and no longer on the Broker page")
+    -- The settings rework of 2026-12-09 retired the Tooltips page: the skin switch is back on Broker >
+    -- Tooltip, under Style and size, with the LDB tooltip's style, width and height.
+    local skin = paths["broker.tooltip.skin"]
+    assertTrue(skin ~= nil, "the skin switch, on the Broker page")
+    assertEqual(skin.group, NS.L["Tooltip"], "on its Tooltip tab")
+    assertEqual(skin.subgroup, NS.L["Style and size"], "under Style and size")
+    for _, p in ipairs({ "tooltips.ldb.style", "tooltips.ldb.width", "tooltips.ldb.height" }) do
+        assertTrue(paths[p] ~= nil and paths[p].subgroup == NS.L["Style and size"], p .. " under Broker > Tooltip > Style and size")
+    end
     assertTrue(paths["broker.template"] == nil, "no one template any more")
     for path in pairs(paths) do
         assertFalse(path:find("^broker%.templates") ~= nil, "no old feed template row: " .. path)

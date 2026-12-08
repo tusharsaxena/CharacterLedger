@@ -31,7 +31,7 @@ local addonName, NS = ...
 -- NS.Chrome.TipBlock() -> block | nil                                LibKa0s-TooltipBlock's block, the
 --                                                                      shared GameTooltip's fonts and width
 -- NS.Chrome.TooltipFontSize(tip, size, surface)                        a tooltip's lines at a size
---                                                                      (Tooltips page), put back on its clear
+--                                                                      (Bars > Size), put back on its clear
 -- NS.Chrome.TipWidth(tip, width) / .MarkTip(tip, onClear)              its least width, reset on its clear;
 --                                                                      onClear(tip) once it hides or clears
 -- NS.Chrome.PlaceBeside(tip, el, group) / .PlaceAttached(tip, el)    where a shown tooltip opens:
@@ -152,7 +152,7 @@ local INK_SQUARE = 64
 C.BADGE_SIZE, C.BADGE_INK, C.BADGE_INK_TOKEN = 16, 10, "win.bg"
 
 -- ---------------------------------------------------------------------------------------------
--- A tooltip's font size and least width (the Tooltips page, owner feedback round 4), through
+-- A tooltip's font size and least width (Bars > the tooltip's tab > Size, owner feedback round 4), through
 -- LibKa0s-TooltipBlock-1.0's block (RV124A-CL). GameTooltip's line font strings and its minimum width
 -- are the game's, shared with every addon: the block points a line at a font object of its own (never
 -- SetFont on the string, which beat the string's own font object until a reload) and puts each

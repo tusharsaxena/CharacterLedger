@@ -6,7 +6,7 @@ local _, NS = ...
 -- split), Character Stats (the paper doll), Currencies, Reputations and Statistics (the Statistics tab:
 -- counters such as Times camped, never "stats"). Each entry carries:
 --   id, title      the window's title
---   short          its short name: the launcher entry's, the Layout > Windows subsection's (SMW-04)
+--   short          its short name: the launcher entry's, the Layout page's window tab (SMW-04)
 --   blocks         its block ids, in default order (the tree families have one block each)
 --   source         the data provider's key in NS.Blocks.PROVIDERS (modules/BlockProviders.lua)
 --   rowKind        the row kind its rows carry ("skill", "stat", ...)

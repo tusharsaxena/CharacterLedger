@@ -313,7 +313,7 @@ end
 --- tooltip goes, and before each redraw).
 function B.ReleaseLines()
     unsizeRows()
-    -- Tooltips > Font size undone on whichever tooltip carried it (a no-op on one never sized; the
+    -- The tooltip's Font size (Bars > <tooltip> > Size) undone on whichever tooltip carried it (a no-op on one never sized; the
     -- block also does it when the tooltip clears or hides).
     local block, ownTip = NS.Chrome.TipBlock(), B.OwnTip()
     if block then

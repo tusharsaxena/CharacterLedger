@@ -1,21 +1,22 @@
 # Settings panel — Ka0s Character Ledger
 
 The panel is LibKa0s-Options-1.0's, built from the schema (options-ui). Its category registers at
-login; each page body builds on its first show.
+login; each page body builds on its first show. Nine sub-pages plus the landing page: General, Layout,
+Bars, Rows, Broker, Alerts, Journal, Trainers and Waypoints, and Profiles. The settings rework of
+2026-12-09 ([settings-rework/2026-12-09/](settings-rework/2026-12-09/)) retired the Skills and
+Tooltips pages, giving Layout one tab per window; every row kept its schema path.
 
 | Page | Tabs | Covers |
 |---|---|---|
 | Ka0s Character Ledger (landing) | none | The logo, the tagline and the slash command list |
 | General | Master controls, Skin, Keybindings | Master controls, the skin, the key bindings (one per family window and the Journal) |
-| Layout | Window, Blocks, Detached windows, Block order | Block spacing and where a row opens from (Full row or Go icon only, round 8), for every window; then one subsection per family window (SMW-04: Professions, Skills, Character Stats, Currencies, Reputations, Statistics) with its width, maximum height, shrink to fit, summary strip, column count (one or two) and strata (`windows.<family>.*`); per block show, dock, collapse, lock, sort (Sort rows by), scale, width (Block width, 200 to 600, which the detached window's corner grip writes; a merged window's columns take the widest member's, FB-SM-04) and Show rows (its header's filter, round 7); the weapon block's compact filter (equipped and below cap only); every detached window's scale, opacity, title band, strata, background and border; the block order, dragged |
-| Bars | Main window, Detached windows, Main window tooltip, LDB tooltip, Journal (GitHub issue #1: one tab per surface) | Each tab's subsections in this order (options-ui-§16 U-10b), each only where its surface draws it: Size, Fill, Content, Font, Background, Bar border, Colors, Marks, Icon, Icon border. Main window: the bar heights and fill direction; the composed fill, background, border and font blocks; the color mode and palette (one Colors subsection); what rows show, the bar text (a presets dropdown plus Custom) and position; Rank tier colors (each tier a darker shade of the category color, By category only; the trainer popup's rank headings take the same shades, GitHub issue #4), thresholds in the window (off by default), timer and spark (off by default); the rows' icons (show, size, zoom, and the composed border on the icon family with Use the row's color). Each other tab: *Link to Main window* (`surfaces.<s>.linked`, on) and its hint, then its own heights and its look at `surfaces.<s>.*`, dimmed while linked; the row tooltip's heights and thresholds (on; round 6, R6-4), the LDB tooltip's Classic heights and the Journal's bar height sit on their tabs. No preview bar: the open window restyles live (owner feedback round 4) |
-| Skills | General | Unlearned rows, the gathering and fishing tooltip lines (`skills.helperTooltip`), the hint under the row (`skills.helperHint`, off by default) |
+| Layout | All windows, Professions, Skills, Character Stats, Currencies, Reputations, Statistics, Detached windows (one tab per window, the 2026-12-09 rework) | All windows: *Spacing and clicks* (Block spacing, which the LDB tooltip's Main window style reads too, and where a row opens from: Full row or Go icon only, round 8), then *Block order*, dragged. Each window's tab (SMW-04): *Window* (its width, maximum height, shrink to fit, summary strip, column count, one or two, and strata, `windows.<family>.*`), then one subsection per block, headed by the block's short name (*Block* on a tree family's tab), each with show, dock, collapse, lock, sort (Sort rows by), scale, width (*Block width (px)*, 200 to 600, which the detached window's corner grip writes; a merged window's columns take the widest member's, FB-SM-04) and Show rows (its header's filter, round 7); the weapon block adds its compact filter (equipped and below cap only). Professions ends with *Gathering hints* (`skills.helperTooltip`, `skills.helperHint`, off by default) and Skills' Window with *Show unlearned skills* (`skills.showUnlearned`), moved off the retired Skills page. Detached windows: every detached window's scale, opacity, title band, strata, background and border |
+| Bars | Main window, Detached windows, Main window tooltip, LDB tooltip, Journal (GitHub issue #1: one tab per surface) | Each tab's subsections in this order (options-ui-§16 U-10b), each only where its surface draws it: Size, Fill, Content, Font, Background, Bar border, Colors, Marks, Icon, Icon border. Main window: the bar heights and fill direction; the composed fill, background, border and font blocks; the color mode and palette (one Colors subsection); what rows show, the bar text (a presets dropdown plus Custom) and position; Rank tier colors (each tier a darker shade of the category color, By category only; the trainer popup's rank headings take the same shades, GitHub issue #4), thresholds in the window (off by default), timer and spark (off by default); the rows' icons (show, size, zoom, and the composed border on the icon family with Use the row's color). Each other tab: *Link to Main window* (`surfaces.<s>.linked`, on) and its hint, then its own heights and its look at `surfaces.<s>.*`, dimmed while linked; the row tooltip's Size (heights, bar width and font size) and thresholds (on; round 6, R6-4), the LDB tooltip's Classic Size (heights, bar width and font size, hidden in the Main window style, where a note under the heading names Broker > Tooltip > Style and size) and the Journal's bar height sit on their tabs. No preview bar: the open window restyles live (owner feedback round 4) |
 | Rows | Primary, Secondary, Weapons, Other, Base & Combat, Spell & Regen, Defense & Resists, Utility (one tab per block with rows, round 9) | Every catalog skill and stat once, each on its block's tab under the block's heading: a boxed row (icon, name) with two eyes, the main window's Hide (`skills.hidden.<key>`, `stats.hidden.<key>`) and the LDB tooltip's (`broker.tooltip.hiddenSkills.<key>`, `hiddenStats.<key>`); a Window / LDB tooltip caption line on top; each heading's two eyes show that group's hidden rows again (round 5, R5-11..R5-13) |
-| Broker | Feed, Tooltip, Pins | Each of the six feeds' text template (a presets dropdown plus Custom; SMW-05) and the skill-up flash; each feed's section switches, one per block of its family (the tree feeds one each); each feed's pins, up to five, reordered and unpinned (SMW-06, per character) |
-| Tooltips | Main window tooltip, LDB tooltip | Each tooltip's bar width and font size; Apply skin to the tooltip (the LDB tooltip). The skin row keeps `broker.tooltip.skin`; the widths and font sizes are `tooltips.row.*` / `tooltips.ldb.*` (owner feedback round 4). The tooltips' bar and row heights moved on to Bars > Main window tooltip and Bars > LDB tooltip (GitHub issue #1), same `bars.*` paths. The LDB tooltip's *Tooltip style* (`tooltips.ldb.style`: *Main window*, a new profile's default, or *Classic*, round 6, R6-10) with its *Width (px)* (`tooltips.ldb.width`, 420, counted as Layout > Window width; at the narrow end the title moves left of the gains text and truncates rather than draw over it) and *Height (px)* (`tooltips.ldb.height`, 560, the tallest it grows before it scrolls), both dimmed in Classic; no *Open a row from* (SMW-07 retired `tooltips.ldb.openFrom`: a tooltip's rows take no click, only a section's header acts: a click anywhere on it folds, R5-SM-02); *Apply skin to the tooltip*, the LDB *Bar width* and *Font size* are Classic's and dimmed in Main window |
-| Alerts | Alerts, Muted weapons | The rank-cap and weapon-gap alerts, the gap, the sound; the currency cap alert (`alerts.currencyCap`, off by default, SMW-09); the skill-up alert, which skills it reads and its own sound (round 4) |
+| Broker | Feed, Tooltip, Pins | Each of the six feeds' text template (a presets dropdown plus Custom; SMW-05) and the skill-up flash; the LDB tooltip's *Style and size* (Tooltip style, Apply skin to the tooltip in Classic, Width and Height in Main window, each style's rows hidden in the other, options-ui-§22), then each feed's section switches, one per block of its family (the three tree feeds' one each merged under *Currencies, reputations and statistics*); each feed's pins, up to five, reordered and unpinned (SMW-06, per character) |
+| Alerts | Alerts, Muted weapons | Alerts, one subsection per subject (the 2026-12-09 rework): *Rank and currency caps* (the rank-cap alert, the currency cap alert, `alerts.currencyCap`, off by default, SMW-09); *Weapon skills* (the weapon-gap alert, which weapons alert, the gap); *Skill ups* (the skill-up alert and which skills it reads, round 4); *Sound* (Play a sound, for the rank cap, weapon skill and currency cap toasts, and Play a sound on skill up). Muted weapons: one Mute row per weapon, each tooltip ending "Needs Weapon skill alert. (Alerts > Alerts)" |
 | Journal | Journal | Skill-ups kept per character (reputation and currency changes share the ring, SMW-08/09), the Log tab's range (the window's own picker writes the same row), the Alts sub-tab on open (Statistics has none) |
-| Trainers and Waypoints | Trainers, Waypoints (two tabs, FB-SM-06) | Trainers: Show all trainers and the trainer popup's Trainer name color. Waypoints: the rest. The waypoint method (Map pin or Chat only; no TomTom choice, round 7, R7-7, but Map pin places a TomTom waypoint when the real TomTom is loaded, AF-SM-TOMTOM), the chat line, Show all trainers (round 2 of GitHub issue #3: the trainer popup lists every rank's trainers, Artisan first, and marks the next rank's; the popup's own check box writes the same row); the Waypoint arrow subgroup: Show Character Ledger's arrow (on by default: a map pin comes with Character Ledger's own arrow and the game's arrow stays off; round 6, R6-11), then `LibKa0s-WaypointArrow-1.0`'s settings block (round 8, R8-5): Arrow style (Flat, Ridge, Raised, Faceted, On the ground; Raised by default), Use the skin's colors (on: the skin's accent far away, its good color near), Far color and Near color (grayed while the skin's colors are on; the distance fade kept) and Arrow scale (0.5 to 2); round 9 (R9-1): the library's Text block under Arrow text (Font, Font size, Font color, Use class color, Font flags, Font shadow, Use the skin's font, and from LibKa0s v1.108.0 Use the skin's color and Use the skin's shadow, both on by default, then Text position: Below, Above, Left, Right or Hidden; Show the trainer's name; Distance units: Yards or Compact) and its Position block under Arrow position (X offset and Y offset from the screen's center, Lock the arrow, and a Reset position button, the block's `afterSubgroup` hook); dragging the arrow moves the two sliders; the trainer popup's Trainer name color with Use class color and Use the skin's color (on by default: the skin's accent) |
+| Trainers and Waypoints | Trainers, Waypoints (two tabs, FB-SM-06) | Trainers: one *Trainer popup* subsection, Show all trainers (`solo`, first) then the trainer popup's Trainer name color. Waypoints: *Map pin and chat*, then *Arrow*, *Arrow text* and *Arrow position*. The waypoint method (Map pin or Chat only; no TomTom choice, round 7, R7-7, but Map pin places a TomTom waypoint when the real TomTom is loaded, AF-SM-TOMTOM), the chat line, Show all trainers (round 2 of GitHub issue #3: the trainer popup lists every rank's trainers, Artisan first, and marks the next rank's; the popup's own check box writes the same row); the Arrow subgroup (*Waypoint arrow* until the 2026-12-09 rework): Show Character Ledger's arrow (on by default: a map pin comes with Character Ledger's own arrow and the game's arrow stays off; round 6, R6-11), then `LibKa0s-WaypointArrow-1.0`'s settings block (round 8, R8-5): Arrow style (Flat, Ridge, Raised, Faceted, On the ground; Raised by default), Use the skin's colors (on: the skin's accent far away, its good color near), Far color and Near color (grayed while the skin's colors are on; the distance fade kept) and Arrow scale (0.5 to 2); round 9 (R9-1): the library's Text block under Arrow text (Font, Font size, Font color, Use class color, Font flags, Font shadow, Use the skin's font, and from LibKa0s v1.108.0 Use the skin's color and Use the skin's shadow, both on by default, then Text position: Below, Above, Left, Right or Hidden; Show the trainer's name; Distance units: Yards or Compact) and its Position block under Arrow position (X offset and Y offset from the screen's center, Lock the arrow, and a Reset position button, the block's `afterSubgroup` hook); dragging the arrow moves the two sliders; the trainer popup's Trainer name color with Use class color and Use the skin's color (on by default: the skin's accent) |
 | Profiles | none | AceDB profiles: switch, copy, reset, delete |
 
 Every page but General and Profiles is declared through `NS.RegisterSchemaPage(key, title, spec)`
@@ -30,7 +31,8 @@ them through `NS.SetByPath`; the Hide rows (`skills.hidden.<key>`, `stats.hidden
 `broker.tooltip.hiddenSkills.<key>`, `broker.tooltip.hiddenStats.<key>`, sets) read and write
 through `get` / `set`, and an undrawn whole-set row per set (type `set`) lets the Rows page's
 Defaults clear a key with no row of its own. Each page's Defaults restores its own rows only: the
-Skills and Broker pages' leave the hidden rows hidden, the Rows page's shows every one again.
+Broker page's leaves the hidden rows hidden (and its pins, which are no schema rows), the Rows page's
+shows every one again. Each Defaults tooltip lists what it resets.
 
 The text templates (`bars.textTemplate`, `broker.template`) are two rows each, built by
 `NS.TemplateRows` (`settings/OptionsSetup.lua`): a session-only presets dropdown
@@ -91,15 +93,26 @@ with the Master-controls Sim mode box and the bare `/cl sim`.
 
 ## Layout
 
+One tab per window (the 2026-12-09 rework; eight labels, the options-ui-§13 ceiling), declared in
+strip order: **All windows** (*Spacing and clicks*, then *Block order*), then Professions, Skills,
+Character Stats, Currencies, Reputations and Statistics, each a *Window* subsection and one subsection
+per block, then **Detached windows**. The block subsections take the block's short name
+(`NS.BlockDefs[id].short`, the Rows page's tab words: Primary, Secondary, Weapons, Other, Base & Combat,
+Spell & Regen, Defense & Resists, Utility), and a tree family's one block is *Block*, since its short
+name is the tab's. Professions ends with *Gathering hints* (*Gathering and fishing hints*,
+`skills.helperTooltip`; *Hint under the row*, `skills.helperHint`), and the Skills tab's Window ends with
+*Show unlearned skills* (`skills.showUnlearned`): the retired Skills page's three switches, paths kept.
+
 Each family window's *Window width* and *Window height* (`windows.<family>.width`, `.maxHeight`; schemaVersion 14
 moved the one window's `layout.width` and `layout.maxHeight` to the Professions window's) are also what that
 window's resize grip writes on its release (AF-SM-RESIZE), so the two sliders follow a drag; the
 grip's bounds are their ranges. With *Shrink to fit the rows* on, the dragged height is the most the
 window grows to, as Window height is.
 
-Each window's subsection also has *Columns* (`windows.<family>.columns`, One column / Two columns: the docked blocks
+Each window's Window subsection also has *Columns* (`windows.<family>.columns`, One column / Two columns: the docked blocks
 fill two columns, each Window width wide, the shorter column first) and *Window strata*
-(`windows.<family>.strata`); the tab's first rows, every window's, are *Block spacing* and *Open a row from*
+(`windows.<family>.strata`). All windows > Spacing and clicks holds *Block spacing (px)* (`layout.blockGap`,
+which the LDB tooltip's Main window style reads too) and *Open a row from*
 (`layout.openFrom`, round 8, R8-1: *Full row*, the default, a left click anywhere on a main window,
 detached or merged window row does what its go icon does, the crafting and character-panel rows'
 secure overlay laid over the whole hovered row; *Go icon only*, the go icon alone, the rest of the
@@ -120,7 +133,7 @@ window too (`NS.Detached.ApplyStyle(frame)`); every row's onChange is `NS.ApplyL
   (`layout.detached.titleBand`: Always; On hover, the band's fill, title and marks hidden until the
   pointer is over the window, polled every 0.1 s so a pointer on a row or a mark counts, the body kept
   below the band so nothing jumps and the window drags by it while shown; Never, no band, a 6 px strip
-  at the top kept as the drag area, docking and collapsing from the Blocks tab) and *Detached block
+  at the top kept as the drag area, docking and collapsing from the block's window tab) and *Detached block
   strata*.
 - *Background*: the composed color pair (`bgColor`, `useClassColorBg`, options-ui-§16's background
   rule) and *Use the skin's background* (`bgFromSkin`, on by default, skinning-§6). On, the skin's
@@ -134,8 +147,9 @@ window too (`NS.Detached.ApplyStyle(frame)`); every row's onChange is `NS.ApplyL
   companions (`borderStyleFromSkin`, `borderColorFromSkin`) are left out the same way
   (the *Border* group's `omit`).
 
-The Block order tab is a host tab keyed by its group (the rows `layout.blocks.<id>.order` are
-`skipRender`): one boxed row per block in `NS.Blocks.Ordered()` on `NS.OptionsList`
+The Block order list sits under All windows > Block order: the rows `layout.blocks.<id>.order` are
+`skipRender` and declare the heading, and the page's `afterSubgroup["Block order"]` hook draws the note
+and the list (until the 2026-12-09 rework it was a host tab of its own): one boxed row per block in `NS.Blocks.Ordered()` on `NS.OptionsList`
 (`settings/BoxList.lua`, ConsumableMaster's Priority list look: a 28 px box, a 4 px gap, the `segment`
 handle), dragged through LibKa0s-Widgets-1.0's `ReorderList` (options-ui-§18); a drop calls
 `NS.Blocks:Move(from, to)`, and the row's eye writes `layout.blocks.<id>.shown`. The Rows page's tabs,
@@ -144,7 +158,7 @@ above each list, and the one above the Broker page's Pins lists, is `H.TextRow(c
 the library's row gap, `ROW_VSPACER` (8 px), under it (LibKa0s#127, OptionsWidgets minor 47), never a copied number. Each controller is canceled
 before every render (`spec.beforeRender`).
 
-The Weapon skills subsection adds *Equipped and below cap only*
+The Skills tab's Weapons subsection adds *Equipped and below cap only*
 (`layout.blocks.weapon.belowCapOnly`): the detached block keeps the equipped weapons and the
 learned skills below their cap, redrawn on the write's `LAYOUT_CHANGED`. Every block's subsection
 has *Show rows* (`layout.blocks.<id>.filter`; the weapon block's, round 5, R5-10; every block's,
@@ -166,10 +180,17 @@ The feed's right-click opens this page by its key (`NS.Broker.SETTINGS_PAGE = "b
   Defense, last skill-up and gains; Character Stats pinned stat, crit and speed; Currencies, Reputations and
   Statistics the pinned element. With nothing pinned a `{pinned}` feed reads its family's short name. Then
   *Skill-up flash* (`broker.flashSeconds`).
-- **Tooltip**: one subsection per feed, a switch per section, its family's blocks
-  (`broker.tooltip.sections.<id>`: the skill blocks, the four stat blocks, and the tree feeds' `currencies`,
-  `reputations` and `statistics`), all on by default. *Apply skin to the tooltip* (`broker.tooltip.skin`) is not
-  here: it moved to the Tooltips page's LDB tooltip tab (round 4).
+- **Tooltip**: first *Style and size* (moved off the retired Tooltips page in the 2026-12-09 rework, paths
+  kept): *Tooltip style* (`tooltips.ldb.style`: *Main window*, a new profile's default, or *Classic*, round 6,
+  R6-10), *Apply skin to the tooltip* (`broker.tooltip.skin`, Classic only), *Width (px)* (`tooltips.ldb.width`,
+  420, counted as each window's *Window width (px)*; at the narrow end the title moves left of the gains text
+  and truncates rather than draw over it) and *Height (px)* (`tooltips.ldb.height`, 560, the tallest it grows
+  before it scrolls), both Main window only. Each style's rows are hidden, not dimmed, in the other
+  (options-ui-§22), and every write closes the open LDB tooltip (`NS.ClosesLdb`). No *Open a row from* (SMW-07
+  retired `tooltips.ldb.openFrom`: a tooltip's rows take no click, only a section's header acts, R5-SM-02).
+  Then one subsection per feed, a switch per section, its family's blocks (`broker.tooltip.sections.<id>`: the
+  skill blocks and the four stat blocks), and *Currencies, reputations and statistics*, the three tree feeds'
+  one switch each under one heading; all on by default.
 - **Pins** (SMW-06, `settings/BrokerPins.lua`): each feed's pins (`char.pins.<family>`, per character, up to
   five) in their order, each with Move up, Move down and Unpin. A row is pinned from its menu in its window
   (*Pin to the <window> broker*, a toggle that never removes another pin); `{pinned}` joins a feed's pins with
@@ -199,7 +220,7 @@ columns 84 px wide (`actionWidth`) and the name at 0.62 of the row (`labelWidth`
 The page's Defaults restores both hidden sets (every per-key row and the four whole-set rows). The
 row menu's Hide and a header's restore eye write the same rows; every write redraws the page
 (shown: at once; hidden: on its next show), a bracketed batch (a heading's show-all, Defaults) once
-on the next frame, so the eyes always stand as stored. A block reorder (Layout > Block order) moves
+on the next frame, so the eyes always stand as stored. A block reorder (Layout > All windows) moves
 the window's blocks, not this page's tabs. Nothing moved path, so no schemaVersion step.
 
 ## Bars
@@ -222,12 +243,15 @@ library's composers; the applies matrix (design §4.4) leaves out what a surface
   own dims once unlinked); unticking lifts them in place and draws the surface from its own values,
   which start at the addon defaults (no seed). The tab's own rows are always read and never dimmed.
 - **Detached windows**: no Size (it takes main's heights); the whole look, icons included.
-- **Main window tooltip**: Size (`bars.tooltipHeight`, `bars.tooltipRowHeight`, moved from the
-  Tooltips page); no Content, Font or icons (one bar, no text) and no Expiry timer; Marks ends with
+- **Main window tooltip**: Size (`bars.tooltipHeight`, `bars.tooltipRowHeight`, then *Bar width (px)*
+  `tooltips.row.barWidth` and *Font size* `tooltips.row.fontSize`, all moved from the retired Tooltips page); no Content, Font or icons (one bar, no text) and no Expiry timer; Marks ends with
   *Thresholds in the row tooltip* (`bars.markersTooltip`, moved from Main window, read whatever the
   switch says).
-- **LDB tooltip**: Size (`bars.miniHeight`, `bars.brokerRowHeight`, moved from the Tooltips page),
-  shown under the Classic style only; the bar text, its position, Font, *Expiry timer*, Icon and Icon
+- **LDB tooltip**: Size (`bars.miniHeight`, `bars.brokerRowHeight`, *Bar width (px)* `tooltips.ldb.barWidth`
+  and *Font size* `tooltips.ldb.fontSize`, all moved from the retired Tooltips page), shown under the
+  Classic style only; under Main window the Size heading keeps one note, "These sizes apply in the Classic
+  style. Tooltip style is on Broker > Tooltip > Style and size." *Thresholds in the LDB tooltip* (and
+  *Thresholds in the detached windows* on that tab) name their own surface; the bar text, its position, Font, *Expiry timer*, Icon and Icon
   border are the Main window style's and hidden under Classic. The *Custom text* box shows only while its
   preset reads Custom **and** the style is Main window (`shownWhen = { all = ... }`, OptionsSwitch
   minor 2, LibKa0s#125; ruling L1). Every write on the tab closes the open LDB tooltip (`NS.ClosesLdb`).
@@ -238,7 +262,7 @@ Each tab but Main window ends with **Copy settings from** (options-ui-§21, ruli
 (`surfaces.<s>.copyFrom`, session-only: Bars > Main window and every other surface tab, never the
 tab itself; it declares the heading) and *Copy settings…*, drawn by the page's `afterSubgroup` hook.
 The button's tooltip is generated from the tab's own rows: the subsections it copies, what it does
-not copy (*Link to Main window*, *Source tab* and the tab's own heights and thresholds), and on the
+not copy (*Link to Main window*, *Source tab* and the tab's own Size rows and thresholds), and on the
 LDB tab what Classic hides but the copy still writes. The click asks first
 (`CHARACTERLEDGER_COPY_SETTINGS`, "Copy settings from <source> onto <tab>? ..."); accepting copies
 the source tab's own values (even while it is linked) onto every gated row of the tab that the source
@@ -247,7 +271,8 @@ are never written. The library refuses the click in combat, and the popup's acce
 ("Not available in combat."). The picker and the button are never dimmed: a copy works while linked,
 and nothing changes on screen until the tab is unlinked.
 
-The page's Defaults covers every tab, each *Link to Main window* and the moved heights.
+The page's Defaults covers every tab, each *Link to Main window*, the heights and the two tooltips'
+bar widths and font sizes.
 
 Bars > Main window > Fill opens with *Fill direction* (`bars.fillDirection`, Left to right /
 Right to left): every bar on the Main window and on every tab linked to it anchors its fill (or its

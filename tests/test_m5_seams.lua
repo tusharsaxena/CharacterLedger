@@ -69,9 +69,11 @@ local function skinning()
              tempPoints = 0, learned = true }
 end
 
-test("m5 seam: Skills > Hint under the row drives the row hint live, off by default", function()
+test("m5 seam: Layout > Professions > Hint under the row drives the row hint live, off by default", function()
     local row = rowFor("skills.helperHint")
-    assertTrue(row ~= nil and row.page == "skills", "the hint has its row on the Skills page")
+    -- The settings rework of 2026-12-09 moved it off the retired Skills page, path kept.
+    assertTrue(row ~= nil and row.page == "layout" and row.group == NS.L["Professions"]
+        and row.subgroup == NS.L["Gathering hints"], "the hint has its row on Layout > Professions > Gathering hints")
     assertFalse(NS.GetSetting("skills.helperHint"), "off by default (design §12 item 4)")
     assertEqual(NS.Rows.HelperHint(skinning()), nil)
     local seen = countLayoutChanged(function() NS.SetByPath("skills.helperHint", true) end)
@@ -80,7 +82,7 @@ test("m5 seam: Skills > Hint under the row drives the row hint live, off by defa
     NS.SetByPath("skills.helperHint", false)
 end)
 
-test("m5 seam: Skills > Gathering and fishing hints switches the tooltip's helper lines, apart from the row hint", function()
+test("m5 seam: Layout > Professions > Gathering and fishing hints switches the tooltip's helper lines, apart from the row hint", function()
     local function hasHelper()
         for _, l in ipairs(NS.RowTooltip.Lines(skinning(), "skill")) do
             if type(l.left) == "string" and l.left:find("mobs up to Lv", 1, true) then return true end
@@ -88,7 +90,7 @@ test("m5 seam: Skills > Gathering and fishing hints switches the tooltip's helpe
         return false
     end
     local row = rowFor("skills.helperTooltip")
-    assertTrue(row ~= nil and row.page == "skills", "the tooltip helpers have their own row")
+    assertTrue(row ~= nil and row.page == "layout" and row.subgroup == NS.L["Gathering hints"], "the tooltip helpers have their own row")
     assertTrue(NS.GetSetting("skills.helperTooltip"), "on by default")
     assertTrue(hasHelper(), "the skinning breakpoint line is in the tooltip")
     NS.SetByPath("skills.helperTooltip", false)

@@ -12,7 +12,7 @@ local addonName, NS = ...
 -- release, hidden and refused while Locked) and its one toggle handler.
 --
 -- Each instance keeps its own frame, pools, headers and layout signature; its settings are
--- profile.windows.<family> (defaults/Profile.lua), its rows on Layout > Window. The Professions window
+-- profile.windows.<family> (defaults/Profile.lua), its rows on Layout > <its tab> > Window. The Professions window
 -- keeps the old window's frame name, so modules/MainWindow.lua (NS.MainWindow) is a thin shim over it.
 --
 -- NS.Windows.New(fid) -> W (once per family, at load) / .Get(fid) / .Each() / .Settings(fid) / .Point(fid)
@@ -103,7 +103,7 @@ function Windows.New(fid)
     local frameName = fid == "professions" and "CharacterLedgerMainWindow" or ("CharacterLedger" .. cap(fid) .. "Window")
     W.FRAME_NAME = frameName
     W.SCROLL_NAME = fid == "professions" and "CharacterLedgerMainScroll" or ("CharacterLedger" .. cap(fid) .. "Scroll")
-    local PATH = "windows." .. fid .. "."   -- its Layout > Window rows
+    local PATH = "windows." .. fid .. "."   -- its Layout > <tab> > Window rows
 
     local frame          -- built on first show
     local headerPool, rowPool
@@ -788,7 +788,7 @@ function Windows.New(fid)
     --- The header drawn for block `id` this pass, or nil.
     function W.HeaderFor(id) return headers[id] end
 
-    --- The window's strata: the player's pick (Layout > Window strata), one of STRATA_CHOICES.
+    --- The window's strata: the player's pick (Layout > <tab> > Window strata), one of STRATA_CHOICES.
     function W.Strata()
         local s = winSettings().strata
         for _, v in ipairs(LAYERS.STRATA_CHOICES) do if v == s then return s end end

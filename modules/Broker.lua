@@ -38,23 +38,23 @@ local L = NS.L
 
 local MAIN_HAND = 16
 -- The Classic lines' name and value columns (modules/BrokerTooltip.lua): the bar's height is
--- profile.bars.miniHeight, its line's profile.bars.brokerRowHeight; its width Tooltips > Bar width.
+-- profile.bars.miniHeight, its line's profile.bars.brokerRowHeight; its width Bars > LDB tooltip > Bar width (px).
 B.NAME_W, B.VALUE_W = 128, 124
 
--- The tooltip's own settings (the Tooltips page, owner feedback round 4).
+-- The tooltip's own settings (owner feedback round 4; rows on Bars > LDB tooltip > Size and Broker > Tooltip).
 function B.TipSettings()
     local t = NS.db and NS.db.profile.tooltips
     return t and t.ldb or NS.defaults.profile.tooltips.ldb
 end
 local tipSettings = B.TipSettings
 
---- The tooltip's look (Tooltips > Tooltip style, round 6, R6-10): "window", the main window's (its own
+--- The tooltip's look (Broker > Tooltip > Tooltip style, round 6, R6-10): "window", the main window's (its own
 --- frame, modules/BrokerPanel.lua), or "classic", the tooltip lines and mini bars.
 function B.Style()
     return tipSettings().style == "classic" and "classic" or "window"
 end
 
---- The tooltip's minimum width: the name column, Tooltips > Bar width and the value column. The
+--- The tooltip's minimum width: the name column, Bars > LDB tooltip > Bar width (px) and the value column. The
 --- bars stretch between the two columns, so the width is the least a bar draws.
 function B.MinWidth()
     return B.NAME_W + (tonumber(tipSettings().barWidth) or 128) + B.VALUE_W
@@ -571,7 +571,7 @@ local function drawLines(tip, which)
     local rows = B.FillTooltip(tip, which)
     tip:Show()
     if tip == ownTip then paintTip(tip) end
-    -- Tooltips > Font size, after the skin's fonts, then one more layout pass for both.
+    -- Bars > LDB tooltip > Font size, after the skin's fonts, then one more layout pass for both.
     NS.Chrome.TooltipFontSize(tip, tipSettings().fontSize, "ldb")
     tip:Show()   -- a shown tooltip lays itself out again for the new fonts
     for _, row in ipairs(rows) do B.AddHit(tip, row) end

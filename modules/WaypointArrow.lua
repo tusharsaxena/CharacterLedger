@@ -371,7 +371,7 @@ function WA.ResetPosition()
     if a then a:ResetPosition() end
 end
 
---- The menu's Arrow settings...: the Trainers and Waypoints page, where the Waypoint arrow, Arrow
+--- The menu's Arrow settings...: the Trainers and Waypoints page, where the Arrow, Arrow
 --- text and Arrow position subgroups sit (the options library's page opener, else the main panel).
 function WA.OpenSettings()
     local H = NS.Helpers

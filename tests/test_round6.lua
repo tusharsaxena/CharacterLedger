@@ -912,18 +912,20 @@ test("round6 ldb look: past its Height the body scrolls, by the wheel and by the
     end)
 end)
 
-test("round6 ldb look: the classic-only rows are dimmed in the Main window style, width and height in Classic", function()
+-- The settings rework of 2026-12-09 (SF-3, options-ui-§22): each style's rows are HIDDEN in the other
+-- style, never dimmed. red under: an onlyIn/disabledIf left on any of the five.
+test("round6 ldb look: the classic-only rows are hidden in the Main window style, width and height in Classic", function()
     local function row(path) return NS.FindSchemaRow(path) end
-    withFeedTip("window", function()
-        assertTrue(row("tooltips.ldb.fontSize").disabledIf(), "font size: Classic only")
-        assertTrue(row("tooltips.ldb.barWidth").disabledIf(), "bar width: Classic only")
-        assertTrue(row("broker.tooltip.skin").disabledIf(), "the skin switch: Classic only")
-        assertFalse(row("tooltips.ldb.width").disabledIf(), "width: this style's")
-    end)
-    withFeedTip("classic", function()
-        assertTrue(row("tooltips.ldb.height").disabledIf(), "height: the Main window style's")
-        assertFalse(row("tooltips.ldb.fontSize").disabledIf())
-    end)
+    local want = {
+        ["tooltips.ldb.fontSize"] = "classic", ["tooltips.ldb.barWidth"] = "classic",
+        ["broker.tooltip.skin"] = "classic", ["tooltips.ldb.width"] = "window", ["tooltips.ldb.height"] = "window",
+    }
+    for path, style in pairs(want) do
+        local r = row(path)
+        assertTrue(r.disabledIf == nil, path .. ": never dimmed")
+        assertTrue(r.shownWhen ~= nil and r.shownWhen.path == "tooltips.ldb.style", path .. ": switched on Tooltip style")
+        assertEqual(r.shownWhen.equals, style, path .. ": shown in its own style only")
+    end
 end)
 
 test("round6 ldb look: schemaVersion 8 keeps every stored profile on Classic; a fresh install starts on it new", function()

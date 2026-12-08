@@ -148,8 +148,9 @@ local function hide(panel)
     M.__fireTimers()
 end
 
-test("round2 layout: Layout > Block order draws one boxed row per block in order, its eye showing or hiding it", function()
-    local panel, from = showTab("layout", "Layout", NS.L["Block order"])
+test("round2 layout: Layout > All windows > Block order draws one boxed row per block in order, its eye showing or hiding it", function()
+    -- The settings rework of 2026-12-09: the list left its own tab for the All windows tab's Block order subsection.
+    local panel, from = showTab("layout", "Layout", NS.L["All windows"])
     local labels = created(from, "CharacterLedgerListLabel")
     local ordered = B.Ordered()
     assertEqual(#labels, #ordered, "one row per block")

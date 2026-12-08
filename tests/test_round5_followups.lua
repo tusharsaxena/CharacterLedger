@@ -534,8 +534,12 @@ test("round5 rows: the Stats page is gone (its General tab drew nothing) and the
     for _, setPath in ipairs({ "skills.hidden", "stats.hidden", "broker.tooltip.hiddenSkills", "broker.tooltip.hiddenStats" }) do
         assertTrue(onRows[setPath], "the whole-set row " .. setPath)
     end
-    local skills = NS.SchemaForPage("skills")
-    assertEqual(#skills, 3, "the Skills page keeps its three switches")
+    -- The settings rework of 2026-12-09 retired the Skills page: its three switches are on Layout.
+    assertEqual(#NS.SchemaForPage("skills"), 0, "the Skills page is gone")
+    for _, path in ipairs({ "skills.showUnlearned", "skills.helperTooltip", "skills.helperHint" }) do
+        local row = NS.FindSchemaRow(path)
+        assertEqual(row and row.page, "layout", path .. " is on the Layout page")
+    end
 end)
 
 test("round5 rows: the groups follow the window's block order, skills by category, stats by group", function()

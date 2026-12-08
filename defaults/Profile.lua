@@ -9,7 +9,7 @@ NS.defaults = {
         alpha   = 1,        -- the main window's opacity (0 .. 1)
         locked  = false,    -- the main window cannot be dragged while true
         -- The six family windows (SMW-04, modules/Window.lua; defaults/Families.lua): each its own size,
-        -- columns, summary strip and strata (rows on Layout > Window), and its drop point, `point`, drag-only
+        -- columns, summary strip and strata (rows on Layout > <window> > Window), and its drop point, `point`, drag-only
         -- geometry no control sets, written by modules/Window.lua alone (architecture-§5's named-owner rule;
         -- docs/schema.md names the writer). schemaVersion 14 moved the old one window's
         -- `window.point` and `layout.width/maxHeight/fitHeight/columns/summary/strata` to `professions`.
@@ -70,7 +70,7 @@ NS.defaults = {
                 secondary     = { docked = true, order = 2, collapsed = false, point = false, scale = 1, width = 280, locked = false, shown = true, sort = "name", filter = "all" },
                 -- width: the detached window's width (FB-SM-04, 200 to 600; its grip writes it).
                 -- belowCapOnly: the detached compact preset shows only the equipped weapons and the
-                -- skills below their cap (Detached.dc.html; Layout > Blocks > Weapon skills).
+                -- skills below their cap (Detached.dc.html; Layout > Skills > Weapons).
                 weapon        = { docked = true, order = 3, collapsed = false, point = false, scale = 1, width = 280, locked = false, shown = true, sort = "name",
                                   belowCapOnly = false, filter = "all" },
                 other         = { docked = true, order = 4, collapsed = false, point = false, scale = 1, width = 280, locked = false, shown = true, sort = "name", filter = "all" },
@@ -199,7 +199,8 @@ NS.defaults = {
         -- written by modules/Journal.lua alone), the log's length per character, the Log tab's
         -- range (FB-32) and the Alts sub-tab on open (a block id, NS.BLOCKS; FB-33).
         journal = { point = false, size = false, keep = 500, range = "all", filter = "primary" },   -- range: All time (round 4)
-        -- The Tooltips page (owner feedback round 4): each tooltip's own bar width and font size. Its
+        -- Owner feedback round 4 (rows on Bars > <tooltip> > Size since 2026-12-09): each tooltip's own
+        -- bar width and font size. Its
         -- bar and row heights stay at bars.tooltipHeight / tooltipRowHeight (the main window's) and
         -- bars.miniHeight / brokerRowHeight (the LDB tooltip's), their rows moved to that page.
         tooltips = {

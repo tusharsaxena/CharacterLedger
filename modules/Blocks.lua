@@ -199,7 +199,7 @@ local function seam(p, v)
 end
 
 --- Give block `id` the sort order `mode` (its header's sort menu, round 6). Through the seam, so
---- Layout > Blocks shows it.
+--- Layout > its window's tab shows it.
 function B:SetSort(id, mode)
     if not B.SORT_LABEL[mode] then return false end
     return seam(path(id, "sort"), mode)

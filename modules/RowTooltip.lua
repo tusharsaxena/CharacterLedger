@@ -112,7 +112,7 @@ end
 
 local HELPERS = {}
 
--- The Skills page's Gathering and fishing hints row (skills.helperTooltip).
+-- Layout > Professions > Gathering hints' Gathering and fishing hints row (skills.helperTooltip).
 local function helpersOn()
     return not (NS.GetSetting and NS.db and NS.GetSetting("skills.helperTooltip") == false)
 end
@@ -245,7 +245,7 @@ function RT.Bar() return tipBar end
 -- the bar, since GameTooltip keeps a font string's height for whoever fills the line next.
 local sizedLine
 
--- The tooltip's own settings (the Tooltips page, owner feedback round 4).
+-- The tooltip's own settings (Bars > Main window tooltip > Size, owner feedback round 4).
 local function tipSettings()
     local t = NS.db and NS.db.profile.tooltips
     return t and t.row or NS.defaults.profile.tooltips.row
@@ -288,7 +288,7 @@ local function placeBar(entry, kind, n)
     local anchor = _G["GameTooltipTextLeft" .. n]
     b:ClearAllPoints()
     if anchor then
-        local w = tonumber(tipSettings().barWidth) or 200   -- Tooltips > Bar width
+        local w = tonumber(tipSettings().barWidth) or 200   -- Bar width (px)
         b:SetPoint("LEFT", anchor, "LEFT", 0, 0)
         b:SetWidth(w)
         b.knownWidth = w   -- the width Layout uses when the tooltip answers its own as secret
@@ -338,7 +338,7 @@ function RT.ShowEntry(owner, entry, kind, opts)
         end
     end
     if barAt then sizeBarLine(barAt) end
-    -- Tooltips > Font size on this tooltip's lines, and room for Tooltips > Bar width. GameTooltip is
+    -- Its Font size on this tooltip's lines, and room for its Bar width (px). GameTooltip is
     -- shared: its lines' fonts and its least width go back for the next owner, and the bar goes down,
     -- when it clears or hides (LibKa0s-TooltipBlock's block, through NS.Chrome).
     local t = tipSettings()

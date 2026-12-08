@@ -1,6 +1,6 @@
 local addonName, NS = ...
 -- modules/BrokerPanel.lua — the LDB tooltip in the main window's style (owner feedback round 6,
--- R6-10; Tooltips > Tooltip style "Main window", the default for a new profile). An addon-owned
+-- R6-10; Broker > Tooltip > Tooltip style "Main window", the default for a new profile). An addon-owned
 -- frame at TOOLTIP strata that draws what the main window draws: the skin's window shell and title
 -- band, test mode's strip (docked by the library directly under the title band, Widgets' `dock =
 -- "title"`, AD-88-SM; the body moves down by its BodyOffset), the window's block headers (NS.Blocks, the chevron showing the block's
@@ -47,7 +47,7 @@ local function settings()
     return t and t.ldb or NS.defaults.profile.tooltips.ldb
 end
 
---- The body's width: the tooltip's Width as Layout > Window width counts it (the window's column).
+--- The body's width: the tooltip's Width as a window's Window width (px) counts it (the window's column).
 function P.ContentWidth() return (tonumber(settings().width) or 420) - 4 - SCROLLBAR_W end
 --- The frame's width: the body, the scroll bar's gutter and the edges, as the window's.
 function P.Width() return P.ContentWidth() + 4 + SCROLL_GUTTER end

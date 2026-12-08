@@ -49,7 +49,7 @@ function NS.Live(rows, onChange)
 end
 
 --- Wrap every row of `rows` so its write also closes the open LDB tooltip (the next hover redraws it);
---- answers `rows`. The one seam for the Tooltips page's LDB tab and the Bars page's (issue #1, design 4.7).
+--- answers `rows`. The one seam for Broker > Tooltip's style rows and the Bars page's LDB tab (issue #1, design 4.7).
 function NS.ClosesLdb(rows)
     for _, r in ipairs(rows) do
         local live = r.onChange

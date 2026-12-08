@@ -215,7 +215,7 @@ local function feedTemplatesSplit(_, profile)
 end
 
 --- 15 -> 16 (SMW-07, the owner's ask: in the LDB tooltip only a section's fold chevron acts): a tooltip
---- row opens nothing any more, so Tooltips > Open a row from is retired and a stored
+--- row opens nothing any more, so the LDB tooltip's Open a row from is retired and a stored
 --- `tooltips.ldb.openFrom` names nothing: it goes, whatever it holds.
 local function tipOpenFromRetired(_, profile)
     local t = type(profile) == "table" and rawget(profile, "tooltips")

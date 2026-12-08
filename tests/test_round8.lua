@@ -340,12 +340,13 @@ local function valuesOf(row)
     return table.concat(v, ","), table.concat(t, ",")
 end
 
-test("round8 open a row from: Layout > Window's Open a row from, Full row by default (the LDB tooltip's went, SMW-07)", function()
+test("round8 open a row from: Layout > All windows' Open a row from, Full row by default (the LDB tooltip's went, SMW-07)", function()
     assertEqual(NS.defaults.profile.layout.openFrom, "row", "a main window row opens from anywhere on it")
     local row = NS.FindSchemaRow("layout.openFrom")
     assertTrue(row ~= nil, "the schema row")
     assertEqual(row.page, "layout")
-    assertEqual(row.group, L8["Window"])
+    assertEqual(row.group, L8["All windows"])   -- the settings rework of 2026-12-09: was Layout > Window
+    assertEqual(row.subgroup, L8["Spacing and clicks"])
     assertEqual(row.label, L8["Open a row from"])
     assertEqual(row.default, "row")
     local values, texts = valuesOf(row)
@@ -656,7 +657,7 @@ test("round8 arrow: the profile's arrow defaults are the library's, Raised and t
     end
 end)
 
-test("round8 arrow: the Waypoint arrow subgroup is the library's settings block at Character Ledger's paths", function()
+test("round8 arrow: the Arrow subgroup is the library's settings block at Character Ledger's paths", function()
     local want = {
         { "waypoints.arrowStyle", "string" }, { "waypoints.arrowSkinColors", "bool" },
         { "waypoints.arrowFar", "color" }, { "waypoints.arrowNear", "color" }, { "waypoints.arrowScale", "number" },
@@ -664,13 +665,14 @@ test("round8 arrow: the Waypoint arrow subgroup is the library's settings block 
     local at = {}
     for i, row in ipairs(NS.Schema) do if row.path then at[row.path] = { row = row, i = i } end end   -- a note row has no path
     local show = at["waypoints.arrow"]
-    assertTrue(show ~= nil and show.row.subgroup == NS.L["Waypoint arrow"], "Show Character Ledger's arrow heads the subgroup")
+    -- Arrow, not Waypoint arrow, since the settings rework of 2026-12-09 (options-ui-§7: no restating the tab).
+    assertTrue(show ~= nil and show.row.subgroup == NS.L["Arrow"], "Show Character Ledger's arrow heads the subgroup")
     for n, w in ipairs(want) do
         local hit = at[w[1]]
         assertTrue(hit ~= nil, w[1] .. " is a schema row")
         assertEqual(hit.row.type, w[2], w[1])
         assertEqual(hit.row.page, "trainers", w[1] .. " on the Trainers and Waypoints page")
-        assertEqual(hit.row.subgroup, NS.L["Waypoint arrow"], w[1] .. " in the Waypoint arrow subgroup")
+        assertEqual(hit.row.subgroup, NS.L["Arrow"], w[1] .. " in the Arrow subgroup")
         assertEqual(hit.i, show.i + n, w[1] .. " in the library's order, under the switch")
     end
     local style = at["waypoints.arrowStyle"].row
