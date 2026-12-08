@@ -86,6 +86,8 @@ end
 -- ── characterization: what the band marks draw ───────────────────────────────────────────────
 
 test("HB-CL bands draw: the dock marks turned, the chevrons per state, every mark fitted at rest in icon.tint", function()
+    -- red under: a dock or dock-all mark drawn upright (the detach art, not the attach mark), a collapse
+    -- chevron that does not swap with the block's state, or a band mark tinted off icon.tint at rest.
     withBands(function(band, merged)
         for _, m in ipairs({ { "band dock", band.dock }, { "merged dock all", merged.dockAll } }) do
             local what, b = m[1], m[2]
@@ -117,6 +119,8 @@ test("HB-CL bands draw: the dock marks turned, the chevrons per state, every mar
 end)
 
 test("HB-CL bands draw: the filter's filled badge while it narrows, hot under the pointer, plain on All", function()
+    -- red under: no badge while the filter narrows, a badge left up on All, the funnel not inset to
+    -- 10 px in win.bg on the square, or the square not turning text.link under the pointer.
     withBands(function(band)
         local f = band.filter
         assertFalse(badgeShown(f), "All: no badge")
@@ -146,6 +150,8 @@ test("HB-CL bands draw: the filter's filled badge while it narrows, hot under th
 end)
 
 test("HB-CL bands draw: the restore mark only while the block hides rows, with its count", function()
+    -- red under: the restore mark shown with nothing hidden, absent while a row is hidden, its words
+    -- miscounting, or the mark staying up after its click shows the row again.
     withBands(function(band)
         assertFalse(band.restore:IsShown(), "nothing hidden: no restore mark")
         hideDaggers(true)
@@ -159,6 +165,8 @@ test("HB-CL bands draw: the restore mark only while the block hides rows, with i
 end)
 
 test("HB-CL bands draw: the window header's filter badge and the band's are painted alike", function()
+    -- red under: the window header's block-header filter mark and the band's painting the same state
+    -- in a different square color, ink color, square size or ink size, at rest or hot.
     withBands(function(band)
         assertTrue(NS.SetByPath("layout.blocks.secondary.filter", "belowCap"))
         assertTrue(NS.SetByPath("layout.blocks.weapon.filter", "learned"))
@@ -193,6 +201,8 @@ local function pitch(n)
 end
 
 test("HB-CL bands: every band mark is a HeaderButtons extra, left to right, the settings mark outermost", function()
+    -- red under: a band mark built outside the library strip (no SetBadge, not in hb.extras by name),
+    -- the strip's order changed, or the host's D.PlaceInward export brought back beside the strip.
     assertTrue((Widgets.MODULES.WidgetsHeader or 0) >= 3, "the vendored WidgetsHeader carries the state")
     withBands(function(band, merged)
         local hb = band.headerButtons
@@ -207,15 +217,21 @@ test("HB-CL bands: every band mark is a HeaderButtons extra, left to right, the 
         assertTrue(mh.extras.dockAll == merged.dockAll and mh.extras.collapseAll == merged.collapseAll, "kept by name")
         assertEqual(band.dock:GetArt(), "external-link", "the dock mark's art")
         assertEqual(merged.dockAll:GetArt(), "external-link", "the dock all mark's art")
+        -- negative-only: red if Detached exports PlaceInward again (the host placing marks the strip owns);
+        -- the strip-order and extras checks above are its positive pair.
         assertTrue(D.PlaceInward == nil, "the host's placement is retired")
     end)
 end)
 
 test("HB-CL bands: the hidden restore mark takes no slot; a hidden row shows it and the strip re-lays through the skin's header", function()
+    -- red under: a hidden restore mark that still takes a slot (the settings/dock/filter offsets would
+    -- shift one pitch and the hb.offsets.restore == nil checks fail), its slot not reopened when a row
+    -- hides, or onLayout not re-placing the band through NS.Skin.Header.
     withBands(function(band)
         local hb = band.headerButtons
         local want = pitch(5)
         assertFalse(band.restore:GetShownState(), "nothing hidden: the restore mark's flag is off")
+        -- red if the hidden mark keeps a slot; paired with the settings/dock/filter offsets just below.
         assertTrue(hb.offsets.restore == nil, "and it takes no slot")
         assertEqual(hb.offsets.settings, want[1], "settings in the corner")
         assertEqual(hb.offsets.dock, want[2], "dock next")
@@ -236,6 +252,7 @@ test("HB-CL bands: the hidden restore mark takes no slot; a hidden row shows it 
             local n = headers
             hideDaggers(false)
             assertFalse(band.restore:GetShownState(), "shown again: hidden")
+            -- red if the slot stays open once the row shows again; the slot it held is pinned above.
             assertTrue(hb.offsets.restore == nil, "its slot closed")
             assertTrue(headers > n, "and the band placed again")
         end)
@@ -245,6 +262,8 @@ test("HB-CL bands: the hidden restore mark takes no slot; a hidden row shows it 
 end)
 
 test("HB-CL bands: the filter badge, the chevron and the dock crop are the mark's own state", function()
+    -- red under: the filter badge, the collapse chevron or the dock's reversed crop held by host-side
+    -- texture writes instead of the library mark's GetBadge/GetArt/texCoord state.
     withBands(function(band, merged)
         assertTrue(band.filter:GetBadge() == nil, "All: no badge")
         assertTrue(NS.SetByPath("layout.blocks.weapon.filter", "learned"))
@@ -268,6 +287,8 @@ test("HB-CL bands: the filter badge, the chevron and the dock crop are the mark'
 end)
 
 test("HB-CL bands: a skin switch keeps the badge and repaints it in the new skin's tokens", function()
+    -- red under: a skin switch that drops the filter badge or leaves the square, the funnel or an
+    -- unbadged mark in the old skin's colors.
     local Skin = M.LibStub("LibKa0s-Skin-1.0")
     withBands(function(band)
         assertTrue(NS.SetByPath("layout.blocks.weapon.filter", "learned"))
@@ -290,6 +311,9 @@ test("HB-CL bands: a skin switch keeps the badge and repaints it in the new skin
 end)
 
 test("HB-CL bands: an older WidgetsHeader (minor 2) or none builds this addon's marks, which carry the same state", function()
+    -- red under: C.LibraryMarks taking a minor-2 WidgetsHeader for a stateful strip (badge, texCoord and
+    -- shown would be ignored), or the fallback marks losing the turned dock, the hidden restore mark,
+    -- the strip order or the host badge.
     local saved = Widgets.MODULES.WidgetsHeader
     Widgets.MODULES.WidgetsHeader = 2
     local ok, err = pcall(function()
