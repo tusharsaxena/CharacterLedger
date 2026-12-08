@@ -7,6 +7,13 @@ Exactly two (savedvariables-§4, toc-file-§2):
 - `CharacterLedgerDB` — AceDB-3.0, defaults from `defaults/Profile.lua`.
 - `CharacterLedgerPerfDB` — LibKa0s-Perf-1.0's capture ring, outside the profile tree (performance-§5).
 
+The addon was called Ka0s Skill Master before CL-01 renamed it, and the old names were
+`SkillMasterDB` and `SkillMasterPerfDB`. Nothing migrates them, so an install from before the rename
+starts on defaults. To keep the old data, log out and edit the files under
+`WTF/Account/<account>/SavedVariables/`: rename `SkillMaster.lua` to `CharacterLedger.lua`, then inside
+it rename the global `SkillMasterDB` to `CharacterLedgerDB` (and `SkillMasterPerfDB` to
+`CharacterLedgerPerfDB`, if it is there). The README's FAQ carries the same steps.
+
 ## Shape and defaults
 
 ```

@@ -7,7 +7,7 @@ The first part below is the collection's Forever quirks catalog (`forever-quirks
 from the standard and replaced wholesale on every revendor (never edit inside its markers); the
 second, `## CharacterLedger-specific quirks`, is this addon's own.
 
-<!-- BEGIN VENDORED: forever quirks catalog v2.124.0 (source: WowAddonStandards) -->
+<!-- BEGIN VENDORED: forever quirks catalog v2.127.0 (source: WowAddonStandards) -->
 > Part of the **[Ka0s WoW Addon Standard](https://github.com/tusharsaxena/WowAddonStandards/blob/master/standards/STANDARDS.md)** — the split standard. This section is vendored whole into the `docs/forever-quirks.md` of every addon that ships on WoW Forever (§1), so its links are absolute. Cross-references use the `filename-§N` form (see the index's section map).
 
 ## Forever quirks
@@ -19,12 +19,12 @@ client needs only that client's catalog, and because a behavior measured on one 
 hold on the other.
 
 *Why this section exists.* Through v2.116.0 the collection had one catalog, client-quirks, written on
-Retail, and one Forever entry inside it (the two-word names, now §4). Ka0s Skill Master, Forever-only
-since v2.105.0 (clients-§9), carried that Retail catalog whole in its `docs/midnight-quirks.md` and had
+Retail, and one Forever entry inside it (the two-word names, now §4). Ka0s Skill Master (renamed Ka0s
+Character Ledger in v2.122.2), Forever-only since v2.105.0 (clients-§9), carried that Retail catalog whole in its `docs/midnight-quirks.md` and had
 nowhere upstream to put what it measured on Forever: on 2026-11-10 (build 70862) the client answered a
 secret number and refused an aura read, the Retail secret-value rules measured again on the other client.
 The owner's ruling of 2026-11-10 split the catalog per client, one file per client an addon ships on
-(SkillMaster `docs/superpowers/plans/2026-11-10-feedback-1.md`, *Owner decisions*).
+(CharacterLedger `docs/superpowers/plans/2026-11-10-feedback-1.md`, *Owner decisions*).
 
 ### 1. How an entry is written, promoted and vendored (MUST)
 
@@ -66,7 +66,7 @@ described here rather than shown, for client-quirks-§1's reason: this text trav
 
 ## <Addon>-specific quirks
 
-… the addon's own Forever quirks: one no second repo has met, its probe tables, its measured API shapes …
+… the addon's own Forever quirks: one no second repo has met, its measured API shapes, a pointer to its probe sheet …
 ```
 
 - The block is copied whole, replaced wholesale and never edited inside the markers, under client-quirks-§1's
@@ -79,24 +79,35 @@ described here rather than shown, for client-quirks-§1's reason: this text trav
   Forever-only addon is a retired name (documentation-§3), and its own findings move into
   `docs/forever-quirks.md`. A `Retail` or `Retail (port pending)` addon carries no `docs/forever-quirks.md`.
 - An addon with no Forever quirks of its own still carries the block, with an empty own section.
+- **The probe sheet lives in `docs/forever-probes.md` while any probe is unanswered** (documentation-§3,
+  Tier 2, which carries the trigger), and the own section cites it rather than carrying the probes inline. One entry per unanswered probe: what to run,
+  what to read, the safe default the code ships until it answers, and a `Result:` line. The owner runs
+  each probe on the client and records the result there, dated and stamped with the client build; an
+  agent never fills a `Result:` line, because a result is a measurement and an agent did not take it. A
+  recorded result that contradicts the default becomes a finding in the own section, with its build, and
+  from there a harvest can promote it under the bars above.
 
 ### 2. Which Retail entries hold on Forever
 
 WoW Forever runs on the modern engine: it carries modern client APIs (clients-§3) alongside its
 vanilla-era game data, and §3 measured its secret-value system and its taint attribution at work.
 That is a reason to expect the Retail catalog's engine behaviors here, and it is **not** a measurement. Each
-Retail section's status on Forever, as of build 70862:
+Retail section's status on Forever, as of the build each row names (the newest is 71139):
 
 | Retail entry | Status on Forever | Evidence |
 |---|---|---|
 | client-quirks-§2, secret values | **measured**: the secret-value system is live on Forever (§3) | §3, build 70862 |
-| client-quirks-§2, a secret cannot be a table key; a secret written to SavedVariables as `nil`; secret geometry | **assumed**: follows from §3, not probed on Forever | none |
+| client-quirks-§2, secret geometry | **measured**: a frame anchored to `GameTooltip` answered a secret width (§3) | §3, build 70888 |
+| client-quirks-§2, the aura readers raise while auras are secret | **measured**: the aura read raises in combat and reads plain out of combat (§3) | §3, builds 70862 and 71139 |
+| client-quirks-§2, the number-formatter instances refuse a secret; `AbbreviateNumbers` takes it | **measured** (§3) | §3, build 70888 |
+| client-quirks-§2, a secret cannot be a table key; a secret written to SavedVariables as `nil`; a non-boolean secret compared with `nil` | **assumed**: follows from §3, not probed on Forever | none |
 | client-quirks-§2, restricted spell cooldowns, `notInterruptible`, `InChatMessagingLockdown` | **assumed**, not probed on Forever | none |
 | client-quirks-§3, events (silent valid events, state lagging its event, empowered casts, `ADDON_RESTRICTION_STATE_CHANGED`) | **assumed**, not probed on Forever. The instances that name a Retail-only feature (the warband bank tab, a Mythic+ observation) do not arise there, because the feature is absent (clients) | none |
-| client-quirks-§4, Blizzard's aura buttons, escape and protected `Hide()` | **assumed**, not probed on Forever | none |
+| client-quirks-§4, Blizzard's aura buttons, escape and protected `Hide()`, a boot-time write to the secure surface tainting the game menu | **assumed**, not probed on Forever | none |
 | client-quirks-§5, item cache, `C_TooltipInfo` templates, secret tooltip text, enum renumbering | **assumed**, not probed on Forever | none |
 | client-quirks-§5, `GetNormalizedRealmName` nil early in login | **assumed**; on Forever the realm a character is keyed by is the ruleset, not this name (§4) | §4 |
 | client-quirks-§5, a template-less `FontString` raises on `SetText` | **assumed**; the kit's mock enforces it under both profiles, which is not a client measurement | none |
+| client-quirks-§5, an addon-supplied font loads lazily | **assumed**, not probed on Forever | none |
 | client-quirks-§6, the open probes | open on Forever as on Retail | none |
 
 An *assumed* row is a working assumption: write the Retail workaround on Forever too, and record what you
@@ -107,24 +118,60 @@ one-repo bar.
 
 **`UnitStat` can answer a secret number.** *Client:* Forever (1.60.1, build 70862). *Measured:* the owner's
 in-game error, 2026-11-10: inside an AceTimer callback, a comparison on the value `UnitStat("player", i)`
-answered raised "attempt to compare field 'value' (a secret number value)" (the error as SkillMaster's
+answered raised "attempt to compare field 'value' (a secret number value)" (the error as CharacterLedger's
 `tests/test_statdata.lua` records it). Whether the player was in combat is not recorded. *Cost:* a raise on every rescan of the
 path that compares the stat; the stat line stops updating. *Do:* client-quirks-§2's rule: test
 `issecretvalue` before any comparison or arithmetic on a stat reader's return, keep the last plain value
 (marked stale) rather than the secret, and rescan on `PLAYER_REGEN_ENABLED`. The combat edge is assumed:
 if the secret persists out of combat, the stale value stands until a later scan reads it plain. *Retail entry:*
-client-quirks-§2, the secret-value family. *Source:* SkillMaster `docs/forever-quirks.md`, its own
+client-quirks-§2, the secret-value family. *Source:* CharacterLedger `docs/forever-quirks.md`, its own
 section's measured findings; promoted under §1's one-repo bar for an engine behavior.
 
 **`C_UnitAuras.GetBuffDataByIndex` can raise instead of answering a secret.** *Client:* Forever (1.60.1,
-build 70862). *Measured:* the owner's in-game error, 2026-11-10: the read raised "Auras cannot be accessed
-when secret while tainted by 'SkillMaster'". The call fails outright; it does not hand back a secret table
-to test. *Cost:* a raise that takes down the whole scan, not one missing value, so an `issecretvalue` guard
-on the return never runs. *Do:* call the aura reader through `pcall` and treat a failure as "auras are
-secret now": keep the last plain list and read again after combat (the combat edge is assumed; if the
-raise persists out of combat, the last list stands until a later read succeeds). *Retail entry:* client-quirks-§2, the
-secret-value family. *Source:* SkillMaster `docs/forever-quirks.md`, its own section's measured findings;
-promoted under §1's one-repo bar for an engine behavior.
+build 70862; the combat edge, build 71139). *Measured:* the owner's in-game error, 2026-11-10: the read
+raised "Auras cannot be accessed when secret while tainted by 'SkillMaster'" (recorded before the rename to
+CharacterLedger). The call fails outright; it does not hand back a secret table to test. CombatTrail
+measured the edge, build 71139, 2026-11-26: `C_UnitAuras.GetAuraDataByIndex` raised at every index of
+every filter walk in combat and read plain out of combat, and every in-combat `UNIT_AURA` it counted
+carried the full-update shape (or a flag it could not read plain), so no added or removed list was there to
+read instead. *Cost:* a raise that takes down the whole scan, not one missing value, so an `issecretvalue`
+guard on the return never runs. *Do:* the Retail entry's rule: call the aura reader through `pcall` and
+treat a failure as "auras are secret now", keep the last plain list, and read again after combat.
+*Retail entry:* client-quirks-§2, "While auras are secret, the aura readers raise rather than answer".
+*Source:* CharacterLedger `docs/forever-quirks.md`, its own section's measured findings; the combat edge,
+CombatTrail `docs/forever-quirks.md`, "The Combat Sequence cannot read auras by index in combat"; promoted
+under §1's one-repo bar for an engine behavior.
+
+**In combat the damage meter is secret and the casts are not.** *Client:* Forever (1.60.1, build 70888).
+*Measured:* `/ct probe`, four solo Hunter fights, 2026-11-11: five seconds into combat the player source's
+total read secret, and two seconds after combat plain; every cast heard in combat (the player's and the
+pet's) carried a plain spell ID and a plain castGUID; every meter spell row's `creatureName` read secret in
+combat. Whether a pet's GUID is secret in combat is not measured (§5). *Cost:* arithmetic or a comparison on
+a live meter value raises, and a pet's meter row cannot be told from its owner's in combat. *Do:*
+client-quirks-§2's rule for every meter value in combat; a cast's spell ID and castGUID may be keyed and
+compared. *Retail entry:* client-quirks-§2, the secret-value family. *Source:* CombatTrail
+`docs/forever-quirks.md`, "In combat on WoW Forever, the meter is secret and the casts are not"; promoted
+under §1's one-repo bar for an engine behavior.
+
+**A frame anchored to `GameTooltip` can answer a secret width.** *Client:* Forever (1.60.1, build 70888).
+*Measured:* the owner's in-game errors, 2026-11-12: a bar anchored to a `GameTooltipTextLeftN` line after
+`SetWidth(200)` answered `GetWidth()` as a secret number, and its layout raised "attempt to perform
+arithmetic on a secret number value" on every hover. *Cost:* a raise per hover, and the bar stops laying
+out. *Do:* client-quirks-§2's rule: never read geometry back from a frame under a tooltip; keep the width
+you set, and test `issecretvalue` on any geometry read before arithmetic. *Retail entry:* client-quirks-§2,
+"A frame handed a secret has secret geometry". *Source:* CharacterLedger `docs/forever-quirks.md`, "The
+character panel and secret geometry"; promoted under §1's one-repo bar for an engine behavior.
+
+**The number-formatter instances refuse a secret here too.** *Client:* Forever (1.60.1, build 70888).
+*Measured:* `/ct probe`'s formatter trial, 2026-11-11, in combat, on the live DPS figure: the
+`CreateAbbreviatedNumberFormatter` and `CreateNumericRuleFormatter` instances' `FormatNumber` raised
+"Secret values are only allowed during untainted execution for this argument", while `AbbreviateNumbers`,
+`C_StringUtil.FloorToNearestString`, `RoundToNearestString` and `TruncateWhenZero` each answered a secret
+string. *Cost:* as the Retail entry's: a raise per secret cell per refresh. *Do:* the Retail entry's
+routing; `FloorToNearestString` is a further reader that takes a secret here. *Retail entry:*
+client-quirks-§2, "The `C_StringUtil` number-formatter instances refuse a secret; `AbbreviateNumbers` takes
+it". *Source:* CombatTrail `docs/forever-quirks.md`, "The client number formatters refuse a secret from
+addon code; FloorToNearestString takes it"; promoted under §1's one-repo bar for an engine behavior.
 
 ### 4. Names and realms
 
@@ -142,7 +189,9 @@ surname, and only the pair is unique; `RegionalUniqueNamesEnabled()` answers tru
 | AceDB-3.0 40's `db.keys` | `char` `"Traxex Silentshot"`, `realm` `"PvP"`, `factionrealm` `"Alliance - PvP"` | `"Name - Realm"`, the realm |
 
 Players know a realm by its ruleset (Normal, PvP, RP-PvP), not by its label, and there is no cross-realm play to
-put a realm on another player. *Cost:* `local name, realm = UnitName(unit)` reads the surname as a realm and
+put a realm on another player. A surname cannot hold a hyphen: the game does not allow one (the owner,
+2026-11-24, recorded in LootHistory `docs/forever-quirks.md`), which is why a realm cut on `-` finds nothing
+on Forever and leaves the name whole. *Cost:* `local name, realm = UnitName(unit)` reads the surname as a realm and
 builds `"Traxex-Silentshot"`; a one-value `UnitName(unit)` keeps only the first name, so two characters that
 share one ("Traxex Silentshot", "Traxex Ironhide") collide in a key, a filter or a roster; a surface sized for
 one Retail word truncates the pair; a `Name-Realm` key built from `GetNormalizedRealmName` is unique but is
@@ -168,38 +217,118 @@ Each needs an in-game probe, recorded with the build, or a second repo, before i
 - **The missing-API surface.** The Forever client (build 70790) lacks some Retail APIs, `SetDesaturation`
   among them, which LibKa0s tracks in LibKa0s#44. Feature-detect at the call site or in the compat family
   (clients-§3) until the library's list is complete.
-- **Secret values in combat on Forever.** §3's two measurements are out of a timer callback and a buff
-  scan, with combat state not recorded. Whether meter values, cast spell IDs, castGUIDs and a pet's GUID are
-  secret in combat on Forever is not measured; CombatTrail treats each as possibly secret, and an in-combat
-  probe would settle it.
+- **A pet's GUID in combat on Forever.** §3 measured the meter values secret and the cast spell IDs and
+  castGUIDs plain in combat (build 70888), which settled the rest of what this probe asked. Whether a
+  pet's GUID is secret in combat is not measured; CombatTrail treats it as possibly secret, and an
+  in-combat probe would settle it.
 - **One repo, awaiting a second.** Each is recorded in that repo's own section of its quirks doc and
   promotes under §1 when a second repo meets it:
   - `C_SkillInfo.GetSkillLineInfo(i)` answers one table with `isCollapsed`, `rank`, `maxRank`, `modifier`,
     `skillID` and `parentSkillLineID`, not the Retail-style `skillRank` / `skillMaxRank`; none of the 1.12
-    skill globals exist. *Measured:* build 70862. *Source:* SkillMaster.
+    skill globals exist. *Measured:* build 70862. *Source:* CharacterLedger.
   - `C_Item.GetWeaponEnchantInfo(weaponSlot)` takes an `Enum.WeaponSlot` (`MainHand` 0, `OffHand` 1,
     `Ranged` 2), raises on 16 and without one, and answers an array of records. *Measured:* build 70862.
-    *Source:* SkillMaster.
+    *Source:* CharacterLedger.
   - Each profession and secondary skill is listed twice in the skill list, the vanilla line and a child line
     whose `parentSkillLineID` is the vanilla one, in either order. *Measured:* build 70862. *Source:*
-    SkillMaster.
+    CharacterLedger.
   - Registering `COMBAT_LOG_EVENT_UNFILTERED` raises `ADDON_ACTION_FORBIDDEN`, which `pcall` does not
     catch. *Measured:* build 70862. *Source:* CombatTrail.
   - `C_DamageMeter` ships whole, its two enums match Retail, and the player source's `amountPerSecond` is
-    nil out of combat. *Measured:* build 70862, out of combat. *Source:* CombatTrail.
+    nil in and out of combat. *Measured:* build 70862, out of combat; build 70888, in combat. *Source:*
+    CombatTrail.
   - `Enum.ItemConsumableSubclass` keeps Retail's numbers and adds Draught 13, Device 14 and
     ItemenhancementTemporary 15, while the stones and oils report subclass 8. *Measured:* the enum is read
     from BlizzardInterfaceResources' `forever` 1.60.1 (70532) dump, not probed in game; the stones' and oils'
     subclass 8 is from the owner's item dump on build 70862. *Source:* ConsumableMaster.
+  - `ToggleCharacter("PaperDollFrame")` from addon code taints `CharacterFrame:OnShow`, which raised
+    "attempt to compare a secret number value" in `TextStatusBar.lua`, out of combat; a secure
+    `/click CharacterMicroButton` opens the panel untainted. A Forever witness for events-frames-taint-§10.
+    *Measured:* build 70888, 2026-11-12. *Source:* CharacterLedger.
+  - The character panel's Skills tab is `SkillsFrame`; `ToggleCharacter("SkillFrame")`, the 1.12 name,
+    finds no frame and silently does nothing. *Measured:* build 70888, 2026-11-12. *Source:* CharacterLedger.
+  - A color curve's `Evaluate` on a secret raises "Secret values are only allowed during untainted
+    execution". *Measured:* build 70888, 2026-11-11, in combat. *Source:* CombatTrail.
+  - `string.format("%d", secret)` answers a secret string rather than raising. *Measured:* build 70888,
+    2026-11-11, in combat. *Source:* CombatTrail. A lead for client-quirks-§6's `string.format` probe,
+    which is a Retail probe this does not settle.
+  - The pet is folded into its owner's meter source, its melee a second Auto Attack row, each row's
+    `creatureName` the pet's name or `""` for the owner. *Measured:* build 70888, 2026-11-11, out of combat.
+    *Source:* CombatTrail.
+  - The EnemyDamageTaken view has one row per enemy, keyed by `sourceCreatureID`, with no `sourceGUID`.
+    *Measured:* build 70888, 2026-11-11. *Source:* CombatTrail.
+  - The ammo slot (inventory slot 0) is a reference to a carried ammo type, the stack staying in its bag;
+    `GetInventoryItemsForSlot(0, t)` fills nothing. *Measured:* the owner's probes on 1.60.1, 2026-11-28.
+    *Source:* OutfitterReborn.
+  - A nameplate sits on WORLD strata at level 100, under every UI strata. *Measured:* the owner,
+    2026-11-20. *Source:* RangeMaster.
+  - `C_Spell.GetSpellInfo(id).maxRange` reports the talented range (41 yards for Auto Shot at Hawk Eye
+    3/3). *Measured:* the owner, 2026-11-19. *Source:* RangeMaster, filed in its `docs/midnight-quirks.md`.
+  - A melee spell whose range is 0 to 0 (Raptor Strike, Attack) answers in range from any distance.
+    *Measured:* the owner, 2026-11-19 and 2026-11-24. *Source:* RangeMaster, filed in its
+    `docs/midnight-quirks.md`.
+  - Class ids skip 6 and 10, and `GetNumClasses` answers 9, so a `1..GetNumClasses()` loop with
+    `GetClassInfo` loses the Druid; `C_SpecializationInfo.GetAllClassIDs` lists them. *Measured:* not
+    measured, read from the client's data and documentation. *Source:* KickCD.
+  - `UnitCastingInfo`'s `notInterruptible` is documented nilable. *Measured:* not measured, the
+    generated documentation. *Source:* KickCD.
+  - `C_LootHistory`'s drop key is `lootListKey`, where Retail names it `lootListID`. *Measured:* the
+    1.60.1 interface files, not in game. *Source:* DropWatcher.
+  - The character bank is bags (`CharacterBankTab_1..9`, 6 to 14), the warband bank is locked, `Keyring`
+    (-1) is a live container, a bank container can answer 0 slots at the open, and there is no bare
+    `GetCoinTextureString`. *Measured:* not measured beyond the keyring-to-bank move (the owner,
+    2026-11-24). *Source:* LootHistory and BankLedger, which count as **one** witness: they share one
+    port research and one set of rulings, so neither is the other's second repo.
+  - Whether Forever's `TooltipDataProcessor` exists and takes `AddTooltipPostCall` for the Item and
+    Currency data types. *Measured:* not measured. *Source:* LootHistory, TradeCraft and ItemSearch, each
+    unmeasured, so no witness yet.
+  - Which event a talent point fires (`CHARACTER_POINTS_CHANGED`, `PLAYER_TALENT_UPDATE`,
+    `TRAIT_CONFIG_UPDATED`): DropWatcher names two, RangeMaster calls it unknown. *Measured:* not
+    measured. *Source:* DropWatcher, RangeMaster.
+
+### 6. Classes, specs and spell ranks
+
+Appended after §5 rather than placed before it, so that an addon's own section citing forever-quirks-§5
+keeps pointing at the open probes.
+
+**A class has one class-wide spec, and its talent trees are trait groups.** *Client:* Forever (1.60.1,
+build 70862). *Measured:* the owner's probe, 2026-11-10, out of combat, on a Hunter: `GetSpecialization`
+answered 1 and `GetSpecializationInfo` a pseudo spec named for the class (1485, "Hunter", no icon) whatever
+the points; `GetNumTalentTabs` and `GetTalentTabInfo` are absent; the three classic trees are `C_Traits`
+groups of the active config (`C_Traits.GetGroupDisplayInfoByTreeID`, the points spent per group from
+`C_Traits.GetGroupCurrencyInfo`). The DB2 `ChrSpecialization` (1.60.1) carries one class-named row per
+class, 1482 to 1491, and 1493 for pets. Only the Hunter's runtime answer has been read, and in combat is
+not measured. *Cost:* a table keyed by Retail spec ids finds no row, and a per-spec record files every
+fight of a class under one spec. *Do:* key class data by class, and by tree where it matters; read the
+trees through the trait groups behind feature detection in the compat family (clients-§3), never through
+`GetSpecializationInfo` on Forever, and treat each answer on the way as possibly secret until in-combat is
+measured. *Source:* CombatTrail `docs/forever-quirks.md`, "WoW Forever's talent trees come from C_Traits;
+its specialization is class-wide"; two repos, with KickCD `docs/forever-quirks.md`, "One spec per class"
+(harvest 2026-12-07).
+
+**Every spell rank is its own spell ID.** *Client:* Forever (1.60.1). *Measured:* the DB2 spell tables:
+Kick is 1766 to 1769, Earth Shock seven ids, Pummel 6552 and 6554, and a higher rank can cost far more
+(Earth Shock 30 mana at rank 1, 450 at rank 7). Whether a superseded rank still answers
+`C_SpellBook.IsSpellKnown` or `C_Spell.IsSpellInRange` once the next is learned is *not measured*. *Cost:*
+a seed list keyed by one rank can read not learned, or never in range, once the next rank is trained, and a
+cost read from one rank is wrong for another. *Do:* store one row per ability and resolve it live to the
+highest known rank (by a rank table, or by `C_Spell.GetSpellInfo(name).spellID`), refreshed on
+`SPELLS_CHANGED` and `LEARNED_SPELL_IN_SKILL_LINE`. *Source:* KickCD `docs/forever-quirks.md`, "Every rank
+is its own spell id"; two repos, with RangeMaster `docs/forever-quirks.md` (harvest 2026-12-07).
 <!-- END VENDORED -->
 
 ## CharacterLedger-specific quirks
 
-### The Forever API surface is assumed, not measured (open probe)
+The probes still open on Forever, each with what to run, what to read and the default the code ships
+until it answers, are in [`forever-probes.md`](forever-probes.md) (P1-P14), with the owner's `Result:`
+lines. This section keeps what is measured or sourced and the shapes the code is built on; a row
+marked *assumed* names the probe that settles it.
+
+### The Forever API surface is assumed, not measured (probes P1-P11)
 
 WoW Forever's API is only partly known (LibKa0s#44). The data modules are built against the vanilla
 1.12 return shapes behind feature detection (design §12, item 1), and every shape they rely on is
-listed below as **assumed (1.12)** until the owner runs `/cl probe` in game and sends the JSON back.
+listed below as **assumed (1.12)** until its probe in [`forever-probes.md`](forever-probes.md) answers.
 The probe (`modules/Probe.lua`) reports each row's presence under `apis`, the raw returns of every
 skill line under `skillLines` (and under `skillSource` which API it read them from), the localized
 header names under `headers` and the weapon-enchant returns under `enchant`. From SMW-01 it also writes the
@@ -242,47 +371,48 @@ below on both clients.
     `PLAYER_REGEN_ENABLED`; Bonuses pcalls the aura read and keeps the last full buff list.
 - **Cost:** a wrong shape is a wrong bar shown as fact, the design's anti-goal.
 - **Do:** read each API behind a presence test; a stat the client cannot give is left out of the
-  defaults (clients-§3), never faked. Correct a row here, with the probe's build, when the JSON arrives.
+  defaults (clients-§3), never faked. Correct a row here, with the probe's build, when its `Result:` line
+  in forever-probes.md is filled.
 
 | API | Assumed shape | Status | Used by |
 |---|---|---|---|
-| `C_SkillInfo.GetNumSkillLines()` (1.12: `GetNumSkillLines()`) | number of lines, headers included, collapsed children excluded | listed by the kit's Forever set; shape assumed (1.12) | SkillData (T2.1) |
+| `C_SkillInfo.GetNumSkillLines()` (1.12: `GetNumSkillLines()`) | number of lines, headers included, collapsed children excluded | listed by the kit's Forever set; shape assumed (1.12), probe P1 | SkillData (T2.1) |
 | `C_SkillInfo.GetSkillLineInfo(i)` | one table: `name, isHeader, isCollapsed, rank, maxRank, modifier, tempPoints, skillID, parentSkillLineID, ...` | **measured** (build 70862) | SkillData (T2.1) |
-| `C_SkillInfo.ExpandSkillHeader(i)` / `CollapseSkillHeader(i)` | open / close header `i`; children shift the indices below | present (build 70862); behavior assumed (1.12) | SkillData, the probe |
+| `C_SkillInfo.ExpandSkillHeader(i)` / `CollapseSkillHeader(i)` | open / close header `i`; children shift the indices below | present (build 70862); behavior assumed (1.12), probe P1 | SkillData, the probe |
 | Skill header names | `Class Skills`, `Professions`, `Secondary Skills`, `Weapon Skills`, `Armor Proficiencies`, `Languages` (enUS) | **measured** (build 70862, enUS) | SkillData's category map |
-| `C_Item.GetWeaponEnchantInfo(weaponSlot)` | `weaponSlot` is `Enum.WeaponSlot.MainHand` (0); answers `{ { hasEnchant, timeLeft, charges, enchantID, enchantIconID, enchantType }, ... }` | **measured** (build 70862); `timeLeft`'s unit not yet seen non-zero | Bonuses (lure timer, T2.2) |
-| `C_TooltipInfo.GetInventoryItem("player", slot)` (fallback: a hidden `GameTooltip` and `SetInventoryItem`) | `{ lines = { { leftText }, ... } }` | listed (inherited from live); shape assumed | Bonuses (item and enchant scan, T2.2) |
-| Item and lure tooltip text | `Equip: Increased <Skill> +N.`, `+N <Skill>`, and a lure as `<Name> (+N <Skill> Skill) (M min)` on the main hand (enUS) | assumed (1.12); the lure line's wording is a guess until the probe | Bonuses' locale patterns |
-| `C_UnitAuras.GetBuffDataByIndex` + `C_TooltipInfo.GetUnitBuffByAuraInstanceID` | aura data with `name`, `auraInstanceID`, `expirationTime` (GetTime seconds, 0 = none); tooltip lines as above | shape assumed; the read **measured** to raise when auras are secret (build 70862) | Bonuses (skill buffs) |
+| `C_Item.GetWeaponEnchantInfo(weaponSlot)` | `weaponSlot` is `Enum.WeaponSlot.MainHand` (0); answers `{ { hasEnchant, timeLeft, charges, enchantID, enchantIconID, enchantType }, ... }` | **measured** (build 70862); `timeLeft`'s unit not yet seen non-zero, probe P3 | Bonuses (lure timer, T2.2) |
+| `C_TooltipInfo.GetInventoryItem("player", slot)` (fallback: a hidden `GameTooltip` and `SetInventoryItem`) | `{ lines = { { leftText }, ... } }` | listed (inherited from live); shape assumed, probe P4 | Bonuses (item and enchant scan, T2.2) |
+| Item and lure tooltip text | `Equip: Increased <Skill> +N.`, `+N <Skill>`, and a lure as `<Name> (+N <Skill> Skill) (M min)` on the main hand (enUS) | assumed (1.12); the lure line's wording is a guess, probe P4 | Bonuses' locale patterns |
+| `C_UnitAuras.GetBuffDataByIndex` + `C_TooltipInfo.GetUnitBuffByAuraInstanceID` | aura data with `name`, `auraInstanceID`, `expirationTime` (GetTime seconds, 0 = none); tooltip lines as above | shape assumed, probe P4; the read **measured** to raise when auras are secret (build 70862) | Bonuses (skill buffs) |
 | Racial weapon bonuses in `modifier` | **none on Forever**: no racial adds weapon skill | **sourced** (DB2 wowf 1.60.1.71139, issue #10) | Bonuses (`Racials_Forever.byRace` is empty) |
 | `UnitResistance(unit, school)` | `base, real, effective, bonus`; the paper doll shows the 3rd | **sourced** (Forever API docs, UnitDocumentation:3014; Camelot/PaperDollFrame.lua:718, 71139) | StatData (T2.3) |
-| `GetCritChance()`, `GetRangedCritChance()`, `GetDodgeChance()`, `GetParryChance()`, `GetBlockChance()` | a percentage | assumed (1.12) | StatData |
+| `GetCritChance()`, `GetRangedCritChance()`, `GetDodgeChance()`, `GetParryChance()`, `GetBlockChance()` | a percentage | assumed (1.12), probe P5 | StatData |
 | `GetHitModifier()` (and Ranged, Spell) | hit % from gear; the paper doll adds `GetCombatRatingBonus(CR_HIT_*)` | **sourced** (Camelot/PaperDollFrameStats.lua:524-527, 71139) | StatData (`calc = "hit"`) |
-| `GetSpellHitModifier()`, `GetSpellBonusDamage(school)`, `GetSpellCritChance(school)` | spell hit %, bonus damage, crit % | listed (inherited from live); shape assumed | StatData |
-| `GetCombatRating(id)` | a rating | listed (inherited from live); meaning on Forever unknown | StatData (left out unless it answers) |
-| `GetUnitSpeed(unit)` | `current, run, flight, swim` in yards/s (7 = 100%) | listed (inherited from live); shape assumed | StatData (run speed) |
+| `GetSpellHitModifier()`, `GetSpellBonusDamage(school)`, `GetSpellCritChance(school)` | spell hit %, bonus damage, crit % | listed (inherited from live); shape assumed, probe P5 | StatData |
+| `GetCombatRating(id)` | a rating | listed (inherited from live); meaning on Forever unknown, probe P5 | StatData (left out unless it answers) |
+| `GetUnitSpeed(unit)` | `current, run, flight, swim` in yards/s (7 = 100%) | listed (inherited from live); shape assumed, probe P5 | StatData (run speed) |
 | `C_SkillInfo.GetSkillLineInfo(i)`'s `skillLineID` (or `skillID`) field | the line's SkillLine.dbc ID, matched before the localized name | **measured** (build 70862): `skillID`, plus `parentSkillLineID` on a profession's child line | SkillData (M6, localization-§4) |
-| `C_Spell.GetSpellTexture(spellID)` (fallback: `GetSpellTexture(spellID)`) | the spell's icon texture | listed (inherited from live); the catalog's `iconSpellID`s (vanilla) unverified | Rows (a profession's icon, FB-14) |
-| `Interface\Icons\<name>` icon paths | every 1.x icon persists in the modern client | assumed; each catalog `icon` and stat `icon` unverified until seen in game (SM-DISP-10) | Rows, Alerts (FB-14) |
-| `C_Texture.GetAtlasInfo("classicon-<class>")`, `CLASS_ICON_TCOORDS` | the atlas answers a table where the client has it; else the class sheet's `{ l, r, t, b }` per class file | assumed; which source Forever carries is not measured (SM-DISP-13) | MainWindow summary line (FB-17) |
+| `C_Spell.GetSpellTexture(spellID)` (fallback: `GetSpellTexture(spellID)`) | the spell's icon texture | listed (inherited from live); the catalog's `iconSpellID`s (vanilla) unverified, probe P6 | Rows (a profession's icon, FB-14) |
+| `Interface\Icons\<name>` icon paths | every 1.x icon persists in the modern client | assumed; each catalog `icon` and stat `icon` unverified until seen in game (SM-DISP-10), probe P6 | Rows, Alerts (FB-14) |
+| `C_Texture.GetAtlasInfo("classicon-<class>")`, `CLASS_ICON_TCOORDS` | the atlas answers a table where the client has it; else the class sheet's `{ l, r, t, b }` per class file | assumed; which source Forever carries is not measured (SM-DISP-13), probe P6 | MainWindow summary line (FB-17) |
 | `UnitName("player")` | the player's name | assumed | MainWindow summary line (FB-17) |
-| `C_Spell.GetSpellName(spellID)` (fallback: `GetSpellInfo(spellID)`) | the spell's localized name | listed (inherited from live); the catalog's `openSpellID`s (vanilla Apprentice ranks) unverified | SecureOverlay (the crafting cast) |
-| `C_TradeSkillUI.OpenTradeSkill(skillLineID)` | opens a profession's window by its line; not protected on Retail | assumed; Skinning (393) and Fishing (356) have their own window on Forever (seen in game, 2026-11-11), the call unverified (`/cl probe` lists it) | Interact (Skinning, Fishing: owner feedback round 3) |
-| `C_SkillInfo.SetSelectedSkill(i)` / `SetSelectedSkill(i)`, `SkillFrame_SetSelection(i)` | select line i in Character > Skills | assumed; which one Forever's Skills tab answers is unverified (`/cl probe` lists them) | Interact (a weapon or Other row's click, round 3) |
-| `UnitStat(unit, i)`, `UnitAttackPower(unit)`, `UnitRangedAttackPower(unit)` | `base, effective, pos, neg`; `base, pos, neg` | assumed (1.12); `UnitStat` **measured** to answer secret numbers in an AceTimer callback | StatData (T2.3) |
-| `UnitArmor(unit)` | `base, effective, armor, pos, neg`; mitigation derived from the effective armor and the level, capped at 75% | assumed (1.12) | StatData (T2.3) |
-| `UnitDefenseSkill(unit)` | `base, modifier` (the kit's Forever set lists it; neither set lists `UnitDefense`) | listed by the kit's Forever set; shape assumed | StatData (T2.3) |
-| `GetRangedHitModifier()`, `GetSpellBonusHealing()` | ranged hit % from gear; bonus healing | `GetRangedHitModifier` listed by the kit's Forever set only; shapes assumed | StatData (T2.3) |
-| `GetManaRegen()` | mana per second (shown x5 as mp5) | assumed | StatData (T2.3) |
-| `GetInventoryItemDurability(slot)` | `current, max`, nil for an item without durability (no durable item worn reads 100%) | assumed (1.12) | StatData (T2.3) |
+| `C_Spell.GetSpellName(spellID)` (fallback: `GetSpellInfo(spellID)`) | the spell's localized name | listed (inherited from live); the catalog's `openSpellID`s (vanilla Apprentice ranks) unverified, probe P7 | SecureOverlay (the crafting cast) |
+| `C_TradeSkillUI.OpenTradeSkill(skillLineID)` | opens a profession's window by its line; not protected on Retail | assumed; Skinning (393) and Fishing (356) have their own window on Forever (seen in game, 2026-11-11), the call unverified, probe P8 | Interact (Skinning, Fishing: owner feedback round 3) |
+| `C_SkillInfo.SetSelectedSkill(i)` / `SetSelectedSkill(i)`, `SkillFrame_SetSelection(i)` | select line i in Character > Skills | assumed; `C_SkillInfo.SetSelectedSkill` seen working (build 70888); the tab switch after it, probe P2 | Interact (a weapon or Other row's click, round 3) |
+| `UnitStat(unit, i)`, `UnitAttackPower(unit)`, `UnitRangedAttackPower(unit)` | `base, effective, pos, neg`; `base, pos, neg` | assumed (1.12); `UnitStat` **measured** to answer secret numbers in an AceTimer callback; the rest, probe P5 | StatData (T2.3) |
+| `UnitArmor(unit)` | `base, effective, armor, pos, neg`; mitigation derived from the effective armor and the level, capped at 75% | assumed (1.12), probe P5 | StatData (T2.3) |
+| `UnitDefenseSkill(unit)` | `base, modifier` (the kit's Forever set lists it; neither set lists `UnitDefense`) | listed by the kit's Forever set; shape assumed, probe P5 | StatData (T2.3) |
+| `GetRangedHitModifier()`, `GetSpellBonusHealing()` | ranged hit % from gear; bonus healing | `GetRangedHitModifier` listed by the kit's Forever set only; shapes assumed, probe P5 | StatData (T2.3) |
+| `GetManaRegen()` | mana per second (shown x5 as mp5) | assumed, probe P5 | StatData (T2.3) |
+| `GetInventoryItemDurability(slot)` | `current, max`, nil for an item without durability (no durable item worn reads 100%) | assumed (1.12), probe P5 | StatData (T2.3) |
 | `UnitClass("player")`, `UnitLevel("player")` | `localized, classFile`; the level | assumed (1.12) | SkillData (class weapon lists, 5 x level cap, T2.1), StatData |
 | `UnitRace("player")`, `UnitFactionGroup("player")` | `localized, raceFile` (`Human`, `Dwarf`, `Orc`, `Troll`, ...); `"Alliance"` / `"Horde"` | assumed (1.12) | Bonuses (racials, T2.2), Trainers (T2.4) |
 | `GetZoneText()` | the localized zone name, matched against the fishing table when no uiMapID matches | assumed (1.12) | SkillHelpers.FishingNeedHere (T2.4) |
 | `C_Map.GetBestMapForUnit`, `C_Map.SetUserWaypoint` | a uiMapID; a native map pin | listed (inherited from live); behavior unknown | Helpers, Waypoints (T2.4, T3.3) |
-| `C_Map.GetPlayerMapPosition(mapID, "player")`, `C_Map.GetWorldPosFromMapPos(mapID, CreateVector2D(x, y))` | a Vector2D (0..1) or nil (inside an instance); `instanceID, Vector2D` in world yards; either may be secret | listed (inherited from live); shape assumed, not measured; the catalog's uiMapIDs (1453 Stormwind, ...) unverified (SM-DISP-31) | TrainerPopup distances via Compat (round 5, R5-15) |
-| `GetPlayerFacing()`, `C_Map.ClearUserWaypoint`, `C_Map.HasUserWaypoint`, `C_Map.GetUserWaypoint`, `C_SuperTrack.SetSuperTrackedUserWaypoint(false)`, `USER_WAYPOINT_UPDATED` | radians counter-clockwise from north, nil or secret in some places (instances, indoors); the pin cleared, answered, read; the client arrow dropped for a pin set with `false`; the event on any pin change. World yards from `GetWorldPosFromMapPos`: x north, y west | listed (inherited from live); every shape and the axis order assumed, not measured (SM-DISP-43) | WaypointArrow (round 6, R6-11; the facing and world reads are LibKa0s-WaypointArrow-1.0's since round 8, R8-5) |
-| `CastSpellByName(name)` | protected from insecure code in combat | listed; protection unknown | the crafting rows' secure overlay (T3.3) |
-| `C_AddOns.IsAddOnLoaded("TomTom")` | true when the addon named TomTom is loaded; the bare `IsAddOnLoaded` is in neither set | listed; assumed, not measured (SM-DISP-64) | Compat.TomTom, Waypoints (AF-SM-TOMTOM) |
+| `C_Map.GetPlayerMapPosition(mapID, "player")`, `C_Map.GetWorldPosFromMapPos(mapID, CreateVector2D(x, y))` | a Vector2D (0..1) or nil (inside an instance); `instanceID, Vector2D` in world yards; either may be secret | listed (inherited from live); shape assumed, not measured; the catalog's uiMapIDs (1453 Stormwind, ...) unverified (SM-DISP-31), probe P9 | TrainerPopup distances via Compat (round 5, R5-15) |
+| `GetPlayerFacing()`, `C_Map.ClearUserWaypoint`, `C_Map.HasUserWaypoint`, `C_Map.GetUserWaypoint`, `C_SuperTrack.SetSuperTrackedUserWaypoint(false)`, `USER_WAYPOINT_UPDATED` | radians counter-clockwise from north, nil or secret in some places (instances, indoors); the pin cleared, answered, read; the client arrow dropped for a pin set with `false`; the event on any pin change. World yards from `GetWorldPosFromMapPos`: x north, y west | listed (inherited from live); every shape and the axis order assumed, not measured (SM-DISP-43), probe P10 | WaypointArrow (round 6, R6-11; the facing and world reads are LibKa0s-WaypointArrow-1.0's since round 8, R8-5) |
+| `CastSpellByName(name)` | protected from insecure code in combat | listed; protection unknown, probe P7 | the crafting rows' secure overlay (T3.3) |
+| `C_AddOns.IsAddOnLoaded("TomTom")` | true when the addon named TomTom is loaded; the bare `IsAddOnLoaded` is in neither set | listed; assumed, not measured (SM-DISP-64), probe P11 | Compat.TomTom, Waypoints (AF-SM-TOMTOM) |
 
 "Listed" means present in the kit's generated name set, which is best-effort for Forever (the set
 can list a name the client lacks); it is not a measurement. *Source:* this addon's design
@@ -290,12 +420,13 @@ can list a name the client lacks); it is not a measurement. *Source:* this addon
 `tests/_kit/client_globals_forever.lua`, read when the missing-globals gate flagged the probe's first
 draft for calling the bare `GetSkillLineInfo` (2026-11-10).
 
-### Reputations, currencies and Statistics: the Blizzard-source shapes (open probe)
+### Reputations, currencies and Statistics: the Blizzard-source shapes (probes P12-P14)
 
 The Reputations, Currencies and Statistics windows (SMW, `docs/superpowers/specs/2026-11-26-skillmaster-windows-design.md`)
 are built on the shapes Blizzard's own Forever UI source uses (Gethe/wow-ui-source branch `forever`, the Camelot
 `ReputationFrame`, `TokenFrame` and `Blizzard_Statistics`), behind presence tests. Nothing here is measured in game
-yet: `/cl probe`'s three sections (SMW-01) settle each row, and the owner's run promotes it.
+yet: `/cl probe`'s three sections (SMW-01) settle each row through probes P12-P14 in
+[`forever-probes.md`](forever-probes.md), and the owner's recorded result promotes it.
 
 - **Client:** Forever 1.60.1, *not measured*. The kit's Forever set lists every name below; the bare 1.12
   `GetNumFactions`, `GetFactionInfo`, `ExpandFactionHeader`, `GetCurrencyListSize` and `GetCurrencyListInfo` are in
@@ -377,11 +508,6 @@ The owner's in-game errors and clicks on Forever 1.60.1 (build 70888), with the 
 read from Gethe/wow-ui-source branch `forever` (`Blizzard_UIPanels_Game/Camelot/CharacterFrame.lua`,
 `SkillsFrame.lua`, `Blizzard_MicroMenu/Mainline/MainMenuBarMicroButtons.lua`).
 
-- **A frame anchored to `GameTooltip` can answer a secret width.** The row tooltip's bar, anchored to a
-  `GameTooltipTextLeftN` line with `SetWidth(200)`, answered `GetWidth()` as a secret number, and
-  `Bar:Layout` raised "attempt to perform arithmetic on a secret number value (execution tainted by
-  'CharacterLedger')" on every hover (21x). *Do:* test `issecretvalue` on a geometry read before arithmetic;
-  the bar falls back to the last plain width, seeded by the caller that set it (`bar.knownWidth`).
 - **The Skills tab is `SkillsFrame`.** Forever's character panel is the Camelot `CharacterFrame`; its
   sub-frames are `PaperDollFrame`, `ReputationFrame`, `SkillsFrame`, `PVPRankFrame`, `TokenFrame` and
   `StatisticsFrame` (`CHARACTERFRAME_SUBFRAMES`). `ToggleCharacter("SkillFrame")`, the 1.12 name, finds no
@@ -398,7 +524,7 @@ read from Gethe/wow-ui-source branch `forever` (`Blizzard_UIPanels_Game/Camelot/
   No secure route reaches the Skills tab: its mode tabs are `Frame`s with a mouse-up handler, not
   buttons, and no key binding names it, so the switch to it after a secure open is a tainted
   `ToggleCharacter("SkillsFrame", true)` on the panel already shown (no `OnShow` of the panel).
-  Unverified in game whether that switch raises.
+  Unverified in game whether that switch raises: probe P2 in [`forever-probes.md`](forever-probes.md).
 - **A profession's chat link.** The spellbook's shift-click inserts
   `C_SpellBook.GetSpellBookItemTradeSkillLink(slot, bank)`, falling back to the spell link
   (`Blizzard_PlayerSpells/SpellBook/Blizzard_SpellBookItem.lua`). Unverified in game from an addon.

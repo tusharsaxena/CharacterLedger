@@ -440,7 +440,7 @@ Total.
 - round3 broker: a second Pin on the pinned skill unpins it, and the feed reads Professions
 - round3 broker: a tooltip row opens no menu; the tooltip's own Hide set still leaves it out of the tooltip only
 - round3 broker: the bars stop at the widest value, never past the old fixed column
-- round3 click: a weapon row opens the Skills tab with its line selected
+- round3 click: a weapon row selects its line on the Skills tab already up, and never shows the tab itself
 - round3 click: Compat.OpenTradeSkill answers false without the call, and the call's own answer with it
 
 ### test_round5.lua (11)
@@ -834,7 +834,7 @@ Total.
 - windows: a broker crafting row routes to the window that docks it
 - windows: a stood-down addon refuses every window
 
-### test_interact.lua (20)
+### test_interact.lua (21)
 
 - test_secure_overlay_deferred_in_combat: crafting overlays are made and moved only out of combat
 - secure overlay: hiding the window hides its overlays; the stand-down takes them down
@@ -856,6 +856,7 @@ Total.
 - panel overlay: no micro button, no overlay; a plain mark click in combat says why and opens nothing
 - secure overlay: PostClick's tab switch, pass-through and cast trace per kind, button, press and shift
 - secure overlay: MouseFoci names each frame under the pointer as tag@strata/level<parent
+- panel overlay: without the secure overlay a plain mark click never shows the character panel (CL-2)
 
 ### test_sessionlog.lua (6)
 
@@ -979,7 +980,7 @@ Total.
 - ldb tooltip: a tree header's tooltip fold is the tooltip's own, never the window's
 - ldb tooltip: a redraw with no tooltip up does nothing
 
-### test_reputations.lua (14)
+### test_reputations.lua (15)
 
 - reputations: the first read opens every collapsed header, reads, and closes them again bottom up
 - reputations: a standing bar runs from the current threshold to the next, labeled and colored by the client
@@ -995,8 +996,9 @@ Total.
 - reputations: a simulation never toggles the client's headers (the seam guards the toggle)
 - reputations: a detached Reputations block draws the same tree, and the Journal's sub-tab draws its standings
 - reputations: a faction's tooltip lines: standing, progress, bar, war, description, the session's sign
+- reputations: the panel tab hiding while the addon is stood down arms no read and moves no model (CL-1)
 
-### test_currencies.lua (10)
+### test_currencies.lua (11)
 
 - currencies: the first read opens every collapsed header, reads, closes it again, and never reads gold
 - currencies: a capped currency is a bar, one without a cap a plain value; the tooltip says the week's cap
@@ -1008,6 +1010,7 @@ Total.
 - currencies: a pin shows its amount; the Alts snapshot and the Journal's Currencies sub-tab
 - currencies: a simulation never toggles the client's headers (the seam guards the toggle)
 - currencies: an amount moved while the addon is down is read again on stand-up (F-001)
+- currencies: the panel tab hiding while the addon is stood down arms no read and moves no model (CL-1)
 
 ### test_statistics.lua (16)
 
@@ -1105,13 +1108,14 @@ Total.
 - r5 sm-12: test mode's sample Log shows reputation and currency rows beside the skill-ups
 - r5 sm-12: the diagnostics count the Log's rows by sort
 
-### test_r5_review.lua (5)
+### test_r5_review.lua (6)
 
 - r5 review: the Log keeps journal.keep of each sort across sessions; a login never lets one sort grow
 - r5 review: a lower keep from a profile switch still never trims a sort below what it held
 - r5 review: the open Journal's Log shows a reputation or currency change as it lands
 - r5 review: the Yesterday filter is the calendar's day before, across a daylight-saving change
 - r5 review: a detached sub-category this character's tree lacks shows no window, and keeps its row
+- r5 review: a simulation before the session's first real write leaves the real floor untaken (CL-3)
 
 ### test_r6_owner.lua (18)
 
@@ -1244,7 +1248,7 @@ Total.
 - HB-CL bands: the hidden restore mark takes no slot; a hidden row shows it and the strip re-lays through the skin's header
 - HB-CL bands: the filter badge, the chevron and the dock crop are the mark's own state
 - HB-CL bands: a skin switch keeps the badge and repaints it in the new skin's tokens
-- HB-CL bands: an older WidgetsHeader (minor 2) or none builds this addon's marks, which carry the same state
+- HB-CL bands: with no LibKa0s (a real library-absent load) the band is this addon's own marks
 
 ### test_tooltips.lua (11)
 
@@ -1379,6 +1383,23 @@ Total.
 - libs/LibKa0s is the LibKa0s release CLAUDE.md says this addon bundles
 - tests/_kit is the test kit that shipped with that release
 - the automated-test runner is recorded executable (100755)
+
+### test_lintconfig.lua (2)
+
+- lintconfig: .luacheckrc has no top-level ignore; a per-file stanza ignores only 212/self
+- lintconfig: the check is falsifiable, a planted top-level or wide ignore is reported
+
+### test_pending_timers.lua (3)
+
+- pending timers: SecureOverlay's next-frame re-level arms again after CancelAllTimers dropped it
+- pending timers: a bulk's LAYOUT_CHANGED still lands after CancelAllTimers dropped the last one
+- pending timers: the Rows page's bulk render still lands after CancelAllTimers dropped the last one
+
+### test_note_gaps.lua (3)
+
+- note gaps: the Block order note sits ROW_VSPACER above its list, and no note is flush (LibKa0s#127)
+- note gaps: the Rows note sits ROW_VSPACER above its list, and no note is flush (LibKa0s#127)
+- note gaps: the Broker pins note sits ROW_VSPACER above its list, and no note is flush (LibKa0s#127)
 
 ### test_disabled.lua (9)
 
@@ -1574,7 +1595,7 @@ Total.
 | test_families.lua | 7 |
 | test_tree.lua | 11 |
 | test_windows.lua | 11 |
-| test_interact.lua | 20 |
+| test_interact.lua | 21 |
 | test_sessionlog.lua | 6 |
 | test_alts.lua | 6 |
 | test_journal.lua | 23 |
@@ -1584,15 +1605,15 @@ Total.
 | test_feeds.lua | 12 |
 | test_pins.lua | 8 |
 | test_ldb_tooltip.lua | 6 |
-| test_reputations.lua | 14 |
-| test_currencies.lua | 10 |
+| test_reputations.lua | 15 |
+| test_currencies.lua | 11 |
 | test_statistics.lua | 16 |
 | test_smw_review.lua | 15 |
 | test_r5_feedback.lua | 16 |
 | test_r5_join_resize.lua | 5 |
 | test_r5_subdetach.lua | 9 |
 | test_r5_journal.lua | 17 |
-| test_r5_review.lua | 5 |
+| test_r5_review.lua | 6 |
 | test_r6_owner.lua | 18 |
 | test_preview_trees.lua | 6 |
 | test_polish.lua | 12 |
@@ -1615,6 +1636,9 @@ Total.
 | test_fb2_chrome.lua | 11 |
 | test_surface_parity.lua | 12 |
 | test_vendor_sync.lua | 3 |
+| test_lintconfig.lua | 2 |
+| test_pending_timers.lua | 3 |
+| test_note_gaps.lua | 3 |
 | test_disabled.lua | 9 |
 | test_diagnostics.lua | 10 |
 | test_diagnostics_contract.lua | 8 |
@@ -1627,4 +1651,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1205** |
+| **Total** | **1217** |

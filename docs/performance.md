@@ -50,8 +50,21 @@ during a performance capture." until it ends.
 
 ## Budget
 
-The design's anti-goal: nothing polls per frame except visible expiry timers and the shown
-waypoint arrow (LibKa0s-WaypointArrow-1.0's OnUpdate, throttled to 0.03 s, disarmed when the arrow
-is taken down); skills update on skill events, stats on throttled unit events (plus a 0.5 s speed
-read while a speed display is on screen) (ARCHITECTURE.md, Event Subscriptions).
+The design's anti-goal: nothing polls unless what it draws is on screen. Skills update on skill
+events and stats on throttled unit events (ARCHITECTURE.md, Event Subscriptions). The pollers, each
+armed only while its surface is up or its gesture lasts, and taken down with it:
+
+- the temp-bonus ticker (`modules/Bonuses.lua`, `B.TICK` 1 s) while a temp bonus (a lure, a skill buff) lives;
+- the speed read (`modules/StatData.lua`, `S.SPEED_TICK` 0.5 s) while a stat display showing speed is visible;
+- the trainer popup's distance ticker (`modules/TrainerPopup.lua`, `P.TICK` 1 s) while the popup is open;
+- the waypoint arrow (LibKa0s-WaypointArrow-1.0's OnUpdate, throttled to 0.03 s) while it is shown;
+- the title band's hover check (`modules/Detached.lua`, an OnUpdate gated to `D.HOVER_POLL` 0.1 s) while
+  a window's Title band is On hover;
+- a row's action-mark hover watch (`modules/Rows.lua`, `watchAct`, per frame) while the pointer is on a
+  row whose mark is shown;
+- the merge driver (`modules/GroupsSnap.lua`, `S.THROTTLE` 0.05 s) while a window or section drag is on;
+- the LDB tooltip's leave check (`modules/Broker.lua`, `HIDE_POLL` 0.1 s) from the pointer leaving the
+  feed until the tooltip hides;
+- the layout's one-shot coalescing pass (`modules/Chrome.lua`), one OnUpdate that clears itself on the
+  next frame.
 In-game captures live in [perf-analysis/README.md](perf-analysis/README.md); none has been taken.

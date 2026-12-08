@@ -188,7 +188,7 @@ end
 --- the filter's filled badge is the mark's own (`SetBadge`) and the restore mark's showing is its shown
 --- flag (`SetShownState`), so a hidden mark takes no slot. The skin's Header places the strip on its
 --- band, `f.title` clear of it, and again after each re-lay (`onLayout`). The marks are set on `f` by
---- key. Without WidgetsHeader 3 the strip is this addon's marks (NS.Chrome.TitleMarks).
+--- key. Without the Widgets library the strip is this addon's marks (NS.Chrome.TitleMarks).
 function D.BandMarks(f, extras)
     local pad, gap = NS.Chrome.HeaderPitch()
     -- Where the title stands with no skin; the skin's Header anchors it again on its band.
@@ -199,7 +199,7 @@ function D.BandMarks(f, extras)
     end
     local hb = NS.Chrome.TitleMarks(f, {
         close = false, settingsTip = NS.L["Open the settings panel"],
-        level = LAYERS.LEVEL.CHROME, y = -2, extras = extras, stateMarks = true, onLayout = header,
+        level = LAYERS.LEVEL.CHROME, y = -2, extras = extras, onLayout = header,
     })
     f.settingsButton = hb.settings
     for _, x in ipairs(extras) do f[x.key] = hb.extras[x.key] end

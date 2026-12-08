@@ -13,7 +13,8 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
   never moves while it shows. Unverified in game.
 - The Skills tab's switch and redraw after the secure open (`NS.Interact.ShowSkillsTab`,
   `NS.Compat.RefreshSkillsTab`) run tainted: `SkillsFrame:OnShow` reads the skill list under the
-  addon's taint. Unverified in game whether any of its reads come back secret.
+  addon's taint. Unverified in game whether any of its reads come back secret. Ratified as an
+  events-frames-taint-§10 deviation (ARCHITECTURE.md, Documented deviations; SM-CS-CL-1 is its check).
 - An overlay is placed when its row is laid out, shown, scrolled, hovered, raised or dropped; while its
   window is being dragged it is taken down (`SecureOverlay:SetMoving`) and laid again at the drop,
   so a crafting row cannot be cast from mid-drag. A raise re-levels it on the host's mouse-down,
@@ -49,10 +50,11 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
   the LDB tooltip carries the same line in `sem.warn` right under its title (`NS.Broker.AddTestModeLine`).
 - Test mode's lure timer counts from when test mode turned on and is redrawn on the next repaint,
   not every second (the live ticker follows only live temp bonuses).
-- On a client that is not enUS, the skill lines are matched on their skill-line ID when the
-  client's record carries one; a positional (1.12-shaped) record has none, and its lines and the
-  excluded headers are matched on the locale's strings, which only enUS ships today. Such a client
-  sorts its lines into Other until the locale files are translated ([Documented deviations](ARCHITECTURE.md#documented-deviations)).
+- On a client that is not enUS, the skill lines are matched on their skill-line ID, which every
+  Forever record carries (`/cl probe`, build 70862), so they sort as on enUS. The three excluded
+  headers (Class Skills, Armor Proficiencies, Languages) carry no ID and are matched on the locale's
+  strings, which only enUS ships today: such a client shows those headers' lines under Other until
+  the locale files are translated ([Documented deviations](ARCHITECTURE.md#documented-deviations)).
 - A merged window's drags (round 5, R5-6b) measure frames' rects and the pointer in UIParent units;
   a rect the client answers secret, or not at all, gives no merge candidate, so such a drop is a plain
   move. A section's ghost and the side highlight sit one strata above the detached windows' strata

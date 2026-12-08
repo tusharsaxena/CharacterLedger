@@ -16,7 +16,7 @@ local addonName, NS = ...
 -- NS.Chrome.Crop(icon, turned) -> { l, r, t, b }                     a mark's ink box as texture coords
 -- NS.Chrome.SetMarkShown(button, on)                                  show / hide a mark (a band's library
 --                                                                      mark by its shown flag, HB-CL)
--- NS.Chrome.LibraryMarks(stateMarks) -> bool                          whether a strip is the library's
+-- NS.Chrome.LibraryMarks() -> bool                                    whether a strip is the library's
 --   (SetIcon / SetBadge / SetRestToken draw a band's library mark, WidgetsHeader 3, from the same tokens)
 -- NS.Chrome.Snap(texture)                                              snap art to the pixel grid
 -- NS.Chrome.MakeResizable(frame, spec) -> grip                         the one resize helper
@@ -579,7 +579,7 @@ local function plainList(frame, spec, hb)
         local x = extras[i]
         local b
         if x.texCoord then
-            -- A band's state mark (HB-CL) without WidgetsHeader 3: this module's fitted mark, its
+            -- A band's state mark (HB-CL) with no Widgets library: this module's fitted mark, its
             -- crop, badge and showing the state the library mark would carry.
             b = C.HeaderMark(frame, x.icon, x.glyph, x.onClick, x.tip)
             if x.turned then C.SetIcon(b, x.icon, x.glyph, true) end
@@ -621,8 +621,6 @@ end
 ---   extras = { { key, icon, glyph, tip, onClick }, ... },   left to right, inward of settings;
 ---                                  a state mark (HB-CL) adds `texCoord` (C.Crop), `turned`, `badge`
 ---                                  and `shown` (WidgetsHeader 3)
----   stateMarks = true,             the extras carry state: the library builds them only at
----                                  WidgetsHeader 3, else this module's marks do
 ---   onLayout = fn(hb),             after each re-lay of the library strip (a mark shown or hidden)
 ---   level = n,                     each mark's frame level over the window's (LAYERS.LEVEL.CHROME)
 ---   point, y                       the corner the marks stand in before the skin's Header places
@@ -638,7 +636,7 @@ function C.TitleMarks(frame, spec)
         onLayout = spec.onLayout,
     }
     local hb
-    if C.LibraryMarks(spec.stateMarks) then hb = NS.Widgets.HeaderButtons(frame, full) else hb = plainMarks(frame, full) end
+    if C.LibraryMarks() then hb = NS.Widgets.HeaderButtons(frame, full) else hb = plainMarks(frame, full) end
     if spec.settingsTip then C.SetTip(hb.settings, spec.settingsTip) end
     for _, x in ipairs(spec.extras or {}) do
         local b = hb.extras[x.key]
@@ -656,14 +654,13 @@ function C.TitleMarks(frame, spec)
     return hb
 end
 
---- Whether the strip is the library's: Widgets' HeaderButtons, and for marks that carry state
---- (`stateMarks`) WidgetsHeader 3 or later, since minor 2 ignores `badge`, `texCoord` and `shown`
---- and draws every extra shown, whole and unbadged while an older copy can win LibStub.
-function C.LibraryMarks(stateMarks)
+--- Whether the strip is the library's: Widgets' HeaderButtons. Its marks carry state (`badge`,
+--- `texCoord`, `shown`) from WidgetsHeader 3, and this addon vendors a later minor. Each library file
+--- loads only over an older copy of itself, so the WidgetsHeader that wins LibStub is never older
+--- than the one vendored here: no minor is checked (CL-9). No library: this module's marks.
+function C.LibraryMarks()
     local W = NS.Widgets
-    if not (W and type(W.HeaderButtons) == "function") then return false end
-    if not stateMarks then return true end
-    return ((W.MODULES and tonumber(W.MODULES.WidgetsHeader)) or 0) >= 3
+    return (W and type(W.HeaderButtons) == "function") and true or false
 end
 
 -- ---------------------------------------------------------------------------------------------

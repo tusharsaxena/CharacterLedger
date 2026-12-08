@@ -20,10 +20,12 @@ local lib = LibStub and LibStub("LibKa0s-Options-1.0", true)
 -- window, the detached blocks, the journal and the Bars page's preview (modules/Blocks.lua); a
 -- bulk reset (a page's Defaults, Reset all settings) coalesces into one, on the next frame.
 -- ---------------------------------------------------------------------------------------------
-local pending = false
+-- The next-frame send's AceTimer handle; a stand-down's CancelAllTimers drops the timer, and a handle
+-- with no time left is a dropped one, not one still waiting (review F-005).
+local pending
 
 local function sendLayout()
-    pending = false
+    pending = nil
     if NS.bus and NS.MSG then NS.bus:SendMessage(NS.MSG.LAYOUT_CHANGED) end
 end
 
@@ -33,9 +35,9 @@ function NS.ApplyLook()
     if NS.IsStoodDown and NS.IsStoodDown() then return end
     local S = NS.SchemaRuntime
     if not (S and S.InBulk and S.InBulk()) then return sendLayout() end
-    if pending then return end
-    pending = true
-    if NS.addon and NS.addon.ScheduleTimer then NS.addon:ScheduleTimer(sendLayout, 0) else sendLayout() end
+    if not (NS.addon and NS.addon.ScheduleTimer) then return sendLayout() end
+    if pending and NS.addon:TimeLeft(pending) > 0 then return end
+    pending = NS.addon:ScheduleTimer(sendLayout, 0)
 end
 
 --- Stamp `onChange` (default NS.ApplyLook) on every row of `rows` that has none; answers `rows`.
@@ -248,6 +250,10 @@ if not lib then
     H.SkinPicker         = function() return nil end
     H.SkinVerb           = function() return nil, "absent" end
     H.SkinNotice         = function() return nil, "unavailable" end
+    H.SkinNoticeArm      = function()   -- Options 40 (LibKa0s v1.129.0): the notice's combat retry
+        return { Ask = function() return nil, "unavailable" end, Cancel = function() end,
+                 Pending = function() return false end }
+    end
     H.PositionBlock      = function() return {}, function() end end
     H.__panels           = function() return {} end
     H.__panelFor         = function() return nil end

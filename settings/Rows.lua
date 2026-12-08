@@ -34,10 +34,12 @@ Rows.COLUMN_W, Rows.LABEL_W = 84, 0.62
 -- owed a render for its next show (review, R5-followups: a write from elsewhere left a shown page's
 -- eyes stale). Inside a bracket (a heading's show-all, the page's Defaults) the writes coalesce
 -- into one render on the next frame, as NS.ApplyLook does.
-local pending = false
+-- The next-frame render's AceTimer handle; a handle with no time left is one a stand-down's
+-- CancelAllTimers dropped, not one still waiting (review F-005).
+local pending
 
 local function render()
-    pending = false
+    pending = nil
     local ctx = Rows.ctx
     if ctx then H.RefreshPanel(ctx, true) end
 end
@@ -46,9 +48,8 @@ local function stale()
     if not Rows.ctx then return end
     local S = NS.SchemaRuntime
     if not (S and S.InBulk and S.InBulk() and NS.addon and NS.addon.ScheduleTimer) then return render() end
-    if pending then return end
-    pending = true
-    NS.addon:ScheduleTimer(render, 0)
+    if pending and NS.addon:TimeLeft(pending) > 0 then return end
+    pending = NS.addon:ScheduleTimer(render, 0)
 end
 
 local function windowChanged()
@@ -216,8 +217,7 @@ function Rows.Render(ctx, id)
     local g = Rows.Group(id)
     local scroll = H.EnsureScroll(ctx)
     if not (scroll and g) then return end
-    H.TextRow(ctx, L["The first eye hides a row from the window and the detached blocks, the second from the LDB tooltip; a dimmed eye is hidden there. A row hidden from both is dimmed. A heading's eyes show its group's hidden rows again."])
-    if H.AddSpacer then H.AddSpacer(scroll, 4) end
+    H.TextRow(ctx, L["The first eye hides a row from the window and the detached blocks, the second from the LDB tooltip; a dimmed eye is hidden there. A row hidden from both is dimmed. A heading's eyes show its group's hidden rows again."], { gapBelow = true })   -- the row gap under the note (LibKa0s#127)
     local list = NS.OptionsList.Begin(ctx, { actionWidth = Rows.COLUMN_W, labelWidth = Rows.LABEL_W })
     local eye = NS.Icon and NS.Icon("eye")
     NS.OptionsList.Header(scroll, list, { text = "", columns = { { text = L["Window"] }, { text = L["LDB tooltip"] } } })

@@ -254,8 +254,7 @@ function Order.Render(ctx)
     local scroll = H.EnsureScroll(ctx)
     if not scroll then return end
     H.Section(ctx, ORDER)
-    H.TextRow(ctx, L["Drag a block by its handle to move it. The eye shows or hides it; a hidden block keeps its place."])
-    if H.AddSpacer then H.AddSpacer(scroll, 4) end
+    H.TextRow(ctx, L["Drag a block by its handle to move it. The eye shows or hides it; a hidden block keeps its place."], { gapBelow = true })   -- the row gap under the note (LibKa0s#127)
     local list = NS.OptionsList.Begin(ctx, {
         onMove = function(from, to)
             if B:Move(from, to) then H.RefreshPanel(ctx, true) end

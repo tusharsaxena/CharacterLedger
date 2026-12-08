@@ -4,7 +4,6 @@ codes = true
 
 -- Only vendored and frozen trees are out of scope; the test tree is linted (lint).
 exclude_files = { "libs/", "docs/audits/", "docs/reviews/", "docs/revendor/", "_dev/", "tests/_kit/" }
-ignore = { "212/self", "212/event" }
 
 globals = {
   "CharacterLedgerDB",               -- the SavedVariables write target
@@ -95,3 +94,30 @@ files["modules/StatData.lua"] = {
     "GetInventoryItemDurability", "UnitLevel",
   },
 }
+
+-- lint (v2.127.0): no top-level ignore. A receiver a calling convention forces is ignored here, per file, by the
+-- one code 212/self (tests/test_lintconfig.lua holds it to that). `212/event` needed no stanza: no handler left
+-- `event` unused once the blanket went (CL-5, measured 2026-12-08).
+local FORCED_SELF = {
+  -- AceAddon and AceEvent callbacks: the library calls them as methods (addon:OnInitialize, OnEnable,
+  -- OnEnterCombat, OnBonusesUnitChanged).
+  "core/CharacterLedger.lua", "modules/Bonuses.lua",
+  -- The singleton modules' colon API: every caller writes `X:Method(...)` (NS:InitDB, SL:Add, B:Detach,
+  -- SD:Model, ...), so the declaration takes the receiver whether or not the body reads it.
+  "core/Database.lua", "modules/Alts.lua", "modules/Blocks.lua", "modules/CurrencyData.lua",
+  "modules/RepData.lua", "modules/SecureOverlay.lua", "modules/SessionLog.lua", "modules/SkillData.lua",
+  "modules/StatisticsData.lua", "modules/Trainers.lua", "modules/Waypoints.lua",
+  -- The library-absent stub bar mirrors LibKa0s-Bars' widget methods (bar:SetTimer, bar:Layout).
+  "core/WidgetsSetup.lua",
+  -- Fake GameTooltip methods (tip:AddLine, tip:NumLines, tip:GetName): the widget API is colon-called.
+  "tests/test_bars_live.lua", "tests/test_bars_sizes.lua", "tests/test_broker.lua", "tests/test_feeds.lua",
+  "tests/test_ldb_tooltip.lua", "tests/test_pins.lua", "tests/test_polish.lua", "tests/test_preview_trees.lua",
+  "tests/test_r5_feedback.lua", "tests/test_reputations.lua", "tests/test_round2_icons.lua",
+  "tests/test_round6.lua", "tests/test_round7.lua", "tests/test_row_display.lua", "tests/test_seams.lua",
+  "tests/test_smw_review.lua", "tests/test_statistics.lua", "tests/test_surface_looks.lua",
+}
+for _, path in ipairs(FORCED_SELF) do
+  local stanza = files[path] or {}
+  stanza.ignore = { "212/self" }
+  files[path] = stanza
+end

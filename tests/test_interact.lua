@@ -231,11 +231,12 @@ end)
 test("interact: the click map (design §6.5)", function()
     withWorld(function(world)
         W.Show()
-        -- Skinning opens its own window by line ID; without the call, the Skills tab instead.
+        -- Skinning opens its own window by line ID; without the call, the Skills tab instead (CL-2: the
+        -- plain path never shows the panel itself, so one line says to open it).
         assertEqual(I.OnRowClick(rowFor("skinning"), "LeftButton"), "none", "the row itself opens nothing (round 4)")
         assertEqual(#world.opened, 0)
         assertEqual(I.OnMarkClick(rowFor("skinning"), "LeftButton"), "tradeskill")
-        assertEqual(world.opened[#world.opened], "SkillsFrame", "no OpenTradeSkill: the Skills tab")
+        assertEqual(#world.opened, 0, "no OpenTradeSkill and no Skills tab up: the panel is not shown (CL-2)")
         local openedLine
         M.C_TradeSkillUI = { OpenTradeSkill = function(id) openedLine = id return true end }
         local before = #world.opened
@@ -246,7 +247,7 @@ test("interact: the click map (design §6.5)", function()
         assertEqual(I.OnMarkClick(rowFor("guns"), "LeftButton"), "skills")
         assertEqual(I.OnRowClick(rowFor("hit"), "LeftButton"), "none", "a stat row opens no panel (round 4)")
         assertEqual(I.OnMarkClick(rowFor("hit"), "LeftButton"), "paperdoll")
-        assertEqual(world.opened[#world.opened], "PaperDollFrame")
+        assertEqual(#world.opened, 0, "the plain paper-doll click shows nothing itself (CL-2)")
         assertEqual(I.OnMarkClick(rowFor("fistWeapons"), "LeftButton"), "trainer")
         assertTrue(NS.TrainerPopup.IsShown(), "an unlearned row opens the trainer popup")
         assertEqual(I.Target(rowFor("tailoring")), "secure")
@@ -778,5 +779,20 @@ test("secure overlay: MouseFoci names each frame under the pointer as tag@strata
         M.GetMouseFoci = savedFoci
         rowFor("tailoring"):__fire("OnLeave")
         if not ok then error(err, 0) end
+    end)
+end)
+
+test("panel overlay: without the secure overlay a plain mark click never shows the character panel (CL-2)", function()
+    -- red under: OPEN.paperdoll or I.OpenSkills calling ToggleCharacter again (modules/Interact.lua): an
+    -- insecure CharacterFrame show reproduces the tainted-OnShow secret compare (docs/forever-quirks.md).
+    withWorld(function(world)
+        W.Show()
+        M.__resetPrinted()
+        assertEqual(I.OnMarkClick(rowFor("guns"), "LeftButton"), "skills")
+        assertEqual(I.OnMarkClick(rowFor("hit"), "LeftButton"), "paperdoll")
+        assertEqual(#world.opened, 0, "no ToggleCharacter from the plain path")
+        assertEqual(#M.__printed(), 2, "one refusal line per click")
+        assertTrue(M.__printed()[1]:find(NS.L["Open the character panel yourself: Character Ledger shows it only through its secure button."], 1, true) ~= nil,
+            M.__printed()[1])
     end)
 end)

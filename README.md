@@ -3,7 +3,7 @@
 ![WoW](https://img.shields.io/badge/WoW-Forever_1.60.1-purple)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1205%2F1205_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1217%2F1217_passing-green)
 
 WoW Forever only. Weapon skills, Defense, level-based skill caps and weapon masters don't exist on Retail, so there is nothing for this addon to show there.
 
@@ -39,7 +39,7 @@ Everything else lives under Settings → AddOns → Ka0s Character Ledger, and `
 
 ## How the bars work
 
-- Character Ledger reads your skills and stats from the game when they change, never on a timer. The only thing that ticks is a bonus timer you can see. Statistics are read only while their window or feed tooltip is open, or while one is pinned, and at most once a second.
+- Character Ledger reads your skills and stats from the game when they change, never on a timer. A few things tick, and only while what they draw is on screen: a bonus timer you can see (once a second), your speed (every half second while a speed display is shown), the trainer popup's distances (once a second while it is open), the waypoint arrow while it is shown, and a window's title band (every 0.1 s while its Title band is set to On hover). Hovering a row with an action, dragging a window, and leaving the feed's tooltip check the pointer only while that lasts. Statistics are read only while their window or feed tooltip is open, or while one is pinned, and at most once a second.
 - Each skill lands in its group and gets its cap: a profession's rank cap, or five times your level for a weapon skill.
 - The bonus on top is split into where it comes from: your race, an item, a weapon enchant such as a lure, or a buff. Anything it can't place shows as Other rather than a guess.
 - Stats are drawn against a sensible scale for your level, with marks at the caps that matter (hit, resistances, crit immunity).
@@ -58,6 +58,7 @@ Everything else lives under Settings → AddOns → Ka0s Character Ledger, and `
 | What is the difference between Character Stats and Statistics? | Character Stats are the paper doll's numbers (Strength, crit, armor). Statistics are the character panel's Statistics tab: counters such as Times camped or Auctions posted. |
 | Does Character Ledger show my gold? | No. The Currencies window shows only the currencies the game lists. |
 | Where are my settings stored? | In your own profile, so characters can share a layout or keep their own. |
+| I used it when it was called Skill Master. Where did my data go? | The rename gave the saved data a new name, so the addon starts on defaults. To keep the old data, log out, open `WTF/Account/<account>/SavedVariables/`, rename `SkillMaster.lua` to `CharacterLedger.lua`, and inside that file change `SkillMasterDB` to `CharacterLedgerDB` (and `SkillMasterPerfDB` to `CharacterLedgerPerfDB`, if it is there). |
 
 ## Troubleshooting
 

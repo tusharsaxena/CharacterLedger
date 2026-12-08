@@ -81,25 +81,16 @@ local function barPreset(value)
     return { value = value, text = NS.Widgets.BarText(107, 25, 150, value) }
 end
 
---- Whether the winning LibKa0s-Options copy reads `shownWhen = { all = ... }` (OptionsSwitch minor 2,
---- LibKa0s#125). Minor 1 reads an `all` node as no switch, so its row would always be drawn.
-local function hasAllForm()
-    local O = LibStub and LibStub("LibKa0s-Options-1.0", true)
-    local mods = type(O) == "table" and O.MODULES
-    return type(mods) == "table" and (tonumber(mods.OptionsSwitch) or 0) >= 2
-end
-
 --- Show every row of `block` only while `when` holds (the LDB tab's style-only rows). A row with a
 --- switch of its own (the template's Custom text box) takes both, `{ all = { own, when } }` (ruling L1:
---- the box shows only under Custom and the Main window style); on an older winning copy it keeps its
---- own switch alone.
+--- the box shows only under Custom and the Main window style). The `all` form is OptionsSwitch minor 2
+--- (LibKa0s#125), and the copy that wins LibStub is never older than the one vendored here (CL-9).
 local function shownWhen(block, when)
     if not when then return block end
-    local both = hasAllForm()
     for _, r in ipairs(block) do
         if r.shownWhen == nil then
             r.shownWhen = when
-        elseif both then
+        else
             r.shownWhen = { all = { r.shownWhen, when } }
         end
     end

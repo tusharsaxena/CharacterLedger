@@ -76,6 +76,11 @@ local function withClient(fn)
     if not ok then error(err, 0) end
 end
 
+-- The OnHide body the module hooks on the panel tab: the hook is made once per session (module state), so the
+-- first stub that takes it records it here for the stand-down case below.
+local panelOnHide
+local function recordHide(_, script, fn) if script == "OnHide" then panelOnHide = fn end end
+
 local function names(m)
     local out = {}
     for i, e in ipairs(m.order) do out[i] = ("%s%d"):format(e.name, e.depth) end
@@ -176,7 +181,7 @@ test("currencies: in combat or with the Currency tab up the read opens nothing; 
         assertTrue(CD:Model().complete, "read in full as combat ends")
         CD:Reset()
         spy = install(currencies())
-        M.TokenFrame = { IsShown = function() return true end, HookScript = function() end }
+        M.TokenFrame = { IsShown = function() return true end, HookScript = recordHide }
         CD:Read()
         assertEqual(spy.expand, 0, "never while the Currency tab shows")
         M.TokenFrame = nil
@@ -306,5 +311,31 @@ test("currencies: an amount moved while the addon is down is read again on stand
         NS.SetByPath("enabled", true)
         M.__fireTimers()
         assertEqual(CD:Get(1901).quantity, 1500, "the stand-up re-reads every currency")
+    end)
+end)
+
+test("currencies: the panel tab hiding while the addon is stood down arms no read and moves no model (CL-1)", function()
+    -- red under: drop the `if NS.IsStoodDown() then return end` guard from retryOnPanelHide's OnHide body
+    -- (modules/CurrencyData.lua): the hidden read arms a timer and toggles every header while the bus is down.
+    withClient(function()
+        local spy = install(currencies())
+        M.TokenFrame = { IsShown = function() return true end, HookScript = recordHide }
+        CD:Read()
+        M.TokenFrame = nil
+        assertTrue(type(panelOnHide) == "function", "precondition: the OnHide body was hooked")
+        assertFalse(CD:Model().complete, "precondition: the read waited on the panel")
+        NS.SetByPath("enabled", false)
+        M.__fireTimers()
+        local before, toggles, timers = CD:Model(), spy.expand + spy.collapse, #M.__timers()
+        local ok, err = pcall(function()
+            panelOnHide()
+            assertEqual(#M.__timers(), timers, "no timer armed while stood down")
+            M.__fireTimers()
+            assertEqual(spy.expand + spy.collapse, toggles, "no header toggled while stood down")
+            assertTrue(CD:Model() == before, "the model the Journal diffs against did not move")
+        end)
+        NS.SetByPath("enabled", true)
+        M.__fireTimers()
+        if not ok then error(err, 0) end
     end)
 end)

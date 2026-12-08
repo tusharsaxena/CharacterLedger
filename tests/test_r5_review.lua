@@ -146,3 +146,21 @@ test("r5 review: a detached sub-category this character's tree lacks shows no wi
     M.__fireTimers()
     if not ok then error(err, 0) end
 end)
+
+test("r5 review: a simulation before the session's first real write leaves the real floor untaken (CL-3)", function()
+    -- red under: an SL:Override that neither saves nor clears the floor (modules/SessionLog.lua): the simulated
+    -- write on the empty sim list sets the floor to 0, and the next real write trims the stored rows to keep.
+    withKeep(10, function()
+        local stored = NS.db.char.log   -- an older session's 30 skill-ups, above keep; nothing real written yet
+        for i = 1, 30 do stored[i] = { t = 1000 + i, key = "fishing", old = i, new = i + 1 } end
+        local ok, err = pcall(function()
+            assertTrue(SL:Override({}), "the simulation's list")
+            SL:Add("fishing", 1, 2, 5000)
+            assertEqual(#stored, 30, "the simulated write never reached the stored log")
+        end)
+        SL:Override(nil)
+        if not ok then error(err, 0) end
+        SL:Add("fishing", 31, 32, 6000)
+        assertEqual(#stored, 30, "the first real write floors at the 30 it found, never at keep (10)")
+    end)
+end)
