@@ -7,6 +7,8 @@ ignore:
   - .pkgmeta         # dev-only: this file configures the packager; it is not part of the package
   - .gitignore
   - .gitattributes   # dev-only: the repo's line-ending policy (line-endings)
+  - CLAUDE.md        # dev-only: the agent stub (packaging)
+  - DEPENDENCIES.md  # dev-only: the toolchain contract (packaging, documentation-§7)
   - docs             # holds docs/audits/, docs/reviews/ and docs/revendor/ too -- all dev-only
   - tests
   - media/logos/*.png   # the editable logo source (layout-§4): committed, never loadable, never shipped
