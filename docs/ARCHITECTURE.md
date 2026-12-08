@@ -289,8 +289,10 @@ Frozen and generated material is out of the map and named once per directory (do
 `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`, `docs/perf-analysis/<run>/`,
 `docs/revendor/<date>-v<tag>/`, `docs/seed-research/<date>-<flavor>/` (a seed-validation run's frozen
 bundle, [validate-seeds.md](validate-seeds.md)), `docs/trainer-probe/<date>[-<run>]/` (a trainer probe
-run's report, JSON and suggested patch, [trainer-provenance.md](trainer-provenance.md)), `docs/superpowers/` (the v1 design spec, its mockup
-sources, the plan and its status ledger) and `docs/investigations/`. Of these, `docs/audits/`,
+run's report, JSON and suggested patch, [trainer-provenance.md](trainer-provenance.md)), `docs/superpowers/` (dated design specs under `specs/`, with the v1 mockup
+sources, and build plans under `plans/`, with the v1 status ledger; the 2026-11-28 and 2026-11-29 plans and spec have
+no same-topic partner and stay unrenamed; the next spec and its plan share one `<topic>`: `specs/<date>-<topic>-design.md` beside `plans/<date>-<topic>.md`, documentation-§3)
+and `docs/investigations/`. Of these, `docs/audits/`,
 `docs/reviews/`, `docs/revendor/`, `docs/seed-research/`, `docs/trainer-probe/`, `docs/superpowers/` and
 `docs/automated-tests/<run>/` exist today.
 
