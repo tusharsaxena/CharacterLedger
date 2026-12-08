@@ -12,7 +12,8 @@ local _, NS = ...
 -- T5.2: one constructor makes the live log and the read-only views test mode shows
 -- (`SL.View(entries, start, entryOf)`, modules/Preview.lua). `SL:Override(list, start)` points the
 -- live log at a session-only list while a simulation runs, so a simulated skill-up never reaches
--- SavedVariables (preview-mode, H4); `SL:Override(nil)` puts db.char.log and the session back.
+-- SavedVariables (preview-mode, H4); `SL:Override(nil)` puts db.char.log, the session and the real log's trim
+-- floor back (CL-3: the sim's writes never take the real floor).
 
 local CAP = 500        -- the default of journal.keep: entries kept per character (oldest dropped first)
 
@@ -121,6 +122,11 @@ local function newLog(store, start, entryOf)
 
     --- Forget the floor (a profile reload, the suites): the next write takes it again.
     function SL:ResetFloor() floorS, floorC = nil, nil end
+
+    --- The floor pair as it stands (nil, nil before this session's first write), and its put-back: an override
+    --- (SL:Override, the simulator) keeps its own and hands the real log's back as it ends (CL-3).
+    function SL:Floor() return floorS, floorC end
+    function SL:SetFloor(s, c) floorS, floorC = s, c end
 
     --- Every stored entry, oldest first (the live table: read, never write).
     function SL:Entries() return store() or {} end
@@ -236,18 +242,25 @@ end
 
 --- Log into `list` (a session-only table) from `start`, or, with nil, back into db.char.log with
 --- the session that was running. Answers whether an override is now in place.
-local saved
+--- The real log's floor is set aside for the override and put back after (CL-3): a simulated write on the sim's
+--- list must not take the floor from that list, or the next real write trims db.char.log to journal.keep.
+local saved, savedFloorS, savedFloorC
 function SL:Override(list, start)
     if type(list) == "table" then
-        if not override then saved = SL:SessionStart() end
+        if not override then
+            saved = SL:SessionStart()
+            savedFloorS, savedFloorC = SL:Floor()
+        end
         override = list
+        SL:ResetFloor()
         SL:NewSession(tonumber(start) or time())
         return true
     end
     if override then
         override = nil
         if saved then SL:NewSession(saved) end
-        saved = nil
+        SL:SetFloor(savedFloorS, savedFloorC)
+        saved, savedFloorS, savedFloorC = nil, nil, nil
     end
     return false
 end
