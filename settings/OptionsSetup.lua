@@ -250,6 +250,10 @@ if not lib then
     H.SkinPicker         = function() return nil end
     H.SkinVerb           = function() return nil, "absent" end
     H.SkinNotice         = function() return nil, "unavailable" end
+    H.SkinNoticeArm      = function()   -- Options 40 (LibKa0s v1.129.0): the notice's combat retry
+        return { Ask = function() return nil, "unavailable" end, Cancel = function() end,
+                 Pending = function() return false end }
+    end
     H.PositionBlock      = function() return {}, function() end end
     H.__panels           = function() return {} end
     H.__panelFor         = function() return nil end
