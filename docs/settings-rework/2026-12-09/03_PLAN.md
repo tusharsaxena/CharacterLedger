@@ -58,12 +58,12 @@ lead on the owner's behalf).
 
 | Step | What | Status | Commit |
 |---|---|---|---|
-| 1 | Plan: this file | done | the SR rework commit |
-| 2 | Rows: Layout, Bars, Broker, Alerts, Trainers; Skills and Tooltips pages retired, `settings/Tooltips.lua` out of the TOC | done | the SR rework commit |
-| 3 | Hooks: Block order from a host tab to `afterSubgroup["Block order"]` | done | the SR rework commit |
-| 4 | Duplicates: the Tooltips page's LDB rows folded into Broker > Tooltip | done | the SR rework commit |
-| 5 | Words: locale keys, location strings, dependent tails, Defaults tooltips, SF-3, SF-6, SF-8, the retired-name sweep | done | the SR rework commit |
-| 6 | Tests: the layout cases updated, `tests/test_settings_rework.lua`, `docs/test-cases.md` and the badge | done | the SR rework commit |
-| 7 | Docs: settings-panel, module-map, common-tasks, schema, known-limitations, ARCHITECTURE (SF-1 row), smoke rows | done | the SR rework commit |
-| 8 | Gate: luacheck 0/0, the Forever suite green, the seed tests, the line cap | done | the SR rework commit |
-| 9 | SF-2: held on the library gap | blocked | none |
+| 1 | Plan: this file | done | 4c44243 |
+| 2 | Rows: Layout, Bars, Broker, Alerts, Trainers; Skills and Tooltips pages retired, `settings/Tooltips.lua` out of the TOC | done | 4c44243 |
+| 3 | Hooks: Block order from a host tab to `afterSubgroup["Block order"]` | done | 4c44243 |
+| 4 | Duplicates: the Tooltips page's LDB rows folded into Broker > Tooltip | done | 4c44243 |
+| 5 | Words: locale keys, location strings, dependent tails, Defaults tooltips, SF-3, SF-6, SF-8, the retired-name sweep | done | 4c44243 |
+| 6 | Tests: the layout cases updated, `tests/test_settings_rework.lua`, `docs/test-cases.md` and the badge | done | 4c44243 |
+| 7 | Docs: settings-panel, module-map, common-tasks, schema, known-limitations, ARCHITECTURE (SF-1 row), smoke rows | done | 4c44243 |
+| 8 | Gate: luacheck 0/0, the Forever suite green, the seed tests, the line cap | done | 4c44243 |
+| 9 | SF-2: held on the library gap (ReorderList takes one boundary) | blocked | none |
