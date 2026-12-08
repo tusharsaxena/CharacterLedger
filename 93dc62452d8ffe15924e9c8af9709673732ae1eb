@@ -1,0 +1,1 @@
+M5 review r1: pass; luacheck 0/0 (215 files); forever 1214 passed/0 failed/1 skipped (1215); bare run same; seeds 35 passed; inventory matches --list, badge 1214/1214. Mutation-verified red: CL-1 (both), CL-10 SecureOverlay+OptionsSetup; CL-3, CL-10 Rows, CL-2 red-under checked by reading only
