@@ -58,6 +58,7 @@ Everything else lives under Settings → AddOns → Ka0s Character Ledger, and `
 | What is the difference between Character Stats and Statistics? | Character Stats are the paper doll's numbers (Strength, crit, armor). Statistics are the character panel's Statistics tab: counters such as Times camped or Auctions posted. |
 | Does Character Ledger show my gold? | No. The Currencies window shows only the currencies the game lists. |
 | Where are my settings stored? | In your own profile, so characters can share a layout or keep their own. |
+| I used it when it was called Skill Master. Where did my data go? | The rename gave the saved data a new name, so the addon starts on defaults. To keep the old data, log out, open `WTF/Account/<account>/SavedVariables/`, rename `SkillMaster.lua` to `CharacterLedger.lua`, and inside that file change `SkillMasterDB` to `CharacterLedgerDB` (and `SkillMasterPerfDB` to `CharacterLedgerPerfDB`, if it is there). |
 
 ## Troubleshooting
 
