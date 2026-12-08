@@ -120,7 +120,8 @@ local function newLog(store, start, entryOf)
         floorS, floorC = math.min(floorS or skills, skills), math.min(floorC or changes, changes)
     end
 
-    --- Forget the floor (a profile reload, the suites): the next write takes it again.
+    --- Forget the floor (an override's start, SL:Override below; the suites): the next write takes it
+    --- again. A profile reload keeps it (review F-015).
     function SL:ResetFloor() floorS, floorC = nil, nil end
 
     --- The floor pair as it stands (nil, nil before this session's first write), and its put-back: an override
