@@ -319,11 +319,16 @@ is its own spell id"; two repos, with RangeMaster `docs/forever-quirks.md` (harv
 
 ## CharacterLedger-specific quirks
 
-### The Forever API surface is assumed, not measured (open probe)
+The probes still open on Forever, each with what to run, what to read and the default the code ships
+until it answers, are in [`forever-probes.md`](forever-probes.md) (P1-P14), with the owner's `Result:`
+lines. This section keeps what is measured or sourced and the shapes the code is built on; a row
+marked *assumed* names the probe that settles it.
+
+### The Forever API surface is assumed, not measured (probes P1-P11)
 
 WoW Forever's API is only partly known (LibKa0s#44). The data modules are built against the vanilla
 1.12 return shapes behind feature detection (design §12, item 1), and every shape they rely on is
-listed below as **assumed (1.12)** until the owner runs `/cl probe` in game and sends the JSON back.
+listed below as **assumed (1.12)** until its probe in [`forever-probes.md`](forever-probes.md) answers.
 The probe (`modules/Probe.lua`) reports each row's presence under `apis`, the raw returns of every
 skill line under `skillLines` (and under `skillSource` which API it read them from), the localized
 header names under `headers` and the weapon-enchant returns under `enchant`. From SMW-01 it also writes the
@@ -366,47 +371,48 @@ below on both clients.
     `PLAYER_REGEN_ENABLED`; Bonuses pcalls the aura read and keeps the last full buff list.
 - **Cost:** a wrong shape is a wrong bar shown as fact, the design's anti-goal.
 - **Do:** read each API behind a presence test; a stat the client cannot give is left out of the
-  defaults (clients-§3), never faked. Correct a row here, with the probe's build, when the JSON arrives.
+  defaults (clients-§3), never faked. Correct a row here, with the probe's build, when its `Result:` line
+  in forever-probes.md is filled.
 
 | API | Assumed shape | Status | Used by |
 |---|---|---|---|
-| `C_SkillInfo.GetNumSkillLines()` (1.12: `GetNumSkillLines()`) | number of lines, headers included, collapsed children excluded | listed by the kit's Forever set; shape assumed (1.12) | SkillData (T2.1) |
+| `C_SkillInfo.GetNumSkillLines()` (1.12: `GetNumSkillLines()`) | number of lines, headers included, collapsed children excluded | listed by the kit's Forever set; shape assumed (1.12), probe P1 | SkillData (T2.1) |
 | `C_SkillInfo.GetSkillLineInfo(i)` | one table: `name, isHeader, isCollapsed, rank, maxRank, modifier, tempPoints, skillID, parentSkillLineID, ...` | **measured** (build 70862) | SkillData (T2.1) |
-| `C_SkillInfo.ExpandSkillHeader(i)` / `CollapseSkillHeader(i)` | open / close header `i`; children shift the indices below | present (build 70862); behavior assumed (1.12) | SkillData, the probe |
+| `C_SkillInfo.ExpandSkillHeader(i)` / `CollapseSkillHeader(i)` | open / close header `i`; children shift the indices below | present (build 70862); behavior assumed (1.12), probe P1 | SkillData, the probe |
 | Skill header names | `Class Skills`, `Professions`, `Secondary Skills`, `Weapon Skills`, `Armor Proficiencies`, `Languages` (enUS) | **measured** (build 70862, enUS) | SkillData's category map |
-| `C_Item.GetWeaponEnchantInfo(weaponSlot)` | `weaponSlot` is `Enum.WeaponSlot.MainHand` (0); answers `{ { hasEnchant, timeLeft, charges, enchantID, enchantIconID, enchantType }, ... }` | **measured** (build 70862); `timeLeft`'s unit not yet seen non-zero | Bonuses (lure timer, T2.2) |
-| `C_TooltipInfo.GetInventoryItem("player", slot)` (fallback: a hidden `GameTooltip` and `SetInventoryItem`) | `{ lines = { { leftText }, ... } }` | listed (inherited from live); shape assumed | Bonuses (item and enchant scan, T2.2) |
-| Item and lure tooltip text | `Equip: Increased <Skill> +N.`, `+N <Skill>`, and a lure as `<Name> (+N <Skill> Skill) (M min)` on the main hand (enUS) | assumed (1.12); the lure line's wording is a guess until the probe | Bonuses' locale patterns |
-| `C_UnitAuras.GetBuffDataByIndex` + `C_TooltipInfo.GetUnitBuffByAuraInstanceID` | aura data with `name`, `auraInstanceID`, `expirationTime` (GetTime seconds, 0 = none); tooltip lines as above | shape assumed; the read **measured** to raise when auras are secret (build 70862) | Bonuses (skill buffs) |
+| `C_Item.GetWeaponEnchantInfo(weaponSlot)` | `weaponSlot` is `Enum.WeaponSlot.MainHand` (0); answers `{ { hasEnchant, timeLeft, charges, enchantID, enchantIconID, enchantType }, ... }` | **measured** (build 70862); `timeLeft`'s unit not yet seen non-zero, probe P3 | Bonuses (lure timer, T2.2) |
+| `C_TooltipInfo.GetInventoryItem("player", slot)` (fallback: a hidden `GameTooltip` and `SetInventoryItem`) | `{ lines = { { leftText }, ... } }` | listed (inherited from live); shape assumed, probe P4 | Bonuses (item and enchant scan, T2.2) |
+| Item and lure tooltip text | `Equip: Increased <Skill> +N.`, `+N <Skill>`, and a lure as `<Name> (+N <Skill> Skill) (M min)` on the main hand (enUS) | assumed (1.12); the lure line's wording is a guess, probe P4 | Bonuses' locale patterns |
+| `C_UnitAuras.GetBuffDataByIndex` + `C_TooltipInfo.GetUnitBuffByAuraInstanceID` | aura data with `name`, `auraInstanceID`, `expirationTime` (GetTime seconds, 0 = none); tooltip lines as above | shape assumed, probe P4; the read **measured** to raise when auras are secret (build 70862) | Bonuses (skill buffs) |
 | Racial weapon bonuses in `modifier` | **none on Forever**: no racial adds weapon skill | **sourced** (DB2 wowf 1.60.1.71139, issue #10) | Bonuses (`Racials_Forever.byRace` is empty) |
 | `UnitResistance(unit, school)` | `base, real, effective, bonus`; the paper doll shows the 3rd | **sourced** (Forever API docs, UnitDocumentation:3014; Camelot/PaperDollFrame.lua:718, 71139) | StatData (T2.3) |
-| `GetCritChance()`, `GetRangedCritChance()`, `GetDodgeChance()`, `GetParryChance()`, `GetBlockChance()` | a percentage | assumed (1.12) | StatData |
+| `GetCritChance()`, `GetRangedCritChance()`, `GetDodgeChance()`, `GetParryChance()`, `GetBlockChance()` | a percentage | assumed (1.12), probe P5 | StatData |
 | `GetHitModifier()` (and Ranged, Spell) | hit % from gear; the paper doll adds `GetCombatRatingBonus(CR_HIT_*)` | **sourced** (Camelot/PaperDollFrameStats.lua:524-527, 71139) | StatData (`calc = "hit"`) |
-| `GetSpellHitModifier()`, `GetSpellBonusDamage(school)`, `GetSpellCritChance(school)` | spell hit %, bonus damage, crit % | listed (inherited from live); shape assumed | StatData |
-| `GetCombatRating(id)` | a rating | listed (inherited from live); meaning on Forever unknown | StatData (left out unless it answers) |
-| `GetUnitSpeed(unit)` | `current, run, flight, swim` in yards/s (7 = 100%) | listed (inherited from live); shape assumed | StatData (run speed) |
+| `GetSpellHitModifier()`, `GetSpellBonusDamage(school)`, `GetSpellCritChance(school)` | spell hit %, bonus damage, crit % | listed (inherited from live); shape assumed, probe P5 | StatData |
+| `GetCombatRating(id)` | a rating | listed (inherited from live); meaning on Forever unknown, probe P5 | StatData (left out unless it answers) |
+| `GetUnitSpeed(unit)` | `current, run, flight, swim` in yards/s (7 = 100%) | listed (inherited from live); shape assumed, probe P5 | StatData (run speed) |
 | `C_SkillInfo.GetSkillLineInfo(i)`'s `skillLineID` (or `skillID`) field | the line's SkillLine.dbc ID, matched before the localized name | **measured** (build 70862): `skillID`, plus `parentSkillLineID` on a profession's child line | SkillData (M6, localization-§4) |
-| `C_Spell.GetSpellTexture(spellID)` (fallback: `GetSpellTexture(spellID)`) | the spell's icon texture | listed (inherited from live); the catalog's `iconSpellID`s (vanilla) unverified | Rows (a profession's icon, FB-14) |
-| `Interface\Icons\<name>` icon paths | every 1.x icon persists in the modern client | assumed; each catalog `icon` and stat `icon` unverified until seen in game (SM-DISP-10) | Rows, Alerts (FB-14) |
-| `C_Texture.GetAtlasInfo("classicon-<class>")`, `CLASS_ICON_TCOORDS` | the atlas answers a table where the client has it; else the class sheet's `{ l, r, t, b }` per class file | assumed; which source Forever carries is not measured (SM-DISP-13) | MainWindow summary line (FB-17) |
+| `C_Spell.GetSpellTexture(spellID)` (fallback: `GetSpellTexture(spellID)`) | the spell's icon texture | listed (inherited from live); the catalog's `iconSpellID`s (vanilla) unverified, probe P6 | Rows (a profession's icon, FB-14) |
+| `Interface\Icons\<name>` icon paths | every 1.x icon persists in the modern client | assumed; each catalog `icon` and stat `icon` unverified until seen in game (SM-DISP-10), probe P6 | Rows, Alerts (FB-14) |
+| `C_Texture.GetAtlasInfo("classicon-<class>")`, `CLASS_ICON_TCOORDS` | the atlas answers a table where the client has it; else the class sheet's `{ l, r, t, b }` per class file | assumed; which source Forever carries is not measured (SM-DISP-13), probe P6 | MainWindow summary line (FB-17) |
 | `UnitName("player")` | the player's name | assumed | MainWindow summary line (FB-17) |
-| `C_Spell.GetSpellName(spellID)` (fallback: `GetSpellInfo(spellID)`) | the spell's localized name | listed (inherited from live); the catalog's `openSpellID`s (vanilla Apprentice ranks) unverified | SecureOverlay (the crafting cast) |
-| `C_TradeSkillUI.OpenTradeSkill(skillLineID)` | opens a profession's window by its line; not protected on Retail | assumed; Skinning (393) and Fishing (356) have their own window on Forever (seen in game, 2026-11-11), the call unverified (`/cl probe` lists it) | Interact (Skinning, Fishing: owner feedback round 3) |
-| `C_SkillInfo.SetSelectedSkill(i)` / `SetSelectedSkill(i)`, `SkillFrame_SetSelection(i)` | select line i in Character > Skills | assumed; which one Forever's Skills tab answers is unverified (`/cl probe` lists them) | Interact (a weapon or Other row's click, round 3) |
-| `UnitStat(unit, i)`, `UnitAttackPower(unit)`, `UnitRangedAttackPower(unit)` | `base, effective, pos, neg`; `base, pos, neg` | assumed (1.12); `UnitStat` **measured** to answer secret numbers in an AceTimer callback | StatData (T2.3) |
-| `UnitArmor(unit)` | `base, effective, armor, pos, neg`; mitigation derived from the effective armor and the level, capped at 75% | assumed (1.12) | StatData (T2.3) |
-| `UnitDefenseSkill(unit)` | `base, modifier` (the kit's Forever set lists it; neither set lists `UnitDefense`) | listed by the kit's Forever set; shape assumed | StatData (T2.3) |
-| `GetRangedHitModifier()`, `GetSpellBonusHealing()` | ranged hit % from gear; bonus healing | `GetRangedHitModifier` listed by the kit's Forever set only; shapes assumed | StatData (T2.3) |
-| `GetManaRegen()` | mana per second (shown x5 as mp5) | assumed | StatData (T2.3) |
-| `GetInventoryItemDurability(slot)` | `current, max`, nil for an item without durability (no durable item worn reads 100%) | assumed (1.12) | StatData (T2.3) |
+| `C_Spell.GetSpellName(spellID)` (fallback: `GetSpellInfo(spellID)`) | the spell's localized name | listed (inherited from live); the catalog's `openSpellID`s (vanilla Apprentice ranks) unverified, probe P7 | SecureOverlay (the crafting cast) |
+| `C_TradeSkillUI.OpenTradeSkill(skillLineID)` | opens a profession's window by its line; not protected on Retail | assumed; Skinning (393) and Fishing (356) have their own window on Forever (seen in game, 2026-11-11), the call unverified, probe P8 | Interact (Skinning, Fishing: owner feedback round 3) |
+| `C_SkillInfo.SetSelectedSkill(i)` / `SetSelectedSkill(i)`, `SkillFrame_SetSelection(i)` | select line i in Character > Skills | assumed; `C_SkillInfo.SetSelectedSkill` seen working (build 70888); the tab switch after it, probe P2 | Interact (a weapon or Other row's click, round 3) |
+| `UnitStat(unit, i)`, `UnitAttackPower(unit)`, `UnitRangedAttackPower(unit)` | `base, effective, pos, neg`; `base, pos, neg` | assumed (1.12); `UnitStat` **measured** to answer secret numbers in an AceTimer callback; the rest, probe P5 | StatData (T2.3) |
+| `UnitArmor(unit)` | `base, effective, armor, pos, neg`; mitigation derived from the effective armor and the level, capped at 75% | assumed (1.12), probe P5 | StatData (T2.3) |
+| `UnitDefenseSkill(unit)` | `base, modifier` (the kit's Forever set lists it; neither set lists `UnitDefense`) | listed by the kit's Forever set; shape assumed, probe P5 | StatData (T2.3) |
+| `GetRangedHitModifier()`, `GetSpellBonusHealing()` | ranged hit % from gear; bonus healing | `GetRangedHitModifier` listed by the kit's Forever set only; shapes assumed, probe P5 | StatData (T2.3) |
+| `GetManaRegen()` | mana per second (shown x5 as mp5) | assumed, probe P5 | StatData (T2.3) |
+| `GetInventoryItemDurability(slot)` | `current, max`, nil for an item without durability (no durable item worn reads 100%) | assumed (1.12), probe P5 | StatData (T2.3) |
 | `UnitClass("player")`, `UnitLevel("player")` | `localized, classFile`; the level | assumed (1.12) | SkillData (class weapon lists, 5 x level cap, T2.1), StatData |
 | `UnitRace("player")`, `UnitFactionGroup("player")` | `localized, raceFile` (`Human`, `Dwarf`, `Orc`, `Troll`, ...); `"Alliance"` / `"Horde"` | assumed (1.12) | Bonuses (racials, T2.2), Trainers (T2.4) |
 | `GetZoneText()` | the localized zone name, matched against the fishing table when no uiMapID matches | assumed (1.12) | SkillHelpers.FishingNeedHere (T2.4) |
 | `C_Map.GetBestMapForUnit`, `C_Map.SetUserWaypoint` | a uiMapID; a native map pin | listed (inherited from live); behavior unknown | Helpers, Waypoints (T2.4, T3.3) |
-| `C_Map.GetPlayerMapPosition(mapID, "player")`, `C_Map.GetWorldPosFromMapPos(mapID, CreateVector2D(x, y))` | a Vector2D (0..1) or nil (inside an instance); `instanceID, Vector2D` in world yards; either may be secret | listed (inherited from live); shape assumed, not measured; the catalog's uiMapIDs (1453 Stormwind, ...) unverified (SM-DISP-31) | TrainerPopup distances via Compat (round 5, R5-15) |
-| `GetPlayerFacing()`, `C_Map.ClearUserWaypoint`, `C_Map.HasUserWaypoint`, `C_Map.GetUserWaypoint`, `C_SuperTrack.SetSuperTrackedUserWaypoint(false)`, `USER_WAYPOINT_UPDATED` | radians counter-clockwise from north, nil or secret in some places (instances, indoors); the pin cleared, answered, read; the client arrow dropped for a pin set with `false`; the event on any pin change. World yards from `GetWorldPosFromMapPos`: x north, y west | listed (inherited from live); every shape and the axis order assumed, not measured (SM-DISP-43) | WaypointArrow (round 6, R6-11; the facing and world reads are LibKa0s-WaypointArrow-1.0's since round 8, R8-5) |
-| `CastSpellByName(name)` | protected from insecure code in combat | listed; protection unknown | the crafting rows' secure overlay (T3.3) |
-| `C_AddOns.IsAddOnLoaded("TomTom")` | true when the addon named TomTom is loaded; the bare `IsAddOnLoaded` is in neither set | listed; assumed, not measured (SM-DISP-64) | Compat.TomTom, Waypoints (AF-SM-TOMTOM) |
+| `C_Map.GetPlayerMapPosition(mapID, "player")`, `C_Map.GetWorldPosFromMapPos(mapID, CreateVector2D(x, y))` | a Vector2D (0..1) or nil (inside an instance); `instanceID, Vector2D` in world yards; either may be secret | listed (inherited from live); shape assumed, not measured; the catalog's uiMapIDs (1453 Stormwind, ...) unverified (SM-DISP-31), probe P9 | TrainerPopup distances via Compat (round 5, R5-15) |
+| `GetPlayerFacing()`, `C_Map.ClearUserWaypoint`, `C_Map.HasUserWaypoint`, `C_Map.GetUserWaypoint`, `C_SuperTrack.SetSuperTrackedUserWaypoint(false)`, `USER_WAYPOINT_UPDATED` | radians counter-clockwise from north, nil or secret in some places (instances, indoors); the pin cleared, answered, read; the client arrow dropped for a pin set with `false`; the event on any pin change. World yards from `GetWorldPosFromMapPos`: x north, y west | listed (inherited from live); every shape and the axis order assumed, not measured (SM-DISP-43), probe P10 | WaypointArrow (round 6, R6-11; the facing and world reads are LibKa0s-WaypointArrow-1.0's since round 8, R8-5) |
+| `CastSpellByName(name)` | protected from insecure code in combat | listed; protection unknown, probe P7 | the crafting rows' secure overlay (T3.3) |
+| `C_AddOns.IsAddOnLoaded("TomTom")` | true when the addon named TomTom is loaded; the bare `IsAddOnLoaded` is in neither set | listed; assumed, not measured (SM-DISP-64), probe P11 | Compat.TomTom, Waypoints (AF-SM-TOMTOM) |
 
 "Listed" means present in the kit's generated name set, which is best-effort for Forever (the set
 can list a name the client lacks); it is not a measurement. *Source:* this addon's design
@@ -414,12 +420,13 @@ can list a name the client lacks); it is not a measurement. *Source:* this addon
 `tests/_kit/client_globals_forever.lua`, read when the missing-globals gate flagged the probe's first
 draft for calling the bare `GetSkillLineInfo` (2026-11-10).
 
-### Reputations, currencies and Statistics: the Blizzard-source shapes (open probe)
+### Reputations, currencies and Statistics: the Blizzard-source shapes (probes P12-P14)
 
 The Reputations, Currencies and Statistics windows (SMW, `docs/superpowers/specs/2026-11-26-skillmaster-windows-design.md`)
 are built on the shapes Blizzard's own Forever UI source uses (Gethe/wow-ui-source branch `forever`, the Camelot
 `ReputationFrame`, `TokenFrame` and `Blizzard_Statistics`), behind presence tests. Nothing here is measured in game
-yet: `/cl probe`'s three sections (SMW-01) settle each row, and the owner's run promotes it.
+yet: `/cl probe`'s three sections (SMW-01) settle each row through probes P12-P14 in
+[`forever-probes.md`](forever-probes.md), and the owner's recorded result promotes it.
 
 - **Client:** Forever 1.60.1, *not measured*. The kit's Forever set lists every name below; the bare 1.12
   `GetNumFactions`, `GetFactionInfo`, `ExpandFactionHeader`, `GetCurrencyListSize` and `GetCurrencyListInfo` are in
@@ -517,7 +524,7 @@ read from Gethe/wow-ui-source branch `forever` (`Blizzard_UIPanels_Game/Camelot/
   No secure route reaches the Skills tab: its mode tabs are `Frame`s with a mouse-up handler, not
   buttons, and no key binding names it, so the switch to it after a secure open is a tainted
   `ToggleCharacter("SkillsFrame", true)` on the panel already shown (no `OnShow` of the panel).
-  Unverified in game whether that switch raises.
+  Unverified in game whether that switch raises: probe P2 in [`forever-probes.md`](forever-probes.md).
 - **A profession's chat link.** The spellbook's shift-click inserts
   `C_SpellBook.GetSpellBookItemTradeSkillLink(slot, bank)`, falling back to the spell link
   (`Blizzard_PlayerSpells/SpellBook/Blizzard_SpellBookItem.lua`). Unverified in game from an addon.

@@ -256,6 +256,7 @@ the reputation, currency and Statistics shapes the six-windows run built on Bliz
 |---|---|---|
 | `slash-dispatch.md` | Present | `NS.COMMANDS` carries eight or more commands (29 as measured on 2026-11-27) |
 | `forever-quirks.md` | Present | Clients includes Forever (forever-quirks-§1); holds the vendored Forever catalog and this addon's assumed-API table |
+| `forever-probes.md` | Present | Clients includes Forever and the port carries unanswered probes (documentation-§3, v2.127.0): fourteen `Result:` lines still empty on 2026-12-08 (`grep -cE 'Result:\s*$' docs/forever-probes.md`). The `/cl probe` report's fields, and each probe (P1-P14) with what to read and the default it settles |
 | `midnight-quirks.md` | Not applicable | Clients is `Forever`; the Retail catalog is carried only where Clients includes Retail (client-quirks-§1) |
 | `debug.md` | Present | The diagnostics dump is a debug surface beyond the default console (debug-logging-§14) |
 | `profiles.md` | Present | The Profiles page ships in the options UI |
