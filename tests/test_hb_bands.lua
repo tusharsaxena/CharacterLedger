@@ -11,8 +11,8 @@
 --
 -- The second half is the adoption: the band marks are the library strip's own extras (`badge`,
 -- `texCoord`, `shown`, `onLayout`), a hidden restore mark takes no slot, and the host's PlaceInward is
--- gone. Without WidgetsHeader 3 (no library, or an older copy winning LibStub) the strip is this
--- addon's own marks, as the repo degrades elsewhere.
+-- gone. Without the Widgets library (a real library-absent load, tests/degraded_env.lua) the strip is
+-- this addon's own marks, as the repo degrades elsewhere.
 local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
@@ -310,30 +310,29 @@ test("HB-CL bands: a skin switch keeps the badge and repaints it in the new skin
     end)
 end)
 
-test("HB-CL bands: an older WidgetsHeader (minor 2) or none builds this addon's marks, which carry the same state", function()
-    -- red under: C.LibraryMarks taking a minor-2 WidgetsHeader for a stateful strip (badge, texCoord and
-    -- shown would be ignored), or the fallback marks losing the turned dock, the hidden restore mark,
-    -- the strip order or the host badge.
-    local saved = Widgets.MODULES.WidgetsHeader
-    Widgets.MODULES.WidgetsHeader = 2
-    local ok, err = pcall(function()
-        assertFalse(C.LibraryMarks(true), "minor 2 ignores badge, texCoord and shown")
-        assertTrue(C.LibraryMarks(nil), "a strip without state still takes the library")
-        local f = M.CreateFrame("Frame", nil, M.UIParent)
-        f.title = f:CreateFontString(nil, "OVERLAY")
-        local mark = D.BandMark
-        local restore = mark("restore", "eye", "o", nil, nil)
-        restore.shown = false
-        local hb = D.BandMarks(f, { restore, mark("filter", B.FILTER_ICON, "Y"), mark("dock", "external-link", "-", nil, nil, true) })
-        assertTrue(rawget(f.dock, "SetBadge") == nil and f.dock.fit == true, "this addon's fitted mark")
-        assertTrue(cropped(f.dock.icon, "external-link", true), "the dock mark turned")
-        assertFalse(f.restore:IsShown(), "the restore mark built hidden")
-        assertEqual(join(hb.order), "restore,filter,dock,settings", "the same strip")
-        C.SetBadge(f.filter, "icon.tint")
-        assertTrue(badgeShown(f.filter) and near(longSide(f.filter.icon), C.BADGE_INK), "the host badge")
-        C.SetMarkShown(f.restore, true)
-        assertTrue(f.restore:IsShown(), "shown")
-    end)
-    Widgets.MODULES.WidgetsHeader = saved
-    if not ok then error(err, 0) end
+test("HB-CL bands: with no LibKa0s (a real library-absent load) the band is this addon's own marks", function()
+    -- red under: C.LibraryMarks answering true with no Widgets (a HeaderButtons call on a stub), or the
+    -- fallback marks losing the glyph fallback, the hidden restore mark or the strip order.
+    -- A real degraded load through tests/degraded_env.lua (testing-§8), never a hand-stubbed library field.
+    local NS2, M2 = dofile("tests/degraded_env.lua")()
+    NS2.addon:OnInitialize()
+    NS2.addon:OnEnable()
+    local C2, D2 = NS2.Chrome, NS2.Detached
+    assertFalse(C2.LibraryMarks(true), "no library: a stateful strip is this addon's")
+    assertFalse(C2.LibraryMarks(nil), "no library: a plain strip is this addon's too")
+    local f = M2.CreateFrame("Frame", nil, M2.UIParent)
+    f.title = f:CreateFontString(nil, "OVERLAY")
+    local mark = D2.BandMark
+    local restore = mark("restore", "eye", "o", nil, nil)
+    restore.shown = false
+    local hb = D2.BandMarks(f, { restore, mark("filter", NS2.Blocks.FILTER_ICON, "Y"), mark("dock", "external-link", "-", nil, nil, true) })
+    assertTrue(rawget(f.dock, "SetBadge") == nil and f.dock.fit == true, "this addon's fitted mark")
+    assertTrue(f.dock.icon == nil and f.dock.glyph ~= nil and f.dock.glyph:GetText() == "-",
+        "no media library: the dock mark is its glyph")
+    assertFalse(f.restore:IsShown(), "the restore mark built hidden")
+    assertEqual(join(hb.order), "restore,filter,dock,settings", "the same strip")
+    C2.SetBadge(f.filter, "icon.tint")
+    assertFalse(badgeShown(f.filter), "a glyph mark wears no badge (C.SetBadge: no art, no square)")
+    C2.SetMarkShown(f.restore, true)
+    assertTrue(f.restore:IsShown(), "shown")
 end)

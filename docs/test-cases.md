@@ -1248,7 +1248,7 @@ Total.
 - HB-CL bands: the hidden restore mark takes no slot; a hidden row shows it and the strip re-lays through the skin's header
 - HB-CL bands: the filter badge, the chevron and the dock crop are the mark's own state
 - HB-CL bands: a skin switch keeps the badge and repaints it in the new skin's tokens
-- HB-CL bands: an older WidgetsHeader (minor 2) or none builds this addon's marks, which carry the same state
+- HB-CL bands: with no LibKa0s (a real library-absent load) the band is this addon's own marks
 
 ### test_tooltips.lua (11)
 
