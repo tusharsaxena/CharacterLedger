@@ -979,7 +979,7 @@ Total.
 - ldb tooltip: a tree header's tooltip fold is the tooltip's own, never the window's
 - ldb tooltip: a redraw with no tooltip up does nothing
 
-### test_reputations.lua (14)
+### test_reputations.lua (15)
 
 - reputations: the first read opens every collapsed header, reads, and closes them again bottom up
 - reputations: a standing bar runs from the current threshold to the next, labeled and colored by the client
@@ -995,8 +995,9 @@ Total.
 - reputations: a simulation never toggles the client's headers (the seam guards the toggle)
 - reputations: a detached Reputations block draws the same tree, and the Journal's sub-tab draws its standings
 - reputations: a faction's tooltip lines: standing, progress, bar, war, description, the session's sign
+- reputations: the panel tab hiding while the addon is stood down arms no read and moves no model (CL-1)
 
-### test_currencies.lua (10)
+### test_currencies.lua (11)
 
 - currencies: the first read opens every collapsed header, reads, closes it again, and never reads gold
 - currencies: a capped currency is a bar, one without a cap a plain value; the tooltip says the week's cap
@@ -1008,6 +1009,7 @@ Total.
 - currencies: a pin shows its amount; the Alts snapshot and the Journal's Currencies sub-tab
 - currencies: a simulation never toggles the client's headers (the seam guards the toggle)
 - currencies: an amount moved while the addon is down is read again on stand-up (F-001)
+- currencies: the panel tab hiding while the addon is stood down arms no read and moves no model (CL-1)
 
 ### test_statistics.lua (16)
 
@@ -1584,8 +1586,8 @@ Total.
 | test_feeds.lua | 12 |
 | test_pins.lua | 8 |
 | test_ldb_tooltip.lua | 6 |
-| test_reputations.lua | 14 |
-| test_currencies.lua | 10 |
+| test_reputations.lua | 15 |
+| test_currencies.lua | 11 |
 | test_statistics.lua | 16 |
 | test_smw_review.lua | 15 |
 | test_r5_feedback.lua | 16 |
@@ -1627,4 +1629,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1205** |
+| **Total** | **1207** |

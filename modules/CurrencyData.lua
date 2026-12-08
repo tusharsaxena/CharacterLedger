@@ -168,6 +168,7 @@ local function retryOnPanelHide()
     if panelHooked or type(f) ~= "table" or type(f.HookScript) ~= "function" then return end
     panelHooked = true
     f:HookScript("OnHide", function()
+        if NS.IsStoodDown() then return end   -- disabled means not running (slash-commands-§7); StandUp re-reads
         if not model.complete then CD:Request(true) end
     end)
 end
