@@ -21,7 +21,7 @@ files into one mocked environment, runs `OnInitialize`, and declares every suite
 under `tests/` and the kit's (`test_eol`, `test_prose`, `test_layout_cap`, `test_diagnostics_contract`,
 `test_lizard_sighted`, `test_skin_values`, `test_skin_switch`, `test_client_globals`, and since kit
 revision 68 `test_toc_paths`: every `core/`, `modules/` or `settings/` path a TOC comment names exists) by
-directory. As measured on 2026-12-08 the suite runs 1209 passed, 0 failed, 1 skipped (1210), the
+directory. As measured on 2026-12-08 the suite runs 1211 passed, 0 failed, 1 skipped (1212), the
 [test-cases.md](test-cases.md) Total.
 `tests/wow_mock.lua` is a thin extender over the kit's base mock. Three suites are named by the
 rules that mandate them: `test_surface_parity` (testing-§8, every degradation stub against a real
@@ -45,7 +45,10 @@ Several kit suites read `git ls-files`, so a new file must be staged before it i
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .   # 0 warnings / 0 errors
 ```
 
-`tests/` is linted; only `libs/`, `tests/_kit/` and the frozen stores are excluded (`.luacheckrc`).
+`tests/` is linted; only `libs/`, `tests/_kit/` and the frozen stores are excluded (`.luacheckrc`). There is no
+top-level `ignore` (lint): a receiver a calling convention forces (an Ace callback, a singleton module's colon API, a
+fake widget method in a suite) is ignored per file by `212/self` alone, the `FORCED_SELF` list at the end of
+`.luacheckrc`, and `tests/test_lintconfig.lua` fails if a top-level or wider ignore comes back.
 
 ## The green commit gate
 

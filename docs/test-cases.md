@@ -1384,6 +1384,11 @@ Total.
 - tests/_kit is the test kit that shipped with that release
 - the automated-test runner is recorded executable (100755)
 
+### test_lintconfig.lua (2)
+
+- lintconfig: .luacheckrc has no top-level ignore; a per-file stanza ignores only 212/self
+- lintconfig: the check is falsifiable, a planted top-level or wide ignore is reported
+
 ### test_disabled.lua (9)
 
 - disabled 1: the enabled addon registers something to stand down from
@@ -1619,6 +1624,7 @@ Total.
 | test_fb2_chrome.lua | 11 |
 | test_surface_parity.lua | 12 |
 | test_vendor_sync.lua | 3 |
+| test_lintconfig.lua | 2 |
 | test_disabled.lua | 9 |
 | test_diagnostics.lua | 10 |
 | test_diagnostics_contract.lua | 8 |
@@ -1631,4 +1637,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1209** |
+| **Total** | **1211** |
