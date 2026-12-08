@@ -440,7 +440,7 @@ Total.
 - round3 broker: a second Pin on the pinned skill unpins it, and the feed reads Professions
 - round3 broker: a tooltip row opens no menu; the tooltip's own Hide set still leaves it out of the tooltip only
 - round3 broker: the bars stop at the widest value, never past the old fixed column
-- round3 click: a weapon row opens the Skills tab with its line selected
+- round3 click: a weapon row selects its line on the Skills tab already up, and never shows the tab itself
 - round3 click: Compat.OpenTradeSkill answers false without the call, and the call's own answer with it
 
 ### test_round5.lua (11)
@@ -834,7 +834,7 @@ Total.
 - windows: a broker crafting row routes to the window that docks it
 - windows: a stood-down addon refuses every window
 
-### test_interact.lua (20)
+### test_interact.lua (21)
 
 - test_secure_overlay_deferred_in_combat: crafting overlays are made and moved only out of combat
 - secure overlay: hiding the window hides its overlays; the stand-down takes them down
@@ -856,6 +856,7 @@ Total.
 - panel overlay: no micro button, no overlay; a plain mark click in combat says why and opens nothing
 - secure overlay: PostClick's tab switch, pass-through and cast trace per kind, button, press and shift
 - secure overlay: MouseFoci names each frame under the pointer as tag@strata/level<parent
+- panel overlay: without the secure overlay a plain mark click never shows the character panel (CL-2)
 
 ### test_sessionlog.lua (6)
 
@@ -1576,7 +1577,7 @@ Total.
 | test_families.lua | 7 |
 | test_tree.lua | 11 |
 | test_windows.lua | 11 |
-| test_interact.lua | 20 |
+| test_interact.lua | 21 |
 | test_sessionlog.lua | 6 |
 | test_alts.lua | 6 |
 | test_journal.lua | 23 |
@@ -1629,4 +1630,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1207** |
+| **Total** | **1208** |

@@ -331,6 +331,7 @@ L["Collapse all blocks"] = true
 -- The interactions: the click map, the row menu, the row tooltip, the trainer popup, the waypoints (T3.3).
 L["Profession windows open from Character Ledger out of combat."] = true
 L["The character panel opens from Character Ledger out of combat."] = true
+L["Open the character panel yourself: Character Ledger shows it only through its secure button."] = true
 L["Set a waypoint to the trainer"] = true
 L["Show trainers"] = true
 L["Hide this row"] = true

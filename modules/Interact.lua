@@ -88,13 +88,20 @@ function I.ShowSkillsTab(key)
     NS.Compat.RefreshSkillsTab()
 end
 
+-- The plain path's one line (CL-2): an insecure CharacterFrame show from addon code raised the tainted
+-- OnShow secret compare (docs/forever-quirks.md), so without the secure overlay the panel is the player's.
+local function refusePanel()
+    NS.Print(L["Open the character panel yourself: Character Ledger shows it only through its secure button."])
+end
+
 --- Character -> Skills with skill `key`'s line selected (owner feedback round 3), the plain way (no
---- secure overlay: a replaced micro menu). The tab opens unless it is already showing.
+--- secure overlay: a replaced micro menu). The tab is never shown from here (CL-2): when it is already
+--- up the line is selected and drawn, else one line says to open it. Answers whether it selected.
 function I.OpenSkills(key)
-    I.SelectSkillLine(key)
-    if not skillsTabShown() then toggleCharacter(I.SKILLS_TAB) end
+    if not skillsTabShown() then refusePanel() return false end
     I.SelectSkillLine(key)
     NS.Compat.RefreshSkillsTab()
+    return true
 end
 
 --- Skill `key`'s own profession window by its line ID (Skinning, Fishing); the Skills tab when the
@@ -128,7 +135,7 @@ local OPEN = {
     none = function() end,
     skills = plainPanel(function(row) I.OpenSkills(row.entry.key) end),
     tradeskill = function(row) I.OpenTradeSkill(row.entry.key) end,
-    paperdoll = plainPanel(function() toggleCharacter(I.PAPERDOLL_TAB) end),
+    paperdoll = plainPanel(refusePanel),
     trainer = function(row) I.Trainer(row) end,
     secure = function(row)
         -- The overlay takes this click when it is armed; reaching here means it is not.

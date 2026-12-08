@@ -259,8 +259,8 @@ local SWAP8 = { "InCombatLockdown", "IsShiftKeyDown", "ToggleCharacter", "ChatEd
                 "GetCursorPosition" }
 
 --- Swap the click globals for recorders: out of combat, Shift up, no micro button (a weapon or stat
---- row then opens by its plain click), the panel opens and the links recorded. Answers the world
---- and the put-back.
+--- row then takes its plain click, which shows no panel and answers one refusal line, CL-2), any
+--- panel show and the links recorded. Answers the world and the put-back.
 local function clickWorld()
     local saved = {}
     for _, k in ipairs(SWAP8) do saved[k] = M[k] end
@@ -269,6 +269,13 @@ local function clickWorld()
     M.CharacterMicroButton = nil
     M.GetCursorPosition = function() return 400, 300 end
     local world = { opened = {}, linked = {} }
+    M.__resetPrinted()
+    --- The plain panel clicks so far: each answers the one refusal line (modules/Interact.lua, CL-2).
+    function world.refusals()
+        local want, n = NS.L["Open the character panel yourself: Character Ledger shows it only through its secure button."], 0
+        for _, line in ipairs(M.__printed()) do if line:find(want, 1, true) then n = n + 1 end end
+        return n
+    end
     M.ToggleCharacter = function(tab) world.opened[#world.opened + 1] = tab end
     M.ChatEdit_InsertLink = function(text) world.linked[#world.linked + 1] = text return true end
     return world, function() for _, k in ipairs(SWAP8) do M[k] = saved[k] end end
@@ -385,14 +392,16 @@ test("round8 open a row from: a Full row click opens what the go icon opens; Go 
     withWindowRows("row", function(world)
         windowRow("guns"):__fire("OnClick", "LeftButton")
         windowRow("hit"):__fire("OnClick", "LeftButton")
-        assertEqual(table.concat(world.opened, ","), "SkillsFrame,PaperDollFrame", "the Skills tab, the paper doll")
+        assertEqual(world.refusals(), 2, "the Skills tab and the paper doll targets both answered")
+        assertEqual(#world.opened, 0, "neither shown by the addon (CL-2)")
     end)
     withWindowRows("icon", function(world)
         windowRow("guns"):__fire("OnClick", "LeftButton")
         windowRow("hit"):__fire("OnClick", "LeftButton")
-        assertEqual(#world.opened, 0, "the row itself opens nothing")
+        assertEqual(world.refusals(), 0, "the row itself opens nothing")
         windowRow("guns").act:__fire("OnClick", "LeftButton")
-        assertEqual(table.concat(world.opened, ","), "SkillsFrame", "its go icon does")
+        assertEqual(world.refusals(), 1, "its go icon does")
+        assertEqual(#world.opened, 0, "the panel is not shown by the addon (CL-2)")
     end)
 end)
 
@@ -486,7 +495,7 @@ test("round8 open a row from: detached and merged windows follow the main window
         assertTrue(guns ~= nil, "the detached weapon row")
         assertEqual(R8.OpenFrom(guns), "row")
         guns:__fire("OnClick", "LeftButton")
-        assertEqual(table.concat(world.opened, ","), "SkillsFrame", "the detached row opens from anywhere on it")
+        assertEqual(world.refusals(), 1, "the detached row opens from anywhere on it")
         NS.db.profile.layout.blocks.primary.docked = false
         D8.Refresh()
         local gid = G8.Merge("primary", "weapon", "bottom")
@@ -503,7 +512,7 @@ test("round8 open a row from: detached and merged windows follow the main window
         assertTrue(SO8.CoverFor(row) == row.act, "the overlay back on the icon")
         guns = rowIn(G8.Rows(gid), "guns")
         guns:__fire("OnClick", "LeftButton")
-        assertEqual(#world.opened, 1, "and its row opens nothing")
+        assertEqual(world.refusals(), 1, "and its row opens nothing")
     end)
 end)
 

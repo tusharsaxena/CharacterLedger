@@ -15,7 +15,7 @@ the checks below that cover each item:
 | The probe | SM-PROBE-1, SM-PROBE-2, SM-PROBE-3, SM-PROBE-4 |
 | Each category | SM-DISP-1, SM-TEST-1, SM-FB2-4 |
 | The lure timer | SM-DISP-2, SM-SIM-1, SM-FB2-1 |
-| Click targets in and out of combat | SM-DISP-5, SM-DISP-6, SM-DISP-8, SM-DISP-56, SM-AR-6, SM-AR-7 |
+| Click targets in and out of combat | SM-DISP-5, SM-DISP-6, SM-DISP-8, SM-DISP-56, SM-AR-6, SM-AR-7, SM-CS-CL-1, SM-CS-CL-2 |
 | Rows page (round 9) | SM-DISP-59 |
 | Trainer data (the offline probe, GitHub issue #3) | SM-TPROBE-1, SM-TPROBE-2, SM-TPROBE-3, SM-TPROBE-4, SM-TPROBE-5, SM-TPROBE-6, SM-TPROBE-7, SM-TPROBE-8, SM-TPROBE-9, SM-TPROBE-10, SM-TPROBE-11, SM-TPROBE-12, SM-TPROBE-13, SM-TPROBE-14, SM-TPROBE-15, SM-TPROBE-16 |
 | Trainer data (seed validation with ForeverDB, 2026-11-25) | SM-SEEDFDB-1, SM-SEEDFDB-2 |
@@ -1705,3 +1705,19 @@ paths that read the same tokens; these checks compare them.
   attach mark (turned), settings, all one size and pitch. Collapse every section from the chevron: it
   turns right; expand one section from its sub-header: it turns down again. Click the attach mark: every
   section docks.
+
+## Collection sweep (CS-CL, 2026-12-08)
+
+- **SM-CS-CL-1** (new, CL-2: the ratified events-frames-taint-§10 row) Turn on taint logging
+  (`/console taintLog 1`), `/reload`, close the character panel. Hover a weapon row in the main window
+  (Guns, say) and click its mark: the panel opens on the Skills tab with that line selected. Click a second
+  weapon row's mark with the panel already on the Skills tab, then a stat row's mark (the paper doll).
+  No Lua error, and `Logs/taint.log` names no `CharacterLedger` line against `CharacterFrame`, `SkillsFrame`
+  or `PlayerFrame`. Any such line is the deviation row's re-check trigger: copy it to the author.
+  Result:
+- **SM-CS-CL-2** (new, CL-2) With an addon that replaces the micro menu (so `CharacterMicroButton` is
+  gone) and the character panel closed, click a weapon row's mark, then a stat row's: the panel does not
+  open, and each click prints one line, "Open the character panel yourself: Character Ledger shows it only
+  through its secure button." Open the panel on the Skills tab yourself and click the weapon row's mark
+  again: its line is selected, no line printed.
+  Result:

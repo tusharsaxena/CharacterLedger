@@ -217,10 +217,11 @@ end)
 
 -- ── the windows a click opens ───────────────────────────────────────────────────────────────
 
-test("round3 click: a weapon row opens the Skills tab with its line selected", function()
+test("round3 click: a weapon row selects its line on the Skills tab already up, and never shows the tab itself", function()
     local C = NS.Compat
-    local saved = { C.NumSkillLines, C.SkillLineInfo, C.SelectSkillLine, M.ToggleCharacter }
+    local saved = { C.NumSkillLines, C.SkillLineInfo, C.SelectSkillLine, M.ToggleCharacter, M.SkillsFrame }
     local selected, toggled
+    M.SkillsFrame = nil
     C.NumSkillLines = function() return 3 end
     C.SkillLineInfo = function(i)
         return ({ { name = "Weapon Skills", isHeader = true },
@@ -231,11 +232,15 @@ test("round3 click: a weapon row opens the Skills tab with its line selected", f
     M.ToggleCharacter = function(tab) toggled = tab end
     local ok, err = pcall(function()
         assertEqual(I.SkillLineIndex("guns"), 3, "Guns by its line ID")
-        I.OpenSkills("guns")
-        assertEqual(toggled, "SkillsFrame", "the Skills tab opens (Forever's SkillsFrame, round 4)")
+        assertFalse(I.OpenSkills("guns"), "the tab is not up: refused (CL-2)")
+        assertEqual(toggled, nil, "no ToggleCharacter from the plain path (CL-2, events-frames-taint-§10)")
+        M.SkillsFrame = { IsVisible = function() return true end }
+        assertTrue(I.OpenSkills("guns"), "the tab is up")
+        assertEqual(toggled, nil, "still no ToggleCharacter")
         assertEqual(selected, 3, "on Guns")
     end)
-    C.NumSkillLines, C.SkillLineInfo, C.SelectSkillLine, M.ToggleCharacter = saved[1], saved[2], saved[3], saved[4]
+    C.NumSkillLines, C.SkillLineInfo, C.SelectSkillLine, M.ToggleCharacter, M.SkillsFrame =
+        saved[1], saved[2], saved[3], saved[4], saved[5]
     if not ok then error(err, 0) end
 end)
 

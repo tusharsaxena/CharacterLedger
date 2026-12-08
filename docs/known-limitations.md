@@ -13,7 +13,8 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
   never moves while it shows. Unverified in game.
 - The Skills tab's switch and redraw after the secure open (`NS.Interact.ShowSkillsTab`,
   `NS.Compat.RefreshSkillsTab`) run tainted: `SkillsFrame:OnShow` reads the skill list under the
-  addon's taint. Unverified in game whether any of its reads come back secret.
+  addon's taint. Unverified in game whether any of its reads come back secret. Ratified as an
+  events-frames-taint-§10 deviation (ARCHITECTURE.md, Documented deviations; SM-CS-CL-1 is its check).
 - An overlay is placed when its row is laid out, shown, scrolled, hovered, raised or dropped; while its
   window is being dragged it is taken down (`SecureOverlay:SetMoving`) and laid again at the drop,
   so a crafting row cannot be cast from mid-drag. A raise re-levels it on the host's mouse-down,
