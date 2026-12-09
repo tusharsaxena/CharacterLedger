@@ -756,6 +756,9 @@ local function build()
     buildBand(f)
     f.ownScale = 1
     f.bandParts = { f.title, f.settingsButton, f.dockAll, f.collapseAll }
+    -- The mode strips (TS-2): docked under the band's click target, which spans the top area in every
+    -- Title band mode and is never hidden, so the strip stays while the band's title and marks hide.
+    NS.Chrome.ModeStrips(f, f.band)
     makeResizable(f)
     return f
 end
@@ -843,17 +846,18 @@ end
 -- The body under the band, the band and the window sized to `tallest` over `ncols` columns.
 local function sizeWindow(f, gid, ncols, tallest)
     local D = NS.Detached
-    local top = D.TopHeight(f)
+    local band = D.TopHeight(f)
+    f.band:ClearAllPoints()
+    f.band:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0)
+    f.band:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, 0)
+    f.band:SetHeight(band)
+    local top = band + NS.Chrome.PaintModeStrips(f)   -- a test or sim strip shown moves the sections down
     f.top = top
     f.body:ClearAllPoints()
     f.body:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -top)
     f.body:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, -top)
     f.body:SetHeight(math.max(tallest, 1))
     for c = 1, ncols do f.cols[c]:SetHeight(math.max(tallest, 1)) end
-    f.band:ClearAllPoints()
-    f.band:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0)
-    f.band:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, 0)
-    f.band:SetHeight(top)
     f:SetHeight(top + tallest + D.PAD)
     applyGrip(f, gid, ncols, top + tallest + D.PAD)
 end

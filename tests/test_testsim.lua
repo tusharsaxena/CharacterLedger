@@ -65,3 +65,108 @@ test("testsim TS-6: the step panel is pinned, with no close mark (preview-mode, 
     assertTrue(NS.Sim:IsPanelShown(), "the panel shows while it runs")
     stopAll()
 end)
+
+-- ── TS-2: a detached and a merged window carry the test and sim strips ───────────────────────────
+
+local D, G = NS.Detached, NS.Groups
+local Widgets = M.LibStub("LibKa0s-Widgets-1.0")
+
+--- Record the points production sets on `region` while `fn` runs (the kit keeps a frame's points only on a
+--- texture): { [point] = { rel, relPoint, x, y } }.
+local function pointsDuring(region, fn)
+    local got = {}
+    rawset(region, "SetPoint", function(_, point, rel, relPoint, x, y)
+        got[point] = { rel = rel, relPoint = relPoint, x = x, y = y }
+    end)
+    local ok, err = pcall(fn)
+    rawset(region, "SetPoint", nil)
+    if not ok then error(err, 0) end
+    return got
+end
+
+local function assertDockedUnder(strip, bar, what)
+    assertTrue(strip ~= nil and type(strip.Place) == "function", what .. ": a strip docked by the library")
+    local pts = pointsDuring(strip, function() strip:Place() end)
+    assertTrue(pts.TOPLEFT and pts.TOPLEFT.rel == bar and pts.TOPLEFT.relPoint == "BOTTOMLEFT", what .. ": under the bar")
+    assertTrue(pts.TOPRIGHT and pts.TOPRIGHT.rel == bar and pts.TOPRIGHT.relPoint == "BOTTOMRIGHT", what .. ": full width")
+end
+
+--- `ids` detached (and nothing merged) while `fn(layout)` runs; every block docked again after.
+local function withDetached(ids, fn)
+    local layout, style = NS.db.profile.layout, NS.db.profile.layout.detached
+    local band = style.titleBand
+    for _, id in ipairs(ids) do layout.blocks[id].docked = false end
+    layout.groups = {}
+    D.Refresh()
+    local ok, err = pcall(fn, layout)
+    style.titleBand = band
+    layout.groups = {}
+    for _, id in ipairs(ids) do layout.blocks[id].docked, layout.blocks[id].point = true, false end
+    stopAll()
+    D.Refresh()
+    M.__fireTimers()
+    if not ok then error(err, 0) end
+end
+
+-- red under: modules/Detached.lua building no NS.Chrome.ModeStrips (no f.strip, no f.simStrip)
+test("testsim TS-2: a detached window shows the test strip under its top area, one marker at a time", function()
+    stopAll()
+    withDetached({ "primary" }, function()
+        NS.ToggleTestMode()
+        local f = D.Frame("primary")
+        assertTrue(f ~= nil and f:IsShown(), "the detached window shows")
+        assertTrue(f.strip ~= nil and f.strip:IsShown(), "the amber strip")
+        assertTrue(f.simStrip ~= nil and not f.simStrip:IsShown(), "no cyan strip in test mode")
+        assertDockedUnder(f.strip, f.stripBar, "detached test strip")
+        assertDockedUnder(f.simStrip, f.stripBar, "detached sim strip")
+        NS.ToggleTestMode()
+        assertFalse(f.strip:IsShown(), "the strip goes with test mode")
+    end)
+end)
+
+-- red under: Groups' build without NS.Chrome.ModeStrips
+test("testsim TS-2: a merged window shows the test strip under its band", function()
+    stopAll()
+    withDetached({ "primary", "secondary" }, function()
+        local gid = G.Merge("secondary", "primary", "bottom")
+        NS.ToggleTestMode()
+        local f = G.Frame(gid)
+        assertTrue(f ~= nil and f:IsShown(), "the merged window shows")
+        assertTrue(f.strip ~= nil and f.strip:IsShown(), "the amber strip")
+        assertDockedUnder(f.strip, f.band, "merged test strip")
+        NS.ToggleTestMode()
+        assertFalse(f.strip:IsShown(), "the strip goes with test mode")
+    end)
+end)
+
+-- red under: the strip docked on the skin's band (NS.Skin.Band), or the body not moved by its offset
+test("testsim TS-2: with Title band Never the strip stays and the rows start under it", function()
+    stopAll()
+    withDetached({ "primary" }, function()
+        NS.SetByPath("layout.detached.titleBand", "never")
+        NS.ToggleTestMode()
+        local f = D.Frame("primary")
+        f.strip:__setGeom(0, Widgets.TEST_STRIP.HEIGHT)
+        assertFalse(f.title:IsShown(), "the band's title is hidden")
+        assertTrue(f.strip:IsShown(), "the strip is not hidden with the band")
+        local pts = pointsDuring(f.body, function() D.Render("primary") end)
+        assertEqual(pts.TOPLEFT and pts.TOPLEFT.y, -(D.GRIP_H + Widgets.TEST_STRIP.HEIGHT),
+            "the rows start under the drag strip and the strip")
+        NS.SetByPath("layout.detached.titleBand", "always")
+    end)
+end)
+
+-- red under: the Sim listener not repainting the detached windows, or PaintModeStrips ignoring the session
+test("testsim TS-2: a session shows the sim strip on a detached and a merged window, and the stop clears it", function()
+    stopAll()
+    withDetached({ "primary", "secondary", "weapon" }, function()
+        local gid = G.Merge("secondary", "primary", "bottom")
+        start()
+        local f, g = D.Frame("weapon"), G.Frame(gid)
+        assertTrue(f.simStrip:IsShown() and not f.strip:IsShown(), "the detached window's cyan strip")
+        assertTrue(g.simStrip:IsShown() and not g.strip:IsShown(), "the merged window's cyan strip")
+        NS.Sim:Stop("stop")
+        M.__fireTimers()
+        assertFalse(f.simStrip:IsShown() or g.simStrip:IsShown(), "both go with the session")
+    end)
+end)

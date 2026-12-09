@@ -23,6 +23,8 @@ local addonName, NS = ...
 -- NS.Chrome.PinTopLeft(frame)                                         re-anchor by the top-left corner
 -- NS.Chrome.TitleBar(frame) -> frame / .StripOffset(strip) -> px       the bar a mode strip docks
 --                                                                      under, and the body's shift
+-- NS.Chrome.ModeStrips(frame, bar) / .PaintModeStrips(frame) -> px     a detached or merged window's
+--                                                                      test and sim strips, and the shift
 -- NS.Chrome.TitleBottom(frame) -> px                                   the band's bottom, read from it
 -- NS.Chrome.Footer(frame, opts) -> frame / .FooterHeight() -> px       a window's footer (Widgets')
 -- NS.Chrome.TitleMarks(frame, spec) -> hb                              a window's title-bar marks
@@ -740,6 +742,38 @@ end
 function C.StripOffset(strip)
     if not (strip and type(strip.BodyOffset) == "function") then return 0 end
     return tonumber(strip:BodyOffset()) or 0
+end
+
+--- The test strip and the simulation strip of a window that has no strip of its own code (a detached
+--- block, a merged window, TS-2 of docs/test-sim/2026-12-09/): both docked by the library under `bar`
+--- (preview-mode, *Where the strip sits*), one shown at a time by C.PaintModeStrips. `bar` is the frame
+--- the window lays over its top area, always shown, so the strip never rides a band the window hides.
+function C.ModeStrips(frame, bar)
+    local W, L = NS.Widgets, NS.L
+    frame.strip = W.TestStrip(frame, {
+        text = L["Test mode: the skills shown are sample data."], owner = addonName,
+        onEnd = function() NS.ToggleTestMode() end,
+        dock = "title", titleBar = bar, window = frame,
+    })
+    frame.simStrip = W.TestStrip(frame, {
+        text = L["Simulation: a sample character plays scripted events."], owner = addonName,
+        kind = "sim", sim = NS.Sim,
+        dock = "title", titleBar = bar, window = frame,
+    })
+    local level = frame:GetFrameLevel() + NS.Constants.LAYERS.LEVEL.OVERLAY
+    for _, s in ipairs({ frame.strip or false, frame.simStrip or false }) do
+        if s then s:SetFrameLevel(level) end
+    end
+end
+
+--- Show the strip of the mode in force on `frame` (test mode wins; a simulation's only while one runs)
+--- and answer how far its body moves down for it.
+function C.PaintModeStrips(frame)
+    local test = NS.IsTestMode and NS.IsTestMode() or false
+    local sim = (not test) and NS.IsSimRunning ~= nil and NS.IsSimRunning() or false
+    if frame.strip then frame.strip:SetShown(test) end
+    if frame.simStrip then frame.simStrip:SetShown(sim) end
+    return math.max(C.StripOffset(frame.strip), C.StripOffset(frame.simStrip))
 end
 
 -- ---------------------------------------------------------------------------------------------

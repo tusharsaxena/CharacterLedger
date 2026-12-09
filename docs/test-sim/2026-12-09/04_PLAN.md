@@ -49,7 +49,7 @@ directory to its skip list, as a frozen store like `docs/audits/`, before any fi
 |---|---|---|---|
 | — | The sample-names suite skips `docs/test-sim/` (the red baseline) | done | |
 | TS-1 | Reset all settings ends test mode | done | |
-| TS-2 | Detached and merged windows carry the test and sim strips | pending | |
+| TS-2 | Detached and merged windows carry the test and sim strips | done | |
 | TS-3 | The Journal carries the sim strip | pending | |
 | TS-4 | The Main window style tooltip carries the sim strip | pending | |
 | TS-5 | The test toasts and the sample arrow carry the HUD strip | pending | |
