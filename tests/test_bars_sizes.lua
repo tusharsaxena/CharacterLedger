@@ -210,7 +210,7 @@ end)
 -- The font size on each tooltip's lines, and what the next owner of GameTooltip finds, are
 -- tests/test_tooltip_fonts.lua's (LibKa0s-TooltipBlock's block, RV124A-CL).
 
-test("tooltips: the row tooltip's bar takes Tooltips > Bar width; the LDB tooltip widens for its own", function()
+test("tooltips: the row tooltip's bar takes Bars > Main window tooltip > Bar width (px); the LDB tooltip widens for its own", function()
     withSample(function()
         for n = 1, 30 do if not rawget(_G, "GameTooltipTextLeft" .. n) then line("GameTooltipTextLeft" .. n) end end
         set("tooltips.row.barWidth", 260)

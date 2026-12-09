@@ -378,7 +378,7 @@ Total.
 
 ### test_detached_width.lua (7)
 
-- FB-SM-04 the width row: Layout > Blocks, beside Block scale, 200 to 600 in steps of 10, 280 by default
+- FB-SM-04 the width row: on its window's Layout tab, beside Block scale, 200 to 600 in steps of 10, 280 by default
 - FB-SM-04 a detached window takes its block's width
 - FB-SM-04 the grip: shown, its bounds the row's range at the content's height
 - FB-SM-04 the grip: a drag writes the width on its step grid and keeps the drop point
@@ -394,7 +394,7 @@ Total.
 - bar sizes: Main window tooltip row height sizes the bar's line, and a clear hands it back
 - bar sizes: schemaVersion 4 drops a stored bars.compactHeight and keeps the rest
 - bar sizes: Use the skin's border is off by default, so a skin's real style never beats Show border off
-- tooltips: the row tooltip's bar takes Tooltips > Bar width; the LDB tooltip widens for its own
+- tooltips: the row tooltip's bar takes Bars > Main window tooltip > Bar width (px); the LDB tooltip widens for its own
 
 ### test_tooltip_fonts.lua (8)
 
@@ -528,7 +528,7 @@ Total.
 ### test_round5_followups.lua (27)
 
 - round5 filter: All, Learned, Equipped and Below cap narrow the weapon block, stored per profile through the seam
-- round5 filter: Layout > Blocks > Weapon skills has the Show rows row, its values the filter menu's
+- round5 filter: Layout > Skills > Weapons has the Show rows row, its values the filter menu's
 - round5 filter: the weapon header's funnel opens a menu, the current filter ticked; a pick filters the window
 - round5 filter: a block its filter empties keeps its header and a muted line, not an empty block
 - round5 filter: the detached frame carries the filter mark and the muted line

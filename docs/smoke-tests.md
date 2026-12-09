@@ -628,7 +628,7 @@ In each check, the tooltip's words are what they were before this change.
   is the first heading.
 - **SM-OPT-20** (round 5, R5-13) Hide a skill and a stat in both columns, then Layout > Defaults and
   Broker > Defaults: they stay hidden. Rows > Defaults: everything shows again in the window and the
-  tooltip. Each Defaults button's tooltip says which.
+  tooltip. The Broker and Rows Defaults buttons' tooltips say which.
 - **SM-OPT-17** (round 4) Hide two weapon rows from their row menu: an eye mark shows in the Weapon
   Skills header (and on the block's band when detached), its tip "2 hidden rows"; click it: both rows
   come back and the mark goes. A hidden Secondary row stays hidden.

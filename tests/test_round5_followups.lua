@@ -104,7 +104,7 @@ test("round5 filter: All, Learned, Equipped and Below cap narrow the weapon bloc
     end)
 end)
 
-test("round5 filter: Layout > Blocks > Weapon skills has the Show rows row, its values the filter menu's", function()
+test("round5 filter: Layout > Skills > Weapons has the Show rows row, its values the filter menu's", function()
     local row = NS.FindSchemaRow("layout.blocks.weapon.filter")
     assertTrue(row ~= nil, "the weapon block's filter has a schema row")
     assertEqual(row.page, "layout")
