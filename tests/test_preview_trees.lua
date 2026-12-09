@@ -66,22 +66,24 @@ end
 
 case("preview trees: the sample's records come in the panels' shapes, built by the live builders", function()
     local rows = NS.Preview.FactionRows()
-    assertEqual(rows[1].name, "Alliance")
-    assertTrue(rows[1].isHeader and not rows[1].isChild, "a top header")
+    local alliance
+    for _, r in ipairs(rows) do if r.name == "Alliance" then alliance = r end end
+    assertTrue(alliance ~= nil and alliance.isHeader and not alliance.isChild, "a top header")
     local m = NS.RepData.Build(rows)
     assertEqual(m.byKey["72"].name, "Stormwind")
     assertEqual(NS.RepData.ValueText(m.byKey["72"]), "Honored 3,672 / 12,000", "the owner's screenshot's bar")
     assertEqual(m.byKey["72"].depth, 1)
     local cur = NS.CurrencyData.Build(NS.Preview.CurrencyRows())
-    assertEqual(NS.CurrencyData.ValueText(cur.byKey["1901"]), "1,200 / 75,000")
+    assertEqual(NS.CurrencyData.ValueText(cur.byKey["1792"]), "1,200 / 25,000")   -- Forever's Honor Points (TS-7)
     assertEqual(NS.CurrencyData.ValueText(cur.byKey["515"]), "12")
     for _, e in ipairs(cur.order) do assertTrue(e.name ~= "Gold", "no gold (the owner's ruling)") end
     local st = NS.StatisticsData.Build(NS.Preview.StatisticsList())
     local order = {}
     for i, e in ipairs(st.order) do order[i] = e.name .. e.depth end
     assertEqual(table.concat(order, ","), "Character0,Times camped1,Talent tree respecs1,Wealth1,Total gold acquired2,"
-        .. "Auctions posted2,Consumables1,Beverages consumed2,Bandages used2,Combat0,Total kills1,Deaths0,Total deaths1")
-    assertEqual(st.byKey["130:1533"].text, "--")
+        .. "Auctions posted2,Consumables1,Beverages consumed2,Bandages used2,Combat0,Largest hit dealt1,Kills0,"
+        .. "Total kills1,Deaths0,Total deaths1")
+    assertEqual(st.byKey["130:1149"].text, "--")
     assertEqual(st.byKey["140:328"].category, "Wealth")
 end)
 
@@ -102,8 +104,9 @@ case("preview trees: test mode draws the sample in the three windows, reading no
             ~= nil, reps)
         assertTrue(reps:find("[Steamwheedle Cartel],Booty Bay=", 1, true) ~= nil, "the panel's headers: " .. reps)
         local cur = names(windowRows("currencies"))
-        assertEqual(cur, "[Player vs. Player],Honor Points=1,200 / 75,000,[Miscellaneous],Darkmoon Prize Ticket=12")
-        assertEqual(names(windowRows("statistics")), "[Character],[Combat],[Deaths]", "every category folded")
+        assertEqual(cur, "[Player vs. Player],Honor Points=1,200 / 25,000,[Miscellaneous],Darkmoon Prize Ticket=12,"
+            .. "Tarnished Undermine Real=165 / 165")
+        assertEqual(names(windowRows("statistics")), "[Character],[Combat],[Kills],[Deaths]", "every category folded")
         NS.Tree.SetFolded("statistics", 130, false)
         local st = names(windowRows("statistics"))
         assertTrue(st:find("[Character],Times camped=58,Talent tree respecs=--,[Wealth],[Consumables]", 1, true)
@@ -125,7 +128,7 @@ case("preview trees: the tree feeds draw the sample's own pins and tree, never t
     local ok, err = pcall(function()
         NS.ToggleTestMode()
         assertEqual(NS.Broker.FeedText("reputations"), "Stormwind Honored 3,672 / 12,000")
-        assertEqual(NS.Broker.FeedText("currencies"), "Honor Points 1,200 / 75,000")
+        assertEqual(NS.Broker.FeedText("currencies"), "Honor Points 1,200 / 25,000")
         assertEqual(NS.Broker.FeedText("statistics"), "Times camped 58")
         local lines = {}
         local tip = { lines = lines }
@@ -135,7 +138,7 @@ case("preview trees: the tree feeds draw the sample's own pins and tree, never t
         local rows = NS.Broker.FillTooltip(tip, "statistics")
         local nodes = 0
         for _, r in ipairs(rows) do if r.node then nodes = nodes + 1 end end
-        assertEqual(nodes, 3, "the sample's categories in the Classic tooltip")
+        assertEqual(nodes, 4, "the sample's categories in the Classic tooltip")
         assertTrue(table.concat(lines, "\n"):find("Times camped", 1, true) ~= nil, "the Pinned section")
         assertEqual(next(NS.db.char.pins), nil, "nothing written to char.pins")
     end)
@@ -153,7 +156,7 @@ case("preview trees: the sample's Alts record carries its standings and currenci
         for _, a in ipairs(NS.Preview.Alts():List()) do if a.isCurrent then own = a.record end end
         assertTrue(own ~= nil, "the sample's own record")
         assertEqual(own.reps["72"].standing, "Honored")
-        assertEqual(own.currencies["1901"].quantity, 1200)
+        assertEqual(own.currencies["1792"].quantity, 1200)
     end)
     testModeOff()
     if not ok then error(err, 0) end
@@ -168,9 +171,9 @@ case("preview trees: the simulator's world is read through the seam; its steps r
         assertTrue(NS.Sim:Start({ scenario = H.SCENARIO }), "started")
         M.__fireTimers()
         assertEqual(NS.RepData:Get(72).current, 12672, "the world's Stormwind")
-        assertEqual(NS.CurrencyData:Get(1901).quantity, 1200, "the world's Honor Points")
+        assertEqual(NS.CurrencyData:Get(1792).quantity, 1200, "the world's Honor Points")
         NS.Tree.SetFolded("statistics", 130, true)   -- the session's folds outlive a case
-        assertEqual(names(windowRows("statistics")), "[Character],[Combat],[Deaths]", "the world's Statistics tab")
+        assertEqual(names(windowRows("statistics")), "[Character],[Combat],[Kills],[Deaths]", "the world's Statistics tab")
         NS.Tree.SetFolded("statistics", 130, false)
         local st = names(windowRows("statistics"))
         assertTrue(st:find("[Character],Times camped=58", 1, true) ~= nil, "read through the seam: " .. st)
@@ -185,7 +188,7 @@ case("preview trees: the simulator's world is read through the seam; its steps r
             M.__fireTimers()
         end
         assertEqual(NS.RepData:Get(72).current, 12922, "UPDATE_FACTION read the raised standing")
-        assertEqual(NS.CurrencyData:Get(1901).quantity, 1350, "CURRENCY_DISPLAY_UPDATE read the raised amount")
+        assertEqual(NS.CurrencyData:Get(1792).quantity, 1350, "CURRENCY_DISPLAY_UPDATE read the raised amount")
         local kinds = {}
         for _, e in ipairs(NS.SessionLog:Since(nil)) do if e.kind then kinds[e.kind] = e.new end end
         assertEqual(kinds.reputation, 12922, "the session log's line")

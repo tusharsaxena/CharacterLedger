@@ -32,7 +32,7 @@ H.MOUNT_YARDS = 11.2   -- 160% of the 7 yards/s run speed
 H.RUN_YARDS, H.SWIM_YARDS = 7, 4.69
 H.MAIN_HAND = 16
 H.REP_STEP = { faction = 72, amount = 250 }        -- Stormwind, the sample's pinned faction
-H.CURRENCY_STEP = { currency = 1901, amount = 150 } -- Honor Points, the sample's pinned currency
+H.CURRENCY_STEP = { currency = 1792, amount = 150 } -- Honor Points (Forever's 1792), the sample's pinned currency
 
 -- ── the simulated world ───────────────────────────────────────────────────────────────────────
 
@@ -48,6 +48,9 @@ function H.NewWorld()
                 factions = NS.Preview.FactionRows(), currencies = NS.Preview.CurrencyRows(),
                 statistics = NS.Preview.StatisticsList() }
     H.SetModifier(w, "fishing", 0)   -- the fixture's lure is the step's to put on
+    -- The fixture's enchanted gloves have no tooltip in the world (InventoryTooltipData answers the main hand
+    -- only), so the world starts without their bonus rather than drawing it as Other (TS-11).
+    for _, p in ipairs(NS.Preview_Forever.perm or {}) do H.SetModifier(w, NS.SkillNameToKey[L[p.skill]], 0) end
     return w
 end
 

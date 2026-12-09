@@ -1412,7 +1412,7 @@ Total.
 - settings rework: Trainers and Waypoints head every row; Show all trainers leads the popup, solo
 - settings rework: the dependent rows name their parent, the moved rows their new place (options-ui-§21)
 
-### test_testsim.lua (12)
+### test_testsim.lua (21)
 
 - testsim TS-1: Reset all settings ends test mode (options-ui-§15)
 - testsim TS-1: Reset all settings stops a session and hides the step panel
@@ -1426,6 +1426,15 @@ Total.
 - testsim TS-19: the Classic tooltip carries the simulation line while a session runs
 - testsim TS-5: test mode's toast stack carries the amber strip on its top edge, and loses it after
 - testsim TS-5: the sample waypoint arrow carries the amber strip on its top edge, and loses it after
+- testsim TS-7: Honor Points is Forever's 1792, cap 25,000, no weekly cap, everywhere the sample names it
+- testsim TS-8: every sample statistic and faction is Forever's own, under Forever's category
+- testsim TS-10: the secondary block's At cap filter lists First Aid at 150/150
+- testsim TS-11: the sample carries a permanent item bonus on Skinning
+- testsim TS-12: the sample's standings reach Hostile and Exalted, and a header carries its own bar
+- testsim TS-13: a sample currency sits at its cap
+- testsim TS-14: the Professions feed draws three sample pins, the first still Fishing
+- testsim TS-20: the Log's ranges draw different rows (entries days old)
+- testsim TS-21: with the currency cap alert on, test mode shows the currency cap toast too
 
 ### test_disabled.lua (9)
 
@@ -1666,7 +1675,7 @@ Total.
 | test_pending_timers.lua | 3 |
 | test_note_gaps.lua | 3 |
 | test_settings_rework.lua | 8 |
-| test_testsim.lua | 12 |
+| test_testsim.lua | 21 |
 | test_disabled.lua | 9 |
 | test_diagnostics.lua | 10 |
 | test_diagnostics_contract.lua | 8 |
@@ -1679,4 +1688,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1237** |
+| **Total** | **1246** |

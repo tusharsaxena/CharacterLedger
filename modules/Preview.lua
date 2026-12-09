@@ -107,7 +107,7 @@ end
 function P.FactionRows()
     local out = {}
     for _, top in ipairs(fixture().reputations or {}) do
-        out[#out + 1] = faction(top, false)                -- a top header: Alliance, Other
+        out[#out + 1] = faction(top, false)                -- a top header (Alliance), or a faction with none
         for _, k in ipairs(top.kids or {}) do
             local sub = k.header ~= nil                    -- a sub-header (isHeader and isChild), its kids children
             out[#out + 1] = faction(k, sub)
@@ -153,12 +153,17 @@ local function buildSkills(c)
     return NS.SkillData.Build(P.ToLines(P.SkillLines()), { classFile = c.classFile, level = c.level })
 end
 
---- The fixture's temporary bonuses as the breakdown's candidates, their timers from `now`.
+--- The fixture's bonuses as the breakdown's candidates: the temporary ones with their timers from `now`, the
+--- permanent ones (an item's, TS-11) with none.
 local function buildCandidates(now)
     local out = {}
     for _, t in ipairs(fixture().temp or {}) do
         out[#out + 1] = { name = NS.Bonuses.Norm(L[t.skill]), amount = t.amount, label = L[t.label],
                           kind = "temp", source = t.source or "buff", expires = now + (t.seconds or 0) }
+    end
+    for _, t in ipairs(fixture().perm or {}) do
+        out[#out + 1] = { name = NS.Bonuses.Norm(L[t.skill]), amount = t.amount, label = L[t.label],
+                          kind = "perm", source = t.source or "item" }
     end
     return out
 end
@@ -214,10 +219,19 @@ local function buildAlts(c, skills, now, stats, trees)
     return NS.Alts.View(list)
 end
 
-local function samplePins(key)
-    local fid = key and NS.Pins.FamilyOfSkill(key)
-    local out = fid and { [fid] = { key } } or {}
-    for family, k in pairs(fixture().treePins or {}) do out[family] = { k } end   -- the tree feeds' (SMW-11)
+--- The sample's pins per family: its pinned skills, in order, each on its own family's feed (several on one
+--- feed, TS-14), and the tree feeds' one each (SMW-11).
+local function samplePins(names)
+    local out = {}
+    for _, name in ipairs(type(names) == "table" and names or { names }) do
+        local key = keyOf(name)
+        local fid = key and NS.Pins.FamilyOfSkill(key)
+        if fid then
+            out[fid] = out[fid] or {}
+            out[fid][#out[fid] + 1] = key
+        end
+    end
+    for family, k in pairs(fixture().treePins or {}) do out[family] = { k } end
     return out
 end
 
@@ -230,7 +244,7 @@ local function buildBroker(d)
              last = last and { key = keyOf(last.skill), new = last.new } or nil,
              -- {pinned} and {equippedWeapon}: the sample's, never this character's store or gear (its
              -- one pinned skill on its own family's broker, SMW-06)
-             pins = samplePins(fx.pinned and keyOf(fx.pinned)),
+             pins = samplePins(fx.pinned),
              mainHand = fx.mainHand and keyOf(fx.mainHand) or nil }
 end
 

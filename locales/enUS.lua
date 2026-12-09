@@ -693,6 +693,7 @@ L["Forgetting a character waits until the simulation stops."] = true
 -- The sample character's words (defaults/Preview_Forever.lua), localized when its models are built.
 L["Defenses"] = true
 L["Shiny Bauble"] = true
+L["Enchant Gloves - Skinning"] = true
 L["Dwarf"] = true
 L["Human"] = true
 L["Gnome"] = true

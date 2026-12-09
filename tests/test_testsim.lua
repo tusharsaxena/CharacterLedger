@@ -271,3 +271,145 @@ test("testsim TS-5: the sample waypoint arrow carries the amber strip on its top
     assertFalse(strip:IsShown(), "it goes with test mode")
     stopAll()
 end)
+
+-- ── TS-7, TS-8: the sample names Forever's own content ───────────────────────────────────────────
+
+-- Read from WoW Forever's DB2 at 1.60.1.71139 (wago.tools, `Achievement`, `Achievement_Category`, `Faction` and
+-- `CurrencyTypes`) for docs/test-sim/2026-12-09/: each statistic's category, each faction id the sample may name,
+-- each currency's cap. An id the client lacks would draw a row the Statistics or Reputation tab cannot show.
+local FOREVER_STAT_CATEGORY = { [64222] = 130, [1149] = 130, [328] = 140, [329] = 140, [346] = 145, [344] = 145,
+                                [193] = 141, [1197] = 128, [60] = 122 }
+local FOREVER_FACTIONS = { [469] = true, [47] = true, [72] = true, [54] = true, [69] = true, [169] = true, [21] = true,
+                           [369] = true, [470] = true, [909] = true, [87] = true }
+local FOREVER_CURRENCY_MAX = { [1792] = 25000, [515] = 0, [3469] = 165 }
+
+local function fixture() return NS.Preview_Forever end
+
+-- red under: Honor Points as 1901 (no such currency on Forever), its 75,000 cap or a weekly cap Forever lacks
+test("testsim TS-7: Honor Points is Forever's 1792, cap 25,000, no weekly cap, everywhere the sample names it", function()
+    local honor
+    for _, r in ipairs(NS.Preview.CurrencyRows()) do
+        if not r.isHeader then
+            assertTrue(FOREVER_CURRENCY_MAX[r.currencyID] ~= nil, "a Forever currency: " .. tostring(r.currencyID))
+            assertEqual(r.maxQuantity, FOREVER_CURRENCY_MAX[r.currencyID], r.name .. "'s cap")
+            assertFalse(r.canEarnPerWeek, r.name .. ": Forever has no weekly cap")
+            if r.name == "Honor Points" then honor = r end
+        end
+    end
+    assertTrue(honor ~= nil and honor.currencyID == 1792, "Honor Points is 1792")
+    for _, e in ipairs(fixture().log) do
+        if e.currency then assertTrue(FOREVER_CURRENCY_MAX[e.id] ~= nil, "the Log's " .. e.currency) end
+    end
+    assertEqual(fixture().treePins.currencies, "1792", "the tree feed's pin")
+    assertEqual(H.CURRENCY_STEP.currency, 1792, "the trip's currency step")
+end)
+
+-- red under: the invented *Other* header (1169), or a statistic id under a category Forever does not give it
+test("testsim TS-8: every sample statistic and faction is Forever's own, under Forever's category", function()
+    for _, c in ipairs(fixture().statistics) do
+        for _, r in ipairs(c.rows) do
+            assertEqual(FOREVER_STAT_CATEGORY[r.statID], c.id, r.name .. " (" .. r.statID .. ") sits under its category")
+        end
+    end
+    for _, r in ipairs(NS.Preview.FactionRows()) do
+        assertTrue(FOREVER_FACTIONS[r.factionID] == true, "a Forever faction: " .. tostring(r.name))
+        assertTrue(r.name ~= "Other", "no invented Other header")
+    end
+    local key = fixture().treePins.statistics
+    local cat, stat = key:match("^(%d+):(%d+)$")
+    assertEqual(FOREVER_STAT_CATEGORY[tonumber(stat)], tonumber(cat), "the tree feed's statistic pin")
+end)
+
+-- ── TS-10 to TS-14, TS-20, TS-21: the states the sample was missing ──────────────────────────────
+
+local function withTest(fn)
+    stopAll()
+    NS.ToggleTestMode()
+    local ok, err = pcall(fn)
+    stopAll()
+    if not ok then error(err, 0) end
+end
+
+-- red under: no sample skill at its cap (First Aid back at 121/150)
+test("testsim TS-10: the secondary block's At cap filter lists First Aid at 150/150", function()
+    local s = NS.db.profile.layout.blocks.secondary
+    local saved = s.filter
+    withTest(function()
+        local e = NS.Preview.Skill("firstAid")
+        assertEqual(e.rank, 150) assertEqual(e.max, 150)
+        s.filter = "atCap"
+        local keys = {}
+        for _, r in ipairs(NS.Blocks.Entries("secondary")) do keys[#keys + 1] = r.entry.key end
+        assertEqual(table.concat(keys, ","), "firstAid", "the filter draws the capped row")
+    end)
+    s.filter = saved
+end)
+
+-- red under: every sample bonus built `temp` (modules/Preview.lua's candidates)
+test("testsim TS-11: the sample carries a permanent item bonus on Skinning", function()
+    withTest(function()
+        local b = NS.Bonuses:Breakdown("skinning")
+        assertEqual(b.total, 5)
+        local src = b.sources[1]
+        assertTrue(src ~= nil and src.kind == "perm" and src.source == "item", "a permanent item source")
+        assertEqual(src.label, "Enchant Gloves - Skinning")
+        assertEqual(src.amount, 5)
+    end)
+end)
+
+-- red under: reputations only between Neutral and Revered, and no header with its own bar
+test("testsim TS-12: the sample's standings reach Hostile and Exalted, and a header carries its own bar", function()
+    local m = NS.RepData.Build(NS.Preview.FactionRows())
+    local low, exalted = false, false
+    for _, e in ipairs(m.order) do
+        if not e.header and e.reaction and e.reaction < 4 then low = true end
+        if e.reaction == 8 then exalted = true end
+    end
+    assertTrue(low, "a standing below Neutral")
+    assertTrue(exalted, "an Exalted standing")
+    local cartel = m.byKey["169"]
+    assertTrue(cartel ~= nil and cartel.header and cartel.hasBar, "Steamwheedle Cartel's header draws its own bar")
+end)
+
+-- red under: no sample currency at its cap
+test("testsim TS-13: a sample currency sits at its cap", function()
+    local cur = NS.CurrencyData.Build(NS.Preview.CurrencyRows())
+    local e = cur.byKey["3469"]
+    assertTrue(e ~= nil and e.hasBar, "Tarnished Undermine Real has a cap")
+    assertEqual(NS.CurrencyData.ValueText(e), "165 / 165")
+end)
+
+-- red under: one pin per feed (Preview's samplePins)
+test("testsim TS-14: the Professions feed draws three sample pins, the first still Fishing", function()
+    withTest(function()
+        local list = NS.Pins.List("professions")
+        assertEqual(table.concat(list, ","), "fishing,leatherworking,skinning")
+        assertTrue(NS.Broker.FeedText("professions"):find("^Fishing") ~= nil, NS.Broker.FeedText("professions"))
+    end)
+end)
+
+-- red under: every sample Log row inside the last two hours
+test("testsim TS-20: the Log's ranges draw different rows (entries days old)", function()
+    withTest(function()
+        local log, now = NS.Preview.Log(), M.time()
+        local day, week, month = #log:Since(now - 86400), #log:Since(now - 7 * 86400), #log:Since(now - 30 * 86400)
+        assertTrue(day < week and week < month, ("1d %d, 7d %d, 30d %d"):format(day, week, month))
+        assertEqual((log:Gains()), 14, "the session's gains count none of them")
+    end)
+end)
+
+-- red under: A.TestToasts answering three toasts with the currency cap alert on
+test("testsim TS-21: with the currency cap alert on, test mode shows the currency cap toast too", function()
+    local a = NS.db.profile.alerts
+    local saved = a.currencyCap
+    withTest(function()
+        a.currencyCap = false
+        assertEqual(#NS.Alerts.TestToasts(), 3, "off: the three")
+        a.currencyCap = true
+        local toasts = NS.Alerts.TestToasts()
+        assertEqual(#toasts, 4, "on: a fourth")
+        assertEqual(toasts[4].payload.kind, "currency")
+        assertTrue(toasts[4].payload.title:find("165 / 165", 1, true) ~= nil, toasts[4].payload.title)
+    end)
+    a.currencyCap = saved
+end)
