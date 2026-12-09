@@ -47,25 +47,25 @@ directory to its skip list, as a frozen store like `docs/audits/`, before any fi
 
 | ID | Fix | Status | Commit |
 |---|---|---|---|
-| — | The sample-names suite skips `docs/test-sim/` (the red baseline) | done | |
-| TS-1 | Reset all settings ends test mode | done | |
-| TS-2 | Detached and merged windows carry the test and sim strips | done | |
-| TS-3 | The Journal carries the sim strip | done | |
-| TS-4 | The Main window style tooltip carries the sim strip | done | |
-| TS-5 | The test toasts and the sample arrow carry the HUD strip | done | |
-| TS-6 | The step panel has no close mark | done | |
-| TS-7 | Honor Points is 1792, cap 25,000, no weekly cap | done | |
-| TS-8 | Forever's statistic ids and no invented *Other* header | done | |
-| TS-9 | SM-TEST-1 says Guns has no bonus | done | |
-| TS-10 | First Aid at its cap | done | |
-| TS-11 | A permanent item bonus (Skinning +5) | done | |
-| TS-12 | Hostile, Exalted and a header with its bar | done | |
-| TS-13 | Tarnished Undermine Real at its cap | done | |
-| TS-14 | Three pins on the Professions feed | done | |
-| TS-15 | A trip step takes Cooking to its cap | done | |
-| TS-16 | `/cl test empty` | done | |
-| TS-17 | E10 (Stormwind crosses to Revered) and E11 (a currency reaches its cap) | done | |
-| TS-18 | The strip's line names no data kind | done | |
-| TS-19 | The Classic tooltip's sim line | done | |
-| TS-20 | Log entries days old | done | |
-| TS-21 | The currency cap toast among test mode's toasts | done | |
+| — | The sample-names suite skips `docs/test-sim/` (the red baseline) | done | 894a50d |
+| TS-1 | Reset all settings ends test mode | done | c978ab3 |
+| TS-2 | Detached and merged windows carry the test and sim strips | done | b9eb0c4 |
+| TS-3 | The Journal carries the sim strip | done | 6691e23 |
+| TS-4 | The Main window style tooltip carries the sim strip | done | 6691e23 |
+| TS-5 | The test toasts and the sample arrow carry the HUD strip | done | 8dd1ab2 |
+| TS-6 | The step panel has no close mark | done | c978ab3 |
+| TS-7 | Honor Points is 1792, cap 25,000, no weekly cap | done | 3f1dc19 |
+| TS-8 | Forever's statistic ids and no invented *Other* header | done | 3f1dc19 |
+| TS-9 | SM-TEST-1 says Guns has no bonus | done | 1d44680 |
+| TS-10 | First Aid at its cap | done | 3f1dc19 |
+| TS-11 | A permanent item bonus (Skinning +5) | done | 3f1dc19 |
+| TS-12 | Hostile, Exalted and a header with its bar | done | 3f1dc19 |
+| TS-13 | Tarnished Undermine Real at its cap | done | 3f1dc19 |
+| TS-14 | Three pins on the Professions feed | done | 3f1dc19 |
+| TS-15 | A trip step takes Cooking to its cap | done | 0364fc5 |
+| TS-16 | `/cl test empty` | done | a87bc22 |
+| TS-17 | E10 (Stormwind crosses to Revered) and E11 (a currency reaches its cap) | done | 0364fc5 |
+| TS-18 | The strip's line names no data kind | done | 43a317d |
+| TS-19 | The Classic tooltip's sim line | done | 6691e23 |
+| TS-20 | Log entries days old | done | 3f1dc19 |
+| TS-21 | The currency cap toast among test mode's toasts | done | 3f1dc19 |
