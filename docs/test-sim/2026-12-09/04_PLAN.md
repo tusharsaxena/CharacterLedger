@@ -48,12 +48,12 @@ directory to its skip list, as a frozen store like `docs/audits/`, before any fi
 | ID | Fix | Status | Commit |
 |---|---|---|---|
 | — | The sample-names suite skips `docs/test-sim/` (the red baseline) | done | |
-| TS-1 | Reset all settings ends test mode | pending | |
+| TS-1 | Reset all settings ends test mode | done | |
 | TS-2 | Detached and merged windows carry the test and sim strips | pending | |
 | TS-3 | The Journal carries the sim strip | pending | |
 | TS-4 | The Main window style tooltip carries the sim strip | pending | |
 | TS-5 | The test toasts and the sample arrow carry the HUD strip | pending | |
-| TS-6 | The step panel has no close mark | pending | |
+| TS-6 | The step panel has no close mark | done | |
 | TS-7 | Honor Points is 1792, cap 25,000, no weekly cap | pending | |
 | TS-8 | Forever's statistic ids and no invented *Other* header | pending | |
 | TS-9 | SM-TEST-1 says Guns has no bonus | pending | |

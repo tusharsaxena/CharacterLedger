@@ -388,6 +388,7 @@ Kit.run{
         "test_pending_timers",
         "test_note_gaps",
         "test_settings_rework",
+        "test_testsim",
         -- slash-commands-§7: drives OnEnable and full disable/enable cycles on the shared
         -- environment, so it runs after every suite that reads a registration set.
         "test_disabled",

@@ -91,16 +91,23 @@ local rowStorage = {
         end,
     },
     [DEBUG_CONSOLE_PATH] = consoleCheckbox,
+    -- Reset all settings ends test mode (options-ui-§15: the row declares `default = false`; preview-mode).
+    -- The composer leaves it out (LibKa0s, recorded upstream: TS-1 of docs/test-sim/2026-12-09/), so the
+    -- binding adds it, and NS.ApplyDefault turns test mode off through `set`.
     [TEST_MODE_PATH] = {
         get = function() return NS.IsTestMode() end,
         set = function(v) if (v and true or false) ~= NS.IsTestMode() then NS.ToggleTestMode() end end,
+        default = false,
     },
 }
 
 for _, row in ipairs(masterRows) do
     row.onChange = NS.MasterReactions[row.path]
     local storage = rowStorage[row.path]
-    if storage then row.get, row.set = storage.get, storage.set end
+    if storage then
+        row.get, row.set = storage.get, storage.set
+        if storage.default ~= nil and row.default == nil then row.default = storage.default end
+    end
 end
 NS.RegisterSchemaRows(masterRows)
 

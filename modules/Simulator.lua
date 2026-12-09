@@ -442,6 +442,10 @@ function H.Descriptor()
             stepLabel = function(step) return H.StepLabel(step) end,
             anchorTo = mainFrame,
             check = NS.Icon("confirm"),
+            -- Pinned (preview-mode, the simulator's marker): a session runs with every window closed, so the
+            -- panel is its one mark and keeps no close mark or Escape close (Sim 7's d.panel.close, TS-6).
+            -- It hides by the toggle verb, the Sim mode box, the launcher entry or the stop.
+            close = false,
         },
     }
 end

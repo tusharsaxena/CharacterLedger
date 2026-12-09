@@ -1412,6 +1412,12 @@ Total.
 - settings rework: Trainers and Waypoints head every row; Show all trainers leads the popup, solo
 - settings rework: the dependent rows name their parent, the moved rows their new place (options-ui-§21)
 
+### test_testsim.lua (3)
+
+- testsim TS-1: Reset all settings ends test mode (options-ui-§15)
+- testsim TS-1: Reset all settings stops a session and hides the step panel
+- testsim TS-6: the step panel is pinned, with no close mark (preview-mode, the simulator's marker)
+
 ### test_disabled.lua (9)
 
 - disabled 1: the enabled addon registers something to stand down from
@@ -1651,6 +1657,7 @@ Total.
 | test_pending_timers.lua | 3 |
 | test_note_gaps.lua | 3 |
 | test_settings_rework.lua | 8 |
+| test_testsim.lua | 3 |
 | test_disabled.lua | 9 |
 | test_diagnostics.lua | 10 |
 | test_diagnostics_contract.lua | 8 |
@@ -1663,4 +1670,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1225** |
+| **Total** | **1228** |
