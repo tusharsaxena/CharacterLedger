@@ -225,7 +225,7 @@ local function build()
     for _, kind in ipairs({ "test", "sim" }) do
         local s = NS.Widgets.TestStrip(frame, {
             text  = kind == "sim" and L["Simulation: a sample character plays scripted events."]
-                or L["Test mode: the skills shown are sample data."],
+                or L["Test mode: everything shown is sample data."],
             owner = addonName, kind = kind,
             dock = "title", titleBar = frame.titleBar, window = frame,
         })

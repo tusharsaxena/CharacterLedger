@@ -427,7 +427,7 @@ function Windows.New(fid)
         -- The test-mode marker (preview-mode): a localized text band, readable without hovering, docked
         -- by the library directly under the title bar, full width (AD-88-SM, LibKa0s#88).
         frame.strip = NS.Widgets.TestStrip(frame, {
-            text  = L["Test mode: the skills shown are sample data."],
+            text  = L["Test mode: everything shown is sample data."],
             owner = addonName,
             onEnd = function() NS.ToggleTestMode() end,
             dock = "title", titleBar = frame.titleBar, window = frame,

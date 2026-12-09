@@ -466,3 +466,20 @@ test("testsim TS-17: Stormwind crosses into Revered, and Tarnished Undermine Rea
         assertEqual(NS.CurrencyData:Get(3469).quantity, 165, "the currency at its cap")
     end)
 end)
+
+-- ── TS-18: the strip's line names no data kind ───────────────────────────────────────────────────
+
+-- red under: the strip saying "the skills shown" on the Reputations window, the Journal and the toasts
+test("testsim TS-18: every test strip says its data is sample data without naming skills", function()
+    withTest(function()
+        local W = NS.Windows.Get("reputations")
+        W.Show()
+        local texts = { W.Frame().strip.text:GetText(), NS.Journal.Frame().strip.text:GetText(),
+                        NS.Chrome.HudStrip(NS.Alerts.toast:Frame()).text:GetText() }
+        W.Hide()
+        for _, t in ipairs(texts) do
+            assertTrue(t:find("sample data", 1, true) ~= nil, "it says sample data: " .. t)
+            assertTrue(t:find("skill", 1, true) == nil, "it names no skills: " .. t)
+        end
+    end)
+end)

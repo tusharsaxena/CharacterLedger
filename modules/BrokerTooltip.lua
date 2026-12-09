@@ -553,7 +553,7 @@ end
 --- under its title.
 function B.AddTestModeLine(tip)
     if NS.IsTestMode() then
-        tip:AddLine(B.Colored("sem.warn", L["Test mode: the skills shown are sample data."]))
+        tip:AddLine(B.Colored("sem.warn", L["Test mode: everything shown is sample data."]))
         return true
     end
     if not (NS.IsSimRunning and NS.IsSimRunning()) then return false end

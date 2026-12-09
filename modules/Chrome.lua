@@ -752,7 +752,7 @@ end
 function C.ModeStrips(frame, bar)
     local W, L = NS.Widgets, NS.L
     frame.strip = W.TestStrip(frame, {
-        text = L["Test mode: the skills shown are sample data."], owner = addonName,
+        text = L["Test mode: everything shown is sample data."], owner = addonName,
         onEnd = function() NS.ToggleTestMode() end,
         dock = "title", titleBar = bar, window = frame,
     })
@@ -777,7 +777,7 @@ function C.HudStrip(target)
     if type(target) ~= "table" then return nil end
     if hudStrips[target] == nil then
         hudStrips[target] = NS.Widgets.TestStrip(target, {
-            text = NS.L["Test mode: the skills shown are sample data."], owner = addonName,
+            text = NS.L["Test mode: everything shown is sample data."], owner = addonName,
             dock = "hud", target = target,
         }) or false
     end

@@ -96,7 +96,7 @@ end)
 -- ── R6-2: test mode's cues on the Journal and the LDB tooltip ────────────────────────────────
 
 local J, B = NS.Journal, NS.Broker
-local STRIP_TEXT = NS.L["Test mode: the skills shown are sample data."]
+local STRIP_TEXT = NS.L["Test mode: everything shown is sample data."]
 
 --- Record the y of `region`'s TOPLEFT anchor as production sets it (the kit records a frame's
 --- points only on a texture): answers a reader of the last one set, and an undo.

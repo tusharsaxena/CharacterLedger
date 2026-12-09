@@ -65,7 +65,7 @@ directory to its skip list, as a frozen store like `docs/audits/`, before any fi
 | TS-15 | A trip step takes Cooking to its cap | done | |
 | TS-16 | `/cl test empty` | pending | |
 | TS-17 | E10 (Stormwind crosses to Revered) and E11 (a currency reaches its cap) | done | |
-| TS-18 | The strip's line names no data kind | pending | |
+| TS-18 | The strip's line names no data kind | done | |
 | TS-19 | The Classic tooltip's sim line | done | |
 | TS-20 | Log entries days old | done | |
 | TS-21 | The currency cap toast among test mode's toasts | done | |
