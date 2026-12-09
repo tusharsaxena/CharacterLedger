@@ -1417,7 +1417,7 @@ Total.
 - settings rework: Trainers and Waypoints head every row; Show all trainers leads the popup, solo
 - settings rework: the dependent rows name their parent, the moved rows their new place (options-ui-§21)
 
-### test_testsim.lua (27)
+### test_testsim.lua (29)
 
 - testsim TS-1: Reset all settings ends test mode (options-ui-§15)
 - testsim TS-1: Reset all settings stops a session and hides the step panel
@@ -1429,7 +1429,9 @@ Total.
 - testsim TS-3: the Journal shows the sim strip while a session runs, the tabs under it
 - testsim TS-4: the Main window style tooltip shows the sim strip, which takes no mouse
 - testsim TS-19: the Classic tooltip carries the simulation line while a session runs
-- testsim TS-5: test mode's toast stack carries the amber strip on its top edge, and loses it after
+- testsim TS-5: each test toast's title leads with the TEST tag, and the stack carries no strip
+- testsim TS-5: a real toast shown while test mode is on carries no tag
+- testsim TS-5: a toast drawn while a simulation runs leads its title with the SIM tag
 - testsim TS-5: the sample waypoint arrow carries the amber strip on its top edge, and loses it after
 - testsim TS-7: Honor Points is Forever's 1792, cap 25,000, no weekly cap, everywhere the sample names it
 - testsim TS-8: every sample statistic and faction is Forever's own, under Forever's category
@@ -1688,7 +1690,7 @@ Total.
 | test_pending_timers.lua | 3 |
 | test_note_gaps.lua | 3 |
 | test_settings_rework.lua | 8 |
-| test_testsim.lua | 27 |
+| test_testsim.lua | 29 |
 | test_disabled.lua | 9 |
 | test_diagnostics.lua | 10 |
 | test_diagnostics_contract.lua | 8 |
@@ -1701,4 +1703,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1255** |
+| **Total** | **1257** |

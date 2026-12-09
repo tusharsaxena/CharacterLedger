@@ -232,7 +232,7 @@ test("testsim TS-19: the Classic tooltip carries the simulation line while a ses
     stopAll()
 end)
 
--- ── TS-5: the test toasts and the sample arrow carry the HUD strip ───────────────────────────────
+-- ── TS-5: the test toasts carry the tag, the sample arrow the HUD strip ──────────────────────────
 
 --- Assert `strip` sits on HUD display `target`'s top edge, outside it, full width (the library's hud dock).
 local function assertOnTopEdge(strip, target, what)
@@ -243,18 +243,86 @@ local function assertOnTopEdge(strip, target, what)
     assertTrue(pts.BOTTOMLEFT ~= nil and pts.BOTTOMLEFT.relPoint == "TOPLEFT", what .. ": on its top edge, outside")
 end
 
--- red under: A.ShowTestToasts showing no NS.Chrome.HudStrip on the stack's head
-test("testsim TS-5: test mode's toast stack carries the amber strip on its top edge, and loses it after", function()
+-- The toasts carry the mode's tag in their own text, never a strip (preview-mode, the toast and call-out
+-- bullet, standard v2.129.0; LibKa0s v1.130.0's Toast note, G-16): the stack's head changes as toasts come
+-- and go, so a strip docked on it lands on the wrong toast.
+
+--- The tag a toast's title line leads with: the word in its color, then " · ".
+local function tagged(title, word)
+    return type(title) == "string" and title:find("^|c%x%x%x%x%x%x%x%x" .. word .. "|r \194\183 ") ~= nil
+end
+
+-- red under: A.ShowTestToasts docking NS.Chrome.HudStrip on the stack's head, or a test toast's title with no tag
+test("testsim TS-5: each test toast's title leads with the TEST tag, and the stack carries no strip", function()
+    stopAll()
+    local A, W, C = NS.Alerts, NS.Widgets, NS.Chrome
+    -- Every strip asked for while test mode starts, by its target (the Widgets maker, and the addon's
+    -- own HUD helper while one exists), so a cached strip still counts.
+    local targets = {}
+    local realStrip, realHud = W.TestStrip, rawget(C, "HudStrip")
+    rawset(W, "TestStrip", function(parent, opts)
+        targets[#targets + 1] = type(opts) == "table" and opts.target or parent
+        return realStrip(parent, opts)
+    end)
+    if realHud then
+        rawset(C, "HudStrip", function(target) targets[#targets + 1] = target return realHud(target) end)
+    end
+    local ok, err = pcall(function()
+        NS.ToggleTestMode()
+        local head = A.toast:Frame()
+        assertTrue(head ~= nil and head:IsShown(), "the test toasts show")
+        local frames = {}
+        for _, t in ipairs(A.TestToasts()) do
+            local f = A.toast:FrameFor(t.key)
+            assertTrue(f ~= nil, t.key .. " is up")
+            frames[f] = true
+            assertTrue(tagged(f.clTitle:GetText(), NS.L["TEST"]), t.key .. ": TEST leads the title: " .. tostring(f.clTitle:GetText()))
+        end
+        for _, target in ipairs(targets) do
+            assertFalse(frames[target] == true, "no strip asked for on a toast")
+        end
+    end)
+    rawset(W, "TestStrip", realStrip)
+    if realHud then rawset(C, "HudStrip", realHud) end
+    stopAll()
+    if not ok then error(err, 0) end
+end)
+
+-- red under: A.Build tagging by test mode rather than by the toast (a real toast shown during test mode tagged)
+test("testsim TS-5: a real toast shown while test mode is on carries no tag", function()
     stopAll()
     NS.ToggleTestMode()
-    local head = NS.Alerts.toast:Frame()
-    assertTrue(head ~= nil and head:IsShown(), "the test toasts show")
-    local strip = NS.Chrome.HudStrip(head)
-    assertTrue(strip ~= nil and strip:IsShown(), "the stack's strip shows")
-    assertOnTopEdge(strip, head, "toast strip")
-    NS.ToggleTestMode()
-    assertFalse(strip:IsShown(), "it goes with test mode")
+    local A = NS.Alerts
+    local ok, err = pcall(function()
+        assertTrue(NS.IsTestMode(), "test mode on")
+        -- Drawn by the toast's own builder on a frame of its own: test mode's sticky stack is full.
+        local f = M.CreateFrame("Frame", nil, M.UIParent)
+        A.Build(f, A.SkillUpPayload({ { key = "bows", name = "Bows", rank = 81, max = 110, category = "weapon" } }))
+        local title = f.clTitle and f.clTitle:GetText()
+        assertTrue(type(title) == "string" and title:find("Bows", 1, true) ~= nil, "the real toast drew: " .. tostring(title))
+        assertFalse(tagged(title, NS.L["TEST"]), "no TEST tag: " .. tostring(title))
+        assertTrue(title:find(NS.L["TEST"], 1, true) == nil, "no TEST anywhere in it")
+    end)
     stopAll()
+    if not ok then error(err, 0) end
+end)
+
+-- red under: A.Build drawing a simulated toast (the sim's Cooking cap, or any toast while a session runs) untagged
+test("testsim TS-5: a toast drawn while a simulation runs leads its title with the SIM tag", function()
+    stopAll()
+    start()
+    local A = NS.Alerts
+    local ok, err = pcall(function()
+        assertTrue(NS.Sim:IsActive(), "a session runs")
+        A.toast:Show(A.SkillUpPayload({ { key = "bows", name = "Bows", rank = 81, max = 110, category = "weapon" } }),
+            { key = "sim:skillup" })
+        local f = A.toast:FrameFor("sim:skillup")
+        assertTrue(f ~= nil, "the toast is up")
+        assertTrue(tagged(f.clTitle:GetText(), NS.L["SIM"]), "SIM leads the title: " .. tostring(f.clTitle:GetText()))
+        A.toast:Remove("sim:skillup")
+    end)
+    stopAll()
+    if not ok then error(err, 0) end
 end)
 
 -- red under: WA.ShowTest showing no NS.Chrome.HudStrip on the arrow
@@ -469,13 +537,14 @@ end)
 
 -- ── TS-18: the strip's line names no data kind ───────────────────────────────────────────────────
 
--- red under: the strip saying "the skills shown" on the Reputations window, the Journal and the toasts
+-- red under: the strip saying "the skills shown" on the Reputations window, the Journal and the arrow
 test("testsim TS-18: every test strip says its data is sample data without naming skills", function()
     withTest(function()
         local W = NS.Windows.Get("reputations")
         W.Show()
+        local arrow = NS.WaypointArrow.Instance()
         local texts = { W.Frame().strip.text:GetText(), NS.Journal.Frame().strip.text:GetText(),
-                        NS.Chrome.HudStrip(NS.Alerts.toast:Frame()).text:GetText() }
+                        NS.Chrome.HudStrip(arrow:Frame()).text:GetText() }
         W.Hide()
         for _, t in ipairs(texts) do
             assertTrue(t:find("sample data", 1, true) ~= nil, "it says sample data: " .. t)

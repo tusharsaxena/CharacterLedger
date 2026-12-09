@@ -21,7 +21,7 @@ files into one mocked environment, runs `OnInitialize`, and declares every suite
 under `tests/` and the kit's (`test_eol`, `test_prose`, `test_layout_cap`, `test_diagnostics_contract`,
 `test_lizard_sighted`, `test_skin_values`, `test_skin_switch`, `test_client_globals`, and since kit
 revision 68 `test_toc_paths`: every `core/`, `modules/` or `settings/` path a TOC comment names exists) by
-directory. As measured on 2026-12-09 the suite runs 1255 passed, 0 failed, 1 skipped (1256), the
+directory. As measured on 2026-12-09 the suite runs 1257 passed, 0 failed, 1 skipped (1258), the
 [test-cases.md](test-cases.md) Total.
 `tests/wow_mock.lua` is a thin extender over the kit's base mock. Three suites are named by the
 rules that mandate them: `test_surface_parity` (testing-§8, every degradation stub against a real
@@ -33,7 +33,7 @@ draw) and the profile pin's own cases.
 
 `test_testsim` pins the 2026-12-09 test and sim mode re-look (`docs/test-sim/2026-12-09/`), one case or more
 per fix by its ID: Reset all settings ending test mode, the pinned step panel, the strips on the detached,
-merged, Journal and tooltip surfaces and on the two HUD displays, the sample's Forever ids, the states it
+merged, Journal and tooltip surfaces and on the sample arrow, the toasts' TEST and SIM tags, the sample's Forever ids, the states it
 was missing, `/cl test empty` and the trip's new steps.
 
 `test_flow_report` loads the addon a second time, on mocks of its own whose `geterrorhandler` records,

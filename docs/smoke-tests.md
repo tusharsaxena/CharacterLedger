@@ -713,7 +713,8 @@ In each check, the tooltip's words are what they were before this change.
 - **SM-TEST-2** (round 5, R5-1) With the main window and the Journal closed, `/cl test`: both open,
   and three toasts stack: the Leatherworking 150 / 150 cap toast (its next rank and trainer), a weapon-gap
   toast for Daggers (red numbers) and a skill-up toast for Bows (green numbers). They stay up (no countdown) and drag as one
-  stack, and an amber strip sits on the stack's top edge, outside it (TS-5). With Alerts > Currency at cap on, a fourth
+  stack. Each toast's title starts with an amber TEST tag ("TEST · Leatherworking 150 / 150 ..."), and no strip
+  sits on the stack (TS-5, amended at LibKa0s v1.130.0: a toast carries the tag, not a strip). With Alerts > Currency at cap on, a fourth
   toast joins them: Tarnished Undermine Real 165 / 165 (TS-21). `/cl test` again: the toasts go and both windows close. Open the Journal first, then
   `/cl test` twice: the Journal stays open. Enter combat in test mode: the toasts go with it.
 - **SM-TEST-3** (round 6, R6-2; amended TS-18) Open the Journal, then `/cl test`: the amber strip "Test mode:
@@ -770,8 +771,8 @@ In each check, the tooltip's words are what they were before this change.
 - **SM-SIM-1** Tick General → Master controls → Sim mode: the step panel opens beside the window and
   the box stays ticked. The panel has no close mark (TS-6). Start the fishing trip: every 3 s a step plays;
   a skill-up flashes the broker and adds a Journal line, the lure puts a teal segment on Fishing, the mount
-  moves Run Speed to 160%, and the Cooking step brings the Cooking 150 / 150 cap toast and its chat line
-  (TS-15). The window shows the cyan simulation strip, and so do the Journal (its tabs under the strip,
+  moves Run Speed to 160%, and the Cooking step brings the Cooking 150 / 150 cap toast, its title starting
+  with a SIM tag, and its chat line (TS-15; the tag from LibKa0s v1.130.0). The window shows the cyan simulation strip, and so do the Journal (its tabs under the strip,
   TS-3) and the feed's Main window style tooltip under its title (TS-4).
 - **SM-SIM-2** Untick Sim mode (or the launcher's Sim mode entry, or `/cl sim stop`): the session
   ends, your own skills, Journal log and broker gains are back, and `/reload` shows nothing of the
@@ -1827,4 +1828,9 @@ statistics, and it shows the states it used to leave out. These rows are new.
   combat) and no "Not available in combat." line. Out of combat, General > Master controls > *Reset all
   settings*, leave the popup open, enter combat and click *Yes*: nothing resets, the same notice at most
   once. `/cl reset` in combat, *Yes*: the slash verb keeps its own rule and resets.
+  Result:
+- **SM-LG-2** (LG-10's Toast note, G-16: the toasts' tag) `/cl test`: every test toast's title starts with an
+  amber "TEST ·", and no amber strip sits on the stack's top edge; drag the stack and let a toast go: no strip
+  is left on the toast that becomes the head. Start the fishing trip (Sim mode): the Cooking cap toast's title
+  starts with "SIM ·". With test mode on, gain a real skill point: its toast carries no tag.
   Result:

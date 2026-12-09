@@ -17,6 +17,10 @@ L["Character Ledger"] = true
 L["%s - %s"] = true
 L["No skills to show yet."] = true
 L["Test mode: everything shown is sample data."] = true
+-- The mode's tag a toast leads its title line with (modules/Alerts.lua, A.ModeTag): a toast carries no strip
+-- (preview-mode, the toast and call-out bullet). One short word each, in capitals.
+L["TEST"] = true
+L["SIM"] = true
 L["Test mode"] = true
 L["Sample character"] = true   -- test mode's nameless stand-in when LibKa0s-Sim-1.0 is absent
 L["Test mode cannot start in combat."] = true
