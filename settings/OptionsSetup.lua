@@ -255,6 +255,7 @@ if not lib then
                  Pending = function() return false end }
     end
     H.PositionBlock      = function() return {}, function() end end
+    H.RefuseInCombat     = function() return false end   -- Options 41 (LibKa0s v1.130.0): no lock to refuse through
     H.__panels           = function() return {} end
     H.__panelFor         = function() return nil end
     NS.RegisterOptionsPage = function() end

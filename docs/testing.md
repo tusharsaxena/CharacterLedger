@@ -21,7 +21,7 @@ files into one mocked environment, runs `OnInitialize`, and declares every suite
 under `tests/` and the kit's (`test_eol`, `test_prose`, `test_layout_cap`, `test_diagnostics_contract`,
 `test_lizard_sighted`, `test_skin_values`, `test_skin_switch`, `test_client_globals`, and since kit
 revision 68 `test_toc_paths`: every `core/`, `modules/` or `settings/` path a TOC comment names exists) by
-directory. As measured on 2026-12-09 the suite runs 1252 passed, 0 failed, 1 skipped (1253), the
+directory. As measured on 2026-12-09 the suite runs 1254 passed, 0 failed, 1 skipped (1255), the
 [test-cases.md](test-cases.md) Total.
 `tests/wow_mock.lua` is a thin extender over the kit's base mock. Three suites are named by the
 rules that mandate them: `test_surface_parity` (testing-§8, every degradation stub against a real
@@ -35,6 +35,11 @@ draw) and the profile pin's own cases.
 per fix by its ID: Reset all settings ending test mode, the pinned step panel, the strips on the detached,
 merged, Journal and tooltip surfaces and on the two HUD displays, the sample's Forever ids, the states it
 was missing, `/cl test empty` and the trip's new steps.
+
+`test_flow_report` loads the addon a second time, on mocks of its own whose `geterrorhandler` records,
+and opens every tab of every settings page: from LibKa0s v1.130.0 (OptionsFlow minor 4) the flow reports a
+row with no `subgroup` that follows a subsection (options-ui-§7), and the kit's mocks define no handler
+to hear it. The second load is dropped when the case ends, so the leak gate never counts it.
 
 Shared fixtures beside the suites (not suites themselves): `tests/fixture_windows.lua` (the three skill and stat
 windows seen as one, for the cases written before the split), `tests/fixture_icon_widget.lua` and
