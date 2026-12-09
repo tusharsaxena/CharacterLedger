@@ -67,3 +67,5 @@ lead on the owner's behalf).
 | 7 | Docs: settings-panel, module-map, common-tasks, schema, known-limitations, ARCHITECTURE (SF-1 row), smoke rows | done | 4c44243 |
 | 8 | Gate: luacheck 0/0, the Forever suite green, the seed tests, the line cap | done | 4c44243 |
 | 9 | SF-2: held on the library gap (ReorderList takes one boundary) | blocked | none |
+| 10 | Sweep: the last retired-name hit (a `modules/BrokerTooltip.lua` comment naming the Skills page) | done | 2308d5c |
+| 11 | SF-2 and SF-4 GitHub issues: recorded as run side-findings rows (no GitHub writes this run); the SF-1 and SF-2 gaps already recorded for P4 | done | none (outside this repo) |
