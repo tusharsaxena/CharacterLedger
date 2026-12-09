@@ -31,7 +31,8 @@ end
 
 -- ── TS-1: Reset all settings ends test mode, and a session ───────────────────────────────────────
 
--- red under: settings/General.lua's Test mode row without `default = false` (NS.ApplyDefault skips it)
+-- red under: the composed Test mode row without `default = false` (NS.ApplyDefault skips it): LibKa0s
+-- OptionsComposeMaster minor 1, which the addon patched in settings/General.lua until v1.130.0's minor 2
 test("testsim TS-1: Reset all settings ends test mode (options-ui-§15)", function()
     stopAll()
     assertTrue(NS.ToggleTestMode(), "test mode on")
