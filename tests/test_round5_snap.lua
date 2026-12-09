@@ -359,3 +359,70 @@ test("round5 snap: a stand-down mid-drag drops the drag, the driver disarmed and
         D.Refresh()
     end)
 end)
+
+-- Characterization for the 2026-12-10 side-findings split of showGlow (it sat at CCN 15): the strip's
+-- anchors and size on a side drop and on a bottom drop, and its fields cleared once hidden. The mock
+-- frame records no anchors, so the strip's own setters are spied for the case.
+local SPIED = { "SetPoint", "ClearAllPoints", "SetWidth", "SetHeight" }
+local function spyGlow(g)
+    local rec = { points = {} }
+    rawset(g, "ClearAllPoints", function() rec.points, rec.clears = {}, (rec.clears or 0) + 1 end)
+    rawset(g, "SetPoint", function(_, p, rel, rp, x, y)
+        rec.points[#rec.points + 1] = ("%s>%s:%s,%s,%s"):format(p, rel == D.Frame("primary") and "target"
+            or tostring(rel), rp, x, y)
+    end)
+    rawset(g, "SetWidth", function(_, w) rec.w = w end)
+    rawset(g, "SetHeight", function(_, h) rec.h = h end)
+    return rec
+end
+local function unspyGlow(g) for _, k in ipairs(SPIED) do rawset(g, k, nil) end end
+
+test("round5 snap: the glow strip lies along a side drop's edge and over a bottom drop's column", function()
+    withDetached(function()
+        local tf, df = D.Frame("primary"), D.Frame("secondary")
+        placed(tf, 400, 600, D.WIDTH, 200)
+        placed(df, 400 - D.WIDTH - 10, 560, D.WIDTH, 120)
+        df:__fire("OnDragStart")
+        if not S.Glow() then tick(); S.Glow().target = nil end   -- made on first use
+        local g = S.Glow()
+        g:Hide()
+        local rec = spyGlow(g)
+        local ok, err = pcall(function()
+            tick()
+            assertEqual(g.side, "left")
+            assertEqual(table.concat(rec.points, " "), "TOPLEFT>target:TOPLEFT,0,0 BOTTOMLEFT>target:BOTTOMLEFT,0,0")
+            assertEqual(rec.w, S.GLOW, "a side strip is GLOW wide")
+            assertEqual(rec.h, nil, "and its height left to its anchors")
+            assertTrue(g:IsShown(), "shown")
+            df:__fire("OnDragStop")
+            assertFalse(g:IsShown(), "hidden at the drop")
+            assertTrue(g.target == nil and g.side == nil and g.col == nil, "its fields cleared")
+            assertEqual(g.token, "sem.good", "the token kept")
+        end)
+        unspyGlow(g)
+        if not ok then error(err, 0) end
+    end)
+    withDetached(function()
+        local tf, df = D.Frame("primary"), D.Frame("secondary")
+        placed(tf, 400, 600, D.WIDTH, 200)
+        placed(df, 400, 390, D.WIDTH, 120)
+        df:__fire("OnDragStart")
+        local g = S.Glow()
+        local rec = spyGlow(g)
+        local ok, err = pcall(function()
+            tick()
+            assertEqual(g.side, "bottom")
+            local w = G.Width("primary") * (tonumber(D.Style().scale) or 1)
+            local x = ((g.col or 1) - 1) * w
+            assertEqual(table.concat(rec.points, " "), ("BOTTOMLEFT>target:BOTTOMLEFT,%s,0"):format(x))
+            assertEqual(rec.w, w, "as wide as the target's column")
+            assertEqual(rec.h, S.GLOW, "GLOW high")
+            local clears = rec.clears
+            tick()
+            assertEqual(rec.clears, clears, "the same hit again re-lays nothing")
+            df:__fire("OnDragStop")
+        end)
+        unspyGlow(g)
+        if not ok then error(err, 0) end
+    end)
+end)
