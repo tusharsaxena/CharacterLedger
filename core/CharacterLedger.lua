@@ -41,12 +41,15 @@ local function hideTestSurfaces()
 end
 
 -- A held state word (TS-16): `/cl test empty` turns test mode on in that state, or switches a running one to it.
+-- Answers true when the word is dealt with here (a running test mode switched, or an unknown word refused
+-- with nothing changed), false when the toggle goes on: no word, or a known word with test mode still off.
 local function holdState(state)
+    if state == nil then return false end
     if not (NS.Preview and NS.Preview.STATES[state]) then
         NS.Print(NS.L["Test mode takes no word but `empty`: `/cl test` shows the sample, `/cl test empty` the empty views."])
-        return false
+        return true
     end
-    if not NS.IsTestMode() then return nil end   -- not on yet: the toggle turns it on in this state
+    if not NS.IsTestMode() then return false end   -- not on yet: the toggle turns it on in this state
     NS.Preview.Apply(true, state)
     if NS.Alerts then NS.Alerts.ShowTestToasts() end   -- the toasts the state draws (empty: none)
     if NS.MainWindow then NS.MainWindow.Refresh() end
@@ -59,10 +62,7 @@ end
 function NS.ToggleTestMode(state)
     local refusal = NS.StoodDownRefusal()
     if refusal then NS.Print(refusal) return NS.IsTestMode() end
-    if state ~= nil then
-        local held = holdState(state)
-        if held ~= nil then return held and NS.IsTestMode() end
-    end
+    if holdState(state) then return NS.IsTestMode() end
     if not NS.IsTestMode() and InCombatLockdown() then
         NS.Print(NS.L["Test mode cannot start in combat."])
         NS.Debug("Test", "start refused (in combat)")

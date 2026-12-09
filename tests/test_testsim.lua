@@ -528,3 +528,18 @@ test("testsim TS-16: an unknown test word changes nothing and says which words t
     assertTrue(tostring(M.__printed()[#M.__printed()]):find("empty", 1, true) ~= nil, "it names the word")
     stopAll()
 end)
+
+-- red under: an unknown word answering false while test mode stays on (the "answers the new state" contract)
+test("testsim TS-16: an unknown word while test mode is on leaves it on and answers true", function()
+    stopAll()
+    local ok, err = pcall(function()
+        assertTrue(NS.ToggleTestMode() == true, "test mode on")
+        assertTrue(NS.ToggleTestMode("bogus") == true, "the answer is the state: still on")
+        assertTrue(NS.IsTestMode(), "and test mode is still on")
+        assertEqual(NS.Preview.State(), "sample", "still the sample")
+        assertTrue(NS.ToggleTestMode("bogus") == true and NS.ToggleTestMode() == false, "the bare toggle still turns it off")
+        assertTrue(NS.ToggleTestMode("bogus") == false, "off: an unknown word answers false and turns nothing on")
+    end)
+    stopAll()
+    if not ok then error(err, 0) end
+end)
