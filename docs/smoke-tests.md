@@ -37,8 +37,8 @@ the checks below that cover each item:
 
 - **SM-WIN-1** `/cl toggle` opens the window titled Character Ledger; Escape and the close button hide it.
 - **SM-WIN-2** Drag it, `/reload`: it reopens where it was dropped. `/cl lock`: it no longer drags.
-- **SM-WIN-3** `/cl test`: an amber band says the skills shown are sample data. Enter combat: the
-  band disappears and test mode is off.
+- **SM-WIN-3** `/cl test`: an amber band reads "Test mode: everything shown is sample data." Enter
+  combat: the band disappears and test mode is off.
 - **SM-WIN-4** Bind keys under Options → Keybindings → Ka0s Character Ledger: *Toggle skills window* toggles
   the window and *Toggle journal* toggles the Journal. `/cl disable`: each press refuses on one line.
 - **SM-WIN-5** (round 6, R6-3) Hide one weapon row so the Weapon Skills header shows every mark
