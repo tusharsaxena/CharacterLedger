@@ -56,7 +56,7 @@ directory to its skip list, as a frozen store like `docs/audits/`, before any fi
 | TS-6 | The step panel has no close mark | done | |
 | TS-7 | Honor Points is 1792, cap 25,000, no weekly cap | done | |
 | TS-8 | Forever's statistic ids and no invented *Other* header | done | |
-| TS-9 | SM-TEST-1 says Guns has no bonus | pending | |
+| TS-9 | SM-TEST-1 says Guns has no bonus | done | |
 | TS-10 | First Aid at its cap | done | |
 | TS-11 | A permanent item bonus (Skinning +5) | done | |
 | TS-12 | Hostile, Exalted and a header with its bar | done | |

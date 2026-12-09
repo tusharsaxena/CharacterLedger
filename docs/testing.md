@@ -31,6 +31,11 @@ cases, among them the display-glyph guard (`Kit.assertDisplayGlyphs` over `modul
 `locales/`, `core/` and `defaults/`: no string literal carries a character a shipped skin face cannot
 draw) and the profile pin's own cases.
 
+`test_testsim` pins the 2026-12-09 test and sim mode re-look (`docs/test-sim/2026-12-09/`), one case or more
+per fix by its ID: Reset all settings ending test mode, the pinned step panel, the strips on the detached,
+merged, Journal and tooltip surfaces and on the two HUD displays, the sample's Forever ids, the states it
+was missing, `/cl test empty` and the trip's new steps.
+
 Shared fixtures beside the suites (not suites themselves): `tests/fixture_windows.lua` (the three skill and stat
 windows seen as one, for the cases written before the split), `tests/fixture_icon_widget.lua` and
 `tests/fixture_statistics.lua` (SMW-10: the Statistics tab in Forever's shapes with counted calls, a small tree and a

@@ -135,6 +135,20 @@ below the title bar starts at the band's own bottom edge, read from the band whe
 skin switch) lays the body out again. The body also moves down by the strip's `BodyOffset` while one
 shows (`NS.Chrome.StripOffset`), as preview-mode's *Where the strip sits* requires.
 
+**The other windows and the HUD displays (the 2026-12-09 test-sim re-look, TS-2 to TS-5).** The Journal, a
+detached block's window and a merged window build both strips through `NS.Chrome.ModeStrips(frame, bar)`
+(test and sim, `dock = "title"`) and show the one in force through `NS.Chrome.PaintModeStrips(frame)`,
+which answers the body's shift. The Journal docks them under its title bar. A detached window docks them
+under a holder (`frame.stripBar`, laid by `NS.Detached.PlaceStrips` over the top `NS.Detached.TopHeight`
+px: the band's height, or the drag strip's with Title band set to Never). A merged window docks them under
+its band's click target (`frame.band`, the same height). In both, the strip never rides the band that Title
+band hides. The LDB tooltip's Main window style builds a sim strip beside its test strip, and neither takes
+a click. The Classic tooltip prints the sim strip's words while a session runs (`NS.Broker.AddTestModeLine`).
+The two HUD displays test mode fills, the test toasts' stack (its head) and the sample waypoint arrow,
+each carry a test strip from `NS.Chrome.HudStrip(target)` (`dock = "hud"`, on the top edge and outside it,
+no mouse, parented to the display). The Sim listener repaints the detached windows and the Journal on
+every session edge.
+
 **Title-bar marks (AD-86-SM, LibKa0s#86).** Every window this addon draws builds its title-bar marks
 with LibKa0s Widgets' `HeaderButtons` through `NS.Chrome.TitleMarks` (standalone-windows, *Title-bar
 controls*): right-aligned, left to right the window's own extras, then settings, then the close in the

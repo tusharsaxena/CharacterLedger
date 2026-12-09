@@ -703,7 +703,7 @@ In each check, the tooltip's words are what they were before this change.
 
 - **SM-TEST-1** (amended, AD-87-SM) `/cl test`: the window, a detached block, the broker feed and the
   Journal all show Samplehunter Mockstride, the level-22 Dwarf Hunter (Leatherworking 146/150, Fishing
-  107 +25 with a lure timer near 4:12, Guns 105 +5, Fist Weapons, Polearms, Thrown and Riding
+  107 +25 with a lure timer near 4:12, Guns 105/110, no bonus (TS-9), Fist Weapons, Polearms, Thrown and Riding
   unlearned), the summary reads "Samplehunter Mockstride · Lv 22 · Dwarf Hunter" behind the Hunter
   icon and the strip says the data is sample data. `/cl test` again: your own character everywhere.
 - **SM-TEST-12** (new, AD-87-SM) `/cl test`, then the Journal's Alts tab: the columns are Samplehunter
@@ -713,10 +713,11 @@ In each check, the tooltip's words are what they were before this change.
 - **SM-TEST-2** (round 5, R5-1) With the main window and the Journal closed, `/cl test`: both open,
   and three toasts stack: the Leatherworking 150 / 150 cap toast (its next rank and trainer), a weapon-gap
   toast for Daggers (red numbers) and a skill-up toast for Bows (green numbers). They stay up (no countdown) and drag as one
-  stack. `/cl test` again: the toasts go and both windows close. Open the Journal first, then
+  stack, and an amber strip sits on the stack's top edge, outside it (TS-5). With Alerts > Currency at cap on, a fourth
+  toast joins them: Tarnished Undermine Real 165 / 165 (TS-21). `/cl test` again: the toasts go and both windows close. Open the Journal first, then
   `/cl test` twice: the Journal stays open. Enter combat in test mode: the toasts go with it.
-- **SM-TEST-3** (round 6, R6-2) Open the Journal, then `/cl test`: the amber strip "Test mode: the
-  skills shown are sample data." shows under the Journal's title, the tabs and the log below it, and
+- **SM-TEST-3** (round 6, R6-2; amended TS-18) Open the Journal, then `/cl test`: the amber strip "Test mode:
+  everything shown is sample data." shows under the Journal's title, the tabs and the log below it, and
   nothing overlaps. Hover the LDB feed: the same line sits under the tooltip's title. `/cl test`
   again: the strip and the line go and the Journal's tabs move back up. Right-click the Journal's
   strip: End test ends test mode.
@@ -759,16 +760,19 @@ In each check, the tooltip's words are what they were before this change.
   all. With Layout > Detached windows > Title band "On hover", the gear hides and shows with the rest
   of the band; with "Never", it is gone with the band.
 - **SM-TEST-4** (round 6, R6-11) `/cl test`: Character Ledger's waypoint arrow shows,
-  pointing up and to the left at a sample weapon master with `240 yd` under it; no map pin is set.
+  pointing up and to the left at a sample weapon master with `240 yd` under it, an amber strip on its top
+  edge (TS-5); no map pin is set.
   Drag it where you want it. `/cl test` again: it goes (a waypoint you had set before test mode comes
   back). Enter combat in test mode: it goes with the rest.
 - **SM-TEST-5** (the R6-11 review) Set a trainer waypoint (the arrow points at it),
   then `/cl test`, right-click the sample arrow and pick Clear waypoint: the sample goes and the arrow points at the real
   trainer again, the map pin kept. `/cl test` again: the real arrow stays.
 - **SM-SIM-1** Tick General → Master controls → Sim mode: the step panel opens beside the window and
-  the box stays ticked. Start the fishing trip: every 3 s a step plays; a skill-up flashes the broker
-  and adds a Journal line, the lure puts a teal segment on Fishing, the mount moves Run Speed to
-  160%. The window shows the cyan simulation strip.
+  the box stays ticked. The panel has no close mark (TS-6). Start the fishing trip: every 3 s a step plays;
+  a skill-up flashes the broker and adds a Journal line, the lure puts a teal segment on Fishing, the mount
+  moves Run Speed to 160%, and the Cooking step brings the Cooking 150 / 150 cap toast and its chat line
+  (TS-15). The window shows the cyan simulation strip, and so do the Journal (its tabs under the strip,
+  TS-3) and the feed's Main window style tooltip under its title (TS-4).
 - **SM-SIM-2** Untick Sim mode (or the launcher's Sim mode entry, or `/cl sim stop`): the session
   ends, your own skills, Journal log and broker gains are back, and `/reload` shows nothing of the
   session was saved. Entering combat or `/cl disable` ends a session too; test mode refuses while one
@@ -1094,8 +1098,9 @@ Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/R2_SMOKE_FEEDBACK.md`, ite
 - **SM-FB2-1** (FB2-SM-01, D2) Log in on Forever after the LibKa0s v1.113.0 re-vendor: no Lua error.
   With the step panel closed, `/cl sim start fishingTrip`: the session runs and the step panel opens.
   `/cl sim stop`, close the panel, then `/cl sim`: the panel opens and nothing
-  starts. Click the panel's Start row: the session runs with the panel still shown. Close the panel
-  while the session runs, then `/cl sim restart`: a fresh session runs and the panel opens again.
+  starts. Click the panel's Start row: the session runs with the panel still shown. Untick and re-tick
+  Sim mode (the panel has no close mark, TS-6), then `/cl sim restart`: a fresh session runs and the panel
+  opens again.
   Result:
 - **SM-FB2-2** (FB2-SM-01, D2) With the step panel closed, tick General > Master controls > Sim mode,
   and separately pick the launcher menu's Sim mode entry: each opens the step panel.
@@ -1184,8 +1189,8 @@ none is passed until you say so.
   down and unpin marks; a broker with none says "Nothing pinned.". Move one and unpin one: the feed text and
   its tooltip follow at once. Custom feed text `{pinned2}` shows the second pin alone.
   Result:
-- **SM-PIN-6** (new, SMW-06) `/cl test`: the Professions feed shows the sample's Fishing pin and a row's Pin is
-  grayed; end test mode: your own pins are back, unchanged.
+- **SM-PIN-6** (new, SMW-06; amended TS-14) `/cl test`: the Professions feed shows the sample's three pins,
+  Fishing, Leatherworking and Skinning, in that order, and a row's Pin is grayed; end test mode: your own pins are back, unchanged.
   Result:
 
 ## The LDB tooltip: only the fold acts (SMW-07, 2026-11-26)
@@ -1296,17 +1301,20 @@ none is passed until you say so.
 
 ## Test mode and the simulator: the tree families (SMW-11, 2026-11-26)
 
-- **SM-PRE-1** (new, SMW-11) `/cl test`: the Reputations window shows the sample's standings under Alliance,
-  Steamwheedle Cartel and Other (Stormwind "Honored 3,672 / 12,000"); the Currencies window Honor Points
-  "1,200 / 75,000" and Darkmoon Prize Ticket "12"; the Statistics window Character, Combat and Deaths, folded, and
+- **SM-PRE-1** (new, SMW-11; amended TS-7, TS-8) `/cl test`: the Reputations window shows Bloodsail Buccaneers
+  and Darkmoon Faire with no header, then the sample's standings under Alliance and Steamwheedle Cartel
+  (Stormwind "Honored 3,672 / 12,000"); the Currencies window Honor Points "1,200 / 25,000", Darkmoon Prize
+  Ticket "12" and Tarnished Undermine Real "165 / 165"; the Statistics window Character, Combat, Kills and
+  Deaths, folded, and
   Character opens on "Times camped 58". Folding there and turning test mode off leaves your own folds as they were.
   Result:
 - **SM-PRE-2** (new, SMW-11) In test mode the Reputations, Currencies and Statistics feeds read the sample's pins
-  ("Stormwind Honored 3,672 / 12,000", "Honor Points 1,200 / 75,000", "Times camped 58"); your own pins come back
+  ("Stormwind Honored 3,672 / 12,000", "Honor Points 1,200 / 25,000", "Times camped 58"); your own pins come back
   when test mode ends. The Journal's Alts tab shows the sample's standings and currencies.
   Result:
-- **SM-PRE-3** (new, SMW-11) `/cl sim`, run the fishing trip to its end: its last two steps raise Stormwind by 250
-  and Honor Points by 150, the windows and feeds follow, and the Journal's Log gains a line for each. Stop: your
+- **SM-PRE-3** (new, SMW-11; amended TS-17) `/cl sim`, run the fishing trip to its end: its last three steps raise
+  Stormwind by 8,500 (it crosses into Revered, its bar starting again), Honor Points by 150 and Tarnished
+  Undermine Real by 15 to its 165 cap, the windows and feeds follow, and the Journal's Log gains a line for each. Stop: your
   own reputations, currencies and Statistics are back, and the saved Log has no simulated line.
   Result:
 
@@ -1766,4 +1774,46 @@ carry over. These rows describe page layouts and are new.
   row sits without a heading. Hover Play a sound: it names the rank cap, weapon skill and currency cap toasts.
   Hover Play a sound on skill up: it ends "Needs Skill-up alert." Alerts > Muted weapons: each Mute row's
   tooltip ends "Needs Weapon skill alert. (Alerts > Alerts)".
+  Result:
+
+## Test and sim mode re-look (TS, 2026-12-09)
+
+The `/dev-copilot:wow-test-sim-mode-data` re-look of 2026-12-09 (`docs/test-sim/2026-12-09/`): every surface that
+shows sample or simulated data now carries its marker, the sample names Forever's own currencies, factions and
+statistics, and it shows the states it used to leave out. These rows are new.
+
+- **SM-TS-1** (TS-1) `/cl test`, then General > Master controls > Reset all settings and close the skin picker it
+  reopens: the amber strip is gone and your own data shows. Repeat with a simulation running: the session ends
+  and its step panel goes.
+  Result:
+- **SM-TS-2** (TS-2) Detach a block and merge two others, then `/cl test`: the detached window and the merged
+  window each show the amber strip under their band, the rows below it. Set Layout > Detached windows > Title band
+  to On hover, then Never: with the band hidden the strip still shows across the window's top and nothing
+  overlaps. `/cl test` again: the strips go and the rows move back up.
+  Result:
+- **SM-TS-3** (TS-2) With the same detached and merged windows, start the fishing trip: each shows the cyan
+  simulation strip (never the amber one too), and stopping the session clears it.
+  Result:
+- **SM-TS-4** (TS-7) `/cl test`, the Currencies window: Honor Points shows its icon (not a blank square) and
+  "1,200 / 25,000". Open the character panel's Currency tab on Forever and compare the name and the cap.
+  Result:
+- **SM-TS-5** (TS-8) On Forever, note where the Reputation tab lists Darkmoon Faire and Bloodsail Buccaneers
+  (under a header, or none), and which categories the Statistics tab files Times camped, Talent tree respecs,
+  Auctions posted, Largest hit dealt and Total kills under. Compare with `/cl test`: the two factions sit before
+  the headers, and the statistics sit under Character, Wealth, Combat and Kills.
+  Result:
+- **SM-TS-6** (TS-10) `/cl test`, set the secondary block's filter to At cap: First Aid shows, 150/150, its bar
+  full.
+  Result:
+- **SM-TS-7** (TS-11) `/cl test`: the Skinning row shows a permanent bonus segment (+5) beside its rank, the
+  legend's permanent swatch is in use, and the row's tooltip names Enchant Gloves - Skinning.
+  Result:
+- **SM-TS-8** (TS-12) `/cl test`, the Reputations window: Bloodsail Buccaneers draws a red Hostile bar,
+  Gnomeregan Exiles an Exalted bar, and the Steamwheedle Cartel header carries a bar of its own.
+  Result:
+- **SM-TS-9** (TS-13) `/cl test`, the Currencies window: Tarnished Undermine Real shows a full bar, "165 / 165".
+  Result:
+- **SM-TS-10** (TS-16) `/cl test empty`: each family window shows its "No ... to show yet." line under the amber
+  strip, the Journal's Log and Alts tab are empty, the feeds show no pins and no toast appears. `/cl test bogus`
+  changes nothing and prints the usage line. `/cl test` turns test mode off, and `/cl test` again shows the sample.
   Result:

@@ -3,7 +3,8 @@ local addonName, NS = ...
 -- R6-10; Broker > Tooltip > Tooltip style "Main window", the default for a new profile). An addon-owned
 -- frame at TOOLTIP strata that draws what the main window draws: the skin's window shell and title
 -- band, test mode's strip (docked by the library directly under the title band, Widgets' `dock =
--- "title"`, AD-88-SM; the body moves down by its BodyOffset), the window's block headers (NS.Blocks, the chevron showing the block's
+-- "title"`, AD-88-SM; the body moves down by its BodyOffset) and the simulator's beside it (TS-4), neither
+-- taking a click, the window's block headers (NS.Blocks, the chevron showing the block's
 -- collapse in the window; no sort or filter mark since round 8, R8-4, the rows following the
 -- window's sort and filter all the same) and the window's rows (NS.Rows: icon, name, the
 -- shared bar with its text inside it, the action mark at its right end), at the window's row

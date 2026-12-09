@@ -9,6 +9,10 @@ local _, NS = ...
 -- profile.layout.blocks.weapon.belowCapOnly only the equipped weapons and the skills below their
 -- cap are shown. An equipment change redraws it.
 --
+-- Test mode's and the simulator's strips (TS-2, docs/test-sim/2026-12-09/): NS.Chrome.ModeStrips docks both
+-- under `frame.stripBar`, a holder D.PlaceStrips lays over the top area, so they never ride a band that Title
+-- band hides; the body moves down by the strip shown.
+--
 -- NS.Detached.Refresh(anchor) / .RefreshValues() / .StandDown() / .Frame(id) / .Rows(id) / .Render(id)
 -- NS.Detached.Ids(): the blocks and the detached sub-categories (R5-SM-09, modules/SubBlocks.lua)
 -- NS.Detached.Entries(id) -> the entries a detached frame draws, and how many the header's filter

@@ -1,6 +1,7 @@
 local addonName, NS = ...
 -- modules/Groups.lua — merged detached windows (owner feedback round 5, R5-6): two or more detached
--- blocks drawn as ONE window. The model, its one owner and the merged window's frame.
+-- blocks drawn as ONE window. The model, its one owner and the merged window's frame. The merged window
+-- docks test mode's and the simulator's strips under its band's click target (TS-2, NS.Chrome.ModeStrips).
 --
 -- A group is profile.layout.groups[gid] = { point = { point, relPoint, x, y } | false,
 -- columns = { { id, id, ... }, ... }, width = n | nil }: ordered columns side by side, each an ordered list of

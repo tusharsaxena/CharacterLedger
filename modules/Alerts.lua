@@ -6,6 +6,9 @@ local addonName, NS = ...
 -- the toast's sound. A left-click on a cap toast sets a waypoint to the trainer (NS.Waypoints, T3.3)
 -- or, without it, prints the directions.
 --
+-- Test mode's toasts (round 5) carry a HUD test strip on the stack's head (TS-5) and, with
+-- alerts.currencyCap on, add the sample's capped currency (TS-21), the stack sized to hold them all.
+--
 -- Owner feedback round 4 (the mockup "Character Ledger alert toasts"): a skill-up toast on every point
 -- (alerts.skillUp, alerts.skillUpScope), green, short-lived (A.SKILLUP_SECONDS), its own sound
 -- switch; skill-ups within A.FOLD_SECONDS of the last share one toast.
