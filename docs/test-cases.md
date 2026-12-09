@@ -1412,7 +1412,7 @@ Total.
 - settings rework: Trainers and Waypoints head every row; Show all trainers leads the popup, solo
 - settings rework: the dependent rows name their parent, the moved rows their new place (options-ui-§21)
 
-### test_testsim.lua (7)
+### test_testsim.lua (10)
 
 - testsim TS-1: Reset all settings ends test mode (options-ui-§15)
 - testsim TS-1: Reset all settings stops a session and hides the step panel
@@ -1421,6 +1421,9 @@ Total.
 - testsim TS-2: a merged window shows the test strip under its band
 - testsim TS-2: with Title band Never the strip stays and the rows start under it
 - testsim TS-2: a session shows the sim strip on a detached and a merged window, and the stop clears it
+- testsim TS-3: the Journal shows the sim strip while a session runs, the tabs under it
+- testsim TS-4: the Main window style tooltip shows the sim strip, which takes no mouse
+- testsim TS-19: the Classic tooltip carries the simulation line while a session runs
 
 ### test_disabled.lua (9)
 
@@ -1661,7 +1664,7 @@ Total.
 | test_pending_timers.lua | 3 |
 | test_note_gaps.lua | 3 |
 | test_settings_rework.lua | 8 |
-| test_testsim.lua | 7 |
+| test_testsim.lua | 10 |
 | test_disabled.lua | 9 |
 | test_diagnostics.lua | 10 |
 | test_diagnostics_contract.lua | 8 |
@@ -1674,4 +1677,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1232** |
+| **Total** | **1235** |

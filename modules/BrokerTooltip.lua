@@ -547,11 +547,17 @@ local function fillSections(tip, rows)
 end
 
 --- Test mode's line (owner feedback round 6, R6-2): the main window's strip text in the skin's
---- warning color, added to `tip` while test mode is on. Answers whether it added the line. Any
---- tooltip this addon fills calls it right under its title.
+--- warning color, added to `tip` while test mode is on; while a simulation runs, the sim strip's text
+--- in its info color (TS-19 of docs/test-sim/2026-12-09/: the feeds draw the session's data). The two
+--- modes are exclusive. Answers whether it added a line. Any tooltip this addon fills calls it right
+--- under its title.
 function B.AddTestModeLine(tip)
-    if not NS.IsTestMode() then return false end
-    tip:AddLine(B.Colored("sem.warn", L["Test mode: the skills shown are sample data."]))
+    if NS.IsTestMode() then
+        tip:AddLine(B.Colored("sem.warn", L["Test mode: the skills shown are sample data."]))
+        return true
+    end
+    if not (NS.IsSimRunning and NS.IsSimRunning()) then return false end
+    tip:AddLine(B.Colored("sem.info", L["Simulation: a sample character plays scripted events."]))
     return true
 end
 

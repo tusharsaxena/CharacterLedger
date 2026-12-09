@@ -170,3 +170,64 @@ test("testsim TS-2: a session shows the sim strip on a detached and a merged win
         assertFalse(f.simStrip:IsShown() or g.simStrip:IsShown(), "both go with the session")
     end)
 end)
+
+-- ── TS-3, TS-4, TS-19: the Journal, the Main window style tooltip and the Classic tooltip mark a session ──
+
+-- red under: the Journal building only the test strip (no frame.simStrip), or the listener not repainting it
+test("testsim TS-3: the Journal shows the sim strip while a session runs, the tabs under it", function()
+    stopAll()
+    local J = NS.Journal
+    J.Show()
+    local f = J.Frame()
+    local ok, err = pcall(function()
+        assertTrue(f.simStrip ~= nil, "the Journal builds a sim strip")
+        assertDockedUnder(f.simStrip, f.titleBar, "journal sim strip")
+        f.simStrip:__setGeom(0, Widgets.TEST_STRIP.HEIGHT)
+        local pts = pointsDuring(f.tabs.log, function() start() end)
+        assertTrue(f.simStrip:IsShown() and not f.strip:IsShown(), "the cyan strip, one marker")
+        assertEqual(pts.TOPLEFT and pts.TOPLEFT.y, -(NS.Chrome.TITLE_BOTTOM + 2 + Widgets.TEST_STRIP.HEIGHT),
+            "the tabs sit under the strip")
+        NS.Sim:Stop("stop")
+        M.__fireTimers()
+        assertFalse(f.simStrip:IsShown(), "it goes with the session")
+    end)
+    J.Hide()
+    stopAll()
+    if not ok then error(err, 0) end
+end)
+
+-- red under: modules/BrokerPanel.lua building only the test strip
+test("testsim TS-4: the Main window style tooltip shows the sim strip, which takes no mouse", function()
+    stopAll()
+    local p = NS.db.profile.tooltips.ldb
+    local saved = p.style
+    p.style = "window"
+    local ok, err = pcall(function()
+        local f = NS.BrokerPanel.Frame()
+        assertTrue(f.simStrip ~= nil, "the tooltip builds a sim strip")
+        assertDockedUnder(f.simStrip, f.titleBar, "tooltip sim strip")
+        start()
+        NS.Broker.OnEnter(M.UIParent)
+        assertTrue(f.simStrip:IsShown() and not f.strip:IsShown(), "the cyan strip while a session runs")
+        assertTrue(f.simStrip:GetScript("OnMouseUp") == nil, "it takes no click (no menu wired)")
+        NS.Broker.HideTooltip()
+        f:__fire("OnHide")
+    end)
+    NS.Broker.HideTooltip()
+    p.style = saved
+    stopAll()
+    if not ok then error(err, 0) end
+end)
+
+-- red under: B.AddTestModeLine answering only test mode
+test("testsim TS-19: the Classic tooltip carries the simulation line while a session runs", function()
+    stopAll()
+    local lines = {}
+    local tip = { AddLine = function(_, text) lines[#lines + 1] = text end }
+    assertFalse(NS.Broker.AddTestModeLine(tip), "no line outside either mode")
+    start()
+    assertTrue(NS.Broker.AddTestModeLine(tip), "a line during a session")
+    assertTrue((lines[1] or ""):find(NS.L["Simulation: a sample character plays scripted events."], 1, true) ~= nil,
+        "the sim strip's words: " .. tostring(lines[1]))
+    stopAll()
+end)

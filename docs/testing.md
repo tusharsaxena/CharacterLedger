@@ -21,7 +21,7 @@ files into one mocked environment, runs `OnInitialize`, and declares every suite
 under `tests/` and the kit's (`test_eol`, `test_prose`, `test_layout_cap`, `test_diagnostics_contract`,
 `test_lizard_sighted`, `test_skin_values`, `test_skin_switch`, `test_client_globals`, and since kit
 revision 68 `test_toc_paths`: every `core/`, `modules/` or `settings/` path a TOC comment names exists) by
-directory. As measured on 2026-12-09 the suite runs 1232 passed, 0 failed, 1 skipped (1233), the
+directory. As measured on 2026-12-09 the suite runs 1235 passed, 0 failed, 1 skipped (1236), the
 [test-cases.md](test-cases.md) Total.
 `tests/wow_mock.lua` is a thin extender over the kit's base mock. Three suites are named by the
 rules that mandate them: `test_surface_parity` (testing-§8, every degradation stub against a real

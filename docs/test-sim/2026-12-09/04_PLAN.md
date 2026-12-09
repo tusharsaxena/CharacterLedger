@@ -50,8 +50,8 @@ directory to its skip list, as a frozen store like `docs/audits/`, before any fi
 | — | The sample-names suite skips `docs/test-sim/` (the red baseline) | done | |
 | TS-1 | Reset all settings ends test mode | done | |
 | TS-2 | Detached and merged windows carry the test and sim strips | done | |
-| TS-3 | The Journal carries the sim strip | pending | |
-| TS-4 | The Main window style tooltip carries the sim strip | pending | |
+| TS-3 | The Journal carries the sim strip | done | |
+| TS-4 | The Main window style tooltip carries the sim strip | done | |
 | TS-5 | The test toasts and the sample arrow carry the HUD strip | pending | |
 | TS-6 | The step panel has no close mark | done | |
 | TS-7 | Honor Points is 1792, cap 25,000, no weekly cap | pending | |
@@ -66,6 +66,6 @@ directory to its skip list, as a frozen store like `docs/audits/`, before any fi
 | TS-16 | `/cl test empty` | pending | |
 | TS-17 | E10 (Stormwind crosses to Revered) and E11 (a currency reaches its cap) | pending | |
 | TS-18 | The strip's line names no data kind | pending | |
-| TS-19 | The Classic tooltip's sim line | pending | |
+| TS-19 | The Classic tooltip's sim line | done | |
 | TS-20 | Log entries days old | pending | |
 | TS-21 | The currency cap toast among test mode's toasts | pending | |

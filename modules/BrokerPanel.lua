@@ -221,14 +221,19 @@ local function build()
     -- window's own strip or /cl test). Docked under the title band by the library, full width (AD-88-SM,
     -- LibKa0s#88).
     frame.titleBar = NS.Chrome.TitleBar(frame)
-    frame.strip = NS.Widgets.TestStrip(frame, {
-        text  = L["Test mode: the skills shown are sample data."],
-        owner = addonName,
-        dock = "title", titleBar = frame.titleBar, window = frame,
-    })
-    if frame.strip then
-        frame.strip:EnableMouse(false)
-        frame.strip:SetFrameLevel(frame:GetFrameLevel() + LAYERS.LEVEL.OVERLAY)
+    -- The simulation's strip too (TS-4 of docs/test-sim/2026-12-09/): the feeds draw the session's data.
+    for _, kind in ipairs({ "test", "sim" }) do
+        local s = NS.Widgets.TestStrip(frame, {
+            text  = kind == "sim" and L["Simulation: a sample character plays scripted events."]
+                or L["Test mode: the skills shown are sample data."],
+            owner = addonName, kind = kind,
+            dock = "title", titleBar = frame.titleBar, window = frame,
+        })
+        if s then
+            s:EnableMouse(false)
+            s:SetFrameLevel(frame:GetFrameLevel() + LAYERS.LEVEL.OVERLAY)
+        end
+        frame[kind == "sim" and "simStrip" or "strip"] = s
     end
     buildBody()
     -- The hint lines (NS.Broker.FooterText) stay a FontString of their own, wrapped and as tall as
@@ -340,7 +345,8 @@ end
 
 --- Size the frame to its body, up to Height; past it, the body scrolls.
 local function fit(y, keepScroll)
-    local top = NS.Chrome.TitleBottom(frame) + NS.Chrome.StripOffset(frame.strip)
+    local top = NS.Chrome.TitleBottom(frame)
+        + math.max(NS.Chrome.StripOffset(frame.strip), NS.Chrome.StripOffset(frame.simStrip))
     local w = P.Width()
     frame:SetWidth(w)
     frame.footer:SetWidth(w - 2 * PAD)
@@ -378,7 +384,7 @@ function P.Fill(keepScroll)
     S.Text(frame.gains, "muted")
     layTitle()
     S.Text(frame.empty, "muted")
-    if frame.strip then frame.strip:SetShown(NS.IsTestMode()) end
+    NS.Chrome.PaintModeStrips(frame)   -- the test strip, or the sim strip while a session runs
     frame.footer:SetText(NS.Broker.FooterText())
     S.Text(frame.footer, "muted")
     fit(layBody(), keepScroll)

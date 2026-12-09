@@ -479,8 +479,9 @@ NS.Sim:AddListener(function()
     refreshScalars()
     if NS.IsStoodDown() then return end
     if NS.MainWindow then NS.MainWindow.Refresh() end
-    -- The windows whose sim strip follows the session's edge (TS-2): the detached and merged ones.
+    -- The windows whose sim strip follows the session's edge (TS-2, TS-3): the detached and merged ones, the Journal.
     if NS.Detached then NS.Detached.Refresh(false) end
+    if NS.Journal then NS.Journal.Refresh() end
 end)
 
 --- Ticked while the step panel is shown or a session runs (options-ui-§15, v2.100.0).
