@@ -326,6 +326,9 @@ function WA.ShowTest()
     state.test = sample
     configure(a)
     a:ShowSample(sampleLabel(sample))
+    -- The test strip on the arrow's top edge (TS-5): its label names the trainer, not the test.
+    local strip = NS.Chrome.HudStrip(a:Frame())
+    if strip then strip:Show() end
 end
 
 --- Test mode ended: the sample goes; a real waypoint set before it is pointed at again.
@@ -333,6 +336,8 @@ function WA.HideTest()
     if not state.test then return end
     state.test = nil
     if not inst then return end
+    local strip = NS.Chrome.HudStrip(inst:Frame())
+    if strip then strip:Hide() end
     if state.target and not WA.Wanted() then inst:Clear() end
     inst:HideSample()
 end

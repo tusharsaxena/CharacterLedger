@@ -231,3 +231,43 @@ test("testsim TS-19: the Classic tooltip carries the simulation line while a ses
         "the sim strip's words: " .. tostring(lines[1]))
     stopAll()
 end)
+
+-- ── TS-5: the test toasts and the sample arrow carry the HUD strip ───────────────────────────────
+
+--- Assert `strip` sits on HUD display `target`'s top edge, outside it, full width (the library's hud dock).
+local function assertOnTopEdge(strip, target, what)
+    assertTrue(strip ~= nil and type(strip.Place) == "function", what .. ": a strip docked by the library")
+    local pts = pointsDuring(strip, function() strip:Place() end)
+    local bl = pts.BOTTOMLEFT or pts.TOPLEFT
+    assertTrue(bl ~= nil and bl.rel == target, what .. ": anchored to the display")
+    assertTrue(pts.BOTTOMLEFT ~= nil and pts.BOTTOMLEFT.relPoint == "TOPLEFT", what .. ": on its top edge, outside")
+end
+
+-- red under: A.ShowTestToasts showing no NS.Chrome.HudStrip on the stack's head
+test("testsim TS-5: test mode's toast stack carries the amber strip on its top edge, and loses it after", function()
+    stopAll()
+    NS.ToggleTestMode()
+    local head = NS.Alerts.toast:Frame()
+    assertTrue(head ~= nil and head:IsShown(), "the test toasts show")
+    local strip = NS.Chrome.HudStrip(head)
+    assertTrue(strip ~= nil and strip:IsShown(), "the stack's strip shows")
+    assertOnTopEdge(strip, head, "toast strip")
+    NS.ToggleTestMode()
+    assertFalse(strip:IsShown(), "it goes with test mode")
+    stopAll()
+end)
+
+-- red under: WA.ShowTest showing no NS.Chrome.HudStrip on the arrow
+test("testsim TS-5: the sample waypoint arrow carries the amber strip on its top edge, and loses it after", function()
+    stopAll()
+    NS.ToggleTestMode()
+    local WA = NS.WaypointArrow
+    local inst = WA.Instance and WA.Instance()
+    assertTrue(inst ~= nil and inst:SampleShown(), "the sample arrow shows")
+    local strip = NS.Chrome.HudStrip(inst:Frame())
+    assertTrue(strip ~= nil and strip:IsShown(), "the arrow's strip shows")
+    assertOnTopEdge(strip, inst:Frame(), "arrow strip")
+    NS.ToggleTestMode()
+    assertFalse(strip:IsShown(), "it goes with test mode")
+    stopAll()
+end)

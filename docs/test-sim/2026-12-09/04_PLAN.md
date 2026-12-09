@@ -52,7 +52,7 @@ directory to its skip list, as a frozen store like `docs/audits/`, before any fi
 | TS-2 | Detached and merged windows carry the test and sim strips | done | |
 | TS-3 | The Journal carries the sim strip | done | |
 | TS-4 | The Main window style tooltip carries the sim strip | done | |
-| TS-5 | The test toasts and the sample arrow carry the HUD strip | pending | |
+| TS-5 | The test toasts and the sample arrow carry the HUD strip | done | |
 | TS-6 | The step panel has no close mark | done | |
 | TS-7 | Honor Points is 1792, cap 25,000, no weekly cap | pending | |
 | TS-8 | Forever's statistic ids and no invented *Other* header | pending | |

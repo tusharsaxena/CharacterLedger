@@ -301,15 +301,25 @@ function A.TestToasts()
     return out
 end
 
---- Show test mode's toasts, sticky (any of them already up is replaced).
+--- Show test mode's toasts, sticky (any of them already up is replaced), with the test strip on the stack's
+--- top edge: the head's, the stack growing down from it (preview-mode, *Where the strip sits*; TS-5).
+local testStrips = {}   -- the strips a test stack's head has carried (a pooled frame can be the head next time)
+
 function A.ShowTestToasts()
     A.HideTestToasts()
-    for _, t in ipairs(A.TestToasts()) do A.toast:Show(t.payload, { key = t.key, sticky = true }) end
+    local toasts = A.TestToasts()
+    for _, t in ipairs(toasts) do A.toast:Show(t.payload, { key = t.key, sticky = true }) end
+    local head = #toasts > 0 and A.toast.Frame and A.toast:Frame()
+    local strip = head and NS.Chrome.HudStrip(head)
+    if not strip then return end
+    testStrips[strip] = true
+    strip:Show()
 end
 
---- Take test mode's toasts down (and drop any still waiting).
+--- Take test mode's toasts down (and drop any still waiting), and their strip.
 function A.HideTestToasts()
     for _, key in ipairs(A.TEST_KEYS) do A.toast:Remove(key) end
+    for strip in pairs(testStrips) do strip:Hide() end
 end
 
 --- A left-click on a toast: a cap toast sets a waypoint to its trainer, or prints the directions.
