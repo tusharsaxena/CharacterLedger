@@ -15,8 +15,8 @@ set defaults to the Forever profile, and `tests/run.lua`, `tests/perf.lua` and
 `tests/_kit/run-automated-tests.sh` therefore runs as Forever too, and `KA0S_KIT_CLIENT=retail`
 raises: a Retail run tests a client the addon does not ship on. The kit is not edited.
 
-The harness is the vendored LibKa0s testkit in `tests/_kit/`, kit revision 68 (`Kit.VERSION`, vendored
-with LibKa0s v1.129.0; never edited: a kit problem is fixed upstream and re-vendored). `tests/run.lua` loads `libs/LibKa0s/LibKa0s.xml`'s files and the TOC's
+The harness is the vendored LibKa0s testkit in `tests/_kit/`, kit revision 73 (`Kit.VERSION`, vendored
+with LibKa0s v1.130.0; never edited: a kit problem is fixed upstream and re-vendored). `tests/run.lua` loads `libs/LibKa0s/LibKa0s.xml`'s files and the TOC's
 files into one mocked environment, runs `OnInitialize`, and declares every suite: the addon's own
 under `tests/` and the kit's (`test_eol`, `test_prose`, `test_layout_cap`, `test_diagnostics_contract`,
 `test_lizard_sighted`, `test_skin_values`, `test_skin_switch`, `test_client_globals`, and since kit
