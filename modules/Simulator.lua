@@ -6,7 +6,9 @@ local addonName, NS = ...
 -- the session log records it, the alerts check it), a fishing lure on and off (the bonus segment and
 -- its timer) and a mount's speed change (the Speed stats). The tree families too (SMW-11): the sample's
 -- reputations, currencies and Statistics tab are the world's, read through the seam as the live client is read,
--- and a step raises a reputation (UPDATE_FACTION) and a currency (CURRENCY_DISPLAY_UPDATE).
+-- and a step raises a reputation (UPDATE_FACTION) and a currency (CURRENCY_DISPLAY_UPDATE). The 2026-12-09 re-look
+-- (docs/test-sim/2026-12-09/) added a skill-up to Cooking's cap (the cap toast and its chat line, TS-15), a
+-- reputation gain that crosses into Revered and a currency gain to its cap (TS-17).
 --
 -- The world answers through the seam (core/SimSetup.lua): the skill list, the player's level, class
 -- and race, the weapon enchant, the main hand's tooltip and the speed, each an NS.Compat member.
@@ -31,8 +33,10 @@ H.LURE_SECONDS = 600   -- the lure the "lure on" step applies
 H.MOUNT_YARDS = 11.2   -- 160% of the 7 yards/s run speed
 H.RUN_YARDS, H.SWIM_YARDS = 7, 4.69
 H.MAIN_HAND = 16
-H.REP_STEP = { faction = 72, amount = 250 }        -- Stormwind, the sample's pinned faction
+H.REP_STEP = { faction = 72, amount = 8500 }       -- Stormwind, the sample's pinned faction: Honored into Revered
 H.CURRENCY_STEP = { currency = 1792, amount = 150 } -- Honor Points (Forever's 1792), the sample's pinned currency
+H.CAP_STEP = { currency = 3469, amount = 15, from = 150 }   -- Tarnished Undermine Real from 150 to its 165 cap
+H.CAP_SKILL = { skill = "cooking", rank = 149 }    -- one point below its 150 cap: the trip's skill-up reaches it
 
 -- ── the simulated world ───────────────────────────────────────────────────────────────────────
 
@@ -51,6 +55,10 @@ function H.NewWorld()
     -- The fixture's enchanted gloves have no tooltip in the world (InventoryTooltipData answers the main hand
     -- only), so the world starts without their bonus rather than drawing it as Other (TS-11).
     for _, p in ipairs(NS.Preview_Forever.perm or {}) do H.SetModifier(w, NS.SkillNameToKey[L[p.skill]], 0) end
+    H.SetRank(w, H.CAP_SKILL.skill, H.CAP_SKILL.rank)
+    for _, r in ipairs(w.currencies) do
+        if r.currencyID == H.CAP_STEP.currency then r.quantity = H.CAP_STEP.from end
+    end
     return w
 end
 
@@ -66,6 +74,11 @@ end
 function H.SetModifier(w, key, amount)
     local r = lineOf(w, key)
     if r then r.modifier = amount end
+end
+
+function H.SetRank(w, key, rank)
+    local r = lineOf(w, key)
+    if r then r.rank = rank end
 end
 
 local function copy(r)
@@ -215,8 +228,8 @@ end
 
 local function skillUp(key) return { kind = "skillUp", skill = key } end
 
---- The steps, in order: six skill-ups around a lure on and off and a mount up and down, then a reputation gain
---- and a currency gain (SMW-11).
+--- The steps, in order: six skill-ups around a lure on and off and a mount up and down, a seventh to Cooking's cap,
+--- then a reputation gain across a standing and two currency gains, the second to its cap (SMW-11, TS-15, TS-17).
 function H.Timeline()
     return {
         skillUp("fishing"),
@@ -229,8 +242,10 @@ function H.Timeline()
         { kind = "speed", yards = H.RUN_YARDS },
         { kind = "lure", on = false },
         skillUp("skinning"),
+        skillUp(H.CAP_SKILL.skill),
         { kind = "rep", faction = H.REP_STEP.faction, amount = H.REP_STEP.amount },
         { kind = "currency", currency = H.CURRENCY_STEP.currency, amount = H.CURRENCY_STEP.amount },
+        { kind = "currency", currency = H.CAP_STEP.currency, amount = H.CAP_STEP.amount },
     }
 end
 
@@ -278,11 +293,15 @@ local PLAY = {
         sim:Fire("SKILL_LINES_CHANGED")
         return step.on and "+25" or "0"
     end,
-    -- A reputation gain (SMW-11): the faction's standing moves; the client says so with UPDATE_FACTION.
+    -- A reputation gain (SMW-11): the faction's standing moves, across a standing's threshold into the next
+    -- (TS-17, its bar starting again); the client says so with UPDATE_FACTION.
     rep = function(step, w, sim)
         local r = byField(w.factions, "factionID", step.faction)
         if not r then return "absent" end
-        r.currentStanding = math.min((r.currentStanding or 0) + step.amount, r.nextReactionThreshold or math.huge)
+        local T = NS.Preview.THRESHOLD
+        r.currentStanding = math.min((r.currentStanding or 0) + step.amount, T[#T])
+        while r.reaction < #T - 1 and r.currentStanding >= T[r.reaction + 1] do r.reaction = r.reaction + 1 end
+        r.currentReactionThreshold, r.nextReactionThreshold = T[r.reaction], T[r.reaction + 1]
         sim:Fire("UPDATE_FACTION")
         return ("%s +%d"):format(r.name, step.amount)
     end,

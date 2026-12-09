@@ -62,9 +62,9 @@ directory to its skip list, as a frozen store like `docs/audits/`, before any fi
 | TS-12 | Hostile, Exalted and a header with its bar | done | |
 | TS-13 | Tarnished Undermine Real at its cap | done | |
 | TS-14 | Three pins on the Professions feed | done | |
-| TS-15 | A trip step takes Cooking to its cap | pending | |
+| TS-15 | A trip step takes Cooking to its cap | done | |
 | TS-16 | `/cl test empty` | pending | |
-| TS-17 | E10 (Stormwind crosses to Revered) and E11 (a currency reaches its cap) | pending | |
+| TS-17 | E10 (Stormwind crosses to Revered) and E11 (a currency reaches its cap) | done | |
 | TS-18 | The strip's line names no data kind | pending | |
 | TS-19 | The Classic tooltip's sim line | done | |
 | TS-20 | Log entries days old | done | |

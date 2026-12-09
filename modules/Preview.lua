@@ -93,6 +93,7 @@ end
 
 -- The standard thresholds per reaction (1 Hated .. 8 Exalted): the bar runs from one to the next.
 local THRESHOLD = { -42000, -6000, -3000, 0, 3000, 9000, 21000, 42000, 42999 }
+P.THRESHOLD = THRESHOLD   -- the simulator's reputation step crosses a standing on the same thresholds
 
 local function faction(n, child)
     local r = n.reaction or 4

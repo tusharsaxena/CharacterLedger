@@ -181,18 +181,18 @@ case("preview trees: the simulator's world is read through the seam; its steps r
         local labels = {}
         for _, s in ipairs(steps) do labels[#labels + 1] = H.StepLabel(s) end
         local text = table.concat(labels, ";")
-        assertTrue(text:find("Reputation: Stormwind +250", 1, true) ~= nil, text)
+        assertTrue(text:find("Reputation: Stormwind +8500", 1, true) ~= nil, text)   -- into Revered (TS-17)
         assertTrue(text:find("Currency: Honor Points +150", 1, true) ~= nil, text)
         for _ = 1, #steps do
             NS.Sim:Step()
             M.__fireTimers()
         end
-        assertEqual(NS.RepData:Get(72).current, 12922, "UPDATE_FACTION read the raised standing")
+        assertEqual(NS.RepData:Get(72).current, 21172, "UPDATE_FACTION read the raised standing")
         assertEqual(NS.CurrencyData:Get(1792).quantity, 1350, "CURRENCY_DISPLAY_UPDATE read the raised amount")
         local kinds = {}
-        for _, e in ipairs(NS.SessionLog:Since(nil)) do if e.kind then kinds[e.kind] = e.new end end
-        assertEqual(kinds.reputation, 12922, "the session log's line")
-        assertEqual(kinds.currency, 1350)
+        for _, e in ipairs(NS.SessionLog:Since(nil)) do if e.kind then kinds[e.kind .. e.key] = e.new end end
+        assertEqual(kinds.reputation72, 21172, "the session log's line")
+        assertEqual(kinds.currency1792, 1350)
         assertEqual(live.calls, 0, "the client's own lists never read while the world answers")
         NS.Sim:Stop("stop")
         M.__fireTimers()

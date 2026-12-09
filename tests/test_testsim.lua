@@ -413,3 +413,56 @@ test("testsim TS-21: with the currency cap alert on, test mode shows the currenc
     end)
     a.currencyCap = saved
 end)
+
+-- ── TS-15, TS-17: the trip drives a cap, a standing crossed and a currency to its cap ─────────────
+
+--- Start the trip and play every step, recording each toast key the alerts show; `fn(keys)` reads the end state
+--- before the stop.
+local function playTrip(fn)
+    stopAll()
+    local toast, keys = NS.Alerts.toast, {}
+    local orig = toast.Show
+    rawset(toast, "Show", function(self, p, o) keys[#keys + 1] = o and o.key or false return orig(self, p, o) end)
+    local ok, err = pcall(function()
+        start()
+        for _ = 1, #NS.Sim:Steps() do
+            NS.Sim:Step()
+            M.__fireTimers()
+        end
+        fn(keys)
+    end)
+    rawset(toast, "Show", orig)   -- the instance carries its methods as its own fields
+    stopAll()
+    if not ok then error(err, 0) end
+end
+
+-- red under: the world's Cooking at the fixture's 133 and no cooking skill-up step
+test("testsim TS-15: the trip takes Cooking to its cap, and the cap toast and its chat line arrive", function()
+    local before = #M.__printed()
+    playTrip(function(keys)
+        local labels = {}
+        for _, s in ipairs(NS.Sim:Steps()) do labels[#labels + 1] = H.StepLabel(s) end
+        assertTrue(table.concat(labels, ";"):find("Skill-up: Cooking", 1, true) ~= nil, "a Cooking step")
+        assertEqual(NS.SkillData:Get("cooking").rank, 150, "Cooking reached its cap")
+        assertTrue(table.concat(keys, ","):find("cap:cooking:150", 1, true) ~= nil, "the cap toast: " .. table.concat(keys, ","))
+        local said = {}
+        for i = before + 1, #M.__printed() do said[#said + 1] = tostring(M.__printed()[i]) end
+        assertTrue(table.concat(said, "\n"):find("Cooking", 1, true) ~= nil, "its chat line")
+    end)
+end)
+
+-- red under: the reputation step capped at the next threshold (it never crosses), or no currency step to a cap
+test("testsim TS-17: Stormwind crosses into Revered, and Tarnished Undermine Real reaches its cap", function()
+    playTrip(function()
+        local sw = NS.RepData:Get(72)
+        assertEqual(sw.reaction, 7, "Stormwind is Revered")
+        local crossed, capped = false, false
+        for _, e in ipairs(NS.SessionLog:Since(nil)) do
+            if e.kind == "reputation" and e.key == "72" and e.newReaction == 7 then crossed = true end
+            if e.kind == "currency" and e.key == "3469" and e.new == 165 then capped = true end
+        end
+        assertTrue(crossed, "the Log's crossing row")
+        assertTrue(capped, "the Log's currency row at the cap")
+        assertEqual(NS.CurrencyData:Get(3469).quantity, 165, "the currency at its cap")
+    end)
+end)
