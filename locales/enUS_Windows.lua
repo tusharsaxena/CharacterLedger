@@ -59,13 +59,9 @@ L["Pin to the %s broker"] = true
 L["%d elements are pinned to this broker. Unpin one first."] = true
 L["Pinned"] = true
 L["Pins"] = true
-L["Move up"] = true
-L["Move down"] = true
 L["Unpin"] = true
-L["Show this pin earlier in the feed's text and tooltip."] = true
-L["Show this pin later in the feed's text and tooltip."] = true
 L["Take this pin off the broker."] = true
-L["Each broker shows its own pins, up to %d, in this order: {pinned} joins them, {pinned1} to {pinned5} show one each, and the tooltip lists them first. Pin a row from its menu in its window (right-click). Pins are kept per character."] = true
+L["Each broker shows its own pins, up to %d, in this order: {pinned} joins them, {pinned1} to {pinned5} show one each, and the tooltip lists them first. Drag a pin by its handle to move it within its broker. Pin a row from its menu in its window (right-click). Pins are kept per character."] = true
 L["Nothing pinned."] = true
 L["Each broker's pins: their order, and unpin."] = true
 

@@ -1186,9 +1186,10 @@ none is passed until you say so.
 - **SM-PIN-4** (new, SMW-06) Hover a feed with pins, in both Tooltip styles (Broker > Tooltip > Tooltip style): a
   "Pinned" section comes first, its rows in pin order, then the feed's own sections.
   Result:
-- **SM-PIN-5** (new, SMW-06) Settings > Broker > Pins: each broker's pins in order, each with move up, move
-  down and unpin marks; a broker with none says "Nothing pinned.". Move one and unpin one: the feed text and
-  its tooltip follow at once. Custom feed text `{pinned2}` shows the second pin alone.
+- **SM-PIN-5** (new, SMW-06; amended SF-2) Settings > Broker > Pins: each broker's pins in order, each with a
+  drag handle and an unpin mark (no move up or move down marks); a broker with none says "Nothing pinned.".
+  Drag one pin to the top of its broker, and drag another past its broker's last pin: it stops at that
+  broker's end and no other broker's pins change. Unpin one: the feed text and its tooltip follow at once. Custom feed text `{pinned2}` shows the second pin alone.
   Result:
 - **SM-PIN-6** (new, SMW-06; amended TS-14) `/cl test`: the Professions feed shows the sample's three pins,
   Fishing, Leatherworking and Skinning, in that order, and a row's Pin is grayed; end test mode: your own pins are back, unchanged.

@@ -965,7 +965,7 @@ Total.
 - feeds: schemaVersion 15 moves the one template to the Professions feed's
 - feeds: the tooltip content is its own file, and Broker.lua stays well under the cap
 
-### test_pins.lua (8)
+### test_pins.lua (9)
 
 - pins: a row's menu ticks its own family's broker, and a second pin keeps the first
 - pins: {pinned} joins the feed's pins, {pinned1}..{pinned5} render one each
@@ -975,6 +975,7 @@ Total.
 - pins: the Main window style tooltip lists them first too, a Pinned header over their rows
 - pins: the Broker page's Pins tab lists each broker's pins, moves and unpins them
 - pins: in test mode the feeds draw the sample's pins, and this character's store stays
+- pins: Broker > Pins draws one flat drag list per feed; a drag in one moves no other feed (SF-2, G-40)
 
 ### test_ldb_tooltip.lua (6)
 
@@ -1653,7 +1654,7 @@ Total.
 | test_template.lua | 3 |
 | test_broker.lua | 16 |
 | test_feeds.lua | 12 |
-| test_pins.lua | 8 |
+| test_pins.lua | 9 |
 | test_ldb_tooltip.lua | 6 |
 | test_reputations.lua | 15 |
 | test_currencies.lua | 11 |
@@ -1703,4 +1704,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1257** |
+| **Total** | **1258** |

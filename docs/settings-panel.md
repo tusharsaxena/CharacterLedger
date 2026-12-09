@@ -192,7 +192,8 @@ The feed's right-click opens this page by its key (`NS.Broker.SETTINGS_PAGE = "b
   skill blocks and the four stat blocks), and *Currencies, reputations and statistics*, the three tree feeds'
   one switch each under one heading; all on by default.
 - **Pins** (SMW-06, `settings/BrokerPins.lua`): each feed's pins (`char.pins.<family>`, per character, up to
-  five) in their order, each with Move up, Move down and Unpin. A row is pinned from its menu in its window
+  five) in their order, each feed one flat drag list of its own (a handle on each pin, the drop moving it
+  within its feed alone, `NS.Pins.Move`; options-ui-§18, the settings rework's SF-2) with an Unpin mark. A row is pinned from its menu in its window
   (*Pin to the <window> broker*, a toggle that never removes another pin); `{pinned}` joins a feed's pins with
   " · ", `{pinned1}` to `{pinned5}` show one each, and the tooltip lists them first.
 
