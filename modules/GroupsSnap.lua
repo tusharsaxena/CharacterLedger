@@ -164,6 +164,29 @@ end
 --- The highlight strip (the suites read its `target`, `side`, `col` and `token`).
 function S.Glow() return glow end
 
+-- Whether the strip already stands, shown, for hit `hit`.
+local function glowShows(g, hit)
+    return g.target == hit.key and g.side == hit.side and g.col == hit.col and g:IsShown()
+end
+
+-- The strip along a left or right drop's whole edge of `tf`.
+local function layGlowSide(g, tf, side)
+    local edge = side == "left" and "LEFT" or "RIGHT"
+    g:SetPoint("TOP" .. edge, tf, "TOP" .. edge, 0, 0)
+    g:SetPoint("BOTTOM" .. edge, tf, "BOTTOM" .. edge, 0, 0)
+    g:SetWidth(S.GLOW)
+end
+
+-- The strip over the column a top or bottom drop stacks into.
+local function layGlowColumn(g, tf, hit)
+    local edge = hit.side == "top" and "TOP" or "BOTTOM"
+    local w = NS.Groups.Width(hit.key) * (tonumber(NS.Detached.Style().scale) or 1)
+    local x = ((hit.col or 1) - 1) * w
+    g:SetPoint(edge .. "LEFT", tf, edge .. "LEFT", x, 0)
+    g:SetWidth(w)
+    g:SetHeight(S.GLOW)
+end
+
 -- The strip on hit `hit`'s side of its target's frame `tf`; hidden for no hit.
 local function showGlow(hit, tf)
     local g = glowFrame()
@@ -172,25 +195,11 @@ local function showGlow(hit, tf)
         g.target, g.side, g.col = nil, nil, nil
         return
     end
-    if g.target == hit.key and g.side == hit.side and g.col == hit.col and g:IsShown() then return end
+    if glowShows(g, hit) then return end
     g.target, g.side, g.col, g.token = hit.key, hit.side, hit.col, "sem.good"
     g:SetFrameStrata(above())
     g:ClearAllPoints()
-    local side = hit.side
-    if side == "left" or side == "right" then
-        local edge = side == "left" and "LEFT" or "RIGHT"
-        g:SetPoint("TOP" .. edge, tf, "TOP" .. edge, 0, 0)
-        g:SetPoint("BOTTOM" .. edge, tf, "BOTTOM" .. edge, 0, 0)
-        g:SetWidth(S.GLOW)
-    else
-        -- Over the column a top or bottom drop stacks into.
-        local edge = side == "top" and "TOP" or "BOTTOM"
-        local w = NS.Groups.Width(hit.key) * (tonumber(NS.Detached.Style().scale) or 1)
-        local x = ((hit.col or 1) - 1) * w
-        g:SetPoint(edge .. "LEFT", tf, edge .. "LEFT", x, 0)
-        g:SetWidth(w)
-        g:SetHeight(S.GLOW)
-    end
+    if hit.side == "left" or hit.side == "right" then layGlowSide(g, tf, hit.side) else layGlowColumn(g, tf, hit) end
     paint(g.tex, g.token)
     g:Show()
 end

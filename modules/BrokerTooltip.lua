@@ -457,6 +457,14 @@ local function addStatSection(tip, rows, id, sm)
     if note then tip:AddLine(B.Colored("gtip.muted", note)) end
 end
 
+-- A tree row's mini bar on line `n` (Rows show: not Value only), when its kind draws one.
+local function treeMiniBar(tip, n, spec, e)
+    local values = showsBar() and spec.values and spec.values(e, "broker")
+    if not values then return end
+    values.text = ""
+    drawMiniBar(tip, n, values)
+end
+
 -- A tree family's rows (SMW-08..10): a header line leads with its fold chevron, indented by its depth (INDENT,
 -- above), and answers its chevron's row ({ line, node, family, depth }); a leaf a value line with its kind's mini
 -- bar.
@@ -469,11 +477,7 @@ local function addTreeRow(tip, r, i)
     local n = tip:NumLines()
     sizeRow(tip, n)
     stripe(tip, n, i)
-    local values = showsBar() and spec.values and spec.values(e, "broker")
-    if values then
-        values.text = ""
-        drawMiniBar(tip, n, values)
-    end
+    treeMiniBar(tip, n, spec, e)
     if r.header then return { line = n, node = e.nodeKey, family = spec.family, depth = r.depth } end
     pinMark(tip, n, e.key)
     return { line = n, kind = r.kind, key = e.key }

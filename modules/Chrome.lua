@@ -99,22 +99,32 @@ function C.Media(kind, key)
     return ok and path or nil
 end
 
+-- The edges' thickness: the top and bottom (1, 2) by height, the left and right by width.
+local function sizeEdges(edges, size)
+    for i, t in ipairs(edges) do
+        if i <= 2 then t:SetHeight(size) else t:SetWidth(size) end
+    end
+end
+
+-- `frame`'s backdrop child for an LSM border, made on first use.
+local function edgeFrameOf(frame)
+    local f = frame.edgeFrame
+    if f then return f end
+    f = CreateFrame("Frame", nil, frame, "BackdropTemplate")
+    f:SetAllPoints(frame)
+    frame.edgeFrame = f
+    return f
+end
+
 --- `frame`'s border (`frame.edges`, from C.MakeEdges): the four edges at `borderSize` px for a
 --- Solid style, else the LSM border drawn by a backdrop child (made on first use), else nothing.
 function C.PaintBorder(frame, s)
     local path = s.border and s.borderStyle ~= "Solid" and C.Media("border", s.borderStyle) or nil
     local size = s.borderSize or EDGE
-    for i, t in ipairs(frame.edges) do
-        if i <= 2 then t:SetHeight(size) else t:SetWidth(size) end
-    end
+    sizeEdges(frame.edges, size)
     C.PaintEdges(frame.edges, (s.border and not path) and s.border or nil)
     if not (path or frame.edgeFrame) then return end
-    local f = frame.edgeFrame
-    if not f then
-        f = CreateFrame("Frame", nil, frame, "BackdropTemplate")
-        f:SetAllPoints(frame)
-        frame.edgeFrame = f
-    end
+    local f = edgeFrameOf(frame)
     f:SetShown(path ~= nil)
     if path and f.SetBackdrop then
         f:SetBackdrop({ edgeFile = path, edgeSize = size })
@@ -328,14 +338,19 @@ end
 
 local function hotToken(b) return b.hotToken or C.HOT end
 
+-- A badged mark: its square hot or in its badge token, the mark kept dark on it.
+local function paintBadge(b, isHot)
+    -- The square's fill read through the seam at each paint (a skin switch repaints every header).
+    local r, g, bl, a = NS.Skin.Color(isHot and hotToken(b) or b.badgeToken)
+    if r then b.badge:SetColorTexture(r, g, bl, a or 1) end
+    if b.icon then NS.Skin.Mark(b.icon, rest(b)) end
+end
+
 --- Paint `b` hot (under the pointer) or at rest. A badged mark lights its square and keeps the mark
 --- dark on it, so it stays readable; any other mark lights itself.
 local function paint(b, isHot)
     if b.badgeToken and b.badge then
-        -- The square's fill read through the seam at each paint (a skin switch repaints every header).
-        local r, g, bl, a = NS.Skin.Color(isHot and hotToken(b) or b.badgeToken)
-        if r then b.badge:SetColorTexture(r, g, bl, a or 1) end
-        if b.icon then NS.Skin.Mark(b.icon, rest(b)) end
+        paintBadge(b, isHot)
     elseif b.icon then
         NS.Skin.Mark(b.icon, isHot and { token = hotToken(b) } or rest(b))
     end

@@ -124,15 +124,9 @@ function A.SnapshotSets(rec)
     return rec
 end
 
---- Write this character's record now. Answers the record, or nil without a key.
---- @param t number|nil epoch seconds (now)
-function A:Snapshot(t)
-    -- A simulated character is never snapshotted: nothing a simulation does writes to
-    -- SavedVariables (preview-mode, H4).
-    if NS.Sim and NS.Sim:IsActive() then return nil end
-    local key, chars = A:Key(), store()
-    if not (key and chars) then return nil end
-    local rec = chars[key] or {}
+--- Stamp `rec` with who this character is now: name, class, race, faction and level. A race or faction
+--- the client cannot answer keeps the stored one.
+local function stampIdentity(rec)
     local className, classFile = UnitClass("player")
     rec.name = NS.db.keys.char
     rec.class, rec.className = classFile, className
@@ -142,6 +136,18 @@ function A:Snapshot(t)
     rec.raceFile = UnitRace and select(2, UnitRace("player")) or rec.raceFile
     rec.faction = UnitFactionGroup and UnitFactionGroup("player") or rec.faction
     rec.level = UnitLevel("player")
+end
+
+--- Write this character's record now. Answers the record, or nil without a key.
+--- @param t number|nil epoch seconds (now)
+function A:Snapshot(t)
+    -- A simulated character is never snapshotted: nothing a simulation does writes to
+    -- SavedVariables (preview-mode, H4).
+    if NS.Sim and NS.Sim:IsActive() then return nil end
+    local key, chars = A:Key(), store()
+    if not (key and chars) then return nil end
+    local rec = chars[key] or {}
+    stampIdentity(rec)
     rec.updated = tonumber(t) or time()
     rec.skills = learnedSkills() or rec.skills or {}
     A.SnapshotSets(rec)

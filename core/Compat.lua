@@ -436,18 +436,32 @@ end
 
 local function plainNumber(v) return not isSecret(v) and type(v) == "number" end
 
+--- C_Map.GetWorldPosFromMapPos, when it and CreateVector2D are both there to call; else nil.
+local function worldPosApi()
+    local api = C_Map
+    if type(api) ~= "table" or type(api.GetWorldPosFromMapPos) ~= "function"
+        or type(CreateVector2D) ~= "function" then return nil end
+    return api.GetWorldPosFromMapPos
+end
+
+--- A Vector2D's plain x and y; nil for a secret, a non-table, no GetXY, a raise or a non-number.
+local function plainXY(pos)
+    if isSecret(pos) or type(pos) ~= "table" or type(pos.GetXY) ~= "function" then return nil end
+    local ok, wx, wy = pcall(pos.GetXY, pos)
+    if not ok or not (plainNumber(wx) and plainNumber(wy)) then return nil end
+    return wx, wy
+end
+
 --- The world position GetWorldPosFromMapPos gives a map point (x, y as 0..1 fractions).
 --- @return number|nil instanceID, number|nil x, number|nil y (yards); nil when unknown
 function Compat.MapWorldPos(mapID, x, y)
-    local api = C_Map
     if not (plainNumber(mapID) and plainNumber(x) and plainNumber(y)) then return nil end
-    if type(api) ~= "table" or type(api.GetWorldPosFromMapPos) ~= "function"
-        or type(CreateVector2D) ~= "function" then return nil end
-    local ok, instance, pos = pcall(api.GetWorldPosFromMapPos, mapID, CreateVector2D(x, y))
-    if not ok or not plainNumber(instance) or isSecret(pos) or type(pos) ~= "table"
-        or type(pos.GetXY) ~= "function" then return nil end
-    local okXY, wx, wy = pcall(pos.GetXY, pos)
-    if not okXY or not (plainNumber(wx) and plainNumber(wy)) then return nil end
+    local worldPos = worldPosApi()
+    if not worldPos then return nil end
+    local ok, instance, pos = pcall(worldPos, mapID, CreateVector2D(x, y))
+    if not ok or not plainNumber(instance) then return nil end
+    local wx, wy = plainXY(pos)
+    if wx == nil then return nil end
     return instance, wx, wy
 end
 

@@ -860,20 +860,23 @@ function B.Lookup(skills, stats, models)
     end
 end
 
+--- Whether the surface that holds the utility stats (settings `s`) is shown, collapsed or not.
+local function utilityHostShown(s)
+    if s.docked ~= false then
+        local win = NS.Windows and NS.Windows.ForBlock("stats_utility")   -- its family's window (SMW-04)
+        return win and win.IsShown()
+    end
+    -- Its own frame, or its merged window's (round 5).
+    local gid = NS.Groups and NS.Groups.Of("stats_utility")
+    local f = gid and NS.Groups.Frame(gid) or (NS.Detached and NS.Detached.Frame("stats_utility"))
+    return f and f:IsShown()
+end
+
 --- Whether any shown surface draws the utility stats (the speed ticker runs only then).
 function B.UpdateSpeedWatch()
     if not (NS.StatData and NS.StatData.WatchSpeed) then return end
     local s = B.Settings("stats_utility")
-    local onScreen
-    if s.docked ~= false then
-        local win = NS.Windows and NS.Windows.ForBlock("stats_utility")   -- its family's window (SMW-04)
-        onScreen = win and win.IsShown() and not s.collapsed
-    else
-        -- Its own frame, or its merged window's (round 5).
-        local gid = NS.Groups and NS.Groups.Of("stats_utility")
-        local f = gid and NS.Groups.Frame(gid) or (NS.Detached and NS.Detached.Frame("stats_utility"))
-        onScreen = f and f:IsShown() and not s.collapsed
-    end
+    local onScreen = utilityHostShown(s) and not s.collapsed
     NS.StatData:WatchSpeed(onScreen and true or false)
 end
 
