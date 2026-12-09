@@ -957,6 +957,7 @@ L["Gathering hints"] = true
 L["Thresholds in the detached windows"] = true
 L["Thresholds in the LDB tooltip"] = true
 L["These sizes apply in the Classic style. Tooltip style is on Broker > Tooltip > Style and size."] = true
+L["These apply in the Main window style alone, so the Classic style hides them here: %s. Tooltip style is on Broker > Tooltip > Style and size."] = true
 L["Style and size"] = true
 L["Currencies, reputations and statistics"] = true
 L["Rank and currency caps"] = true

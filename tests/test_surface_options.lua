@@ -416,9 +416,10 @@ testBars("surface looks (b): every stored mirror row's default deep-equals its p
         want[#want + 1] = "surfaces." .. s .. ".copyFrom"
     end
     want[#want + 1] = "note:" .. TAB.broker   -- the LDB Size note naming Broker > Tooltip (2026-12-09)
+    want[#want + 1] = "note:" .. TAB.broker   -- the LDB Classic note naming the hidden rows (options-ui-§22)
     table.sort(want)
     assertEqual(table.concat(skipped, ", "), table.concat(want, ", "),
-        "exactly the preset pickers, the source pickers, one hint note per surface tab and the LDB Size note are skipped")
+        "exactly the preset pickers, the source pickers, one hint note per surface tab and the LDB Size and Classic notes are skipped")
     local errors, resolved, missing = NS.ValidateSchema()
     assertEqual(errors, 0, "ValidateSchema: no error")
     assertEqual(missing, 0, "ValidateSchema: every path resolves")
@@ -631,6 +632,20 @@ testBars("surface looks (e): no orphan heading: a subsection whose rows are hidd
     onBars(TAB.broker, function(_, from)
         assertEqual(#drawn(from, "Label", L["These sizes apply in the Classic style. Tooltip style is on Broker > Tooltip > Style and size."]), 0,
             "Classic: no Size note")
+        -- options-ui-§22 (v2.129.0, a selector on another page or tab): the rows Classic hides are named
+        -- in Content, with where the style is picked. red under: no note, the rows gone unexplained.
+        local hiddenNames = NS.JoinList({ L["Bar text"], L["Text position"], L["Font"], L["Icon"],
+            L["Icon border"], L["Expiry timer"] })
+        assertEqual(#drawn(from, "Label", L["These apply in the Main window style alone, so the Classic style hides them here: %s. Tooltip style is on Broker > Tooltip > Style and size."]:format(hiddenNames)), 1,
+            "Classic: Content names the hidden rows and the style's location")
+    end)
+    NS.SetByPath("tooltips.ldb.style", "window")
+    onBars(TAB.broker, function(_, from)
+        local n = 0
+        for _, w in ipairs(drawn(from, "Label")) do
+            if (w.text or ""):find("Tooltip style is on Broker > Tooltip > Style and size.", 1, true) then n = n + 1 end
+        end
+        assertEqual(n, 1, "Main window style: the Size note alone, no Classic note")
     end)
     NS.SetByPath("tooltips.ldb.style", "window")
     onBars(TAB.journal, function(_, from)

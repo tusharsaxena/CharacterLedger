@@ -30,7 +30,8 @@ local _, NS = ...
 -- by someone else"); its Size rows and the row tooltip's thresholds are always read and never dimmed.
 -- The LDB tab's rows that only its Main window style draws are hidden under Classic, its Classic
 -- size set under Main window, where a note under the Size heading names Broker > Tooltip > Style and
--- size (options-ui-§22, hidden is not disabled), and every write on it closes the open LDB tooltip
+-- size; under Classic a note in Content names what is hidden and the same place (options-ui-§22,
+-- hidden is not disabled, and a selector on another page or tab), and every write on it closes the open LDB tooltip
 -- (NS.ClosesLdb).
 --
 -- Each non-main tab ends with Copy settings from (options-ui-§21, ruling C1): the Source tab picker
@@ -366,6 +367,14 @@ local function lookRows(spec)
         }) })
     end
     if a.text then hiddenUnder(look(textRows(spec, a)), a.textShown) end
+    -- Under Classic the LDB tab loses rows to a selector on another page, so Content (still drawn, for
+    -- Rows show) keeps one note naming what is hidden and where the style is picked (options-ui-§22, a
+    -- selector on another page or tab). Its text is written once the whole look is built, below.
+    local classicNote
+    if a.textShown then
+        classicNote = row({ type = "note", group = G, subgroup = L["Content"], shownWhen = CLASSIC_STYLE })
+        rows[#rows + 1] = classicNote
+    end
 
     look(H.ColorPair({
         prefix = pre, page = PAGE, group = G, subgroup = L["Background"],
@@ -390,6 +399,13 @@ local function lookRows(spec)
     look(markRows(spec, a))
     if spec.marksOwn then add(rows, spec.marksOwn) end
     if a.icons then hiddenUnder(look(iconRows(spec, a)), a.iconsShown) end
+    if classicNote then
+        local hidden = {}
+        add(hidden, spec.hidden.subs)
+        add(hidden, spec.hidden.rows)
+        classicNote.text = L["These apply in the Main window style alone, so the Classic style hides them here: %s. Tooltip style is on Broker > Tooltip > Style and size."]
+            :format(NS.JoinList(hidden))
+    end
     return rows
 end
 

@@ -1839,3 +1839,13 @@ statistics, and it shows the states it used to leave out. These rows are new.
   waypoint set, `/cl test` and then right-click the sample and pick Clear waypoint: the strip goes with the sample
   and the real arrow shows without it. `/cl test` again (test mode off): no strip is left on the arrow.
   Result:
+
+## Standard v2.129.0 consumer items (STD, 2026-12-09)
+
+- **SM-STD-1** (GAPS G-30, options-ui-§22 a selector on another page or tab) Broker > Tooltip > Style and size,
+  set Tooltip style to Classic, then open Bars > LDB tooltip: Content holds Rows show and one note, "These apply
+  in the Main window style alone, so the Classic style hides them here: Bar text, Text position, Font, Icon,
+  Icon border and Expiry timer. Tooltip style is on Broker > Tooltip > Style and size." No Font, Icon or Icon
+  border heading. Set the style back to Main window: that note goes, the hidden rows return, and the Size
+  heading holds its own note (SM-SR-2).
+  Result:

@@ -252,7 +252,9 @@ library's composers; the applies matrix (design §4.4) leaves out what a surface
   Classic style only; under Main window the Size heading keeps one note, "These sizes apply in the Classic
   style. Tooltip style is on Broker > Tooltip > Style and size." *Thresholds in the LDB tooltip* (and
   *Thresholds in the detached windows* on that tab) name their own surface; the bar text, its position, Font, *Expiry timer*, Icon and Icon
-  border are the Main window style's and hidden under Classic. The *Custom text* box shows only while its
+  border are the Main window style's and hidden under Classic, where Content keeps one note naming them
+  and Broker > Tooltip > Style and size (options-ui-§22, a selector on another page or tab; its list is
+  built from what the tab hides). The *Custom text* box shows only while its
   preset reads Custom **and** the style is Main window (`shownWhen = { all = ... }`, OptionsSwitch
   minor 2, LibKa0s#125; ruling L1). Every write on the tab closes the open LDB tooltip (`NS.ClosesLdb`).
 - **Journal**: Fill ends with *Bar height (px)* (`bars.journalHeight`, 3 to 16 as `miniHeight`) and
