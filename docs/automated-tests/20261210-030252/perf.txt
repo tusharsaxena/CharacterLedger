@@ -1,0 +1,24 @@
+Ka0s Character Ledger — offline perf  (v0.1.0, label 'side-findings')
+
+scenario                  iters      ms/iter     api/iter   bytes/iter
+windowRenderOff            1000      0.08982         18.0       8616.4
+windowRenderOn             1000      0.08801         20.0       8616.4
+settingsRead              10000      0.00045          0.0          0.0
+bonusRefresh               1000      0.07838          3.0       8011.3
+statScan                   1000      0.00976          3.0        744.0
+skillScan                  1000      0.21861         32.0      15088.5
+detachedRender             1000      0.04189          6.0       3848.2
+repRead                    1000      0.21521         31.0      14952.6
+repRefresh                 1000      0.21311         30.0      14514.7
+currencyRead               1000      0.21945         31.0      14891.1
+currencyRefresh            1000      0.21819         30.0      14461.3
+statisticsFullRead           50      3.34028       2085.0     266255.6
+statisticsRefresh            50      2.77206       1069.0     171901.1
+validateSchema              200      0.62456          0.0      32813.2
+barsPageRender               50      2.48598         16.0    1457800.9
+barsMainPaired               50      2.28816         16.0    1472293.2
+barsDetachedTabRender        50      2.54722         14.0    1578504.4
+
+VM instructions a pass: barsMainPaired 127 k, barsDetachedTabRender 140 k (+10.2%)
+
+timings are for orientation only — compare scenarios within a run, never across machines
