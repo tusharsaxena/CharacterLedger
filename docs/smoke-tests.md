@@ -1834,3 +1834,8 @@ statistics, and it shows the states it used to leave out. These rows are new.
   is left on the toast that becomes the head. Start the fishing trip (Sim mode): the Cooking cap toast's title
   starts with "SIM ·". With test mode on, gain a real skill point: its toast carries no tag.
   Result:
+- **SM-LG-3** (LG-11, G-20: the arrow's strip is the library's) `/cl test`: the sample arrow carries one amber
+  strip on its top edge reading "Test mode: everything shown is sample data.", never two stacked. With a trainer
+  waypoint set, `/cl test` and then right-click the sample and pick Clear waypoint: the strip goes with the sample
+  and the real arrow shows without it. `/cl test` again (test mode off): no strip is left on the arrow.
+  Result:

@@ -214,6 +214,9 @@ function WA.Instance()
         onClick = onClick, onEnter = onEnter, onLeave = onLeave, onArrive = onArrive,
         onClear = function() WA.Clear() end, onSampleClear = function() WA.Clear() end,
         menuItems = menuItems, strings = ARROW_STRINGS,
+        -- The sample's test strip is the library's (WaypointArrow minor 4, LibKa0s v1.130.0; preview-mode,
+        -- *Where the strip sits*): shown with the sample, hidden with it, on Suspend and under a real target.
+        sampleStrip = L["Test mode: everything shown is sample data."],
         debug = function(_, msg) if NS.Debug then NS.Debug("Arrow", "%s", tostring(msg)) end end,
     })
     inst:ConfigureFrom(get, WA.PATHS)
@@ -325,10 +328,9 @@ function WA.ShowTest()
     local a = WA.Instance()
     state.test = sample
     configure(a)
+    -- The library docks and shows the test strip on the arrow's top edge (`sampleStrip`, TS-5): the label
+    -- under the arrow names the trainer, not the test.
     a:ShowSample(sampleLabel(sample))
-    -- The test strip on the arrow's top edge (TS-5): its label names the trainer, not the test.
-    local strip = NS.Chrome.HudStrip(a:Frame())
-    if strip then strip:Show() end
 end
 
 --- Test mode ended: the sample goes; a real waypoint set before it is pointed at again.
@@ -336,10 +338,8 @@ function WA.HideTest()
     if not state.test then return end
     state.test = nil
     if not inst then return end
-    local strip = NS.Chrome.HudStrip(inst:Frame())
-    if strip then strip:Hide() end
     if state.target and not WA.Wanted() then inst:Clear() end
-    inst:HideSample()
+    inst:HideSample()   -- the library hides the sample's strip with it
 end
 
 --- A skin switch (core/SkinSetup.lua's listener): the built arrow takes its settings again, so its

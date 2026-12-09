@@ -253,21 +253,18 @@ local function tagged(title, word)
     return type(title) == "string" and title:find("^|c%x%x%x%x%x%x%x%x" .. word .. "|r \194\183 ") ~= nil
 end
 
--- red under: A.ShowTestToasts docking NS.Chrome.HudStrip on the stack's head, or a test toast's title with no tag
+-- red under: A.ShowTestToasts docking a strip on the stack's head (the old NS.Chrome.HudStrip), or a test toast's
+-- title with no tag
 test("testsim TS-5: each test toast's title leads with the TEST tag, and the stack carries no strip", function()
     stopAll()
-    local A, W, C = NS.Alerts, NS.Widgets, NS.Chrome
-    -- Every strip asked for while test mode starts, by its target (the Widgets maker, and the addon's
-    -- own HUD helper while one exists), so a cached strip still counts.
+    local A, W = NS.Alerts, NS.Widgets
+    -- Every strip the Widgets maker is asked for while test mode starts, by its target.
     local targets = {}
-    local realStrip, realHud = W.TestStrip, rawget(C, "HudStrip")
+    local realStrip = W.TestStrip
     rawset(W, "TestStrip", function(parent, opts)
         targets[#targets + 1] = type(opts) == "table" and opts.target or parent
         return realStrip(parent, opts)
     end)
-    if realHud then
-        rawset(C, "HudStrip", function(target) targets[#targets + 1] = target return realHud(target) end)
-    end
     local ok, err = pcall(function()
         NS.ToggleTestMode()
         local head = A.toast:Frame()
@@ -284,7 +281,6 @@ test("testsim TS-5: each test toast's title leads with the TEST tag, and the sta
         end
     end)
     rawset(W, "TestStrip", realStrip)
-    if realHud then rawset(C, "HudStrip", realHud) end
     stopAll()
     if not ok then error(err, 0) end
 end)
@@ -326,19 +322,36 @@ test("testsim TS-5: a toast drawn while a simulation runs leads its title with t
     if not ok then error(err, 0) end
 end)
 
--- red under: WA.ShowTest showing no NS.Chrome.HudStrip on the arrow
+-- The arrow's strip is the library's (WaypointArrow minor 4, `sampleStrip`, LibKa0s v1.130.0; G-20): it shows
+-- with the sample and hides with it, on Suspend and when a real target takes the frame, so the host draws none.
+-- red under: no `sampleStrip` in the descriptor (no strip), or the host's own strip kept beside it (two strips)
 test("testsim TS-5: the sample waypoint arrow carries the amber strip on its top edge, and loses it after", function()
     stopAll()
-    NS.ToggleTestMode()
-    local WA = NS.WaypointArrow
-    local inst = WA.Instance and WA.Instance()
-    assertTrue(inst ~= nil and inst:SampleShown(), "the sample arrow shows")
-    local strip = NS.Chrome.HudStrip(inst:Frame())
-    assertTrue(strip ~= nil and strip:IsShown(), "the arrow's strip shows")
-    assertOnTopEdge(strip, inst:Frame(), "arrow strip")
-    NS.ToggleTestMode()
-    assertFalse(strip:IsShown(), "it goes with test mode")
+    local W = NS.Widgets
+    local realStrip, onArrow = W.TestStrip, 0
+    local ok, err = pcall(function()
+        local WA = NS.WaypointArrow
+        local inst = WA.Instance and WA.Instance()
+        assertTrue(inst ~= nil, "the arrow instance")
+        rawset(W, "TestStrip", function(parent, opts)
+            if parent == inst:Frame() or (type(opts) == "table" and opts.target == inst:Frame()) then
+                onArrow = onArrow + 1
+            end
+            return realStrip(parent, opts)
+        end)
+        NS.ToggleTestMode()
+        assertTrue(inst:SampleShown(), "the sample arrow shows")
+        local strip = inst:SampleStrip()
+        assertTrue(strip ~= nil and strip:IsShown(), "the arrow's own strip shows")
+        assertEqual(strip.text:GetText(), NS.L["Test mode: everything shown is sample data."], "the addon's test-strip line")
+        assertTrue(onArrow <= 1, "one strip on the arrow, never a second")
+        assertOnTopEdge(strip, inst:Frame(), "arrow strip")
+        NS.ToggleTestMode()
+        assertFalse(strip:IsShown(), "it goes with test mode")
+    end)
+    rawset(W, "TestStrip", realStrip)
     stopAll()
+    if not ok then error(err, 0) end
 end)
 
 -- ── TS-7, TS-8: the sample names Forever's own content ───────────────────────────────────────────
@@ -545,7 +558,7 @@ test("testsim TS-18: every test strip says its data is sample data without namin
         W.Show()
         local arrow = NS.WaypointArrow.Instance()
         local texts = { W.Frame().strip.text:GetText(), NS.Journal.Frame().strip.text:GetText(),
-                        NS.Chrome.HudStrip(arrow:Frame()).text:GetText() }
+                        arrow:SampleStrip().text:GetText() }
         W.Hide()
         for _, t in ipairs(texts) do
             assertTrue(t:find("sample data", 1, true) ~= nil, "it says sample data: " .. t)

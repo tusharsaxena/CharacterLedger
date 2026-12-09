@@ -25,7 +25,6 @@ local addonName, NS = ...
 --                                                                      under, and the body's shift
 -- NS.Chrome.ModeStrips(frame, bar) / .PaintModeStrips(frame) -> px     a detached or merged window's
 --                                                                      test and sim strips, and the shift
--- NS.Chrome.HudStrip(target) -> strip                                  a HUD display's test strip (TS-5)
 -- NS.Chrome.TitleBottom(frame) -> px                                   the band's bottom, read from it
 -- NS.Chrome.Footer(frame, opts) -> frame / .FooterHeight() -> px       a window's footer (Widgets')
 -- NS.Chrome.TitleMarks(frame, spec) -> hb                              a window's title-bar marks
@@ -765,23 +764,6 @@ function C.ModeStrips(frame, bar)
     for _, s in ipairs({ frame.strip or false, frame.simStrip or false }) do
         if s then s:SetFrameLevel(level) end
     end
-end
-
--- The test strip of a HUD display test mode fills (TS-5: the test toasts' head, the sample arrow), one per
--- display frame, built on first need: docked by the library on its top edge, outside it, taking no mouse.
-local hudStrips = setmetatable({}, { __mode = "k" })
-
---- The test strip docked on HUD display `target`'s top edge (preview-mode, *Where the strip sits*), parented to
---- it so it hides with it; nil without the Widgets library or a target. The caller shows and hides it.
-function C.HudStrip(target)
-    if type(target) ~= "table" then return nil end
-    if hudStrips[target] == nil then
-        hudStrips[target] = NS.Widgets.TestStrip(target, {
-            text = NS.L["Test mode: everything shown is sample data."], owner = addonName,
-            dock = "hud", target = target,
-        }) or false
-    end
-    return hudStrips[target] or nil
 end
 
 --- Show the strip of the mode in force on `frame` (test mode wins; a simulation's only while one runs)
