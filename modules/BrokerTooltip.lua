@@ -413,7 +413,7 @@ end
 
 --- Block `id`'s rows in the tooltip, each { kind, entry }, and how many its filter took out: the
 --- window's block as NS.Blocks.Entries lays it (its sort order and its filter, owner feedback
---- round 6, R6-10, every block's filter since round 7, R7-1; unlearned rows as Skills > Show unlearned says), less the tooltip's own
+--- round 6, R6-10, every block's filter since round 7, R7-1; unlearned rows as Layout > Skills > Show unlearned skills says), less the tooltip's own
 --- Hide sets in place of the window's.
 function B.TooltipEntries(id, skills, stats)
     if skills == nil and stats == nil then return {}, 0 end
