@@ -69,3 +69,8 @@ directory to its skip list, as a frozen store like `docs/audits/`, before any fi
 | TS-19 | The Classic tooltip's sim line | done | 6691e23 |
 | TS-20 | Log entries days old | done | 3f1dc19 |
 | TS-21 | The currency cap toast among test mode's toasts | done | 3f1dc19 |
+| TS-1 (G-11) | Follow-up: the local `row.default = false` patch dropped, OptionsComposeMaster minor 2 carries it; the Reset-ends-test-mode case kept (the LibKa0s v1.130.0 re-vendor) | done | 9499015 |
+| TS-5 (G-16) | Follow-up, amended by preview-mode v2.129.0: the test and sim toasts carry the TEST / SIM tag in their title, and the stack's HUD strip goes (D12 superseded) | done | 065ceaf |
+| TS-5 (G-20) | Follow-up: the sample arrow's strip is WaypointArrow minor 4's `sampleStrip`; `NS.Chrome.HudStrip` removed | done | 69ecc6a |
+| — (G-22) | Follow-up: the suites read the secret simulator off `Kit.expose` (kit revision 73), not a threaded kit table | done | 610bb83 |
+| — (G-03) | preview-mode v2.129.0's instance and group waiver for a simulator: not taken, nothing owed (the consumer note asks no action unless a host wants it) | n/a | none |
