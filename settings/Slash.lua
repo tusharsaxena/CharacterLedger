@@ -50,7 +50,12 @@ NS.COMMANDS = {
                                                                   function() NS.Journal.Toggle() end},
     {"lock",        L["Lock every window in place"],              function() setAndEcho("locked", true) end},
     {"unlock",      L["Unlock every window so it can be dragged"], function() setAndEcho("locked", false) end},
-    {"test",        L["Turn test mode on or off"],                function() NS.ToggleTestMode() end},
+    -- `/cl test empty` holds test mode in its empty state (TS-16): every window's, the Journal's and the feeds' empty view.
+    {"test",        L["Turn test mode on or off \226\128\148 `/cl test empty` shows the empty views"],
+                                                                  function(rest)
+        local word = type(rest) == "string" and rest:match("^%s*(%S+)") or nil
+        NS.ToggleTestMode(word and word:lower() or nil)
+    end},
     {"sim",         L["Run the simulator: scripted skill-ups, a lure and a speed change \226\128\148 `/cl sim` shows the steps"],
                                                                   function(rest) NS.Sim:RunVerb(rest or "") end},
     {"probe",       L["Report the client's skill and stat API as JSON, to send to the author"],

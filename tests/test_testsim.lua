@@ -483,3 +483,48 @@ test("testsim TS-18: every test strip says its data is sample data without namin
         end
     end)
 end)
+
+-- ── TS-16: the held state word `/cl test empty` ──────────────────────────────────────────────────
+
+-- red under: the `test` verb ignoring its word (the sample draws), or Preview with no empty state
+test("testsim TS-16: /cl test empty draws every surface's empty view through the same render path", function()
+    stopAll()
+    local ok, err = pcall(function()
+        NS.Slash:OnSlash("test empty")
+        assertTrue(NS.IsTestMode(), "test mode is on")
+        assertEqual(NS.Preview.State(), "empty", "in the empty state")
+        local _, _, models = NS.Blocks.Data()
+        assertEqual(#models.reputations.order + #models.currencies.order + #models.statistics.order, 0, "no tree rows")
+        for _, fid in ipairs({ "professions", "skills", "stats", "currencies", "reputations", "statistics" }) do
+            local W = NS.Windows.Get(fid)
+            W.Show()
+            assertTrue(W.Frame().empty:IsShown(), fid .. ": the window draws its empty text")
+            assertTrue(W.Frame().strip:IsShown(), fid .. ": and still says it is test mode")
+            W.Hide()
+        end
+        assertEqual(#NS.Preview.Log():Entries(), 0, "an empty Log")
+        assertEqual(#NS.Preview.Alts():List(), 0, "no characters recorded")
+        assertEqual(#NS.Pins.List("professions"), 0, "nothing pinned")
+        assertEqual(#NS.Alerts.TestToasts(), 0, "no toast to sample")
+        NS.Slash:OnSlash("test")
+        assertFalse(NS.IsTestMode(), "the bare verb turns it off")
+        NS.Slash:OnSlash("test")
+        assertEqual(NS.Preview.State(), "sample", "and on again draws the sample")
+        assertTrue(#NS.Preview.Log():Entries() > 0, "the sample's Log")
+        NS.Slash:OnSlash("test empty")
+        assertTrue(NS.IsTestMode() and NS.Preview.State() == "empty", "the word switches a running test mode")
+    end)
+    stopAll()
+    if not ok then error(err, 0) end
+end)
+
+-- red under: an unknown word turning test mode on
+test("testsim TS-16: an unknown test word changes nothing and says which words there are", function()
+    stopAll()
+    local before = #M.__printed()
+    NS.Slash:OnSlash("test bogus")
+    assertFalse(NS.IsTestMode(), "nothing turned on")
+    assertTrue(#M.__printed() > before, "a usage line")
+    assertTrue(tostring(M.__printed()[#M.__printed()]):find("empty", 1, true) ~= nil, "it names the word")
+    stopAll()
+end)

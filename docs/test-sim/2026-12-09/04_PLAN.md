@@ -63,7 +63,7 @@ directory to its skip list, as a frozen store like `docs/audits/`, before any fi
 | TS-13 | Tarnished Undermine Real at its cap | done | |
 | TS-14 | Three pins on the Professions feed | done | |
 | TS-15 | A trip step takes Cooking to its cap | done | |
-| TS-16 | `/cl test empty` | pending | |
+| TS-16 | `/cl test empty` | done | |
 | TS-17 | E10 (Stormwind crosses to Revered) and E11 (a currency reaches its cap) | done | |
 | TS-18 | The strip's line names no data kind | done | |
 | TS-19 | The Classic tooltip's sim line | done | |

@@ -1412,7 +1412,7 @@ Total.
 - settings rework: Trainers and Waypoints head every row; Show all trainers leads the popup, solo
 - settings rework: the dependent rows name their parent, the moved rows their new place (options-ui-§21)
 
-### test_testsim.lua (24)
+### test_testsim.lua (26)
 
 - testsim TS-1: Reset all settings ends test mode (options-ui-§15)
 - testsim TS-1: Reset all settings stops a session and hides the step panel
@@ -1438,6 +1438,8 @@ Total.
 - testsim TS-15: the trip takes Cooking to its cap, and the cap toast and its chat line arrive
 - testsim TS-17: Stormwind crosses into Revered, and Tarnished Undermine Real reaches its cap
 - testsim TS-18: every test strip says its data is sample data without naming skills
+- testsim TS-16: /cl test empty draws every surface's empty view through the same render path
+- testsim TS-16: an unknown test word changes nothing and says which words there are
 
 ### test_disabled.lua (9)
 
@@ -1678,7 +1680,7 @@ Total.
 | test_pending_timers.lua | 3 |
 | test_note_gaps.lua | 3 |
 | test_settings_rework.lua | 8 |
-| test_testsim.lua | 24 |
+| test_testsim.lua | 26 |
 | test_disabled.lua | 9 |
 | test_diagnostics.lua | 10 |
 | test_diagnostics_contract.lua | 8 |
@@ -1691,4 +1693,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1249** |
+| **Total** | **1251** |
