@@ -1077,7 +1077,7 @@ Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/`, items FB-SM-01 to FB-SM
   the skin's color. Waypoints: a Map pin and chat subsection (Waypoint method, Say where in chat), then the
   Arrow, Arrow text and Arrow position subsections, the last with Reset position. No row sits without a heading. Defaults resets the rows on both tabs. The arrow's right-click
   Arrow settings... still opens this page.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 - **SM-FB-5** (FB-SM-05, S2) With TomTom installed and Show Character Ledger's arrow off, `/cl test`:
   Character Ledger's sample arrow shows, labeled "Sample: Character Ledger's arrow is off" (with the arrow on
   and TomTom loaded: "Sample: TomTom's arrow points to real waypoints"). No TomTom waypoint appears.
@@ -1102,7 +1102,7 @@ Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/R2_SMOKE_FEEDBACK.md`, ite
   starts. Click the panel's Start row: the session runs with the panel still shown. Untick and re-tick
   Sim mode (the panel has no close mark, TS-6), then `/cl sim restart`: a fresh session runs and the panel
   opens again.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 - **SM-FB2-2** (FB2-SM-01, D2) With the step panel closed, tick General > Master controls > Sim mode,
   and separately pick the launcher menu's Sim mode entry: each opens the step panel.
   Result:
@@ -1146,7 +1146,7 @@ none is passed until you say so.
   one tab per window (Professions, Skills, Character Stats, Currencies, Reputations, Statistics), each
   opening on a Window subsection. On the Character Stats tab change the window's width and strata: only that
   window changes. Each window's corner grip writes its own Window width and Window height.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 
 ## Six brokers (SMW-05, 2026-11-26)
 
@@ -1190,10 +1190,10 @@ none is passed until you say so.
   drag handle and an unpin mark (no move up or move down marks); a broker with none says "Nothing pinned.".
   Drag one pin to the top of its broker, and drag another past its broker's last pin: it stops at that
   broker's end and no other broker's pins change. Unpin one: the feed text and its tooltip follow at once. Custom feed text `{pinned2}` shows the second pin alone.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 - **SM-PIN-6** (new, SMW-06; amended TS-14) `/cl test`: the Professions feed shows the sample's three pins,
   Fishing, Leatherworking and Skinning, in that order, and a row's Pin is grayed; end test mode: your own pins are back, unchanged.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 
 ## The LDB tooltip: only the fold acts (SMW-07, 2026-11-26)
 
@@ -1309,16 +1309,16 @@ none is passed until you say so.
   Ticket "12" and Tarnished Undermine Real "165 / 165"; the Statistics window Character, Combat, Kills and
   Deaths, folded, and
   Character opens on "Times camped 58". Folding there and turning test mode off leaves your own folds as they were.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 - **SM-PRE-2** (new, SMW-11) In test mode the Reputations, Currencies and Statistics feeds read the sample's pins
   ("Stormwind Honored 3,672 / 12,000", "Honor Points 1,200 / 25,000", "Times camped 58"); your own pins come back
   when test mode ends. The Journal's Alts tab shows the sample's standings and currencies.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 - **SM-PRE-3** (new, SMW-11; amended TS-17) `/cl sim`, run the fishing trip to its end: its last three steps raise
   Stormwind by 8,500 (it crosses into Revered, its bar starting again), Honor Points by 150 and Tarnished
   Undermine Real by 15 to its 165 cap, the windows and feeds follow, and the Journal's Log gains a line for each. Stop: your
   own reputations, currencies and Statistics are back, and the saved Log has no simulated line.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 
 ## The six windows, end to end (SMW-12, 2026-11-26)
 
@@ -1759,25 +1759,25 @@ carry over. These rows describe page layouts and are new.
   and Statistics: Window, Block. Each block's width slider reads Block width (px). Drag a block on All windows:
   the window reorders. Layout's Defaults tooltip lists the block order, the windows, the blocks, the gathering
   hints and Show unlearned skills.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 - **SM-SR-2** (new) Bars > Main window tooltip > Size: Bar height, Row height, Bar width (px), Font size. Bars >
   LDB tooltip with Tooltip style on Main window: the Size heading holds one note, "These sizes apply in the
   Classic style. Tooltip style is on Broker > Tooltip > Style and size." Switch the style to Classic: the note
   goes and the four Size sliders show. The window thresholds read Thresholds in the detached windows on
   Detached windows and Thresholds in the LDB tooltip on LDB tooltip. Bars' Defaults tooltip names the two
   tooltips' bar widths and font sizes; press it after changing one and it resets.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 - **SM-SR-3** (new) Broker > Tooltip opens on Style and size: Tooltip style, then Width (px) and Height (px) in
   the Main window style, or Apply skin to the tooltip in Classic. The other style's rows are hidden, not
   dimmed. Then Professions, Skills and Character Stats, and one Currencies, reputations and statistics
   subsection with the three tree switches. A Tooltip style change here shows the right rows on Bars > LDB
   tooltip next time it opens.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 - **SM-SR-4** (new) Alerts > Alerts: four headings, Rank and currency caps, Weapon skills, Skill ups, Sound. No
   row sits without a heading. Hover Play a sound: it names the rank cap, weapon skill and currency cap toasts.
   Hover Play a sound on skill up: it ends "Needs Skill-up alert." Alerts > Muted weapons: each Mute row's
   tooltip ends "Needs Weapon skill alert. (Alerts > Alerts)".
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 
 ## Test and sim mode re-look (TS, 2026-12-09)
 
@@ -1788,38 +1788,38 @@ statistics, and it shows the states it used to leave out. These rows are new.
 - **SM-TS-1** (TS-1) `/cl test`, then General > Master controls > Reset all settings and close the skin picker it
   reopens: the amber strip is gone and your own data shows. Repeat with a simulation running: the session ends
   and its step panel goes.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 - **SM-TS-2** (TS-2) Detach a block and merge two others, then `/cl test`: the detached window and the merged
   window each show the amber strip under their band, the rows below it. Set Layout > Detached windows > Title band
   to On hover, then Never: with the band hidden the strip still shows across the window's top and nothing
   overlaps. `/cl test` again: the strips go and the rows move back up.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 - **SM-TS-3** (TS-2) With the same detached and merged windows, start the fishing trip: each shows the cyan
   simulation strip (never the amber one too), and stopping the session clears it.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 - **SM-TS-4** (TS-7) `/cl test`, the Currencies window: Honor Points shows its icon (not a blank square) and
   "1,200 / 25,000". Open the character panel's Currency tab on Forever and compare the name and the cap.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 - **SM-TS-5** (TS-8) On Forever, note where the Reputation tab lists Darkmoon Faire and Bloodsail Buccaneers
   (under a header, or none), and which categories the Statistics tab files Times camped, Talent tree respecs,
   Auctions posted, Largest hit dealt and Total kills under. Compare with `/cl test`: the two factions sit before
   the headers, and the statistics sit under Character, Wealth, Combat and Kills.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 - **SM-TS-6** (TS-10) `/cl test`, set the secondary block's filter to At cap: First Aid shows, 150/150, its bar
   full.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 - **SM-TS-7** (TS-11) `/cl test`: the Skinning row shows a permanent bonus segment (+5) beside its rank, the
   legend's permanent swatch is in use, and the row's tooltip names Enchant Gloves - Skinning.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 - **SM-TS-8** (TS-12) `/cl test`, the Reputations window: Bloodsail Buccaneers draws a red Hostile bar,
   Gnomeregan Exiles an Exalted bar, and the Steamwheedle Cartel header carries a bar of its own.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 - **SM-TS-9** (TS-13) `/cl test`, the Currencies window: Tarnished Undermine Real shows a full bar, "165 / 165".
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 - **SM-TS-10** (TS-16) `/cl test empty`: each family window shows its "No ... to show yet." line under the amber
   strip, the Journal's Log and Alts tab are empty, the feeds show no pins and no toast appears. `/cl test bogus`
   changes nothing and prints the usage line. `/cl test` turns test mode off, and `/cl test` again shows the sample.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 
 ## LibKa0s v1.130.0 re-vendor (LG, 2026-12-09)
 
@@ -1829,17 +1829,17 @@ statistics, and it shows the states it used to leave out. These rows are new.
   combat) and no "Not available in combat." line. Out of combat, General > Master controls > *Reset all
   settings*, leave the popup open, enter combat and click *Yes*: nothing resets, the same notice at most
   once. `/cl reset` in combat, *Yes*: the slash verb keeps its own rule and resets.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 - **SM-LG-2** (LG-10's Toast note, G-16: the toasts' tag) `/cl test`: every test toast's title starts with an
   amber "TEST ·", and no amber strip sits on the stack's top edge; drag the stack and let a toast go: no strip
   is left on the toast that becomes the head. Start the fishing trip (Sim mode): the Cooking cap toast's title
   starts with "SIM ·". With test mode on, gain a real skill point: its toast carries no tag.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 - **SM-LG-3** (LG-11, G-20: the arrow's strip is the library's) `/cl test`: the sample arrow carries one amber
   strip on its top edge reading "Test mode: everything shown is sample data.", never two stacked. With a trainer
   waypoint set, `/cl test` and then right-click the sample and pick Clear waypoint: the strip goes with the sample
   and the real arrow shows without it. `/cl test` again (test mode off): no strip is left on the arrow.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 
 ## Standard v2.129.0 consumer items (STD, 2026-12-09)
 
@@ -1849,4 +1849,4 @@ statistics, and it shows the states it used to leave out. These rows are new.
   Icon border and Expiry timer. Tooltip style is on Broker > Tooltip > Style and size." No Font, Icon or Icon
   border heading. Set the style back to Main window: that note goes, the hidden rows return, and the Size
   heading holds its own note (SM-SR-2).
-  Result:
+  Result: pass (owner-marked 2026-12-10)
