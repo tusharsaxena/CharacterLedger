@@ -236,7 +236,7 @@ settings\OptionsSetup.lua
 settings\BoxList.lua
 # LOAD-BEARING: General registers FIRST and Profiles LAST; page order IS registration order.
 settings\General.lua
-# T5.1 the display pages, in the sidebar's order (Skills, then Rows). Each reads
+# T5.1 the display pages, in the sidebar's order (Layout, Bars, then Rows; Skills.lua registers no page). Each reads
 # NS.Blocks, NS.SkillCatalog, NS.STAT_DEFS and NS.Template at FILE SCOPE, all loaded above.
 settings\Layout.lua
 settings\Bars.lua
@@ -246,7 +246,6 @@ settings\Rows.lua
 # SMW-06: the Broker page's Pins tab; read by settings\Broker.lua at FILE SCOPE.
 settings\BrokerPins.lua
 settings\Broker.lua
-settings\Tooltips.lua
 settings\Alerts.lua
 settings\Journal.lua
 settings\Trainers.lua

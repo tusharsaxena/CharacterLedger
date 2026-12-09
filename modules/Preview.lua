@@ -17,16 +17,34 @@ local _, NS = ...
 -- clears every source, so each surface reads the live data again on its next render. The live
 -- data modules keep running underneath; nothing of the live state is written while the preview
 -- shows.
+--
+-- The held state (TS-16 of docs/test-sim/2026-12-09/): `/cl test empty` builds the same character with nothing
+-- recorded (no skill lines, stats, standings, currencies, statistics, Log rows, alts or pins) through the same
+-- pipelines, so every surface draws its own empty view. P.State() names the state shown: "sample" or "empty".
 
 NS.Preview = {}
 local P = NS.Preview
 local L = NS.L
 
 local data   -- the built sample, or nil while test mode is off
+local held = "sample"   -- the state test mode shows: "sample", or "empty" (`/cl test empty`)
+
+P.STATES = { sample = true, empty = true }
 
 function P.IsOn() return data ~= nil end
 
-local function fixture() return NS.Preview_Forever end
+--- The state test mode shows ("sample" or "empty"), or nil while it is off.
+function P.State() return data and held or nil end
+
+-- The sample character with nothing recorded: the empty state's fixture.
+local EMPTY_LISTS = { "lines", "temp", "perm", "log", "alts", "reputations", "currencies", "statistics" }
+local function emptyFixture()
+    local fx = { character = NS.Preview_Forever.character, stats = {}, treePins = {}, sessionAgo = 0, empty = true }
+    for _, k in ipairs(EMPTY_LISTS) do fx[k] = {} end
+    return fx
+end
+
+local function fixture() return held == "empty" and emptyFixture() or NS.Preview_Forever end
 
 -- ── the sample people (LibKa0s#87) ───────────────────────────────────────────────────────────
 
@@ -93,6 +111,7 @@ end
 
 -- The standard thresholds per reaction (1 Hated .. 8 Exalted): the bar runs from one to the next.
 local THRESHOLD = { -42000, -6000, -3000, 0, 3000, 9000, 21000, 42000, 42999 }
+P.THRESHOLD = THRESHOLD   -- the simulator's reputation step crosses a standing on the same thresholds
 
 local function faction(n, child)
     local r = n.reaction or 4
@@ -107,7 +126,7 @@ end
 function P.FactionRows()
     local out = {}
     for _, top in ipairs(fixture().reputations or {}) do
-        out[#out + 1] = faction(top, false)                -- a top header: Alliance, Other
+        out[#out + 1] = faction(top, false)                -- a top header (Alliance), or a faction with none
         for _, k in ipairs(top.kids or {}) do
             local sub = k.header ~= nil                    -- a sub-header (isHeader and isChild), its kids children
             out[#out + 1] = faction(k, sub)
@@ -153,12 +172,17 @@ local function buildSkills(c)
     return NS.SkillData.Build(P.ToLines(P.SkillLines()), { classFile = c.classFile, level = c.level })
 end
 
---- The fixture's temporary bonuses as the breakdown's candidates, their timers from `now`.
+--- The fixture's bonuses as the breakdown's candidates: the temporary ones with their timers from `now`, the
+--- permanent ones (an item's, TS-11) with none.
 local function buildCandidates(now)
     local out = {}
     for _, t in ipairs(fixture().temp or {}) do
         out[#out + 1] = { name = NS.Bonuses.Norm(L[t.skill]), amount = t.amount, label = L[t.label],
                           kind = "temp", source = t.source or "buff", expires = now + (t.seconds or 0) }
+    end
+    for _, t in ipairs(fixture().perm or {}) do
+        out[#out + 1] = { name = NS.Bonuses.Norm(L[t.skill]), amount = t.amount, label = L[t.label],
+                          kind = "perm", source = t.source or "item" }
     end
     return out
 end
@@ -196,6 +220,7 @@ local function ownRecord(c, skills, now, stats, trees)
 end
 
 local function buildAlts(c, skills, now, stats, trees)
+    if fixture().empty then return NS.Alts.View({}) end   -- no character recorded, this one neither
     local list = { { key = c.realm .. "-" .. c.name, record = ownRecord(c, skills, now, stats, trees),
                      isCurrent = true } }
     local others, people = {}, P.People()
@@ -214,10 +239,19 @@ local function buildAlts(c, skills, now, stats, trees)
     return NS.Alts.View(list)
 end
 
-local function samplePins(key)
-    local fid = key and NS.Pins.FamilyOfSkill(key)
-    local out = fid and { [fid] = { key } } or {}
-    for family, k in pairs(fixture().treePins or {}) do out[family] = { k } end   -- the tree feeds' (SMW-11)
+--- The sample's pins per family: its pinned skills, in order, each on its own family's feed (several on one
+--- feed, TS-14), and the tree feeds' one each (SMW-11).
+local function samplePins(names)
+    local out = {}
+    for _, name in ipairs(type(names) == "table" and names or { names }) do
+        local key = keyOf(name)
+        local fid = key and NS.Pins.FamilyOfSkill(key)
+        if fid then
+            out[fid] = out[fid] or {}
+            out[fid][#out[fid] + 1] = key
+        end
+    end
+    for family, k in pairs(fixture().treePins or {}) do out[family] = { k } end
     return out
 end
 
@@ -230,7 +264,7 @@ local function buildBroker(d)
              last = last and { key = keyOf(last.skill), new = last.new } or nil,
              -- {pinned} and {equippedWeapon}: the sample's, never this character's store or gear (its
              -- one pinned skill on its own family's broker, SMW-06)
-             pins = samplePins(fx.pinned and keyOf(fx.pinned)),
+             pins = samplePins(fx.pinned),
              mainHand = fx.mainHand and keyOf(fx.mainHand) or nil }
 end
 
@@ -296,10 +330,12 @@ local function repaint()
     if NS.Journal then NS.Journal.Refresh() end
 end
 
---- Turn the sample on (built afresh) or off (every source cleared), then repaint every surface.
---- NS.ToggleTestMode, combat and the stand-down call this; nothing else does.
-function P.Apply(on)
+--- Turn the sample on (built afresh, in `state`: "sample" by default, or "empty") or off (every source
+--- cleared), then repaint every surface. NS.ToggleTestMode, combat and the stand-down call this; nothing
+--- else does.
+function P.Apply(on, state)
     if on then
+        held = P.STATES[state] and state or "sample"
         data = P.Build()
         NS.Blocks.source, NS.Bonuses.source, NS.Broker.source = blocksSource, P.Breakdown, brokerSource
     else

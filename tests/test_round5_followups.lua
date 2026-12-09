@@ -104,7 +104,7 @@ test("round5 filter: All, Learned, Equipped and Below cap narrow the weapon bloc
     end)
 end)
 
-test("round5 filter: Layout > Blocks > Weapon skills has the Show rows row, its values the filter menu's", function()
+test("round5 filter: Layout > Skills > Weapons has the Show rows row, its values the filter menu's", function()
     local row = NS.FindSchemaRow("layout.blocks.weapon.filter")
     assertTrue(row ~= nil, "the weapon block's filter has a schema row")
     assertEqual(row.page, "layout")
@@ -224,7 +224,7 @@ local function measureAlso(lines, secret)
         c.also.GetStringHeight = function(self)
             local max = self:GetMaxLines()
             local n = (max and max > 0) and math.min(lines, max) or lines
-            return secret and T.kit.secret(n * 12) or n * 12
+            return secret and T.secret(n * 12) or n * 12
         end
     end
 end
@@ -274,7 +274,7 @@ test("round5 trainer popup: a secret or zero measure keeps the one-line card, an
     withPopup(function()
         local c = TP.Cards()[1]
         local baseCard, baseFrame = c:GetHeight(), TP.Frame():GetHeight()
-        local restore = T.kit.installSecretValue()
+        local restore = T.installSecretValue()
         measureAlso(3, true)
         local ok, err = pcall(TP.Relayout)
         restore()
@@ -352,8 +352,8 @@ test("round5 distance: Compat reads the player's and a map point's world positio
         M.__map.player = nil
         assertEqual(C.PlayerWorldPos(), nil, "no map (an instance)")
         mapModel()
-        local restore = T.kit.installSecretValue()
-        M.C_Map.GetPlayerMapPosition = function() return M.CreateVector2D(T.kit.secret(0.1), T.kit.secret(0.2)) end
+        local restore = T.installSecretValue()
+        M.C_Map.GetPlayerMapPosition = function() return M.CreateVector2D(T.secret(0.1), T.secret(0.2)) end
         local okSecret, got = pcall(C.PlayerWorldPos)
         restore()
         assertTrue(okSecret, "a secret position must not raise: " .. tostring(got))
@@ -434,8 +434,8 @@ test("round5 distance: a secret or missing player position shows no distance and
         for _, c in ipairs(TP.Cards()) do assertEqual(c.dist:GetText(), "") end
         TP.Hide()
         mapModel()
-        local restore = T.kit.installSecretValue()
-        M.C_Map.GetBestMapForUnit = function() return T.kit.secret(1453) end
+        local restore = T.installSecretValue()
+        M.C_Map.GetBestMapForUnit = function() return T.secret(1453) end
         local ok, err = pcall(TP.Show, "staves")
         restore()
         assertTrue(ok, "a secret map must not raise: " .. tostring(err))
@@ -534,8 +534,12 @@ test("round5 rows: the Stats page is gone (its General tab drew nothing) and the
     for _, setPath in ipairs({ "skills.hidden", "stats.hidden", "broker.tooltip.hiddenSkills", "broker.tooltip.hiddenStats" }) do
         assertTrue(onRows[setPath], "the whole-set row " .. setPath)
     end
-    local skills = NS.SchemaForPage("skills")
-    assertEqual(#skills, 3, "the Skills page keeps its three switches")
+    -- The settings rework of 2026-12-09 retired the Skills page: its three switches are on Layout.
+    assertEqual(#NS.SchemaForPage("skills"), 0, "the Skills page is gone")
+    for _, path in ipairs({ "skills.showUnlearned", "skills.helperTooltip", "skills.helperHint" }) do
+        local row = NS.FindSchemaRow(path)
+        assertEqual(row and row.page, "layout", path .. " is on the Layout page")
+    end
 end)
 
 test("round5 rows: the groups follow the window's block order, skills by category, stats by group", function()

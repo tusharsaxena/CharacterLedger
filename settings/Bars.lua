@@ -9,7 +9,9 @@ local _, NS = ...
 -- font per U-10d), each left out where the surface does not draw it (the applies matrix, §4.4):
 --
 --   Size        the bar and row heights (the surface's own, never part of a look; the Journal's one
---               height merges into Fill, U-05c, and Detached has none: it takes main's, R7)
+--               height merges into Fill, U-05c, and Detached has none: it takes main's, R7), and on
+--               the two tooltip tabs the tooltip's bar width and font size (tooltips.row.*,
+--               tooltips.ldb.*, moved off the retired Tooltips page in the settings rework of 2026-12-09)
 --   Fill        the fill direction, then the composed bar block (flat mode's color)
 --   Content     Rows show, the bar text (presets and Custom) and its anchor
 --   Font        the composed font block
@@ -27,8 +29,10 @@ local _, NS = ...
 -- surface draws main's look, so its mirror rows are dimmed (NS.GateOnLink; anti-pattern #74's "drawn
 -- by someone else"); its Size rows and the row tooltip's thresholds are always read and never dimmed.
 -- The LDB tab's rows that only its Main window style draws are hidden under Classic, its Classic
--- heights under Main window (options-ui-§22, hidden is not disabled), and every write on it closes the
--- open LDB tooltip (NS.ClosesLdb).
+-- size set under Main window, where a note under the Size heading names Broker > Tooltip > Style and
+-- size; under Classic a note in Content names what is hidden and the same place (options-ui-§22,
+-- hidden is not disabled, and a selector on another page or tab), and every write on it closes the open LDB tooltip
+-- (NS.ClosesLdb).
 --
 -- Each non-main tab ends with Copy settings from (options-ui-§21, ruling C1): the Source tab picker
 -- (surfaces.<s>.copyFrom, session-only) declares the heading, and the page's afterSubgroup hook draws
@@ -44,12 +48,17 @@ local P = NS.defaults.profile.bars
 local PS = NS.defaults.profile.surfaces
 local PAGE = "bars"
 local MAIN = L["Main window"]
--- Each surface's tab label, the one vocabulary the Tooltips and Layout pages use (options-ui-§14).
+-- Each surface's tab label, the one vocabulary the Broker and Layout pages use (options-ui-§14).
 local TAB_LABEL = {
     main = MAIN, detached = L["Detached windows"], rowTooltip = L["Main window tooltip"],
     broker = L["LDB tooltip"], journal = L["Journal"],
 }
 local SURFACE_ORDER = { "main", "detached", "rowTooltip", "broker", "journal" }
+-- The window thresholds' label on each tab that draws them, naming that tab's own surface.
+local THRESHOLDS = {
+    main = L["Thresholds in the window"], detached = L["Thresholds in the detached windows"],
+    broker = L["Thresholds in the LDB tooltip"],
+}
 local COPY_FROM = L["Copy settings from"]
 local SIZE, FILL = L["Size"], L["Fill"]
 local WINDOW_STYLE = { path = "tooltips.ldb.style", equals = "window" }
@@ -234,7 +243,8 @@ local function markRows(spec, a)
     end
     if m.markersWindow then
         -- Two switches (owner feedback round 6, R6-4): thresholds off in the window, on in the row tooltip.
-        rows[#rows + 1] = mark("markersWindow", L["Thresholds in the window"], mirror
+        -- Each tab's label names its own surface (options-ui-§21, the settings rework's SF-8).
+        rows[#rows + 1] = mark("markersWindow", THRESHOLDS[spec.surface], mirror
             and L["A stat's marks (the hit cap, the resist cap, crit immunity) on this tab's bars."]
             or L["A stat's marks (the hit cap, the resist cap, crit immunity) on its bar in the main window, and on the bars of every tab linked to it: Bars > Detached windows and Bars > LDB tooltip."])
     end
@@ -357,6 +367,14 @@ local function lookRows(spec)
         }) })
     end
     if a.text then hiddenUnder(look(textRows(spec, a)), a.textShown) end
+    -- Under Classic the LDB tab loses rows to a selector on another page, so Content (still drawn, for
+    -- Rows show) keeps one note naming what is hidden and where the style is picked (options-ui-§22, a
+    -- selector on another page or tab). Its text is written once the whole look is built, below.
+    local classicNote
+    if a.textShown then
+        classicNote = row({ type = "note", group = G, subgroup = L["Content"], shownWhen = CLASSIC_STYLE })
+        rows[#rows + 1] = classicNote
+    end
 
     look(H.ColorPair({
         prefix = pre, page = PAGE, group = G, subgroup = L["Background"],
@@ -381,6 +399,13 @@ local function lookRows(spec)
     look(markRows(spec, a))
     if spec.marksOwn then add(rows, spec.marksOwn) end
     if a.icons then hiddenUnder(look(iconRows(spec, a)), a.iconsShown) end
+    if classicNote then
+        local hidden = {}
+        add(hidden, spec.hidden.subs)
+        add(hidden, spec.hidden.rows)
+        classicNote.text = L["These apply in the Main window style alone, so the Classic style hides them here: %s. Tooltip style is on Broker > Tooltip > Style and size."]
+            :format(NS.JoinList(hidden))
+    end
     return rows
 end
 
@@ -469,8 +494,19 @@ end
 -- Detached windows (merged windows follow them): no height of its own, it takes main's (R7).
 add(rows, surfaceTab("detached", TAB_LABEL.detached, {}))
 
--- The row tooltip: its heights moved here from the Tooltips page (R5, Q5), and its thresholds, read
--- whatever the switch says (the tooltip's own, BS.ShowMarkers), from Main window's Marks.
+--- A tooltip's own size row at `path` under profile.tooltips (the retired Tooltips page's bar widths and
+--- font sizes, moved here with their paths in the settings rework of 2026-12-09).
+local PT = NS.defaults.profile.tooltips
+local function tipPx(path, group, label, desc, lo, hi)
+    local d = PT
+    for k in path:gmatch("[^.]+") do if k ~= "tooltips" then d = d[k] end end
+    return row({ path = path, group = group, subgroup = SIZE, type = "number", label = label, desc = desc,
+                 default = d, min = lo, max = hi, step = 1 })
+end
+
+-- The row tooltip: its heights moved here from the Tooltips page (R5, Q5), its bar width and font size
+-- in the settings rework, and its thresholds, read whatever the switch says (the tooltip's own,
+-- BS.ShowMarkers), from Main window's Marks.
 local ROWTIP = TAB_LABEL.rowTooltip
 add(rows, surfaceTab("rowTooltip", ROWTIP, {
     size = {
@@ -478,6 +514,10 @@ add(rows, surfaceTab("rowTooltip", ROWTIP, {
             L["Height of the bar in the tooltip of a main window or detached row."], 4, 20),
         px("bars.tooltipRowHeight", ROWTIP, SIZE, L["Row height (px)"],
             L["Height of the bar's line in the tooltip of a main window or detached row. Never shorter than its bar."], 10, 40),
+        tipPx("tooltips.row.barWidth", ROWTIP, L["Bar width (px)"],
+            L["Width of the bar in the tooltip of a main window or detached row."], 80, 400),
+        tipPx("tooltips.row.fontSize", ROWTIP, L["Font size"],
+            L["Size of Character Ledger's lines in the tooltip of a main window or detached row. The game's other tooltips keep theirs."], 8, 20),
     },
     marksOwn = {
         row({ path = "bars.markersTooltip", group = ROWTIP, subgroup = L["Marks"], type = "bool",
@@ -486,18 +526,27 @@ add(rows, surfaceTab("rowTooltip", ROWTIP, {
     },
 }))
 
--- The LDB tooltip: its Classic heights (the Main window style takes main's and Tooltips > LDB tooltip's
--- Height), shown under Classic alone. Every write on the tab closes the open LDB tooltip.
+-- The LDB tooltip: its Classic size set, the heights and (moved here in the settings rework) the bar
+-- width and font size, shown under Classic alone (options-ui-§22); the Main window style takes main's
+-- and Broker > Tooltip's Width and Height. Under Main window the Size heading keeps one note naming
+-- where the style is picked (options-ui-§21). Every write on the tab closes the open LDB tooltip.
 local LDB = TAB_LABEL.broker
-local ldbTab = surfaceTab("broker", LDB, {
-    size = shownWhen({
-        px("bars.miniHeight", LDB, SIZE, L["Bar height (px)"],
-            L["Height of the bars in the LDB (broker) tooltip, Classic style."], 3, 16),
-        px("bars.brokerRowHeight", LDB, SIZE, L["Row height (px)"],
-            L["Height of one skill or stat line in the LDB (broker) tooltip, Classic style. Never shorter than its bar."], 10, 40),
-    }, CLASSIC_STYLE),
-})
-local ldbSettings = {}   -- the hint note is text: it has no write to close on
+local ldbSize = {
+    row({ type = "note", group = LDB, subgroup = SIZE, shownWhen = WINDOW_STYLE,
+          text = L["These sizes apply in the Classic style. Tooltip style is on Broker > Tooltip > Style and size."] }),
+}
+add(ldbSize, shownWhen({
+    px("bars.miniHeight", LDB, SIZE, L["Bar height (px)"],
+        L["Height of the bars in the LDB (broker) tooltip, Classic style."], 3, 16),
+    px("bars.brokerRowHeight", LDB, SIZE, L["Row height (px)"],
+        L["Height of one skill or stat line in the LDB (broker) tooltip, Classic style. Never shorter than its bar."], 10, 40),
+    tipPx("tooltips.ldb.barWidth", LDB, L["Bar width (px)"],
+        L["Width of the bars in the LDB (broker) tooltip, Classic style. The tooltip widens to fit them; a wide value column can stretch them further."], 60, 400),
+    tipPx("tooltips.ldb.fontSize", LDB, L["Font size"],
+        L["Size of the text in the LDB (broker) tooltip, Classic style. The Main window style takes the window's fonts."], 8, 20),
+}, CLASSIC_STYLE))
+local ldbTab = surfaceTab("broker", LDB, { size = ldbSize })
+local ldbSettings = {}   -- the notes are text: they have no write to close on
 for _, r in ipairs(ldbTab) do
     if r.type ~= "note" then ldbSettings[#ldbSettings + 1] = r end
 end
@@ -563,12 +612,10 @@ StaticPopupDialogs.CHARACTERLEDGER_COPY_SETTINGS = {
     timeout      = 0,
     whileDead    = true,
     hideOnEscape = true,
-    -- A popup shown before combat can be accepted during it: refused here too, nothing written.
+    -- A popup shown before combat can be accepted during it: refused here too, through the library's
+    -- refusal (options-ui-§2; LibKa0s v1.130.0, Options 41), so nothing is written.
     OnAccept     = function(_, data)
-        if InCombatLockdown() then
-            NS.Print(L["Not available in combat."])
-            return
-        end
+        if H.RefuseInCombat("copy", type(data) == "table" and data.target or "?") then return end
         if type(data) == "table" then copySettings(data.target, data.source) end
     end,
 }
@@ -589,7 +636,7 @@ local function copyTooltip(s)
     add(hidden, look.hidden.subs)
     add(hidden, look.hidden.rows)
     if #hidden > 0 then
-        lines[#lines + 1] = L["Copied even while Tooltip style (Tooltips > LDB tooltip) is Classic hides them: %s."]
+        lines[#lines + 1] = L["Copied even while Tooltip style (Broker > Tooltip) is Classic hides them: %s."]
             :format(NS.JoinList(hidden))
     end
     lines[#lines + 1] = L["While Link to Main window is on, nothing changes on screen until you untick it."]
@@ -602,13 +649,15 @@ for s in pairs(LOOK) do
 end
 
 --- The act, after the Copy settings from heading's last row: one hook for the four tabs, the surface
---- read from the tab. Refused in combat by the library's button.
+--- read from the tab. Refused in combat on the press (the library's button, and the library's refusal
+--- asked again before the popup) and at the accept.
 local function drawCopy(ctx, group)
     local s = SURFACE_OF[group]
     if not copyTips[s] then return end
     H.InlineButtonPair(ctx, {
         text = L["Copy settings\226\128\166"], tooltip = copyTips[s],
         onClick = function()
+            if H.RefuseInCombat("copy", s) then return end
             local src = copyFrom[s] or "main"
             StaticPopup_Show("CHARACTERLEDGER_COPY_SETTINGS", location(src), location(s), { target = s, source = src })
         end,
@@ -616,6 +665,6 @@ local function drawCopy(ctx, group)
 end
 
 NS.RegisterSchemaPage(PAGE, L["Bars"], {
-    defaultsTooltip = L["Restore every Bars setting on this profile to its default: every tab's look, each Link to Main window, and the heights."],
+    defaultsTooltip = L["Restore every Bars setting on this profile to its default: every tab's look, each Link to Main window, the heights, and the two tooltips' bar widths and font sizes."],
     afterSubgroup = { [COPY_FROM] = drawCopy },
 })

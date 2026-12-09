@@ -12,10 +12,13 @@ local PW, PT = NS.defaults.profile.waypoints, NS.defaults.profile.trainers
 local PAGE = "trainers"
 local TRAINERS, WAYPOINTS = L["Trainers"], L["Waypoints"]
 
--- The Trainers tab: the trainer data, then the trainer popup.
+-- The Trainers tab: the trainer popup, one subsection (options-ui-§7). Show all trainers leads it
+-- `solo`, so the name color's class-color companion stays beside its swatch (options-ui-§17).
+local POPUP = L["Trainer popup"]
 NS.RegisterSchemaRows(NS.Live({
     -- Round 2 (the owner's feedback): the trainer popup's own check box writes this row too.
-    { path = "trainers.showAll", page = PAGE, group = TRAINERS, type = "bool", default = PT.showAll,
+    { path = "trainers.showAll", page = PAGE, group = TRAINERS, subgroup = POPUP, solo = true, type = "bool",
+      default = PT.showAll,
       label = L["Show all trainers"],
       desc = L["In the trainer popup for a profession, list every trainer of every rank, Artisan first, and mark the ones who train your next rank."] },
 }))
@@ -24,7 +27,7 @@ NS.RegisterSchemaRows(NS.Live({
 -- (options-ui-§17, the player's class: the trainer is no unit with one) and "Use the skin's color",
 -- on by default, which draws the skin's accent (skinning-§6). The popup repaints on LAYOUT_CHANGED.
 local nameRows = H.ColorPair({
-    prefix = "trainers.", page = PAGE, group = TRAINERS, subgroup = L["Trainer popup"],
+    prefix = "trainers.", page = PAGE, group = TRAINERS, subgroup = POPUP,
     key = "nameColor", companionKey = "useClassColorName", label = L["Trainer name color"],
     classColor = { source = "player" },
     tooltips = { nameColor = L["The trainer's name in the trainer popup. Not read while Use the skin's color is on."] },
@@ -37,20 +40,22 @@ local nameRows = H.ColorPair({
 })
 NS.RegisterSchemaRows(NS.Live(nameRows))
 
--- The Waypoints tab: where a waypoint goes and whether chat says so, then the arrow.
+-- The Waypoints tab: where a waypoint goes and whether chat says so (Map pin and chat), then the arrow.
+local PIN = L["Map pin and chat"]
 NS.RegisterSchemaRows(NS.Live({
-    { path = "waypoints.method", page = PAGE, group = WAYPOINTS, type = "string", default = PW.method,
+    { path = "waypoints.method", page = PAGE, group = WAYPOINTS, subgroup = PIN, type = "string", default = PW.method,
       label = L["Waypoint method"],
       desc = L["Where a trainer's waypoint goes: Map pin places one on the map (a TomTom waypoint, with TomTom's arrow, when TomTom is loaded), Chat only writes the directions. A trainer with no coordinates, or a client with neither TomTom nor a map pin, is always written to chat."],
       -- Round 7, R7-7: no TomTom choice, so "auto" is the map pin, else chat (schemaVersion 11 folded
       -- a stored "tomtom" or "native" into it). AF-SM-TOMTOM: "auto" is TomTom's waypoint when the
       -- real TomTom is loaded (modules/Waypoints.lua); still no separate choice.
       values = { { value = "auto", text = L["Map pin"] }, { value = "chat", text = L["Chat only"] } } },
-    { path = "waypoints.announce", page = PAGE, group = WAYPOINTS, type = "bool", default = PW.announce,
+    { path = "waypoints.announce", page = PAGE, group = WAYPOINTS, subgroup = PIN, type = "bool", default = PW.announce,
       label = L["Say where in chat"], desc = L["Print a chat line naming the trainer when a waypoint is set."] },
 }))
 
--- The Waypoint arrow subgroup. Round 6, R6-11: Character Ledger's own arrow (modules/WaypointArrow.lua),
+-- The Arrow subgroup (Waypoint arrow until the settings rework of 2026-12-09: a heading must not
+-- restate its tab, options-ui-§7). Round 6, R6-11: Character Ledger's own arrow (modules/WaypointArrow.lua),
 -- hand-written. Round 8, R8-5: then the library's settings block at NS.WaypointArrow.PATHS, in its
 -- order: Arrow style (Raised by default), Use the skin's colors (on), Far color and Near color
 -- (grayed while the skin's are drawn) and Arrow scale. Round 9, R9-1: then the library's Text block
@@ -59,7 +64,7 @@ NS.RegisterSchemaRows(NS.Live({
 -- (X offset, Y offset, Lock the arrow, and the Reset position button, an afterSubgroup hook).
 -- Composed rows: a library-absent load has no arrow and none of the eighteen (tests/test_options.lua
 -- counts them in the gap).
-local ARROW = L["Waypoint arrow"]
+local ARROW = L["Arrow"]
 NS.RegisterSchemaRows(NS.Live({
     { path = "waypoints.arrow", page = PAGE, group = WAYPOINTS, subgroup = ARROW, type = "bool", default = PW.arrow,
       label = L["Show Character Ledger's arrow"],

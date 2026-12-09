@@ -4,16 +4,18 @@ local addonName, NS = ...
 -- ReorderList row box, options-ui-§18), a drag handle on the left when the list reorders, the entry's
 -- icon and name vertically centered, and square action marks on the right.
 --
--- NS.OptionsList.Begin(ctx, opts) -> list | nil   one per render; opts = { onMove = fn(from, to) | nil,
+-- NS.OptionsList.Begin(ctx, opts) -> list | nil   a list's controller; opts = { onMove = fn(from, to) | nil,
 --   actionWidth = px | nil (each action column's width, ACTION_W by default),
---   labelWidth = 0..1 | nil (the name's relative width when the row has actions) }
+--   labelWidth = 0..1 | nil (the name's relative width when the row has actions),
+--   alongside = true | nil (a further flat list in the same render: the earlier ones are kept) }
 -- NS.OptionsList.Row(scroll, list, spec) -> row, label, marks   spec = { text, icon, dimmed, actions = { action... } }
 --   action = { image, title, tooltip, dimmed, onClick }
 -- NS.OptionsList.Header(scroll, list, spec) -> row, label, cells   an unboxed line over the rows, its
 --   cells in the same columns as the rows' actions (round 5, R5-13): spec = { text, heading, columns =
 --   { cell... } }, a cell an action (it has `image`) or a caption { text }; `heading` draws
 --   the text as a section heading, else the line is the column captions' own.
--- NS.OptionsList.Cancel(ctx)                        before anything is drawn (the page's beforeRender)
+-- NS.OptionsList.Cancel(ctx)                        before anything is drawn (the page's beforeRender):
+--   cancels every controller the render began
 --
 -- The row's name and icon are one AceGUI widget of this addon's own ("CharacterLedgerListLabel": a fixed
 -- row-high frame, the icon and the text centered on it), because AceGUI's Label hangs its text from
@@ -141,16 +143,22 @@ registerText(CAPTION, "GameFontNormalSmall", "CENTER", "muted")
 -- ---------------------------------------------------------------------------------------------
 
 function List.Cancel(ctx)
-    if ctx and ctx.clList then ctx.clList:Cancel() end
-    if ctx then ctx.clList = nil end
+    if not ctx then return end
+    for _, list in ipairs(ctx.clLists or {}) do list:Cancel() end
+    ctx.clLists = nil
 end
 
---- One controller per render: it boxes every row, and with `opts.onMove` gives each a drag handle.
+--- A controller: it boxes every row, and with `opts.onMove` gives each a drag handle. One per render,
+--- unless `opts.alongside`: a page whose sections are separate data lists with a heading between them
+--- (Broker > Pins, one per feed) draws one flat list per section, since the library's drop arithmetic
+--- runs on one uniform stride and a heading inside a list would break it (options-ui-§18; GAPS G-40).
+--- Each flat list's ends are its section's ends, so no row is dragged across sections. Every controller
+--- the render began is kept on `ctx.clLists`, and Cancel gives back all of them.
 function List.Begin(ctx, opts)
-    List.Cancel(ctx)
+    opts = opts or {}
+    if not opts.alongside then List.Cancel(ctx) end
     local W = widgets()
     if not W then return nil end
-    opts = opts or {}
     local list = W.ReorderList({
         stride = List.STRIDE, owner = addonName,
         handleIcon = opts.onMove and NS.Icon and NS.Icon("segment") or nil,
@@ -159,7 +167,8 @@ function List.Begin(ctx, opts)
     })
     list.clReorders = opts.onMove ~= nil
     list.clActionW, list.clLabelW = opts.actionWidth, opts.labelWidth
-    ctx.clList = list
+    ctx.clLists = ctx.clLists or {}
+    ctx.clLists[#ctx.clLists + 1] = list
     return list
 end
 

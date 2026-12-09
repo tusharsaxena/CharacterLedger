@@ -285,12 +285,11 @@ end)
 -- WoW Forever 1.60.1, measured in game 2026-11-10: UnitStat answered secret numbers inside an AceTimer
 -- callback, and groupMax's comparison raised "attempt to compare field 'value' (a secret number value)".
 test("stats: a secret read never raises and keeps the stat's last plain value, marked stale", function()
-    local Kit = T.kit
     scan()   -- a plain scan first: Strength 48
-    local restoreSecret = Kit.installSecretValue()
+    local restoreSecret = T.installSecretValue()
     local apis = fixture()
-    apis.UnitStat = function(_, i) local v = PRIMARIES[i] return Kit.secret(v - 5), Kit.secret(v), 5, 0 end
-    apis.GetCritChance = function() return Kit.secret(9) end
+    apis.UnitStat = function(_, i) local v = PRIMARIES[i] return T.secret(v - 5), T.secret(v), 5, 0 end
+    apis.GetCritChance = function() return T.secret(9) end
     local ok, model = pcall(function() return scan(apis) end)
     restoreSecret()
     assertTrue(ok, "a secret answer must not raise: " .. tostring(model))

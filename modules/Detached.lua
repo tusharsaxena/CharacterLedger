@@ -9,6 +9,10 @@ local _, NS = ...
 -- profile.layout.blocks.weapon.belowCapOnly only the equipped weapons and the skills below their
 -- cap are shown. An equipment change redraws it.
 --
+-- Test mode's and the simulator's strips (TS-2, docs/test-sim/2026-12-09/): NS.Chrome.ModeStrips docks both
+-- under `frame.stripBar`, a holder D.PlaceStrips lays over the top area, so they never ride a band that Title
+-- band hides; the body moves down by the strip shown.
+--
 -- NS.Detached.Refresh(anchor) / .RefreshValues() / .StandDown() / .Frame(id) / .Rows(id) / .Render(id)
 -- NS.Detached.Ids(): the blocks and the detached sub-categories (R5-SM-09, modules/SubBlocks.lua)
 -- NS.Detached.Entries(id) -> the entries a detached frame draws, and how many the header's filter
@@ -18,6 +22,7 @@ local _, NS = ...
 -- NS.Detached.BandMark(key, icon, glyph, onClick, tip, turned) -> extra: one band mark, cropped to its ink
 -- NS.Detached.Width(id) / .WidestOf(ids) / .ApplyLock(): the block's width and its grip (FB-SM-04)
 -- NS.Detached.SnapWidth(w): a width on the Blocks row's step grid inside its range (a merged window's grip too)
+-- NS.Detached.PlaceStrips(f, top) -> px: the test or sim strip under the top area (preview-mode, TS-2)
 
 NS.Detached = {}
 local D = NS.Detached
@@ -477,9 +482,26 @@ local function build(id)
     f.onBand = function(self, shown)
         if shown then NS.Blocks.PaintRestore(self.restore, self.id) else NS.Chrome.SetMarkShown(self.restore, false) end
     end
+    -- The mode strips (TS-2): docked under a holder laid over the top area at each render, never on the band,
+    -- which Title band hides (On hover, Never) while the rows still draw.
+    f.stripBar = CreateFrame("Frame", nil, f)
+    f.stripBar:EnableMouse(false)
+    NS.Chrome.ModeStrips(f, f.stripBar)
     makeResizable(f)
     frames[id] = f
     return f
+end
+
+--- The holder the mode strips dock under, over the window's top `top` px: the band's height, or the drag
+--- strip's with Title band Never (D.TopHeight). Answers how far the body moves down for the strip shown.
+function D.PlaceStrips(f, top)
+    local bar = f.stripBar
+    if not bar then return 0 end
+    bar:ClearAllPoints()
+    bar:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0)
+    bar:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, 0)
+    bar:SetHeight(math.max(top, 1))
+    return NS.Chrome.PaintModeStrips(f)
 end
 
 --- Draw block `id` into its frame: the rows (none while collapsed) and the frame's height.
@@ -503,6 +525,7 @@ function D.Render(id)
     if not collapsed then y = D.LayEntries(id, f.body, f.rowPool, 0, f.note) end
     -- Read at each render: a skin switch can move the band (it re-renders through ApplyLook).
     local top = D.TopHeight(f)
+    top = top + D.PlaceStrips(f, top)   -- a test or sim strip shown moves the rows down (TS-2)
     placeBody(f, top)
     f.rowsH = y   -- the rows' drawn extent (the block as a merged section, NS.Groups)
     f.body:SetHeight(math.max(y, 1))

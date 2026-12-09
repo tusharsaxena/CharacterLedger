@@ -40,11 +40,29 @@ local function hideTestSurfaces()
     if opened.journal then NS.Journal.Hide() end
 end
 
---- Flip test mode. Refuses while stood down (the one refusal helper), and refuses to START in
---- combat or while a simulation runs (the two modes are exclusive, H5). Answers the new state.
-function NS.ToggleTestMode()
+-- A held state word (TS-16): `/cl test empty` turns test mode on in that state, or switches a running one to it.
+-- Answers true when the word is dealt with here (a running test mode switched, or an unknown word refused
+-- with nothing changed), false when the toggle goes on: no word, or a known word with test mode still off.
+local function holdState(state)
+    if state == nil then return false end
+    if not (NS.Preview and NS.Preview.STATES[state]) then
+        NS.Print(NS.L["Test mode takes no word but `empty`: `/cl test` shows the sample, `/cl test empty` the empty views."])
+        return true
+    end
+    if not NS.IsTestMode() then return false end   -- not on yet: the toggle turns it on in this state
+    NS.Preview.Apply(true, state)
+    if NS.Alerts then NS.Alerts.ShowTestToasts() end   -- the toasts the state draws (empty: none)
+    if NS.MainWindow then NS.MainWindow.Refresh() end
+    return true
+end
+
+--- Flip test mode, or with a state word (`empty`) hold it in that state. Refuses while stood down (the one
+--- refusal helper), and refuses to START in combat or while a simulation runs (the two modes are exclusive,
+--- H5). Answers the new state.
+function NS.ToggleTestMode(state)
     local refusal = NS.StoodDownRefusal()
     if refusal then NS.Print(refusal) return NS.IsTestMode() end
+    if holdState(state) then return NS.IsTestMode() end
     if not NS.IsTestMode() and InCombatLockdown() then
         NS.Print(NS.L["Test mode cannot start in combat."])
         NS.Debug("Test", "start refused (in combat)")
@@ -57,7 +75,7 @@ function NS.ToggleTestMode()
     end
     NS.State.testMode = not NS.IsTestMode()
     NS.Debug("Test", "test mode %s", NS.State.testMode and "on" or "off")
-    if NS.Preview then NS.Preview.Apply(NS.State.testMode) end
+    if NS.Preview then NS.Preview.Apply(NS.State.testMode, state) end
     if NS.MainWindow then NS.MainWindow.Refresh() end
     if NS.State.testMode then showTestSurfaces() else hideTestSurfaces() end
     if NS.Helpers and NS.Helpers.RefreshScalars then NS.Helpers.RefreshScalars() end

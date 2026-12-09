@@ -372,12 +372,11 @@ test("bonuses: a blocked aura read never raises and keeps the last buffs read in
 end)
 
 test("bonuses: an aura with a secret field is treated as a blocked read", function()
-    local Kit = T.kit
-    local restore = Kit.installSecretValue()
+    local restore = T.installSecretValue()
     local ok, err = pcall(withWorld, {
         race = { "Gnome", "Gnome" }, now = 50,
         skills = { fishing = entry("fishing", "Fishing", 120, 150, 10) },
-        buffs = { { name = "Fisherman's Focus", auraInstanceID = 9, expirationTime = Kit.secret(650) } },
+        buffs = { { name = "Fisherman's Focus", auraInstanceID = 9, expirationTime = T.secret(650) } },
         buffLines = { [9] = { "Fisherman's Focus", "Increased Fishing +10." } },
     }, function()
         local b = NS.Bonuses:Breakdown("fishing")

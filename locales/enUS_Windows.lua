@@ -19,7 +19,7 @@ L["Character Ledger Reputations"] = true
 L["Character Ledger Statistics"] = true
 
 -- The family windows (modules/Window.lua, modules/MainWindow.lua, SMW-04): the empty line, the key
--- bindings, the slash verbs, the launcher entries and the Layout > Windows rows.
+-- bindings, the slash verbs, the launcher entries and the Layout page's window tabs.
 L["Nothing to show yet."] = true
 L["Toggle Professions window"] = true
 L["Toggle Skills window"] = true
@@ -59,17 +59,13 @@ L["Pin to the %s broker"] = true
 L["%d elements are pinned to this broker. Unpin one first."] = true
 L["Pinned"] = true
 L["Pins"] = true
-L["Move up"] = true
-L["Move down"] = true
 L["Unpin"] = true
-L["Show this pin earlier in the feed's text and tooltip."] = true
-L["Show this pin later in the feed's text and tooltip."] = true
 L["Take this pin off the broker."] = true
-L["Each broker shows its own pins, up to %d, in this order: {pinned} joins them, {pinned1} to {pinned5} show one each, and the tooltip lists them first. Pin a row from its menu in its window (right-click). Pins are kept per character."] = true
+L["Each broker shows its own pins, up to %d, in this order: {pinned} joins them, {pinned1} to {pinned5} show one each, and the tooltip lists them first. Drag a pin by its handle to move it within its broker. Pin a row from its menu in its window (right-click). Pins are kept per character."] = true
 L["Nothing pinned."] = true
 L["Each broker's pins: their order, and unpin."] = true
 
--- The LDB tooltip: only the fold acts (modules/BrokerTooltip.lua, modules/BrokerPanel.lua, settings/Tooltips.lua, SMW-07).
+-- The LDB tooltip: only the fold acts (modules/BrokerTooltip.lua, modules/BrokerPanel.lua, settings/Broker.lua, SMW-07).
 L["Click label: toggle window \194\183 Right-click label: options \194\183 Click a header to fold"] = true
 L["Main window draws the LDB tooltip as the main window: its block headers, rows, bars and fonts, the window's sort and filter, at the Width and Height below. Classic is the tooltip lines with mini bars. In both, a click on a section's header folds it in the tooltip alone."] = true
 

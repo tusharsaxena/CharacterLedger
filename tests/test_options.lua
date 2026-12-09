@@ -64,17 +64,22 @@ test("options: every display default outside bars and layout has a row too", fun
 end)
 
 test("options: the pages register in the mockup's order, General first and Profiles last", function()
-    local want = { "General", "Layout", "Bars", "Skills", "Rows", "Broker", "Alerts", "Journal",
+    -- The settings rework of 2026-12-09 retired the Skills and Tooltips pages (their rows moved, paths kept).
+    local want = { "General", "Layout", "Bars", "Rows", "Broker", "Alerts", "Journal",
                    "Trainers and Waypoints" }
+    for _, gone in ipairs({ "Skills", "Tooltips" }) do
+        assertTrue(M.__subcategories[gone] == nil, gone .. " registers no subcategory")
+    end
     for _, name in ipairs(want) do
         assertTrue(M.__subcategories[name] ~= nil, name .. " registered a subcategory")
     end
     local keys = {}
     for _, row in ipairs(NS.Schema) do keys[row.page] = true end
-    for _, page in ipairs({ "general", "layout", "bars", "skills", "rows", "broker", "alerts", "journal",
+    for _, page in ipairs({ "general", "layout", "bars", "rows", "broker", "alerts", "journal",
                             "trainers" }) do
         assertTrue(keys[page], page .. " declares rows")
     end
+    assertTrue(not keys.skills and not keys.tooltips, "no row is stamped to a retired page (options-ui-§14)")
 end)
 
 test("options: a look row applies live through LAYOUT_CHANGED and reaches the window's bars", function()
@@ -210,7 +215,7 @@ test("options: the Bars page has no preview bar (owner feedback round 4)", funct
 end)
 
 test("options: every new page renders on its first show without raising", function()
-    for _, name in ipairs({ "Layout", "Skills", "Rows", "Broker", "Alerts", "Journal", "Trainers and Waypoints" }) do
+    for _, name in ipairs({ "Layout", "Rows", "Broker", "Alerts", "Journal", "Trainers and Waypoints" }) do
         local panel = M.__subcategories[name]
         local ok, err = pcall(function()
             panel:Show()
@@ -272,7 +277,49 @@ test("options: the library-absent load keeps every hand-written row; the compose
     -- composed, LDB tooltip 23 + 33, Main window tooltip 14 + 16, Journal 11 + 16; the four tooltip
     -- heights and bars.markersTooltip moved onto them (no net) and bars.journalHeight is new (+1): +170
     -- full, +72 degraded, the delta +98.
-    assertEqual(full, 613, "the full schema (round 2: Show all trainers; FB-SM-04: eight Block width rows; 2026-11-25: no Mark unverified trainers row; SMW-04: six rows per family window in place of the one window's six; SMW-05: a template pair per feed in place of the one; SMW-07: no LDB Open a row from; SMW-08: the Reputations block's seven Layout rows, no sort or filter, and its tooltip section switch; SMW-09: the Currencies block's eight and the Currency cap alert; SMW-10: the Statistics block's eight; #1 S7b: the four surface tabs; #1 S7c: their four Source tab pickers)")
-    assertEqual(degraded, 442, "the library-absent schema (SMW-04: six rows per family window; SMW-05: a template pair per feed; SMW-07: no LDB Open a row from; SMW-08: the Reputations block's eight; SMW-09: the Currencies block's eight and the Currency cap alert; SMW-10: the Statistics block's eight; #1 S7b: the four surface tabs' hand-written rows; #1 S7c: their four Source tab pickers)")
+    -- The settings rework of 2026-12-09: Bars > LDB tooltip > Size's note naming Broker > Tooltip
+    -- (hand-written, shown in the Main window style): +1 in both counts, the delta unmoved.
+    assertEqual(full, 615, "the full schema (round 2: Show all trainers; FB-SM-04: eight Block width rows; 2026-11-25: no Mark unverified trainers row; SMW-04: six rows per family window in place of the one window's six; SMW-05: a template pair per feed in place of the one; SMW-07: no LDB Open a row from; SMW-08: the Reputations block's seven Layout rows, no sort or filter, and its tooltip section switch; SMW-09: the Currencies block's eight and the Currency cap alert; SMW-10: the Statistics block's eight; #1 S7b: the four surface tabs; #1 S7c: their four Source tab pickers; the 2026-12-09 rework: the LDB Size note; v2.129.0 options-ui-§22: the LDB Classic note)")
+    assertEqual(degraded, 444, "the library-absent schema (SMW-04: six rows per family window; SMW-05: a template pair per feed; SMW-07: no LDB Open a row from; SMW-08: the Reputations block's eight; SMW-09: the Currencies block's eight and the Currency cap alert; SMW-10: the Statistics block's eight; #1 S7b: the four surface tabs' hand-written rows; #1 S7c: their four Source tab pickers; the 2026-12-09 rework: the LDB Size note; v2.129.0 options-ui-§22: the LDB Classic note)")
     assertEqual(full - degraded, 171, "Master controls (8, Sim mode among them), the Bars blocks (25, and 25 on Detached windows and LDB tooltip each, 16 on Main window tooltip and Journal each), the icon border block (8, and 8 on Detached windows and LDB tooltip each), the trainer name color (3), the detached background and border (9) and the waypoint arrow's blocks (20)")
+end)
+
+-- Reset all settings' confirmation sits above the page's combat cover, so its accept refuses too, through the
+-- library (options-ui-§2, A host confirmation is refused in combat too; LibKa0s v1.130.0, Options 41). The
+-- slash verb shows the same popup with no data and keeps the addon's own rule (options-ui-§2: a slash verb
+-- is not the options surface).
+-- red under: the accept resetting in combat (no check), or refusing the slash verb's popup as well.
+test("options: Reset all settings' accept refuses in combat through the library; the slash verb's does not", function()
+    local H, P = NS.Helpers, NS.db.profile
+    local dialog = M.StaticPopupDialogs.CHARACTERLEDGER_RESET_ALL
+    assertTrue(dialog ~= nil and type(dialog.OnAccept) == "function", "the dialog accepts")
+    local realLock, realRestore, realRefuse = M.InCombatLockdown, H.RestoreAllDefaults, H.RefuseInCombat
+    local restored, asked = 0, {}
+    local ok, err = pcall(function()
+        local before = #M.__popupShows
+        local panel = M.__subcategories[NS.L["General"]]
+        assertTrue(panel ~= nil and type(panel.defaultsOnClick) == "function", "the General page's Defaults")
+        panel.defaultsOnClick()
+        local shown = M.__popupShows[before + 1]
+        assertTrue(shown ~= nil and shown.name == "CHARACTERLEDGER_RESET_ALL", "the page's press shows the popup")
+        rawset(H, "RestoreAllDefaults", function() restored = restored + 1 end)
+        rawset(H, "RefuseInCombat", function(kind, ...)
+            asked[#asked + 1] = kind
+            return realRefuse(kind, ...)
+        end)
+        M.InCombatLockdown = function() return true end
+        dialog.OnAccept(nil, shown.data)
+        assertEqual(restored, 0, "accepted in combat from the page: nothing reset")
+        assertEqual(asked[#asked], "reset", "the library's refusal asked")
+        dialog.OnAccept(nil, nil)
+        assertEqual(restored, 1, "the slash verb's popup (no data) keeps its own rule and resets")
+        M.InCombatLockdown = function() return false end
+        dialog.OnAccept(nil, shown.data)
+        assertEqual(restored, 2, "out of combat the page's accept resets")
+    end)
+    M.InCombatLockdown = realLock
+    rawset(H, "RestoreAllDefaults", realRestore)
+    rawset(H, "RefuseInCombat", realRefuse)
+    P.skin.pickerSeen = true
+    if not ok then error(err, 0) end
 end)

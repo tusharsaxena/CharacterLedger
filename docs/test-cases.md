@@ -26,7 +26,7 @@ Total.
 - schema: the minimap row says SHOWN while LibDBIcon's stored key says hidden (launcher-§3)
 - schema: the reset-all veto keeps the minimap row and every profile row out of the walk
 
-### test_options.lua (16)
+### test_options.lua (17)
 
 - test_options_every_bar_style_key_has_row
 - options: every display default outside bars and layout has a row too
@@ -44,6 +44,11 @@ Total.
 - options: every new page renders on its first show without raising
 - options: the journal's length is honored
 - options: the library-absent load keeps every hand-written row; the composers' rows are the gap
+- options: Reset all settings' accept refuses in combat through the library; the slash verb's does not
+
+### test_flow_report.lua (1)
+
+- flow report: every tab of every settings page renders with no options-ui-§7 report
 
 ### test_template_rows.lua (9)
 
@@ -378,7 +383,7 @@ Total.
 
 ### test_detached_width.lua (7)
 
-- FB-SM-04 the width row: Layout > Blocks, beside Block scale, 200 to 600 in steps of 10, 280 by default
+- FB-SM-04 the width row: on its window's Layout tab, beside Block scale, 200 to 600 in steps of 10, 280 by default
 - FB-SM-04 a detached window takes its block's width
 - FB-SM-04 the grip: shown, its bounds the row's range at the content's height
 - FB-SM-04 the grip: a drag writes the width on its step grid and keeps the drop point
@@ -394,7 +399,7 @@ Total.
 - bar sizes: Main window tooltip row height sizes the bar's line, and a clear hands it back
 - bar sizes: schemaVersion 4 drops a stored bars.compactHeight and keeps the rest
 - bar sizes: Use the skin's border is off by default, so a skin's real style never beats Show border off
-- tooltips: the row tooltip's bar takes Tooltips > Bar width; the LDB tooltip widens for its own
+- tooltips: the row tooltip's bar takes Bars > Main window tooltip > Bar width (px); the LDB tooltip widens for its own
 
 ### test_tooltip_fonts.lua (8)
 
@@ -413,7 +418,7 @@ Total.
 - round3 marks: every row carries the one action mark (ph:sign-in), a stat row too (round 4)
 - round2 layout: a detached block's body starts under the skin's band, its rows padded above and below
 - round2 layout: Spark is off by default, the tier ticks are gone, Rank tier colors is a Marks row
-- round2 layout: Layout > Block order draws one boxed row per block in order, its eye showing or hiding it
+- round2 layout: Layout > All windows > Block order draws one boxed row per block in order, its eye showing or hiding it
 - round4 restore: a block hiding rows shows an eye mark that brings them back; none otherwise
 - round4 restore: a stat block's mark brings back its own stats
 
@@ -528,7 +533,7 @@ Total.
 ### test_round5_followups.lua (27)
 
 - round5 filter: All, Learned, Equipped and Below cap narrow the weapon block, stored per profile through the seam
-- round5 filter: Layout > Blocks > Weapon skills has the Show rows row, its values the filter menu's
+- round5 filter: Layout > Skills > Weapons has the Show rows row, its values the filter menu's
 - round5 filter: the weapon header's funnel opens a menu, the current filter ticked; a pick filters the window
 - round5 filter: a block its filter empties keeps its header and a muted line, not an empty block
 - round5 filter: the detached frame carries the filter mark and the muted line
@@ -585,7 +590,7 @@ Total.
 - round6 ldb look: a row's left and right clicks open nothing
 - round6 ldb look: the window's weapon filter and sort reach both styles
 - round6 ldb look: past its Height the body scrolls, by the wheel and by the skin's scroll bar
-- round6 ldb look: the classic-only rows are dimmed in the Main window style, width and height in Classic
+- round6 ldb look: the classic-only rows are hidden in the Main window style, width and height in Classic
 - round6 ldb look: schemaVersion 8 keeps every stored profile on Classic; a fresh install starts on it new
 - round6 stats feed: its own data source, its tooltip the four stat blocks, its clicks its window's
 - round6 stats feed: a stat row's menu pins its stat to the feed per character; with none it reads Character Stats
@@ -656,7 +661,7 @@ Total.
 - surface looks (d): a currency row's tooltip bar takes the rowTooltip surface's flat Bar color
 - surface looks (g): a journal-surface write's one LAYOUT_CHANGED restyles the open Journal (J.Refresh)
 - surface looks (g): NS.ClosesLdb runs each row's own onChange, then closes the LDB tooltip once
-- surface looks (g): a write to a Tooltips LDB row closes the LDB tooltip once and still repaints
+- surface looks (g): a write to a moved LDB tooltip row closes the LDB tooltip once and still repaints
 
 ### test_surface_options.lua (32)
 
@@ -677,8 +682,8 @@ Total.
 - surface looks (e): the LDB tab's Main-window-only rows are hidden under Classic, its heights under Main window
 - surface looks (e): the LDB Custom text box shows only under Main window and Custom (L1, shownWhen.all)
 - surface looks (e): no orphan heading: a subsection whose rows are hidden draws no heading
-- surface looks (e): a Tooltip style change on the Tooltips page reaches the hidden Bars page
-- surface looks (e): the tooltip heights and thresholds moved to the Bars page; the Journal's height is bounded as miniHeight
+- surface looks (e): a Tooltip style change on Broker > Tooltip reaches the hidden Bars page
+- surface looks (e): the tooltip sizes and thresholds moved to the Bars page; the Journal's height is bounded as miniHeight
 - surface looks (e): the Bars Defaults resets every tab, each switch and the moved heights; both tooltips say so
 - surface looks (e): no subsection restates its tab's stem, repeats its neighbor, or holds one row
 - surface looks (e): each tab's bar text preset is its own
@@ -736,7 +741,7 @@ Total.
 - round8 ldb tooltip: the main window's headers keep their sort and filter marks
 - round8 filter badge: the window header's funnel on a solid square while it narrows, hover readable
 - round8 filter badge: a detached band and a merged sub-header wear the same badge
-- round8 open a row from: Layout > Window's Open a row from, Full row by default (the LDB tooltip's went, SMW-07)
+- round8 open a row from: Layout > All windows' Open a row from, Full row by default (the LDB tooltip's went, SMW-07)
 - round8 open a row from: Full row lays the crafting cast over the whole row, Go icon only over the icon
 - round8 open a row from: a Full row click opens what the go icon opens; Go icon only, the row opens nothing
 - round8 open a row from: shift-click links and right-click opens the menu in both modes, on the row and its overlay
@@ -746,7 +751,7 @@ Total.
 - round8 open a row from: the row tooltip's click hint says the mode
 - round8 open a row from: a tooltip row opens nothing and arms no cast, in either window mode
 - round8 arrow: the profile's arrow defaults are the library's, Raised and the skin's colors
-- round8 arrow: the Waypoint arrow subgroup is the library's settings block at Character Ledger's paths
+- round8 arrow: the Arrow subgroup is the library's settings block at Character Ledger's paths
 - round8 arrow: each of the five looks reaches the shown arrow through its setting
 - round8 arrow: the skin's colors off draws the far and near swatches, faded by distance
 - round8 arrow: a profile switch re-applies the arrow's look
@@ -960,7 +965,7 @@ Total.
 - feeds: schemaVersion 15 moves the one template to the Professions feed's
 - feeds: the tooltip content is its own file, and Broker.lua stays well under the cap
 
-### test_pins.lua (8)
+### test_pins.lua (9)
 
 - pins: a row's menu ticks its own family's broker, and a second pin keeps the first
 - pins: {pinned} joins the feed's pins, {pinned1}..{pinned5} render one each
@@ -970,6 +975,7 @@ Total.
 - pins: the Main window style tooltip lists them first too, a Pinned header over their rows
 - pins: the Broker page's Pins tab lists each broker's pins, moves and unpins them
 - pins: in test mode the feeds draw the sample's pins, and this character's store stays
+- pins: Broker > Pins draws one flat drag list per feed; a drag in one moves no other feed (SF-2, G-40)
 
 ### test_ldb_tooltip.lua (6)
 
@@ -1296,8 +1302,8 @@ Total.
 ### test_m5_seams.lua (7)
 
 - m5 seam: the broker's right-click opens the registered Broker page through the library's opener
-- m5 seam: Skills > Hint under the row drives the row hint live, off by default
-- m5 seam: Skills > Gathering and fishing hints switches the tooltip's helper lines, apart from the row hint
+- m5 seam: Layout > Professions > Hint under the row drives the row hint live, off by default
+- m5 seam: Layout > Professions > Gathering and fishing hints switches the tooltip's helper lines, apart from the row hint
 - m5 seam: Layout > Weapon skills > Equipped and below cap only refilters the detached block live
 - m5 seam: journal.size is the grip's drag state, never a row
 - m5 seam: Journal > log length caps the live log, also while a simulation's override is in place
@@ -1401,6 +1407,49 @@ Total.
 - note gaps: the Rows note sits ROW_VSPACER above its list, and no note is flush (LibKa0s#127)
 - note gaps: the Broker pins note sits ROW_VSPACER above its list, and no note is flush (LibKa0s#127)
 
+### test_settings_rework.lua (8)
+
+- settings rework: Layout's strip is All windows, one tab per window, then Detached windows
+- settings rework: each Layout tab's subsections, in order, each one contiguous
+- settings rework: All windows draws Spacing and clicks, then Block order's heading and its drag list once
+- settings rework: Broker > Tooltip opens on Style and size, then one subsection per feed, the trees merged
+- settings rework: Bars keeps its strip; each tooltip tab's Size holds its bar width and font size
+- settings rework: the Alerts tab's four subjects, each under its heading
+- settings rework: Trainers and Waypoints head every row; Show all trainers leads the popup, solo
+- settings rework: the dependent rows name their parent, the moved rows their new place (options-ui-§21)
+
+### test_testsim.lua (29)
+
+- testsim TS-1: Reset all settings ends test mode (options-ui-§15)
+- testsim TS-1: Reset all settings stops a session and hides the step panel
+- testsim TS-6: the step panel is pinned, with no close mark (preview-mode, the simulator's marker)
+- testsim TS-2: a detached window shows the test strip under its top area, one marker at a time
+- testsim TS-2: a merged window shows the test strip under its band
+- testsim TS-2: with Title band Never the strip stays and the rows start under it
+- testsim TS-2: a session shows the sim strip on a detached and a merged window, and the stop clears it
+- testsim TS-3: the Journal shows the sim strip while a session runs, the tabs under it
+- testsim TS-4: the Main window style tooltip shows the sim strip, which takes no mouse
+- testsim TS-19: the Classic tooltip carries the simulation line while a session runs
+- testsim TS-5: each test toast's title leads with the TEST tag, and the stack carries no strip
+- testsim TS-5: a real toast shown while test mode is on carries no tag
+- testsim TS-5: a toast drawn while a simulation runs leads its title with the SIM tag
+- testsim TS-5: the sample waypoint arrow carries the amber strip on its top edge, and loses it after
+- testsim TS-7: Honor Points is Forever's 1792, cap 25,000, no weekly cap, everywhere the sample names it
+- testsim TS-8: every sample statistic and faction is Forever's own, under Forever's category
+- testsim TS-10: the secondary block's At cap filter lists First Aid at 150/150
+- testsim TS-11: the sample carries a permanent item bonus on Skinning
+- testsim TS-12: the sample's standings reach Hostile and Exalted, and a header carries its own bar
+- testsim TS-13: a sample currency sits at its cap
+- testsim TS-14: the Professions feed draws three sample pins, the first still Fishing
+- testsim TS-20: the Log's ranges draw different rows (entries days old)
+- testsim TS-21: with the currency cap alert on, test mode shows the currency cap toast too
+- testsim TS-15: the trip takes Cooking to its cap, and the cap toast and its chat line arrive
+- testsim TS-17: Stormwind crosses into Revered, and Tarnished Undermine Real reaches its cap
+- testsim TS-18: every test strip says its data is sample data without naming skills
+- testsim TS-16: /cl test empty draws every surface's empty view through the same render path
+- testsim TS-16: an unknown test word changes nothing and says which words there are
+- testsim TS-16: an unknown word while test mode is on leaves it on and answers true
+
 ### test_disabled.lua (9)
 
 - disabled 1: the enabled addon registers something to stand down from
@@ -1443,7 +1492,7 @@ Total.
 - eol: every tracked file carries the terminator .gitattributes declares for it
 - eol: .gitattributes is line-endings-§5's canonical body for this repo kind
 
-### test_prose.lua (15)
+### test_prose.lua (16)
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
@@ -1459,6 +1508,7 @@ Total.
 - prose self-test: the scan and the refusals read the added exclusions through one reader
 - prose self-test: a narrowing is refused by what it suppresses, not by how it is written
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
+- prose self-test: the seed-research, test-sim and settings-rework bundles are skipped, docs/testing.md is not
 - prose self-test: a malformed waived is a failure, not a silence
 
 ### test_layout_cap.lua (13)
@@ -1547,7 +1597,8 @@ Total.
 |-------|------:|
 | test_loadorder.lua | 6 |
 | test_schema.lua | 6 |
-| test_options.lua | 16 |
+| test_options.lua | 17 |
+| test_flow_report.lua | 1 |
 | test_template_rows.lua | 9 |
 | test_row_display.lua | 8 |
 | test_database.lua | 3 |
@@ -1603,7 +1654,7 @@ Total.
 | test_template.lua | 3 |
 | test_broker.lua | 16 |
 | test_feeds.lua | 12 |
-| test_pins.lua | 8 |
+| test_pins.lua | 9 |
 | test_ldb_tooltip.lua | 6 |
 | test_reputations.lua | 15 |
 | test_currencies.lua | 11 |
@@ -1639,11 +1690,13 @@ Total.
 | test_lintconfig.lua | 2 |
 | test_pending_timers.lua | 3 |
 | test_note_gaps.lua | 3 |
+| test_settings_rework.lua | 8 |
+| test_testsim.lua | 29 |
 | test_disabled.lua | 9 |
 | test_diagnostics.lua | 10 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
-| test_prose.lua | 15 |
+| test_prose.lua | 16 |
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | test_skin_values.lua | 3 |
@@ -1651,4 +1704,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1217** |
+| **Total** | **1258** |

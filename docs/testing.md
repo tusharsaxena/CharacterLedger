@@ -15,13 +15,13 @@ set defaults to the Forever profile, and `tests/run.lua`, `tests/perf.lua` and
 `tests/_kit/run-automated-tests.sh` therefore runs as Forever too, and `KA0S_KIT_CLIENT=retail`
 raises: a Retail run tests a client the addon does not ship on. The kit is not edited.
 
-The harness is the vendored LibKa0s testkit in `tests/_kit/`, kit revision 68 (`Kit.VERSION`, vendored
-with LibKa0s v1.129.0; never edited: a kit problem is fixed upstream and re-vendored). `tests/run.lua` loads `libs/LibKa0s/LibKa0s.xml`'s files and the TOC's
+The harness is the vendored LibKa0s testkit in `tests/_kit/`, kit revision 73 (`Kit.VERSION`, vendored
+with LibKa0s v1.130.0; never edited: a kit problem is fixed upstream and re-vendored). `tests/run.lua` loads `libs/LibKa0s/LibKa0s.xml`'s files and the TOC's
 files into one mocked environment, runs `OnInitialize`, and declares every suite: the addon's own
 under `tests/` and the kit's (`test_eol`, `test_prose`, `test_layout_cap`, `test_diagnostics_contract`,
 `test_lizard_sighted`, `test_skin_values`, `test_skin_switch`, `test_client_globals`, and since kit
 revision 68 `test_toc_paths`: every `core/`, `modules/` or `settings/` path a TOC comment names exists) by
-directory. As measured on 2026-12-08 the suite runs 1217 passed, 0 failed, 1 skipped (1218), the
+directory. As measured on 2026-12-09 the suite runs 1258 passed, 0 failed, 1 skipped (1259), the
 [test-cases.md](test-cases.md) Total.
 `tests/wow_mock.lua` is a thin extender over the kit's base mock. Three suites are named by the
 rules that mandate them: `test_surface_parity` (testing-§8, every degradation stub against a real
@@ -30,6 +30,16 @@ kit) and `test_disabled` (slash-commands-§7's ten steps). `test_m5_leftovers` h
 cases, among them the display-glyph guard (`Kit.assertDisplayGlyphs` over `modules/`, `settings/`,
 `locales/`, `core/` and `defaults/`: no string literal carries a character a shipped skin face cannot
 draw) and the profile pin's own cases.
+
+`test_testsim` pins the 2026-12-09 test and sim mode re-look (`docs/test-sim/2026-12-09/`), one case or more
+per fix by its ID: Reset all settings ending test mode, the pinned step panel, the strips on the detached,
+merged, Journal and tooltip surfaces and on the sample arrow, the toasts' TEST and SIM tags, the sample's Forever ids, the states it
+was missing, `/cl test empty` and the trip's new steps.
+
+`test_flow_report` loads the addon a second time, on mocks of its own whose `geterrorhandler` records,
+and opens every tab of every settings page: from LibKa0s v1.130.0 (OptionsFlow minor 4) the flow reports a
+row with no `subgroup` that follows a subsection (options-ui-§7), and the kit's mocks define no handler
+to hear it. The second load is dropped when the case ends, so the leak gate never counts it.
 
 Shared fixtures beside the suites (not suites themselves): `tests/fixture_windows.lua` (the three skill and stat
 windows seen as one, for the cases written before the split), `tests/fixture_icon_widget.lua` and

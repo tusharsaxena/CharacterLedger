@@ -313,7 +313,7 @@ end
 --- tooltip goes, and before each redraw).
 function B.ReleaseLines()
     unsizeRows()
-    -- Tooltips > Font size undone on whichever tooltip carried it (a no-op on one never sized; the
+    -- The tooltip's Font size (Bars > <tooltip> > Size) undone on whichever tooltip carried it (a no-op on one never sized; the
     -- block also does it when the tooltip clears or hides).
     local block, ownTip = NS.Chrome.TipBlock(), B.OwnTip()
     if block then
@@ -413,7 +413,7 @@ end
 
 --- Block `id`'s rows in the tooltip, each { kind, entry }, and how many its filter took out: the
 --- window's block as NS.Blocks.Entries lays it (its sort order and its filter, owner feedback
---- round 6, R6-10, every block's filter since round 7, R7-1; unlearned rows as Skills > Show unlearned says), less the tooltip's own
+--- round 6, R6-10, every block's filter since round 7, R7-1; unlearned rows as Layout > Skills > Show unlearned skills says), less the tooltip's own
 --- Hide sets in place of the window's.
 function B.TooltipEntries(id, skills, stats)
     if skills == nil and stats == nil then return {}, 0 end
@@ -547,11 +547,17 @@ local function fillSections(tip, rows)
 end
 
 --- Test mode's line (owner feedback round 6, R6-2): the main window's strip text in the skin's
---- warning color, added to `tip` while test mode is on. Answers whether it added the line. Any
---- tooltip this addon fills calls it right under its title.
+--- warning color, added to `tip` while test mode is on; while a simulation runs, the sim strip's text
+--- in its info color (TS-19 of docs/test-sim/2026-12-09/: the feeds draw the session's data). The two
+--- modes are exclusive. Answers whether it added a line. Any tooltip this addon fills calls it right
+--- under its title.
 function B.AddTestModeLine(tip)
-    if not NS.IsTestMode() then return false end
-    tip:AddLine(B.Colored("sem.warn", L["Test mode: the skills shown are sample data."]))
+    if NS.IsTestMode() then
+        tip:AddLine(B.Colored("sem.warn", L["Test mode: everything shown is sample data."]))
+        return true
+    end
+    if not (NS.IsSimRunning and NS.IsSimRunning()) then return false end
+    tip:AddLine(B.Colored("sem.info", L["Simulation: a sample character plays scripted events."]))
     return true
 end
 

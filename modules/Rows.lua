@@ -11,7 +11,7 @@ local _, NS = ...
 -- row:SetSkill(entry), row:SetStat(entry), row:SetTree(treeRow) (a tree family's, SMW-08), row:SetStripe(index),
 -- row.entry, row.kind ("skill"|"stat"|a tree kind), row.tree (a tree row's NS.Tree.Rows record),
 -- row.surface (the surface whose look it draws, GitHub issue #1: Acquire's, else its kind's default),
--- R.OpenFrom(row) -> "row"|"icon" (row.openFrom, a host's own, else Layout > Window's)
+-- R.OpenFrom(row) -> "row"|"icon" (row.openFrom, a host's own, else Layout > All windows')
 -- Pure helpers the tooltip, the broker and the journal reuse: SkillValues(entry), FillColor(entry, isStat,
 -- surface), StatValues(entry), UnlearnedText(entry), TrainerFor(entry), Place(trainer), Money(copper),
 -- HelperHint(entry), Display(surface) (Rows show: "both" | "bar" | "text", the surface's rowDisplay),
@@ -536,7 +536,7 @@ end
 -- The window's row hover: the overlay arming, the wash, the row tooltip and the mark's hot watch.
 R.RowEnter, R.RowLeave = onEnter, onLeave
 
---- Where a left click on `row` opens it from (Layout > Window > Open a row from, round 8, R8-1):
+--- Where a left click on `row` opens it from (Layout > All windows > Open a row from, round 8, R8-1):
 --- "row" (Full row, the default: anywhere on the row does what its go icon does) or "icon" (Go icon
 --- only: the row's own plain click opens nothing). A main window, detached or merged window row
 --- reads the window's setting; a row its host dressed with its own (`row.openFrom`: the LDB panel's

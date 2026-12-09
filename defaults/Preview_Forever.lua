@@ -14,6 +14,8 @@ local _, NS = ...
 --              through NS.L when the model is built. Unlearned rows come from the class list.
 --   temp       the temporary bonuses, each { skill, amount, label, seconds, source }: `seconds` is
 --              the time left when test mode turns on.
+--   perm       the permanent bonuses, each { skill, amount, label, source } (an item's, `source = "item"`),
+--              the label an item's name; the skill line's `modifier` carries every bonus on it.
 --   stats      value per NS.STAT_DEFS key (a number, or { value, raw }), at the character's level.
 --   log        the session's Log rows, newest first: a skill-up { ago = seconds before now, skill, old,
 --              new, zone }, or a reputation's or currency's change { ago, rep | currency (its name), id,
@@ -21,11 +23,14 @@ local _, NS = ...
 --              is when the session began.
 --   alts       the other characters' snapshots, each skill { rank, max }; `sample` is each one's
 --              shared row, as for the character.
---   pinned, mainHand  catalog English names: the broker's {pinned} and {equippedWeapon} skills.
+--   pinned, mainHand  catalog English names: the broker's {pinned} skills (a list, joined in order; the
+--              first is {pinned1}) and its {equippedWeapon} skill.
 --   reputations  the Reputation tab as the panel groups it (SMW-11): each top `header` { name, id, kids }, a
 --              kid { name, id, reaction (1..8), standing (currentStanding) } or a sub-header (`header` with
---              its own kids, `withRep` and a standing for its own bar). The thresholds are the standard ones
---              (Neutral 0, Friendly 3,000, Honored 9,000, Revered 21,000, Exalted 42,000).
+--              its own kids, `withRep` and a standing for its own bar), or a faction with no header { name, id,
+--              reaction, standing } listed before the headers (Forever's ParentFactionID 0). The thresholds are the
+--              standard ones (Hostile -6,000, Unfriendly -3,000, Neutral 0, Friendly 3,000, Honored 9,000, Revered
+--              21,000, Exalted 42,000).
 --   currencies the Currency tab (SMW-11): each `header` { name, kids }, a kid { name, id, quantity, max (0 no
 --              cap), weekly?, earned?, icon }. Never gold (the owner's ruling).
 --   statistics the Statistics tab (SMW-11): each category { id, name, parent (-1 a root), rows = { { statID,
@@ -34,7 +39,8 @@ local _, NS = ...
 --              statistic's "<categoryID>:<statID>").
 --
 -- Kept current at every release (preview-mode): every display element the release adds appears
--- here, and the data names Forever's content.
+-- here, and the data names Forever's content. Every currency, faction and statistic id was read from
+-- WoW Forever's DB2 at 1.60.1.71139 (docs/test-sim/2026-12-09/, tests/test_testsim.lua keeps the list).
 
 NS.Preview_Forever = {
     meta = {
@@ -52,10 +58,10 @@ NS.Preview_Forever = {
     lines = {
         { header = "Professions" },
         { "Leatherworking", 146, 150 },
-        { "Skinning", 122, 150 },
+        { "Skinning", 122, 150, modifier = 5 },
         { header = "Secondary Skills" },
         { "Cooking", 133, 150 },
-        { "First Aid", 121, 150 },
+        { "First Aid", 150, 150 },          -- at its cap: the full bar, the At cap filter, the next rank
         { "Fishing", 107, 150, modifier = 25 },
         { header = "Weapon Skills" },
         { "Axes", 1, 110 },
@@ -77,6 +83,11 @@ NS.Preview_Forever = {
     temp = {
         { skill = "Fishing", amount = 25, label = "Shiny Bauble", seconds = 252, source = "enchant" },
     },
+    -- A permanent item bonus (the window's permanent segment and its legend swatch): Enchant Gloves -
+    -- Skinning, Forever item 273516 (required level 1), +5 Skinning.
+    perm = {
+        { skill = "Skinning", amount = 5, label = "Enchant Gloves - Skinning", source = "item" },
+    },
 
     stats = {
         strength = 48, agility = 112, stamina = 86, intellect = 41, spirit = 52,
@@ -92,13 +103,13 @@ NS.Preview_Forever = {
     last = { skill = "Bows", new = 81 },
     -- The broker's {pinned} and {equippedWeapon} in test mode (Broker.dc.html: "Fishing 107+25/150",
     -- "Guns 105+5/110"): the sample's own, never this character's store or gear.
-    pinned   = "Fishing",
+    pinned   = { "Fishing", "Leatherworking", "Skinning" },   -- {pinned} joins three; {pinned1} is Fishing
     mainHand = "Guns",
     log = {
         -- The Journal's reputation and currency rows (R5-SM-10, R5-SM-12): a gain that reached Revered, a gain, a
         -- spend. `rep` / `currency` name the row, `id` its key, `from` / `to` the standings a move crossed.
         { ago = 60,   skill = "Bows",            old = 80,  new = 81,  zone = "Loch Modan" },
-        { ago = 180,  currency = "Honor Points", id = 1901, old = 1166, new = 1200, zone = "Loch Modan" },
+        { ago = 180,  currency = "Honor Points", id = 1792, old = 1166, new = 1200, zone = "Loch Modan" },
         { ago = 240,  skill = "Fishing",         old = 106, new = 107, zone = "Loch Modan" },
         { ago = 600,  rep = "Ironforge", id = 47, old = 20985, new = 21010, from = 6, to = 7, zone = "Loch Modan" },
         { ago = 720,  skill = "Skinning",        old = 121, new = 122, zone = "Loch Modan" },
@@ -115,55 +126,68 @@ NS.Preview_Forever = {
         { ago = 6060, skill = "Skinning",        old = 119, new = 120, zone = "Wetlands" },
         { ago = 6480, skill = "Leatherworking",  old = 143, new = 144, zone = "Wetlands" },
         { ago = 6660, skill = "Fishing",         old = 103, new = 104, zone = "Wetlands" },
+        -- Before the session (outside its gains), so the Log's 3d, 7d and 30d ranges each draw more rows.
+        { ago = 86400 * 2,  skill = "Leatherworking", old = 142, new = 143, zone = "Ironforge" },
+        { ago = 86400 * 5,  skill = "Skinning",       old = 118, new = 119, zone = "Wetlands" },
+        { ago = 86400 * 20, skill = "Fishing",        old = 102, new = 103, zone = "Loch Modan" },
     },
 
     -- The tree families (SMW-11): a level-22 Dwarf's standings, a few currencies, a Statistics tab.
+    -- Forever has no *Other* header (no faction 1169): Bloodsail Buccaneers and Darkmoon Faire have no parent, so
+    -- they come before the headers (the panel indents a plain faction under the header before it). Where the
+    -- client lists them is probe P12's (docs/forever-probes.md) and SM-TS-5's to read.
     reputations = {
+        { name = "Bloodsail Buccaneers", id = 87, reaction = 2, standing = -4500 },   -- Hostile
+        { name = "Darkmoon Faire", id = 909, reaction = 4, standing = 250 },
         { header = "Alliance", id = 469, kids = {
             { name = "Ironforge", id = 47, reaction = 7, standing = 25300 },
             { name = "Stormwind", id = 72, reaction = 6, standing = 12672 },
-            { name = "Gnomeregan Exiles", id = 54, reaction = 5, standing = 5200 },
+            { name = "Gnomeregan Exiles", id = 54, reaction = 8, standing = 42999 },   -- Exalted
             { name = "Darnassus", id = 69, reaction = 5, standing = 3450 },
         } },
-        { header = "Steamwheedle Cartel", id = 169, kids = {
+        -- A header with its own standing (Forever's Faction 169 has a ReputationIndex): its bar draws.
+        { header = "Steamwheedle Cartel", id = 169, withRep = true, reaction = 4, standing = 1800, kids = {
             { name = "Booty Bay", id = 21, reaction = 4, standing = 1450 },
             { name = "Gadgetzan", id = 369, reaction = 4, standing = 600 },
             { name = "Ratchet", id = 470, reaction = 4, standing = 300 },
         } },
-        { header = "Other", id = 1169, kids = {
-            { name = "Darkmoon Faire", id = 909, reaction = 4, standing = 250 },
-        } },
     },
+    -- Honor Points is Forever's 1792 (MaxQty 25,000, no weekly cap; its DB2 icon is 0, so the icon is read in
+    -- game, SM-TS-4). Tarnished Undermine Real (3469, MaxQty 165) sits at its cap.
     currencies = {
         { header = "Player vs. Player", kids = {
-            { name = "Honor Points", id = 1901, quantity = 1200, max = 75000, weekly = 10000, earned = 800,
-              icon = 1455894 },
+            { name = "Honor Points", id = 1792, quantity = 1200, max = 25000, icon = 1455894 },
         } },
         { header = "Miscellaneous", kids = {
             { name = "Darkmoon Prize Ticket", id = 515, quantity = 12, max = 0, icon = 134481 },
+            { name = "Tarnished Undermine Real", id = 3469, quantity = 165, max = 165, icon = 133799 },
         } },
     },
+    -- In Forever's Ui_order: Character, Combat, Kills, Deaths (Achievement_Category).
     statistics = {
         { id = 130, name = "Character", parent = -1, rows = {
-            { statID = 1532, name = "Times camped", quantity = 58 },
-            { statID = 1533, name = "Talent tree respecs", quantity = 0 },
+            { statID = 64222, name = "Times camped", quantity = 58 },
+            { statID = 1149, name = "Talent tree respecs", quantity = 0 },
         } },
         { id = 140, name = "Wealth", parent = 130, rows = {
             { statID = 328, name = "Total gold acquired", quantity = 412 },
-            { statID = 1149, name = "Auctions posted", quantity = 33 },
+            { statID = 329, name = "Auctions posted", quantity = 33 },
         } },
         { id = 145, name = "Consumables", parent = 130, rows = {
             { statID = 346, name = "Beverages consumed", quantity = 71 },
             { statID = 344, name = "Bandages used", quantity = 14 },
         } },
         { id = 141, name = "Combat", parent = -1, rows = {
+            { statID = 193, name = "Largest hit dealt", quantity = 412 },
+        } },
+        { id = 128, name = "Kills", parent = -1, rows = {
             { statID = 1197, name = "Total kills", quantity = 1840 },
         } },
         { id = 122, name = "Deaths", parent = -1, rows = {
             { statID = 60, name = "Total deaths", quantity = 9 },
         } },
     },
-    treePins = { reputations = "72", currencies = "1901", statistics = "130:1532" },
+    treePins = { reputations = "72", currencies = "1792", statistics = "130:64222" },
 
     alts = {
         { sample = 5, level = 41,   -- row 5, the Warrior

@@ -1189,14 +1189,23 @@ test("surface looks (g): NS.ClosesLdb runs each row's own onChange, then closes 
     if not ok then error(err, 0) end
 end)
 
-test("surface looks (g): a write to a Tooltips LDB row closes the LDB tooltip once and still repaints", function()
-    -- The seam keeps today's behavior: every LDB tooltip row's write closes the open tooltip.
-    -- red under: settings/Tooltips.lua's wrap loop dropped without NS.ClosesLdb(ldbRows) in its place,
-    -- or the seam wrapping the Main window tooltip rows too.
-    local LDB, ROW = NS.L["LDB tooltip"], NS.L["Main window tooltip"]
+test("surface looks (g): a write to a moved LDB tooltip row closes the LDB tooltip once and still repaints", function()
+    -- The seam keeps today's behavior: every LDB tooltip row's write closes the open tooltip. The
+    -- retired Tooltips page's rows now sit on Broker > Tooltip and the two Bars tooltip tabs (the
+    -- settings rework of 2026-12-09).
+    -- red under: settings/Broker.lua's style rows registered without NS.ClosesLdb, or the seam
+    -- wrapping the Main window tooltip rows too.
+    local LDB, ROW = "ldb", "row"
     local ldb, row = 0, 0
-    for _, r in ipairs(NS.SchemaForPage("tooltips")) do
-        if r.path and (r.group == LDB or r.group == ROW) then
+    local MOVED = {
+        { "tooltips.ldb.style", LDB }, { "broker.tooltip.skin", LDB }, { "tooltips.ldb.width", LDB },
+        { "tooltips.ldb.height", LDB }, { "tooltips.ldb.barWidth", LDB }, { "tooltips.ldb.fontSize", LDB },
+        { "tooltips.row.barWidth", ROW }, { "tooltips.row.fontSize", ROW },
+    }
+    for _, m in ipairs(MOVED) do
+        local r = NS.FindSchemaRow(m[1])
+        if r then
+            local group = m[2]
             local was = NS.GetSetting(r.path)
             local repaints
             local hides = countHides(function()
@@ -1204,7 +1213,7 @@ test("surface looks (g): a write to a Tooltips LDB row closes the LDB tooltip on
                     assertTrue(NS.SetByPath(r.path, another(r, was)), "the write lands: " .. r.path)
                 end)
             end)
-            if r.group == LDB then
+            if group == LDB then
                 ldb = ldb + 1
                 assertEqual(hides, 1, "one close per write: " .. r.path)
             else
@@ -1215,5 +1224,6 @@ test("surface looks (g): a write to a Tooltips LDB row closes the LDB tooltip on
             countHides(function() NS.SetByPath(r.path, was) end)
         end
     end
-    assertTrue(ldb >= 2 and row >= 2, "both tabs' rows walked")
+    assertEqual(ldb, 6, "every LDB tooltip row walked")
+    assertEqual(row, 2, "both row tooltip rows walked")
 end)

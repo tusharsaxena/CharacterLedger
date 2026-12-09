@@ -6,15 +6,15 @@
 -- simulator's character) comes from LibKa0s-Sim-1.0's Sim.Sample("forever"), so no `Sample*` or
 -- `Mock*` name may be written anywhere in the addon's own files. The walk covers every tracked file
 -- but tests/ (the suites check the library's names), libs/ (the library owns them), the frozen
--- bundles (docs/audits, reviews, automated-tests, perf-analysis, revendor, superpowers, trainer-probe
--- and seed-research hold what was true when written) and docs/smoke-tests.md (the owner's checks
+-- bundles (docs/audits, reviews, automated-tests, perf-analysis, revendor, superpowers, trainer-probe,
+-- seed-research and test-sim hold what was true when written) and docs/smoke-tests.md (the owner's checks
 -- name what the client shows, with their results recorded).
 local T = _G.CL_TEST
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 
 local SKIP = { "^libs/", "^tests/", "^docs/audits/", "^docs/reviews/", "^docs/automated%-tests/",
                "^docs/perf%-analysis/", "^docs/revendor/", "^docs/superpowers/", "^docs/trainer%-probe/",
-               "^docs/seed%-research/", "^docs/smoke%-tests%.md$", "^media/" }
+               "^docs/seed%-research/", "^docs/test%-sim/", "^docs/smoke%-tests%.md$", "^media/" }
 
 local function skipped(path)
     for _, pat in ipairs(SKIP) do if path:find(pat) then return true end end

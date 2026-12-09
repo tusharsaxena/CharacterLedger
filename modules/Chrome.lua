@@ -23,6 +23,8 @@ local addonName, NS = ...
 -- NS.Chrome.PinTopLeft(frame)                                         re-anchor by the top-left corner
 -- NS.Chrome.TitleBar(frame) -> frame / .StripOffset(strip) -> px       the bar a mode strip docks
 --                                                                      under, and the body's shift
+-- NS.Chrome.ModeStrips(frame, bar) / .PaintModeStrips(frame) -> px     a detached or merged window's
+--                                                                      test and sim strips, and the shift
 -- NS.Chrome.TitleBottom(frame) -> px                                   the band's bottom, read from it
 -- NS.Chrome.Footer(frame, opts) -> frame / .FooterHeight() -> px       a window's footer (Widgets')
 -- NS.Chrome.TitleMarks(frame, spec) -> hb                              a window's title-bar marks
@@ -31,7 +33,7 @@ local addonName, NS = ...
 -- NS.Chrome.TipBlock() -> block | nil                                LibKa0s-TooltipBlock's block, the
 --                                                                      shared GameTooltip's fonts and width
 -- NS.Chrome.TooltipFontSize(tip, size, surface)                        a tooltip's lines at a size
---                                                                      (Tooltips page), put back on its clear
+--                                                                      (Bars > Size), put back on its clear
 -- NS.Chrome.TipWidth(tip, width) / .MarkTip(tip, onClear)              its least width, reset on its clear;
 --                                                                      onClear(tip) once it hides or clears
 -- NS.Chrome.PlaceBeside(tip, el, group) / .PlaceAttached(tip, el)    where a shown tooltip opens:
@@ -152,7 +154,7 @@ local INK_SQUARE = 64
 C.BADGE_SIZE, C.BADGE_INK, C.BADGE_INK_TOKEN = 16, 10, "win.bg"
 
 -- ---------------------------------------------------------------------------------------------
--- A tooltip's font size and least width (the Tooltips page, owner feedback round 4), through
+-- A tooltip's font size and least width (Bars > the tooltip's tab > Size, owner feedback round 4), through
 -- LibKa0s-TooltipBlock-1.0's block (RV124A-CL). GameTooltip's line font strings and its minimum width
 -- are the game's, shared with every addon: the block points a line at a font object of its own (never
 -- SetFont on the string, which beat the string's own font object until a reload) and puts each
@@ -740,6 +742,38 @@ end
 function C.StripOffset(strip)
     if not (strip and type(strip.BodyOffset) == "function") then return 0 end
     return tonumber(strip:BodyOffset()) or 0
+end
+
+--- The test strip and the simulation strip of a window that has no strip of its own code (a detached
+--- block, a merged window, TS-2 of docs/test-sim/2026-12-09/): both docked by the library under `bar`
+--- (preview-mode, *Where the strip sits*), one shown at a time by C.PaintModeStrips. `bar` is the frame
+--- the window lays over its top area, always shown, so the strip never rides a band the window hides.
+function C.ModeStrips(frame, bar)
+    local W, L = NS.Widgets, NS.L
+    frame.strip = W.TestStrip(frame, {
+        text = L["Test mode: everything shown is sample data."], owner = addonName,
+        onEnd = function() NS.ToggleTestMode() end,
+        dock = "title", titleBar = bar, window = frame,
+    })
+    frame.simStrip = W.TestStrip(frame, {
+        text = L["Simulation: a sample character plays scripted events."], owner = addonName,
+        kind = "sim", sim = NS.Sim,
+        dock = "title", titleBar = bar, window = frame,
+    })
+    local level = frame:GetFrameLevel() + NS.Constants.LAYERS.LEVEL.OVERLAY
+    for _, s in ipairs({ frame.strip or false, frame.simStrip or false }) do
+        if s then s:SetFrameLevel(level) end
+    end
+end
+
+--- Show the strip of the mode in force on `frame` (test mode wins; a simulation's only while one runs)
+--- and answer how far its body moves down for it.
+function C.PaintModeStrips(frame)
+    local test = NS.IsTestMode and NS.IsTestMode() or false
+    local sim = (not test) and NS.IsSimRunning ~= nil and NS.IsSimRunning() or false
+    if frame.strip then frame.strip:SetShown(test) end
+    if frame.simStrip then frame.simStrip:SetShown(sim) end
+    return math.max(C.StripOffset(frame.strip), C.StripOffset(frame.simStrip))
 end
 
 -- ---------------------------------------------------------------------------------------------

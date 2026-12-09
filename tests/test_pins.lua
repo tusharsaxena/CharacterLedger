@@ -220,13 +220,63 @@ test("pins: in test mode the feeds draw the sample's pins, and this character's 
         assertTrue(NS.ToggleTestMode() == true, "test mode on")
         local ok, err = pcall(function()
             local list = Pins.List("professions")
-            assertEqual(#list, 1)
-            assertEqual(list[1], "fishing", "the sample's pin (Preview_Forever: Fishing)")
+            assertEqual(#list, 3, "the sample's three (TS-14)")
+            assertEqual(list[1], "fishing", "the sample's first pin (Preview_Forever: Fishing)")
             assertEqual(Pins.Stored("professions")[1], "skinning", "the live list is untouched")
             assertTrue(B.Text():find("^Fishing") ~= nil, B.Text())
         end)
         NS.ToggleTestMode()
         if not ok then error(err, 0) end
         assertEqual(Pins.List("professions")[1], "skinning", "back to the live pins")
+    end)
+end)
+
+test("pins: Broker > Pins draws one flat drag list per feed; a drag in one moves no other feed (SF-2, G-40)", function()
+    -- red under: one list for every feed (a drop past a feed's end lands in the next feed's rows), the
+    -- chevrons kept beside the handle, or a Cancel that gives back only the last feed's list.
+    withPins(function()
+        Pins.Toggle("professions", "cooking")
+        Pins.Toggle("professions", "skinning")
+        Pins.Toggle("professions", "mining")
+        Pins.Toggle("skills", "bows")
+        local before = {}
+        for fid in pairs(B.FEEDS) do before[fid] = table.concat(Pins.Stored(fid), ",") end
+        local panel = M.__subcategories[NS.L["Broker"]]
+        panel:Show()
+        panel:__fire("OnShow")
+        M.__fireTimers()
+        local ok, err = pcall(function()
+            assertTrue(NS.Helpers.SelectTab("broker", NS.OptionsBrokerPins.KEY), "the Pins tab")
+            M.__fireTimers()
+            local ctx = NS.OptionsBrokerPins.ctx
+            local lists = ctx and ctx.clLists or {}
+            assertEqual(#lists, #NS.FAMILY_ORDER, "one list per feed")
+            local model = NS.OptionsBrokerPins.Model()
+            for i, feed in ipairs(model) do
+                local list = lists[i]
+                assertEqual(#list.rows, math.max(#feed.pins, 1), feed.family .. ": the feed's rows alone")
+                assertEqual(list.boundary, nil, feed.family .. ": a flat list, no boundary")
+                assertEqual(list.clReorders, #feed.pins > 0, feed.family .. ": a drag list only with pins")
+            end
+            assertEqual(model[1].family, "professions")
+            local marks = 0
+            for _, l in ipairs(lists) do marks = marks + #l.handles end
+            assertEqual(marks, 4, "a handle on each of the four pins")
+            lists[1].onMove(3, 1)   -- the drop the library reports for Mining dragged to the top
+            M.__fireTimers()
+            assertEqual(table.concat(Pins.Stored("professions"), ","), "mining,cooking,skinning", "moved in its feed")
+            for fid, was in pairs(before) do
+                if fid ~= "professions" then
+                    assertEqual(table.concat(Pins.Stored(fid), ","), was, fid .. ": untouched")
+                end
+            end
+            local old = NS.OptionsBrokerPins.ctx.clLists
+            NS.OptionsList.Cancel(NS.OptionsBrokerPins.ctx)
+            for i, l in ipairs(old) do assertTrue(l.dead, "Cancel gives back list " .. i) end
+        end)
+        panel:Hide()
+        panel:__fire("OnHide")
+        M.__fireTimers()
+        if not ok then error(err, 0) end
     end)
 end)

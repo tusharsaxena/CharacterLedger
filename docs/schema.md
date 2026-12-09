@@ -62,7 +62,7 @@ CharacterLedgerDB
     scale   = 1                  -- Master scale (0.5 .. 2)
     alpha   = 1                  -- Master opacity (0 .. 1)
     locked  = false              -- Lock frame (and hide the main window's resize grip); /cl lock, /cl unlock, the window's and the Journal's lock marks
-    windows = {                  -- the six family windows (SMW-04, modules/Window.lua; Layout > Window)
+    windows = {                  -- the six family windows (SMW-04, modules/Window.lua; Layout > <window> > Window)
       professions = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1,
                       summary = true, strata = "MEDIUM" },   -- point: drop point, written only by modules/Window.lua
       skills = { ... summary = true }, stats, currencies, reputations, statistics = { ... summary = false },
@@ -205,7 +205,7 @@ CharacterLedgerDB
         hiddenStats  = { [key] = true },   -- left out of the tooltip only, apart from stats.hidden
       },
     }
-    tooltips = {                 -- the Tooltips page (owner feedback round 4)
+    tooltips = {                 -- owner feedback round 4; rows on Bars > <tooltip> > Size and Broker > Tooltip (2026-12-09)
       row = { barWidth = 200, fontSize = 12 },   -- a main window or detached row's tooltip
       ldb = { style = "window",  -- "window" (modules/BrokerPanel.lua) | "classic" (round 6, R6-10;
                                  -- schemaVersion 8 kept earlier profiles on "classic")

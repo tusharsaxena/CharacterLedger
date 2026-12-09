@@ -40,7 +40,6 @@ Kit.setSurfaceSource{
 
 _G.CL_TEST = Kit.expose{
     NS = NS, mocks = mocks, Loader = Loader,
-    kit = Kit,   -- the secret-value simulator (Kit.secret, Kit.installSecretValue)
     loadedAddonFiles = ADDON_FILES,
     loadedLibFiles   = LIB_FILES,
 }
@@ -296,6 +295,7 @@ Kit.run{
         "test_loadorder",
         "test_schema",
         "test_options",
+        "test_flow_report",
         "test_template_rows",
         "test_row_display",
         "test_database",
@@ -387,6 +387,8 @@ Kit.run{
         "test_lintconfig",
         "test_pending_timers",
         "test_note_gaps",
+        "test_settings_rework",
+        "test_testsim",
         -- slash-commands-§7: drives OnEnable and full disable/enable cycles on the shared
         -- environment, so it runs after every suite that reads a registration set.
         "test_disabled",

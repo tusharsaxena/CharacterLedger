@@ -4,7 +4,9 @@ local _, NS = ...
 -- each feed's tooltip sections, its family's blocks. A write repaints the feeds at once (NS.Broker.Refresh).
 --
 --   Feed            -- one subsection per feed: the template (presets + Custom)   -- Skill-up flash
---   Tooltip         -- one subsection per feed: a switch per section (the skin row is on the Tooltips page)
+--   Tooltip         -- Style and size (the LDB tooltip's style, skin, width and height, moved off the
+--                      retired Tooltips page in the settings rework of 2026-12-09), then one subsection
+--                      per feed: a switch per section (the last three, one each, merged into one)
 --   Pins            -- each feed's pins, reordered and removed (settings/BrokerPins.lua, SMW-06)
 --
 -- The template is a presets dropdown plus "Custom", which shows a text box taking the tokens
@@ -73,12 +75,44 @@ rows[#rows + 1] = {
 }
 
 -- ---------------------------------------------------------------------------------------------
--- Tooltip: the skin and the sections
+-- Tooltip: Style and size, then the sections
 -- ---------------------------------------------------------------------------------------------
--- "Apply skin to the tooltip" (broker.tooltip.skin) moved to the Tooltips page (owner feedback round 4).
+-- The LDB tooltip's style (round 6, R6-10): Main window draws it as the main window, at its own Width
+-- and Height; Classic is the tooltip lines with mini bars, and only it reads the skin switch (its bar
+-- width, font size and heights are on Bars > LDB tooltip > Size). Each style's rows are hidden in the
+-- other (options-ui-§22). These rows keep NS.ApplyLook and close the open LDB tooltip (NS.ClosesLdb),
+-- stamped before the feed refresh below, which stamps only a row with no onChange.
+local PT = NS.defaults.profile.tooltips
+local STYLE = L["Style and size"]
+local WINDOW_STYLE = { path = "tooltips.ldb.style", equals = "window" }
+local CLASSIC_STYLE = { path = "tooltips.ldb.style", equals = "classic" }
+local function px(path, label, desc, default, lo, hi, when)
+    return { path = path, page = PAGE, group = TOOLTIP, subgroup = STYLE, type = "number", label = label,
+             desc = desc, default = default, min = lo, max = hi, step = 1, commitOn = "change", shownWhen = when }
+end
+local styleRows = NS.ClosesLdb(NS.Live({
+    { path = "tooltips.ldb.style", page = PAGE, group = TOOLTIP, subgroup = STYLE, type = "string",
+      default = PT.ldb.style, label = L["Tooltip style"],
+      desc = L["Main window draws the LDB tooltip as the main window: its block headers, rows, bars and fonts, the window's sort and filter, at the Width and Height below. Classic is the tooltip lines with mini bars. In both, a click on a section's header folds it in the tooltip alone."],
+      values = { { value = "window", text = L["Main window"] }, { value = "classic", text = L["Classic"] } } },
+    -- Round 7's Open a row from (tooltips.ldb.openFrom) went with SMW-07: a tooltip row opens nothing,
+    -- only a section's fold chevron acts (schemaVersion 16 drops a stored value).
+    { path = "broker.tooltip.skin", page = PAGE, group = TOOLTIP, subgroup = STYLE, type = "bool",
+      default = P.tooltip.skin, label = L["Apply skin to the tooltip"], shownWhen = CLASSIC_STYLE,
+      desc = L["Draw the feed's tooltip in the skin's backdrop, border and fonts. Off, it is the game's plain tooltip. Classic style only: the Main window style always wears the skin."] },
+    px("tooltips.ldb.width", L["Width (px)"],
+        L["Width of the LDB tooltip in the Main window style, counted as each window's Window width (px) on the Layout page is."],
+        PT.ldb.width, 300, 800, WINDOW_STYLE),
+    px("tooltips.ldb.height", L["Height (px)"],
+        L["The tallest the LDB tooltip grows in the Main window style; past it, it scrolls (the mouse wheel or its scroll bar)."],
+        PT.ldb.height, 200, 1000, WINDOW_STYLE),
+}))
+for _, r in ipairs(styleRows) do rows[#rows + 1] = r end
 
 -- Each feed's sections, its family's blocks (SMW-05), one subsection per feed in the family order. A
--- family whose blocks are not built yet has none.
+-- family whose blocks are not built yet has none. The three tree families' one section each share one
+-- subsection: a heading over one row that repeats its label is noise (options-ui-§7).
+local TREES = L["Currencies, reputations and statistics"]
 local SECTION_LABEL = {
     primary = L["Primary professions"], secondary = L["Secondary professions"], weapon = L["Weapon skills"],
     other = L["Other skills"],
@@ -88,7 +122,8 @@ for _, fid in ipairs(NS.FAMILY_ORDER) do
         if NS.BlockDefs[id] then
             rows[#rows + 1] = {
                 path = "broker.tooltip.sections." .. id, page = PAGE, group = TOOLTIP,
-                subgroup = NS.Families[fid].short, type = "bool", default = P.tooltip.sections[id],
+                subgroup = NS.Families[fid].tree and TREES or NS.Families[fid].short,
+                type = "bool", default = P.tooltip.sections[id],
                 label = SECTION_LABEL[id] or NS.BlockDefs[id].short,
                 desc = L["Draw this section in the feed's tooltip."],
             }
@@ -102,5 +137,5 @@ NS.RegisterSchemaPage(PAGE, L["Broker"], {
     -- Each broker's pins (SMW-06): their order and unpin, per character (settings/BrokerPins.lua).
     tabs = { NS.OptionsBrokerPins.tab },
     beforeRender = NS.OptionsList.Cancel,
-    defaultsTooltip = L["Restore every Broker setting on this profile to its default. Hidden tooltip rows stay hidden: the Rows page's Defaults shows them again."],
+    defaultsTooltip = L["Restore every Broker setting on this profile to its default: each feed's text, the skill-up flash, the LDB tooltip's style and size, and its sections. Pins are kept, and hidden tooltip rows stay hidden: the Rows page's Defaults shows them again."],
 })

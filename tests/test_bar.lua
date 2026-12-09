@@ -150,11 +150,10 @@ end)
 test("bar: a secret width (a tooltip-anchored bar, tainted) lays out on the last plain width", function()
     -- red under: arithmetic on the secret GetWidth (Forever, 2026-11-12: the host bar's Layout, now the widget's, from
     -- RowTooltip.placeBar, "attempt to perform arithmetic on a secret number value").
-    local Kit = T.kit
-    local restore = Kit.installSecretValue()
+    local restore = T.installSecretValue()
     local bar = fresh("tooltip")
     bar.knownWidth = 200
-    bar.GetWidth = function() return Kit.secret(200) end
+    bar.GetWidth = function() return T.secret(200) end
     local ok, err = pcall(bar.SetValues, bar, { value = 74, max = 125 })
     restore()
     assertTrue(ok, tostring(err))

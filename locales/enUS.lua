@@ -16,7 +16,11 @@ L["Slash Commands"] = true
 L["Character Ledger"] = true
 L["%s - %s"] = true
 L["No skills to show yet."] = true
-L["Test mode: the skills shown are sample data."] = true
+L["Test mode: everything shown is sample data."] = true
+-- The mode's tag a toast leads its title line with (modules/Alerts.lua, A.ModeTag): a toast carries no strip
+-- (preview-mode, the toast and call-out bullet). One short word each, in capitals.
+L["TEST"] = true
+L["SIM"] = true
 L["Test mode"] = true
 L["Sample character"] = true   -- test mode's nameless stand-in when LibKa0s-Sim-1.0 is absent
 L["Test mode cannot start in combat."] = true
@@ -79,7 +83,8 @@ L["Choose a skin: open the skin picker"] = true
 L["Show or hide the Journal: the skill-up log and your alts"] = true
 L["Lock every window in place"] = true
 L["Unlock every window so it can be dragged"] = true
-L["Turn test mode on or off"] = true
+L["Turn test mode on or off \226\128\148 `/cl test empty` shows the empty views"] = true
+L["Test mode takes no word but `empty`: `/cl test` shows the sample, `/cl test empty` the empty views."] = true
 L["Turn the addon on"] = true
 L["Turn the addon off \226\128\148 `/cl enable` turns it back on"] = true
 L["List every setting and its current value"] = true
@@ -444,7 +449,7 @@ L["Toggle journal"] = true
 L["Shows or hides the Journal: the skill-up log and your alts."] = true
 -- ==== END T5.3 ====
 
--- ---- T5.1 the settings pages (settings/Layout.lua, Bars.lua, Skills.lua, Broker.lua, Alerts.lua,
+-- ---- T5.1 the settings pages (settings/Layout.lua, Bars.lua, Broker.lua, Alerts.lua,
 -- Journal.lua, Trainers.lua) and the rows they drive ----
 L["Colors"] = true
 L["Marks"] = true
@@ -535,7 +540,7 @@ L["Draw a profession's bar to 300 whatever its cap, its fill split by rank tier:
 L["Draw a profession's bar to 300 whatever its cap, its fill split by rank tier: Apprentice to 75 in its category's color, then Journeyman, Expert and Artisan each a shade darker. Works only while Color mode is By category."] = true
 L["A thin line riding the end of the fill."] = true
 L["Bars"] = true
-L["Restore every Bars setting on this profile to its default: every tab's look, each Link to Main window, and the heights."] = true
+L["Restore every Bars setting on this profile to its default: every tab's look, each Link to Main window, the heights, and the two tooltips' bar widths and font sizes."] = true
 -- Bars > each surface tab's link switch and its hint (GitHub issue #1, rulings D1 and H1).
 L["Link to Main window"] = true
 L["Draw this tab's bars with the look set on Bars > Main window. While this is on, the dimmed rows below are not read."] = true
@@ -549,18 +554,17 @@ L["Copies the chosen tab's settings onto %s: %s."] = true
 L["Not copied: %s."] = true
 L["A setting the chosen tab does not show is left as it is."] = true
 L["The chosen tab's own settings are copied, even while its Link to Main window is on."] = true
-L["Copied even while Tooltip style (Tooltips > LDB tooltip) is Classic hides them: %s."] = true
+L["Copied even while Tooltip style (Broker > Tooltip) is Classic hides them: %s."] = true
 L["While Link to Main window is on, nothing changes on screen until you untick it."] = true
 L["Copy settings from %s onto %s? This replaces the copied settings there."] = true
 L["Copy"] = true
 -- A list's last pair, joined (NS.JoinList).
 L["%s and %s"] = true
 L["Window"] = true
-L["Blocks"] = true
 L["Block order"] = true
 L["Window width (px)"] = true
 L["Block spacing (px)"] = true
-L["Space between two docked blocks."] = true
+L["Space between two docked blocks, in every window and in the LDB tooltip's Main window style."] = true
 L["Show summary strip"] = true
 L["Columns"] = true
 L["One column"] = true
@@ -590,13 +594,13 @@ L["Stop the detached frame from being dragged."] = true
 L["Block scale"] = true
 L["Scale of the block's own frame while it is detached."] = true
 L["Position: %s"] = true
-L["The block's place in the window, 1 at the top. Drag it on Layout > Block order."] = true
+L["The block's place in the window, 1 at the top. Drag it on Layout > All windows."] = true
 L["Drag a block by its handle to move it. The eye shows or hides it; a hidden block keeps its place."] = true
 L["Hide this block"] = true
 L["Show %s"] = true
 L["Drag to reorder"] = true
 L["Layout"] = true
-L["Restore every Layout setting on this profile to its default: the window, every block and the block order."] = true
+L["Restore every Layout setting on this profile to its default: the block spacing and clicks, the block order, every window, every block, the gathering hints, Show unlearned skills and the detached windows."] = true
 L["Hide %s"] = true
 L["Hidden rows"] = true
 L["General"] = true
@@ -640,14 +644,14 @@ L["A toast when a weapon skill falls behind its cap (5 per level) by the gap bel
 L["Weapon skill gap (points)"] = true
 L["How far below its cap a weapon skill must be before it alerts. Needs Weapon skill alert."] = true
 L["Play a sound"] = true
-L["Restore every Alerts setting on this profile to its default."] = true
+L["Restore every Alerts setting on this profile to its default: every alert, its sound, and the muted weapons."] = true
 L["Journal"] = true
 L["Skill-ups to keep"] = true
 L["Alts tab opens on"] = true
 L["Restore every Journal setting on this profile to its default. The log itself is kept."] = true
 L["Trainers"] = true
 L["Waypoints"] = true
-L["Block width"] = true
+L["Block width (px)"] = true
 L["Width of the block's own frame while it is detached. Dragging the frame's corner grip sets it. In a merged window every column takes its widest block's width."] = true
 L["Sample: Character Ledger's arrow is off"] = true
 L["Sample: TomTom's arrow points to real waypoints"] = true
@@ -694,6 +698,7 @@ L["Forgetting a character waits until the simulation stops."] = true
 -- The sample character's words (defaults/Preview_Forever.lua), localized when its models are built.
 L["Defenses"] = true
 L["Shiny Bauble"] = true
+L["Enchant Gloves - Skinning"] = true
 L["Dwarf"] = true
 L["Human"] = true
 L["Gnome"] = true
@@ -737,26 +742,24 @@ L["Skip untrained weapons"] = true
 L["Equipped weapons only"] = true
 L["Every learned weapon"] = true
 L["Weapons that alert"] = true
-L["Skip untrained weapons leaves out a weapon still at 5 points or fewer. Equipped weapons only reads the main hand, off hand and ranged weapons you wear now."] = true
+L["Skip untrained weapons leaves out a weapon still at 5 points or fewer. Equipped weapons only reads the main hand, off hand and ranged weapons you wear now. Needs Weapon skill alert."] = true
 L["Muted weapons"] = true
 L["The weapons the weapon skill alert never reads, as a set of keys."] = true
 L["Mute %s"] = true
-L["Never alert for this weapon, whatever its gap."] = true
+L["Never alert for this weapon, whatever its gap. Needs Weapon skill alert. (Alerts > Alerts)"] = true
 L["Window height (px)"] = true
 L["Shrink to fit the rows"] = true
 L["Shrink the window when its rows take less than Window height, so it grows and shrinks as blocks expand and collapse."] = true
 
--- owner feedback round 4: the Tooltips page (settings/Tooltips.lua)
+-- owner feedback round 4: the tooltips' bar widths and font sizes (settings/Bars.lua since the 2026-12-09 rework)
 L["Main window tooltip"] = true
 L["LDB tooltip"] = true
 L["Bar width (px)"] = true
 L["Font size"] = true
-L["Tooltips"] = true
 L["Width of the bar in the tooltip of a main window or detached row."] = true
 L["Size of Character Ledger's lines in the tooltip of a main window or detached row. The game's other tooltips keep theirs."] = true
 L["Width of the bars in the LDB (broker) tooltip, Classic style. The tooltip widens to fit them; a wide value column can stretch them further."] = true
 L["Size of the text in the LDB (broker) tooltip, Classic style. The Main window style takes the window's fonts."] = true
-L["Restore every Tooltips setting on this profile to its default. The tooltips' bar and row heights are set on Bars > Main window tooltip and Bars > LDB tooltip."] = true
 
 -- owner feedback round 4: the section header's restore mark (modules/Blocks.lua)
 L["1 hidden row. Click to show it again."] = true
@@ -772,8 +775,8 @@ L["Weapons and Other only"] = true
 L["Skill-up alerts for"] = true
 L["Which skills the skill-up alert reads: every skill, the primary and secondary professions, or the weapon and Other skills. Needs Skill-up alert."] = true
 L["Play a sound on skill up"] = true
-L["Play the toast's sound as each skill-up toast shows."] = true
-L["Play the toast's sound as each rank cap or weapon skill alert shows."] = true
+L["Play the toast's sound as each skill-up toast shows. Needs Skill-up alert."] = true
+L["Play the toast's sound as each rank cap, weapon skill or currency cap alert shows. Needs Rank cap alert, Weapon skill alert or Currency cap alert."] = true
 L["Weapon skill gap"] = true
 L["Glancing blows and misses are more likely."] = true
 L["%d this session"] = true
@@ -786,11 +789,11 @@ L["Also %s"] = true
 -- Layout > Detached windows (round 5, R5-7).
 L["Detached windows"] = true
 L["Window scale"] = true
-L["Scale of every detached window. Multiplies each block's own Block scale (Blocks tab)."] = true
+L["Scale of every detached window. Multiplies each block's own Block scale, on its window's tab of this page."] = true
 L["Window opacity"] = true
 L["Opacity of every detached window, its rows and title band included."] = true
 L["Title band"] = true
-L["When a detached window shows its title band and its marks: always, only while the pointer is over the window, or never. With Never, a thin strip at the top stays the drag area; dock and collapse the block from the Blocks tab."] = true
+L["When a detached window shows its title band and its marks: always, only while the pointer is over the window, or never. With Never, a thin strip at the top stays the drag area; dock and collapse the block from its window's tab of this page."] = true
 L["Always"] = true
 L["On hover"] = true
 L["Never"] = true
@@ -835,16 +838,15 @@ L["Show in the window"] = true
 L["Show in the LDB tooltip"] = true
 L["The first eye hides a row from the window and the detached blocks, the second from the LDB tooltip; a dimmed eye is hidden there. A row hidden from both is dimmed. A heading's eyes show its group's hidden rows again."] = true
 L["Show every skill and stat again, in the window and in the LDB tooltip: both hidden sets are cleared, on this profile."] = true
-L["Restore every Skills setting on this profile to its default. Hidden rows stay hidden: the Rows page's Defaults shows them again."] = true
-L["Restore every Broker setting on this profile to its default. Hidden tooltip rows stay hidden: the Rows page's Defaults shows them again."] = true
+L["Restore every Broker setting on this profile to its default: each feed's text, the skill-up flash, the LDB tooltip's style and size, and its sections. Pins are kept, and hidden tooltip rows stay hidden: the Rows page's Defaults shows them again."] = true
 
--- ---- Round 6, R6-10: the LDB tooltip in the main window's style (settings/Tooltips.lua,
+-- ---- Round 6, R6-10: the LDB tooltip in the main window's style (settings/Broker.lua,
 -- modules/BrokerPanel.lua) ----
 L["Tooltip style"] = true
 L["Main window"] = true
 L["Classic"] = true
 L["Width (px)"] = true
-L["Width of the LDB tooltip in the Main window style, counted as Layout > Window width is."] = true
+L["Width of the LDB tooltip in the Main window style, counted as each window's Window width (px) on the Layout page is."] = true
 L["Height (px)"] = true
 L["The tallest the LDB tooltip grows in the Main window style; past it, it scrolls (the mouse wheel or its scroll bar)."] = true
 L["Nothing to show in this tooltip."] = true
@@ -858,7 +860,7 @@ L["A map pin comes with Character Ledger's own arrow, pointing the way with the 
 L["Arrow scale"] = true
 -- Round 8, R8-5: the arrow's settings block, LibKa0s-WaypointArrow-1.0's SettingsRows (its
 -- SETTINGS_STRINGS, handed back through settings/Trainers.lua so a translation reaches them).
-L["Waypoint arrow"] = true
+L["Arrow"] = true
 L["Arrow style"] = true
 L["How the arrow is drawn. Raised floats over the world on a soft shadow; On the ground lies flat, tilted toward you."] = true
 L["Ridge"] = true
@@ -937,7 +939,7 @@ L["Which of the block's rows show, here, in its detached frame, in a merged wind
 L["Which of the block's rows show, here, in its detached frame, in a merged window and in the LDB tooltip: all of them, the skills you have learned, or the learned skills still below their cap. The filter mark on its header picks it."] = true
 L["Which of the block's rows show, here, in its detached frame, in a merged window and in the LDB tooltip: all of them, or only the stats whose value is not 0. The filter mark on its header picks it."] = true
 
--- ---- Round 7, R7-6 / round 8, R8-1: open a row from the whole row or its go icon (settings/Tooltips.lua, settings/Layout.lua) ----
+-- ---- Round 7, R7-6 / round 8, R8-1: open a row from the whole row or its go icon (settings/Layout.lua) ----
 L["Open a row from"] = true
 L["Full row"] = true
 L["Go icon only"] = true
@@ -946,6 +948,21 @@ L["Click: open the profession \194\183 Shift-click: link \194\183 Right-click: m
 L["Click: Skills tab \194\183 Shift-click: link \194\183 Right-click: menu"] = true
 L["Click: trainers and waypoint \194\183 Right-click: menu"] = true
 L["Click: character panel \194\183 Shift-click: link \194\183 Right-click: menu"] = true
+
+-- ---- The settings rework of 2026-12-09 (docs/settings-rework/2026-12-09/): the new tab and
+-- subsection headings, the per-tab threshold labels and the LDB Size note ----
+L["All windows"] = true
+L["Spacing and clicks"] = true
+L["Gathering hints"] = true
+L["Thresholds in the detached windows"] = true
+L["Thresholds in the LDB tooltip"] = true
+L["These sizes apply in the Classic style. Tooltip style is on Broker > Tooltip > Style and size."] = true
+L["These apply in the Main window style alone, so the Classic style hides them here: %s. Tooltip style is on Broker > Tooltip > Style and size."] = true
+L["Style and size"] = true
+L["Currencies, reputations and statistics"] = true
+L["Rank and currency caps"] = true
+L["Sound"] = true
+L["Map pin and chat"] = true
 
 -- The metatable answers the key itself; `true` above only documents the key. Replace each `true`
 -- with the key so a lookup never answers a boolean.

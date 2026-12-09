@@ -6,6 +6,11 @@ local addonName, NS = ...
 -- the toast's sound. A left-click on a cap toast sets a waypoint to the trainer (NS.Waypoints, T3.3)
 -- or, without it, prints the directions.
 --
+-- Test mode's toasts (round 5) and every toast drawn while a simulation runs lead their title line with
+-- the mode's tag, TEST or SIM, never a strip (preview-mode, the toast and call-out bullet, standard
+-- v2.129.0; LibKa0s v1.130.0's Toast note): the stack's head changes as toasts come and go. With
+-- alerts.currencyCap on, test mode adds the sample's capped currency (TS-21), the stack sized to hold them all.
+--
 -- Owner feedback round 4 (the mockup "Character Ledger alert toasts"): a skill-up toast on every point
 -- (alerts.skillUp, alerts.skillUpScope), green, short-lived (A.SKILLUP_SECONDS), its own sound
 -- switch; skill-ups within A.FOLD_SECONDS of the last share one toast.
@@ -232,10 +237,15 @@ function A.CheckCurrencyCap(key, old, new)
         return false
     end
     shownCurrency[key] = true
-    show({ kind = "currency", key = key, name = e.name, icon = e.icon, label = L["Currency at cap"],
-           title = ("%s %d / %d"):format(e.name, new, max), delta = "",
-           detail = L["Spend some before you earn more: what you earn past the cap is lost."] }, "currency:" .. key)
+    show(A.CurrencyCapPayload(key, e, new, max), "currency:" .. key)
     return true
+end
+
+--- The currency cap toast's payload for model entry `e` at `amount` of `max` (test mode's sample uses it too).
+function A.CurrencyCapPayload(key, e, amount, max)
+    return { kind = "currency", key = key, name = e.name, icon = e.icon, label = L["Currency at cap"],
+             title = ("%s %d / %d"):format(e.name, amount, max), delta = "",
+             detail = L["Spend some before you earn more: what you earn past the cap is lost."] }
 end
 
 --- SKILL_UP(key, old, new): the model already holds the new rank.
@@ -267,7 +277,7 @@ end
 -- ---------------------------------------------------------------------------------------------
 
 A.TEST_CAP, A.TEST_WEAPON, A.TEST_SKILLUP = "leatherworking", "daggers", "bows"
-A.TEST_KEYS = { "test:cap", "test:weapon", "test:skillup" }
+A.TEST_KEYS = { "test:cap", "test:weapon", "test:skillup", "test:currency" }
 
 local function testCap(P)
     local e = P.Skill(A.TEST_CAP)
@@ -290,26 +300,47 @@ local function testUp(P)
     return A.SkillUpPayload({ { key = e.key, name = e.name, rank = e.rank, max = e.max, category = e.category } })
 end
 
---- Test mode's toasts: { { key, payload } ... }, cap, weapon gap, skill up, those the sample draws.
+-- The sample's first currency at its cap, while the currency cap alert is on (off by default; TS-21).
+local function testCurrency()
+    if setting("currencyCap") ~= true then return nil end
+    local _, _, models = NS.Blocks.Data()
+    for _, e in ipairs(models and models.currencies and models.currencies.order or {}) do
+        if e.hasBar and (e.quantity or 0) >= (e.maxQuantity or 0) then
+            return A.CurrencyCapPayload(e.key, e, e.quantity, e.maxQuantity)
+        end
+    end
+    return nil
+end
+
+--- Test mode's toasts: { { key, payload } ... }, cap, weapon gap, skill up and, with its alert on, currency cap:
+--- those the sample draws.
 function A.TestToasts()
     local P, out = NS.Preview, {}
     if not (P and P.IsOn()) then return out end
-    local payloads = { testCap(P), testGap(P), testUp(P) }
+    local payloads = { testCap(P), testGap(P), testUp(P), testCurrency() }
     for i, key in ipairs(A.TEST_KEYS) do
-        if payloads[i] then out[#out + 1] = { key = key, payload = payloads[i] } end
+        local p = payloads[i]
+        if p then
+            p.test = true   -- A.ModeTag: a test toast, whatever mode is on when it draws
+            out[#out + 1] = { key = key, payload = p }
+        end
     end
     return out
 end
 
---- Show test mode's toasts, sticky (any of them already up is replaced).
+--- Show test mode's toasts, sticky (any of them already up is replaced); each carries the TEST tag in its
+--- title line (A.ModeTag).
 function A.ShowTestToasts()
     A.HideTestToasts()
-    for _, t in ipairs(A.TestToasts()) do A.toast:Show(t.payload, { key = t.key, sticky = true }) end
+    local toasts = A.TestToasts()
+    A.testStack = math.max(A.STACK, #toasts)
+    for _, t in ipairs(toasts) do A.toast:Show(t.payload, { key = t.key, sticky = true }) end
 end
 
 --- Take test mode's toasts down (and drop any still waiting).
 function A.HideTestToasts()
     for _, key in ipairs(A.TEST_KEYS) do A.toast:Remove(key) end
+    A.testStack = nil
 end
 
 --- A left-click on a toast: a cap toast sets a waypoint to its trainer, or prints the directions.
@@ -350,6 +381,23 @@ local function onMouseUp(frame, button)
     if button == "LeftButton" and not NS.IsTestMode() and frame.clPayload and frame.clPayload.kind == "cap" then
         A.OnToastClick(frame.clPayload)
     end
+end
+
+--- The mode's tag toast payload `p` carries in its own text, and its color token: TEST on test mode's own
+--- toasts, SIM on one drawn while a simulation runs, nil on a real toast (even one shown while test mode is
+--- on). preview-mode, the toast and call-out bullet: the tag, never a strip.
+function A.ModeTag(p)
+    if p.test then return L["TEST"], "sem.warn" end
+    if NS.IsSimRunning and NS.IsSimRunning() then return L["SIM"], "sem.info" end
+    return nil
+end
+
+--- `title` led by `p`'s mode tag in its color and " · ", or `title` as it is when `p` carries none.
+local function withTag(p, title)
+    local tag, token = A.ModeTag(p)
+    if not tag then return title end
+    local open, close = colorCode(token)
+    return ("%s%s%s \194\183 %s"):format(open, tag, close, title or "")
 end
 
 --- "Daggers 74 / 110 (-36)": the name in the title's role, the numbers and the bracketed delta in
@@ -423,12 +471,12 @@ function A.Build(frame, p)
     frame.clDetail:Show()
     frame.clHint:SetShown(cap)
     if cap then
-        frame.clTitle:SetText(p.title)
+        frame.clTitle:SetText(withTag(p, p.title))
     else
         -- The label and the numbers in the kind's color: "Bows 81 / 130 (+1)", "Crossbows 97 / 130 (-33)".
         local token = A.KIND_TOKEN[p.kind]
         local open, close = colorCode(token)
-        frame.clTitle:SetText(A.KindTitle(p, token))
+        frame.clTitle:SetText(withTag(p, A.KindTitle(p, token)))
         frame.clLabel:SetText(open .. (p.label or ""):upper() .. close)
     end
     local h = frame.clTitle:GetStringHeight() or 0
@@ -459,7 +507,8 @@ function A.NewToast()
     if not Toast then return A.ToastStub end
     return Toast:New({
         owner = addonName, name = "CharacterLedgerAlertToast", build = A.Build,
-        width = A.WIDTH, stack = A.STACK,
+        -- Test mode's stack holds every test toast (a fourth with the currency cap alert on, TS-21).
+        width = A.WIDTH, stack = function() return A.testStack or A.STACK end,
         -- Read right after each build (Toast's present): the kind just built picks its own sound
         -- switch and its life (a skill-up toast is short).
         sound = function()

@@ -96,7 +96,7 @@ end)
 -- ── R6-2: test mode's cues on the Journal and the LDB tooltip ────────────────────────────────
 
 local J, B = NS.Journal, NS.Broker
-local STRIP_TEXT = NS.L["Test mode: the skills shown are sample data."]
+local STRIP_TEXT = NS.L["Test mode: everything shown is sample data."]
 
 --- Record the y of `region`'s TOPLEFT anchor as production sets it (the kit records a frame's
 --- points only on a texture): answers a reader of the last one set, and an undo.
@@ -912,18 +912,20 @@ test("round6 ldb look: past its Height the body scrolls, by the wheel and by the
     end)
 end)
 
-test("round6 ldb look: the classic-only rows are dimmed in the Main window style, width and height in Classic", function()
+-- The settings rework of 2026-12-09 (SF-3, options-ui-§22): each style's rows are HIDDEN in the other
+-- style, never dimmed. red under: an onlyIn/disabledIf left on any of the five.
+test("round6 ldb look: the classic-only rows are hidden in the Main window style, width and height in Classic", function()
     local function row(path) return NS.FindSchemaRow(path) end
-    withFeedTip("window", function()
-        assertTrue(row("tooltips.ldb.fontSize").disabledIf(), "font size: Classic only")
-        assertTrue(row("tooltips.ldb.barWidth").disabledIf(), "bar width: Classic only")
-        assertTrue(row("broker.tooltip.skin").disabledIf(), "the skin switch: Classic only")
-        assertFalse(row("tooltips.ldb.width").disabledIf(), "width: this style's")
-    end)
-    withFeedTip("classic", function()
-        assertTrue(row("tooltips.ldb.height").disabledIf(), "height: the Main window style's")
-        assertFalse(row("tooltips.ldb.fontSize").disabledIf())
-    end)
+    local want = {
+        ["tooltips.ldb.fontSize"] = "classic", ["tooltips.ldb.barWidth"] = "classic",
+        ["broker.tooltip.skin"] = "classic", ["tooltips.ldb.width"] = "window", ["tooltips.ldb.height"] = "window",
+    }
+    for path, style in pairs(want) do
+        local r = row(path)
+        assertTrue(r.disabledIf == nil, path .. ": never dimmed")
+        assertTrue(r.shownWhen ~= nil and r.shownWhen.path == "tooltips.ldb.style", path .. ": switched on Tooltip style")
+        assertEqual(r.shownWhen.equals, style, path .. ": shown in its own style only")
+    end
 end)
 
 test("round6 ldb look: schemaVersion 8 keeps every stored profile on Classic; a fresh install starts on it new", function()
@@ -1183,8 +1185,8 @@ test("round6 arrow: the rotation is bearing minus facing, counter-clockwise from
     assertTrue(near(math.abs(Rot(0, 0, -100, 0, 0)), math.pi), "target due south: behind")
     assertTrue(near(Rot(0, 0, 100, 0, 2 * math.pi - 0.1), 0.1), "kept inside one turn")
     assertEqual(Rot(0, 0, 100, 0, nil), nil, "no facing: no rotation")
-    local restore = T.kit.installSecretValue()
-    local ok, got = pcall(Rot, 0, 0, 100, 0, T.kit.secret(1))
+    local restore = T.installSecretValue()
+    local ok, got = pcall(Rot, 0, 0, 100, 0, T.secret(1))
     restore()
     assertTrue(ok, "a secret facing must not raise: " .. tostring(got))
     assertEqual(got, nil, "a secret facing is no facing")
@@ -1265,8 +1267,8 @@ test("round6 arrow: no facing hides the art and keeps the distance; no distance 
         tick()
         assertFalse(p.body:IsShown() or p.overlay:IsShown() or p.shadow:IsShown(), "no facing: no art")
         assertEqual(p.text:GetText(), NS.L["%d yd"]:format(100), "the distance stays")
-        local restore = T.kit.installSecretValue()
-        M.__facing = T.kit.secret(1)
+        local restore = T.installSecretValue()
+        M.__facing = T.secret(1)
         local ok, err = pcall(tick)
         restore()
         assertTrue(ok, "a secret facing must not raise: " .. tostring(err))

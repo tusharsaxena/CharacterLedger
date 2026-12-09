@@ -59,7 +59,9 @@ test("round5 detached style: every row is on the Layout page's Detached windows 
         assertEqual(row.group, NS.L["Detached windows"], path .. " is on the Detached windows tab")
         assertTrue(row.onChange ~= nil, path .. " restyles on a write")
     end
-    assertEqual(byPath["windows.professions.strata"].group, NS.L["Window"], "each family window's own strata stays on the Window tab (SMW-04)")
+    -- The settings rework of 2026-12-09: each window's rows are the Window subsection of its own tab.
+    assertEqual(byPath["windows.professions.strata"].group, NS.L["Professions"], "each family window's own strata stays on its window's tab (SMW-04)")
+    assertEqual(byPath["windows.professions.strata"].subgroup, NS.L["Window"], "under its Window subsection")
 end)
 
 test("round5 detached style: the companions start on the skin, in the composer and in the defaults", function()

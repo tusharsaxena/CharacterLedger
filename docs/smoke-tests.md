@@ -37,8 +37,8 @@ the checks below that cover each item:
 
 - **SM-WIN-1** `/cl toggle` opens the window titled Character Ledger; Escape and the close button hide it.
 - **SM-WIN-2** Drag it, `/reload`: it reopens where it was dropped. `/cl lock`: it no longer drags.
-- **SM-WIN-3** `/cl test`: an amber band says the skills shown are sample data. Enter combat: the
-  band disappears and test mode is off.
+- **SM-WIN-3** `/cl test`: an amber band reads "Test mode: everything shown is sample data." Enter
+  combat: the band disappears and test mode is off.
 - **SM-WIN-4** Bind keys under Options → Keybindings → Ka0s Character Ledger: *Toggle skills window* toggles
   the window and *Toggle journal* toggles the Journal. `/cl disable`: each press refuses on one line.
 - **SM-WIN-5** (round 6, R6-3) Hide one weapon row so the Weapon Skills header shows every mark
@@ -145,7 +145,7 @@ the checks below that cover each item:
   mark. Click it on Weapon Skills: a menu like the filter mark's opens under "Sort rows by" with
   Default order ticked. Pick Value, highest first (Guns 120 on top, the not-learned rows still last),
   then lowest first, then Progress to max, then the default order: each pick reorders the rows and
-  the mark's tip names the order. Layout > Blocks > Weapon Skills > Sort
+  the mark's tip names the order. Layout > Skills > Weapons > Sort
   rows by shows the same choice; a detached block's band carries the mark too; the LDB tooltip lists
   Weapon Skills in the same order.
 - **SM-DISP-34** (round 6, R6-5) Pop Weapon Skills out and merge it with another detached block: the
@@ -218,7 +218,7 @@ the checks below that cover each item:
   `No rows match this filter.` under it. Below cap: only learned skills under their cap. Click the
   mark again with the menu open: it closes. Detach the block: the band carries the funnel; merge it
   with another detached block: its sub-header carries it (the other section's its own). Layout >
-  Blocks > Weapon Skills > Show rows shows the same choice. `/reload` and a profile switch: the
+  Skills > Weapons > Show rows shows the same choice. `/reload` and a profile switch: the
   filter is the profile's. Every other block has its own funnel since round 7 (SM-DISP-51).
 - **SM-DISP-30** (round 5, R5-14: the trainer popup's wrap) Open the trainer popup on an unlearned
   weapon (Fist Weapons, Staves): a weapon master's `Also teaches:` line wraps onto a second line
@@ -240,8 +240,8 @@ the checks below that cover each item:
   Skills in the window, hover again: its header shows the right chevron and no rows. Set the weapon
   filter to Learned and the sort to Value, highest first: the tooltip follows both. Click a header,
   or its chevron: nothing happens. Left-click a weapon row: Skills opens; right-click it:
-  the row menu draws whole, over the tooltip, and the tooltip stays while the menu is open. Tooltips
-  > LDB tooltip: Height 200, hover: the body scrolls with the wheel and its scroll bar. Tooltip
+  the row menu draws whole, over the tooltip, and the tooltip stays while the menu is open. Broker
+  > Tooltip > Style and size: Height 200, hover: the body scrolls with the wheel and its scroll bar. Tooltip
   style Classic: today's lines and mini bars, and the row menu over them is whole too. An existing
   profile from before this build opens on Classic.
 - **SM-DISP-40** (round 6, R6-9) In a broker display add the second feed, Character Ledger Stats: it reads
@@ -272,7 +272,7 @@ the checks below that cover each item:
   pin: the arrow goes. Set it again and pick another trainer's Set waypoint: the arrow points at the
   new one. Enter an instance (or ride to another continent): the art goes and the trainer's name
   shows alone, dimmed. Enter combat: it stays.
-- **SM-DISP-45** (round 6, R6-11) Trainers and Waypoints > Waypoint arrow: Arrow scale 1.5: the arrow grows at once.
+- **SM-DISP-45** (round 6, R6-11) Trainers and Waypoints > Waypoints > Arrow: Arrow scale 1.5: the arrow grows at once.
   Untick Show Character Ledger's arrow with it up: it goes and the game's own arrow points at the pin;
   set a waypoint again: the game's arrow, no Character Ledger arrow. Tick it again.
 - **SM-DISP-46** (the R6-11 review) A waypoint set and Character Ledger's arrow up. Press
@@ -294,13 +294,13 @@ the checks below that cover each item:
 - **SM-DISP-49** (round 7, R7-5) Hover the Character Ledger feed, then the Character Ledger Stats feed, in each
   Tooltip style: the titles read `Character Ledger · Professions and Skills` and `Character Ledger · Stats`
   (a middle dot). The broker display still shows both feeds where you had placed them (their names
-  are unchanged) and their texts as before. In the Main window style, set Tooltips > LDB tooltip >
-  Width (px) to 300 and hover each feed: the title never draws over the `+N this session` text at the
+  are unchanged) and their texts as before. In the Main window style, set Broker > Tooltip > Style and
+  size > Width (px) to 300 and hover each feed: the title never draws over the `+N this session` text at the
   top right (it moves to the left edge and truncates with an ellipsis if it must); back at 600 it is
   centered again (the round 7 review).
 - **SM-DISP-50** (round 7, R7-4) Tooltip style Main window, the default Height: hover either feed
   when everything fits: the scroll bar is drawn at the right, disabled (one dim thumb the whole
-  height; dragging does nothing), and no empty gutter shows. Set Tooltips > LDB tooltip > Height to
+  height; dragging does nothing), and no empty gutter shows. Set Broker > Tooltip > Style and size > Height to
   200 and hover: the thumb is its normal size and color and drags the body. Switch skins: both looks
   follow the skin.
 - **SM-DISP-51** (round 7, R7-1: a filter on every block) Every block header in the main window
@@ -312,12 +312,12 @@ the checks below that cover each item:
   skills: All, Learned, Below cap. Each stat section: All, Non-zero; Non-zero leaves out every row
   reading `0` or `0.0%` (Armor `0 (0.0%)` too); a section left with nothing keeps its header and
   `No rows match this filter.` Detach a stat block: its band carries the funnel; merge two detached
-  blocks: both sub-headers carry it. Layout > Blocks > each block > Show rows offers the same set.
+  blocks: both sub-headers carry it. Layout > each window's tab > each block > Show rows offers the same set.
   Hover each feed in both Tooltip styles: the sections follow their filters (the Main window style's
   headers carry no funnel since round 8, SM-DISP-54). `/reload` and a profile switch: each filter is
   the profile's.
-- **SM-DISP-52** (round 7, R7-6: open from the go icon) Tooltip style Main window, Tooltips > LDB
-  tooltip > Open a row from set to Go icon only (Full row is the default since round 8: SM-DISP-56
+- **SM-DISP-52** (round 7, R7-6: open from the go icon) Tooltip style Main window, the LDB
+  tooltip's Open a row from set to Go icon only (retired by SMW-07, SM-TIP-5) (Full row is the default since round 8: SM-DISP-56
   covers it). Hover the Skill
   Master feed: the footer reads `Rows: click the go icon to open, shift-click to link, right-click for
   the menu`. Click a row's name or bar: nothing opens. Hover a crafting row (Tailoring): the row
@@ -354,8 +354,8 @@ the checks below that cover each item:
   detached blocks with a filter on one: the band's and the sub-header's funnels wear the same badge.
   Switch skins with a filter on: the square follows the new title color and the funnel the new
   background. `/reload`: the badge is still there.
-- **SM-DISP-56** (round 8, R8-1: open a row from) A fresh profile: Layout > Window > Open a row from
-  reads Full row, and so does Tooltips > LDB tooltip > Open a row from. In the main window click a
+- **SM-DISP-56** (round 8, R8-1: open a row from) A fresh profile: Layout > All windows > Open a row from
+  reads Full row (the LDB tooltip's own Open a row from retired with SMW-07). In the main window click a
   crafting row's name, its icon and its bar (Tailoring, Cooking): the profession window opens each
   time, out of combat, with no "action blocked" or Lua error (`/cl debug` logs the overlay's
   `PostClick` with no "no armed crafting overlay" line). Click a weapon row's name: Character > Skills
@@ -371,7 +371,7 @@ the checks below that cover each item:
   go icon opens (a crafting row its window, not the main window), and the footer names the
   shift-click link; set its Open a row from to Go icon only and SM-DISP-52 holds.
 - **SM-DISP-57** (round 8, R8-5: the arrow's five looks) A fresh profile: Trainers and Waypoints >
-  Waypoint arrow reads Show Character Ledger's arrow, Arrow style Raised, Use the skin's colors ticked
+  Waypoints > Arrow reads Show Character Ledger's arrow, Arrow style Raised, Use the skin's colors ticked
   (Far color and Near color grayed), Arrow scale 1. Set a weapon master's waypoint and pick each
   Arrow style in turn, the arrow up: Flat (one even color, a dark edge), Ridge (a lit spine down the
   middle), Raised (lit from the top left, a soft shadow down and to the right that stays there as you
@@ -451,7 +451,7 @@ the checks below that cover each item:
 - **SM-DISP-32** (R5-followups review) Open the trainer popup, press Alt+Z twice (the UI hides and
   comes back): walk towards another trainer; within about a second the yards change and the cards
   reorder, as before the Alt+Z.
-- **SM-DISP-33** (R5-followups review) Detach (or hide on Layout > Block order) every block but Weapon
+- **SM-DISP-33** (R5-followups review) Detach (or hide on Layout > All windows > Block order) every block but Weapon
   Skills, set its filter to Equipped and unequip the main hand: the window shows the Weapon Skills
   header and `No rows match this filter.`, and no `No skills to show yet.` over them.
 - **SM-BRK-1** (round 3) With nothing pinned (a fresh character, or right-click a pinned row > Pin to
@@ -470,7 +470,7 @@ the checks below that cover each item:
   (its icons edged in their rows' colors) unless you had unticked it.
 - **SM-OPT-14** (round 2; the Rows page since round 5) Rows: one boxed row per skill, its
   icon and name, the eyes on the right; click the Window eye: the row dims and the skill leaves the window,
-  click again to bring it back. Layout > Block order: the same boxes, a three-line handle on the
+  click again to bring it back. Layout > All windows > Block order: the same boxes, a three-line handle on the
   left to drag, an eye that hides or shows the block.
 - **SM-DISP-13** (FB-17) The summary line opens with the class icon, then the character's name in
   its class color, then `· Lv N · Race Class`. Note which icon source drew (the `classicon-<class>`
@@ -596,7 +596,7 @@ In each check, the tooltip's words are what they were before this change.
   feed ("Character Ledger"; no All, Professions or Weapons feed is offered; the stats have their own
   feed, SM-DISP-40): it shows its
   template's text. Gain a skill point: the feed reads `^ <skill> <new>` for five seconds, with the
-  up chevron. Hover it (Tooltips > Tooltip style Classic): the tooltip lists Primary, Secondary, Weapon and Other with mini bars, no
+  up chevron. Hover it (Broker > Tooltip > Tooltip style Classic): the tooltip lists Primary, Secondary, Weapon and Other with mini bars, no
   Stats; it wears the skin (backdrop, border, fonts). Broker > Tooltip: turn Weapon
   off, hover again: weapons do not show. Rows: Cooking's LDB tooltip eye; the tooltip leaves it
   out and the main window still shows it. Turn *Apply skin to the tooltip* off: the plain tooltip;
@@ -607,9 +607,9 @@ In each check, the tooltip's words are what they were before this change.
 
 ## Settings pages (T5.1)
 
-- **SM-OPT-16** (round 4) Tooltips > Main window tooltip: Bar width 300 and Font size 16: hover a row,
+- **SM-OPT-16** (round 4) Bars > Main window tooltip > Size: Bar width 300 and Font size 16: hover a row,
   the tooltip's bar is wider and its lines larger; hover a bag item: its tooltip is the game's normal
-  size. Tooltips > LDB tooltip: Bar width 250 widens the feed's tooltip; Font size 10 shrinks its text.
+  size. Bars > LDB tooltip > Size (Classic style): Bar width 250 widens the feed's tooltip; Font size 10 shrinks its text.
 - **SM-OPT-18** (round 5, R5-11..R5-13) The sidebar lists Skills, Rows, Broker; no Stats page. Skills
   has one tab, General, with its three switches. Rows: a Window / LDB tooltip caption line over two
   eye columns, then the window's block headings in its block order (Primary Professions, Secondary
@@ -624,11 +624,11 @@ In each check, the tooltip's words are what they were before this change.
 - **SM-OPT-21** (R5-followups review) With Rows open and the main window visible, right-click Axes
   in the window > Hide this row: Axes's Window eye dims at once and the Weapon Skills heading's
   Window eye lights; click it: Axes comes back. `/cl set skills.hidden.bows true` with the page open:
-  the same. Drag Weapon Skills to the top on Layout > Block order, go back to Rows: Weapon Skills
+  the same. Drag Weapon Skills to the top on Layout > All windows > Block order, go back to Rows: Weapon Skills
   is the first heading.
-- **SM-OPT-20** (round 5, R5-13) Hide a skill and a stat in both columns, then Skills > Defaults and
+- **SM-OPT-20** (round 5, R5-13) Hide a skill and a stat in both columns, then Layout > Defaults and
   Broker > Defaults: they stay hidden. Rows > Defaults: everything shows again in the window and the
-  tooltip. Each Defaults button's tooltip says which.
+  tooltip. The Broker and Rows Defaults buttons' tooltips say which.
 - **SM-OPT-17** (round 4) Hide two weapon rows from their row menu: an eye mark shows in the Weapon
   Skills header (and on the block's band when detached), its tip "2 hidden rows"; click it: both rows
   come back and the mark goes. A hidden Secondary row stays hidden.
@@ -646,8 +646,8 @@ In each check, the tooltip's words are what they were before this change.
 - **SM-OPT-2** Bars > Main window > Bar border: turn Use the skin's border off, pick a non-Solid style
   and a thickness of 3: every bar's edge changes. Bars > Main window > Font: turn Use the skin's font
   off, pick a font.
-- **SM-OPT-3** Layout > Block order: drag Weapon Skills to the top; the window reorders. Layout >
-  Blocks: turn off Dock in the window for one block, it pops out; turn it back on in combat and it
+- **SM-OPT-3** Layout > All windows > Block order: drag Weapon Skills to the top; the window reorders. Layout >
+  Skills > Weapons: turn off Dock in the window for one block, it pops out; turn it back on in combat and it
   docks after combat.
 - **SM-OPT-4** Hide a skill from its row menu, then open Rows: its Window eye is dimmed; click it
   and the row comes back.
@@ -662,9 +662,9 @@ In each check, the tooltip's words are what they were before this change.
   the open popup's names take it; tick Use class color: the class's color, at the swatch's opacity.
 - **SM-OPT-23** Each page's Defaults button restores the page; the window repaints once.
 - **SM-OPT-24** (M5 integration) Right-click a broker feed: the Broker settings page opens, not
-  the landing page. Skills > General: tick Hint under the row and the Skinning, Mining, Herbalism and
+  the landing page. Layout > Professions > Gathering hints: tick Hint under the row and the Skinning, Mining, Herbalism and
   Fishing rows gain their hint line at once; untick Gathering and fishing hints and the tooltips lose
-  their helper lines while the row hint stays. Detach Weapon Skills, then Layout > Blocks > Weapon
+  their helper lines while the row hint stays. Detach Weapon Skills, then Layout > Skills > Weapons
   skills > Equipped and below cap only: the detached frame drops the capped, unequipped weapons.
 
 ## Settings closing M5
@@ -674,10 +674,10 @@ In each check, the tooltip's words are what they were before this change.
   default) fills from its right edge, the bonus
   segment running on to its left and the spark at the fill's left end; tier ticks and markers sit
   mirrored. Left to right puts them back.
-- **SM-OPT-9** Layout > Window > Columns: Two columns. The window doubles in width and the docked
+- **SM-OPT-9** Layout > Professions > Window > Columns: Two columns. The window doubles in width and the docked
   blocks fill two columns side by side; detach and dock a block and the columns re-balance. Back to
   One column: one column, the old width.
-- **SM-OPT-10** Layout > Window > Window strata: Low. Open a bag or the character frame over the
+- **SM-OPT-10** Layout > Professions > Window > Window strata: Low. Open a bag or the character frame over the
   window: it covers the window. High: the window draws over them. With High set, click an unlearned
   row's Go: the trainer popup still opens over the window. With the window at Low, click
   Leatherworking: it still opens (the crafting overlay sits one strata over the window's). Detached block
@@ -687,7 +687,7 @@ In each check, the tooltip's words are what they were before this change.
 - **SM-OPT-12** During a simulation (`/cl sim`, start the trip), right-click a row: Pin to the
   broker feed is grayed out and does nothing. With test mode on, the feed starts `Fishing 107+25/150`
   and a `{equippedWeapon}` template reads `Guns 105+5/110`, whatever your own pin and weapon.
-- **SM-OPT-13** Set *Tooltip style* (Tooltips > LDB tooltip) to Classic, then Bars > LDB tooltip > Size: set Bar
+- **SM-OPT-13** Set *Tooltip style* (Broker > Tooltip) to Classic, then Bars > LDB tooltip > Size: set Bar
   height (px) to 12 and Row height (px) to 24, then hover the broker feed: its bars are 12 px and its skill and stat lines spaced 24 px apart, the
   title, section and footer lines unchanged; hover a skill row's tooltip in the main window, then
   any item: no line is stretched. Set Bars > Main window tooltip > Size > Row height (px) to 30 and hover a skill row:
@@ -703,7 +703,7 @@ In each check, the tooltip's words are what they were before this change.
 
 - **SM-TEST-1** (amended, AD-87-SM) `/cl test`: the window, a detached block, the broker feed and the
   Journal all show Samplehunter Mockstride, the level-22 Dwarf Hunter (Leatherworking 146/150, Fishing
-  107 +25 with a lure timer near 4:12, Guns 105 +5, Fist Weapons, Polearms, Thrown and Riding
+  107 +25 with a lure timer near 4:12, Guns 105/110, no bonus (TS-9), Fist Weapons, Polearms, Thrown and Riding
   unlearned), the summary reads "Samplehunter Mockstride · Lv 22 · Dwarf Hunter" behind the Hunter
   icon and the strip says the data is sample data. `/cl test` again: your own character everywhere.
 - **SM-TEST-12** (new, AD-87-SM) `/cl test`, then the Journal's Alts tab: the columns are Samplehunter
@@ -713,15 +713,17 @@ In each check, the tooltip's words are what they were before this change.
 - **SM-TEST-2** (round 5, R5-1) With the main window and the Journal closed, `/cl test`: both open,
   and three toasts stack: the Leatherworking 150 / 150 cap toast (its next rank and trainer), a weapon-gap
   toast for Daggers (red numbers) and a skill-up toast for Bows (green numbers). They stay up (no countdown) and drag as one
-  stack. `/cl test` again: the toasts go and both windows close. Open the Journal first, then
+  stack. Each toast's title starts with an amber TEST tag ("TEST · Leatherworking 150 / 150 ..."), and no strip
+  sits on the stack (TS-5, amended at LibKa0s v1.130.0: a toast carries the tag, not a strip). With Alerts > Currency at cap on, a fourth
+  toast joins them: Tarnished Undermine Real 165 / 165 (TS-21). `/cl test` again: the toasts go and both windows close. Open the Journal first, then
   `/cl test` twice: the Journal stays open. Enter combat in test mode: the toasts go with it.
-- **SM-TEST-3** (round 6, R6-2) Open the Journal, then `/cl test`: the amber strip "Test mode: the
-  skills shown are sample data." shows under the Journal's title, the tabs and the log below it, and
+- **SM-TEST-3** (round 6, R6-2; amended TS-18) Open the Journal, then `/cl test`: the amber strip "Test mode:
+  everything shown is sample data." shows under the Journal's title, the tabs and the log below it, and
   nothing overlaps. Hover the LDB feed: the same line sits under the tooltip's title. `/cl test`
   again: the strip and the line go and the Journal's tabs move back up. Right-click the Journal's
   strip: End test ends test mode.
 - **SM-TEST-6** (AD-88-SM, the docked strip) `/cl test` with the main window and the Journal open, and
-  hover the LDB feed (Tooltips > Tooltip style: Main window). In each of the three, the amber strip
+  hover the LDB feed (Broker > Tooltip > Tooltip style: Main window). In each of the three, the amber strip
   spans the full width directly under the title bar. It touches the bar's bottom edge with no gap,
   and the bar's title and marks stay visible. The summary line, the Journal's tabs and the tooltip's
   first block header sit just under the strip and none of them is covered. `/cl test` again: the
@@ -759,16 +761,19 @@ In each check, the tooltip's words are what they were before this change.
   all. With Layout > Detached windows > Title band "On hover", the gear hides and shows with the rest
   of the band; with "Never", it is gone with the band.
 - **SM-TEST-4** (round 6, R6-11) `/cl test`: Character Ledger's waypoint arrow shows,
-  pointing up and to the left at a sample weapon master with `240 yd` under it; no map pin is set.
+  pointing up and to the left at a sample weapon master with `240 yd` under it, an amber strip on its top
+  edge (TS-5); no map pin is set.
   Drag it where you want it. `/cl test` again: it goes (a waypoint you had set before test mode comes
   back). Enter combat in test mode: it goes with the rest.
 - **SM-TEST-5** (the R6-11 review) Set a trainer waypoint (the arrow points at it),
   then `/cl test`, right-click the sample arrow and pick Clear waypoint: the sample goes and the arrow points at the real
   trainer again, the map pin kept. `/cl test` again: the real arrow stays.
 - **SM-SIM-1** Tick General → Master controls → Sim mode: the step panel opens beside the window and
-  the box stays ticked. Start the fishing trip: every 3 s a step plays; a skill-up flashes the broker
-  and adds a Journal line, the lure puts a teal segment on Fishing, the mount moves Run Speed to
-  160%. The window shows the cyan simulation strip.
+  the box stays ticked. The panel has no close mark (TS-6). Start the fishing trip: every 3 s a step plays;
+  a skill-up flashes the broker and adds a Journal line, the lure puts a teal segment on Fishing, the mount
+  moves Run Speed to 160%, and the Cooking step brings the Cooking 150 / 150 cap toast, its title starting
+  with a SIM tag, and its chat line (TS-15; the tag from LibKa0s v1.130.0). The window shows the cyan simulation strip, and so do the Journal (its tabs under the strip,
+  TS-3) and the feed's Main window style tooltip under its title (TS-4).
 - **SM-SIM-2** Untick Sim mode (or the launcher's Sim mode entry, or `/cl sim stop`): the session
   ends, your own skills, Journal log and broker gains are back, and `/reload` shows nothing of the
   session was saved. Entering combat or `/cl disable` ends a session too; test mode refuses while one
@@ -1066,10 +1071,11 @@ Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/`, items FB-SM-01 to FB-SM
   (Background, Border), Bars > Main window > Icon border (Border color, with Use the row's color off) and Trainers and
   Waypoints > Trainers > Trainer name color: each draws the class color while the skin's is ticked.
   Result:
-- **SM-FB-4** (FB-SM-06, S3) Open Settings > Character Ledger > Trainers and Waypoints: two tabs,
-  Trainers (Show all trainers, Trainer popup's Trainer name color) and
-  Waypoints (Waypoint method, Say where in chat, the Waypoint arrow, Arrow text and Arrow position
-  subgroups with Reset position). Defaults resets the rows on both tabs. The arrow's right-click
+- **SM-FB-4** (FB-SM-06, S3; rewritten by the settings rework of 2026-12-09, owes a new sign-off) Open
+  Settings > Character Ledger > Trainers and Waypoints: two tabs. Trainers: one Trainer popup subsection,
+  Show all trainers alone on its line, then Trainer name color with Use class color beside it, then Use
+  the skin's color. Waypoints: a Map pin and chat subsection (Waypoint method, Say where in chat), then the
+  Arrow, Arrow text and Arrow position subsections, the last with Reset position. No row sits without a heading. Defaults resets the rows on both tabs. The arrow's right-click
   Arrow settings... still opens this page.
   Result:
 - **SM-FB-5** (FB-SM-05, S2) With TomTom installed and Show Character Ledger's arrow off, `/cl test`:
@@ -1080,7 +1086,7 @@ Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/`, items FB-SM-01 to FB-SM
   Result:
 - **SM-FB-6** (FB-SM-04, S1) Detach a block. Its window shows a corner resize grip: drag it wider
   and narrower. The rows follow the width, the height stays the rows' height, and the window does
-  not jump. Layout > Blocks > the block's Block width slider shows the new width (a multiple of 10).
+  not jump. Layout > the block's window tab > the block's Block width (px) slider shows the new width (a multiple of 10).
   `/reload`: the width and the place are kept. Tick Lock this block, or `/cl lock`: the grip hides
   and a drag on the corner does nothing; unlock: it is back. Merge two detached blocks of different
   widths: the merged window's columns are the wider one's width.
@@ -1093,8 +1099,9 @@ Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/R2_SMOKE_FEEDBACK.md`, ite
 - **SM-FB2-1** (FB2-SM-01, D2) Log in on Forever after the LibKa0s v1.113.0 re-vendor: no Lua error.
   With the step panel closed, `/cl sim start fishingTrip`: the session runs and the step panel opens.
   `/cl sim stop`, close the panel, then `/cl sim`: the panel opens and nothing
-  starts. Click the panel's Start row: the session runs with the panel still shown. Close the panel
-  while the session runs, then `/cl sim restart`: a fresh session runs and the panel opens again.
+  starts. Click the panel's Start row: the session runs with the panel still shown. Untick and re-tick
+  Sim mode (the panel has no close mark, TS-6), then `/cl sim restart`: a fresh session runs and the panel
+  opens again.
   Result:
 - **SM-FB2-2** (FB2-SM-01, D2) With the step panel closed, tick General > Master controls > Sim mode,
   and separately pick the launcher menu's Sim mode entry: each opens the step panel.
@@ -1135,8 +1142,9 @@ none is passed until you say so.
   window, Toggle Statistics window, Toggle journal. A key you had on the old "Toggle skills window" row is now
   on Toggle Professions window. Bind one to the Skills row: it toggles the Skills window alone.
   Result:
-- **SM-WIN-5** (new, SMW-04) Layout > Window: one subsection per window (Professions, Skills, Character
-  Stats, Currencies, Reputations, Statistics). Change the Character Stats window's width and strata: only that
+- **SM-WIN-5** (new, SMW-04; rewritten by the settings rework of 2026-12-09, owes a new sign-off) Layout:
+  one tab per window (Professions, Skills, Character Stats, Currencies, Reputations, Statistics), each
+  opening on a Window subsection. On the Character Stats tab change the window's width and strata: only that
   window changes. Each window's corner grip writes its own Window width and Window height.
   Result:
 
@@ -1175,25 +1183,26 @@ none is passed until you say so.
 - **SM-PIN-3** (new, SMW-06) Pin five rows to one broker: a sixth row's "Pin to the ... broker" is grayed and
   its tooltip says five are pinned. Another window's rows can still pin to their own broker.
   Result:
-- **SM-PIN-4** (new, SMW-06) Hover a feed with pins, in both Tooltip styles (Tooltips > Tooltip style): a
+- **SM-PIN-4** (new, SMW-06) Hover a feed with pins, in both Tooltip styles (Broker > Tooltip > Tooltip style): a
   "Pinned" section comes first, its rows in pin order, then the feed's own sections.
   Result:
-- **SM-PIN-5** (new, SMW-06) Settings > Broker > Pins: each broker's pins in order, each with move up, move
-  down and unpin marks; a broker with none says "Nothing pinned.". Move one and unpin one: the feed text and
-  its tooltip follow at once. Custom feed text `{pinned2}` shows the second pin alone.
+- **SM-PIN-5** (new, SMW-06; amended SF-2) Settings > Broker > Pins: each broker's pins in order, each with a
+  drag handle and an unpin mark (no move up or move down marks); a broker with none says "Nothing pinned.".
+  Drag one pin to the top of its broker, and drag another past its broker's last pin: it stops at that
+  broker's end and no other broker's pins change. Unpin one: the feed text and its tooltip follow at once. Custom feed text `{pinned2}` shows the second pin alone.
   Result:
-- **SM-PIN-6** (new, SMW-06) `/cl test`: the Professions feed shows the sample's Fishing pin and a row's Pin is
-  grayed; end test mode: your own pins are back, unchanged.
+- **SM-PIN-6** (new, SMW-06; amended TS-14) `/cl test`: the Professions feed shows the sample's three pins,
+  Fishing, Leatherworking and Skinning, in that order, and a row's Pin is grayed; end test mode: your own pins are back, unchanged.
   Result:
 
 ## The LDB tooltip: only the fold acts (SMW-07, 2026-11-26)
 
-- **SM-TIP-1** (new, SMW-07) Hover the Character Ledger feed (Tooltips > Tooltip style: Main window). Click the
+- **SM-TIP-1** (new, SMW-07) Hover the Character Ledger feed (Broker > Tooltip > Tooltip style: Main window). Click the
   chevron on Secondary Professions: the section folds in the tooltip, which stays up where it was; click it again: it
   opens. The Professions window's Secondary Professions block did not fold, and folding it in the window leaves the
   tooltip's section open.
   Result:
-- **SM-TIP-2** (new, SMW-07) Set Tooltips > Height low enough that the tooltip scrolls, scroll down a little,
+- **SM-TIP-2** (new, SMW-07) Set Broker > Tooltip > Height low enough that the tooltip scrolls, scroll down a little,
   then fold and unfold a section: the body stays where you scrolled it (no jump to the top).
   Result:
 - **SM-TIP-3** (new, SMW-07) In the tooltip, left-click, shift-click and right-click a row, and click its go
@@ -1201,10 +1210,10 @@ none is passed until you say so.
   highlights it and shows its row tooltip, with no click hint. Clicking the header's title does nothing; only
   the chevron folds.
   Result:
-- **SM-TIP-4** (new, SMW-07) Tooltips > Tooltip style: Classic. Each section header now starts with a chevron;
+- **SM-TIP-4** (new, SMW-07) Broker > Tooltip > Tooltip style: Classic. Each section header now starts with a chevron;
   clicking it folds and unfolds that section in place. Rows still wash on hover and take no click.
   Result:
-- **SM-TIP-5** (new, SMW-07) Tooltips > LDB tooltip has no "Open a row from" row any more; the footer reads
+- **SM-TIP-5** (new, SMW-07) Broker > Tooltip > Style and size has no "Open a row from" row; the footer reads
   "Click label: toggle window · Right-click label: options · Click a chevron to fold". The feed's own left
   click still toggles its window and its right click opens Broker settings. In test mode the tooltip's test
   strip takes no click.
@@ -1294,17 +1303,20 @@ none is passed until you say so.
 
 ## Test mode and the simulator: the tree families (SMW-11, 2026-11-26)
 
-- **SM-PRE-1** (new, SMW-11) `/cl test`: the Reputations window shows the sample's standings under Alliance,
-  Steamwheedle Cartel and Other (Stormwind "Honored 3,672 / 12,000"); the Currencies window Honor Points
-  "1,200 / 75,000" and Darkmoon Prize Ticket "12"; the Statistics window Character, Combat and Deaths, folded, and
+- **SM-PRE-1** (new, SMW-11; amended TS-7, TS-8) `/cl test`: the Reputations window shows Bloodsail Buccaneers
+  and Darkmoon Faire with no header, then the sample's standings under Alliance and Steamwheedle Cartel
+  (Stormwind "Honored 3,672 / 12,000"); the Currencies window Honor Points "1,200 / 25,000", Darkmoon Prize
+  Ticket "12" and Tarnished Undermine Real "165 / 165"; the Statistics window Character, Combat, Kills and
+  Deaths, folded, and
   Character opens on "Times camped 58". Folding there and turning test mode off leaves your own folds as they were.
   Result:
 - **SM-PRE-2** (new, SMW-11) In test mode the Reputations, Currencies and Statistics feeds read the sample's pins
-  ("Stormwind Honored 3,672 / 12,000", "Honor Points 1,200 / 75,000", "Times camped 58"); your own pins come back
+  ("Stormwind Honored 3,672 / 12,000", "Honor Points 1,200 / 25,000", "Times camped 58"); your own pins come back
   when test mode ends. The Journal's Alts tab shows the sample's standings and currencies.
   Result:
-- **SM-PRE-3** (new, SMW-11) `/cl sim`, run the fishing trip to its end: its last two steps raise Stormwind by 250
-  and Honor Points by 150, the windows and feeds follow, and the Journal's Log gains a line for each. Stop: your
+- **SM-PRE-3** (new, SMW-11; amended TS-17) `/cl sim`, run the fishing trip to its end: its last three steps raise
+  Stormwind by 8,500 (it crosses into Revered, its bar starting again), Honor Points by 150 and Tarnished
+  Undermine Real by 15 to its 165 cap, the windows and feeds follow, and the Journal's Log gains a line for each. Stop: your
   own reputations, currencies and Statistics are back, and the saved Log has no simulated line.
   Result:
 
@@ -1368,7 +1380,7 @@ none is passed until you say so.
 - **SM-R5-3** (new, R5-SM-03) Pin two professions and a stat (row menu, Pin to the ... broker), and a reputation:
   each pinned row shows a small pin mark at the right end of its name column, in its window and in its feed's
   LDB tooltip (both its Pinned section and its own section). The marks stand in one column whatever the names'
-  lengths, a long name stops short of the mark, and the bars do not move. Switch Tooltips > Tooltip style to
+  lengths, a long name stops short of the mark, and the bars do not move. Switch Broker > Tooltip > Tooltip style to
   Classic and hover the feed again: each pinned line shows the mark just left of its mini bar (R5-REV). Unpin
   one: its mark goes at once.
   Result:
@@ -1541,7 +1553,7 @@ none is passed until you say so.
   calls above 0; no Lua error. Read the bucket figures, not the frame-time delta. Result: PASS (owner, 2026-11-29: "smoke tests pass"); no capture report or dump was supplied, so no docs/perf-analysis bundle is recorded
 - **SM-AR-6** (new, F-003, SM-10: the overlay clicks after the `postClick`, `SO.MouseFoci` and
   `Compat.TradeSkillLink` refactors) The Professions window open on a character with a crafting profession (e.g.
-  Tailoring) and First Aid; Layout > Window > Open a row from set to Full row. (a) Hover a crafting row and left-click
+  Tailoring) and First Aid; Layout > All windows > Open a row from set to Full row. (a) Hover a crafting row and left-click
   it: that profession's window opens. (b) Shift-click the same row with the chat edit box open: the profession link is
   inserted and no profession window opens. (c) Right-click the row: the row menu opens. (d) Hover a weapon row and
   left-click it: the character panel opens on the Skills tab with that line selected. (e) `SO.MouseFoci` prints only from the
@@ -1566,7 +1578,7 @@ none is passed until you say so.
   tooltip. (b) `/cl diagnostics`: the report prints every group, as before. (c) Hover a reputation with a bar (not
   exalted): the tooltip shows Standing, Progress `value / max` and the bar, then At war and the description where
   they apply, and This session once you gained standing; an exalted faction has no Progress line; the same faction on
-  the Journal's Alts tab has no This session line. (d) Tooltips > Main window tooltip > Font size 16 (SM-OPT-16), hover a row:
+  the Journal's Alts tab has no This session line. (d) Bars > Main window tooltip > Size > Font size 16 (SM-OPT-16), hover a row:
   every line takes the size and the title is 2 px larger; a bag item's tooltip is the game's normal size. (e) Every
   header mark (gear, lock, detach, close) draws its icon, rotated where it was before. Result: PASS (owner, 2026-11-29: "smoke tests pass")
 - **SM-AR-10** (new, F-005, F-008, F-009: the rename and text fixes) (a) Open `docs/perf-analysis/README.md` and
@@ -1611,10 +1623,10 @@ with *Copy settings from* (design `docs/superpowers/specs/2026-11-29-surface-loo
   Size rows (Bar height (px), Row height (px)) and Marks > Thresholds in the row tooltip stay editable.
   Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
 - **SM-LOOK-6** (new) Bars > LDB tooltip:
-  (a) With *Tooltip style* (Tooltips > LDB tooltip) on Classic, the rows only the Main window style draws
+  (a) With *Tooltip style* (Broker > Tooltip) on Classic, the rows only the Main window style draws
   (Bar text, Text position, Font, Icon, Icon border, Expiry timer) are hidden with their headings, and
   the Size rows are shown.
-  (b) On Tooltips > LDB tooltip, set Tooltip style to Main window, then open Bars > LDB tooltip again:
+  (b) On Broker > Tooltip, set Tooltip style to Main window, then open Bars > LDB tooltip again:
   those rows are shown, and the Size heading and its two rows are gone.
   (c) Untick *Link to Main window* and change a Colors swatch (Use the skin's colors off): the open LDB
   tooltip closes, and the next hover shows the new color. The Journal's Alts bars are unaffected.
@@ -1626,6 +1638,7 @@ with *Copy settings from* (design `docs/superpowers/specs/2026-11-29-surface-loo
   Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
 - **SM-LOOK-8** (new) Tooltips page: the four height rows are gone from Main window tooltip and LDB
   tooltip, and the page's Defaults tooltip names Bars > Main window tooltip and Bars > LDB tooltip.
+  (The Tooltips page retired in the settings rework of 2026-12-09; its rows are checked by SM-SR-2 and SM-SR-3.)
   Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
 - **SM-LOOK-9** (new) With a few tabs unlinked and customized, click the Bars page's Defaults: every
   tab resets, every *Link to Main window* is ticked again, and the moved heights reset. One redraw, no
@@ -1647,6 +1660,7 @@ with *Copy settings from* (design `docs/superpowers/specs/2026-11-29-surface-loo
 - **SM-LOOK-13** (new) In combat: the Bars page's tab strip is locked by the library, *Copy settings…*
   does nothing, and no taint warning appears. Out of combat, click *Copy settings…*, leave the popup
   open, enter combat and click *Copy*: chat prints "Not available in combat." and nothing changes.
+  (From LibKa0s v1.130.0 the accept prints the library's gray notice instead of that line: SM-LG-1.)
   Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
 - **SM-LOOK-14** (new) Bars > LDB tooltip under Tooltip style Classic, with a custom (non-preset) Bar
   text template stored: the *Custom text* box shows though Classic draws no text (the documented
@@ -1657,20 +1671,20 @@ with *Copy settings from* (design `docs/superpowers/specs/2026-11-29-surface-loo
 ## LibKa0s v1.124.0 adoptions (RV124A-CL, 2026-12-01)
 
 The *Custom text* box takes the AND form of `shownWhen` (OptionsSwitch minor 2, LibKa0s#125), which
-retires SM-LOOK-14's documented deviation. Tooltips > Font size and the least width on the shared
+retires SM-LOOK-14's documented deviation. A tooltip's Font size and the least width on the shared
 GameTooltip go through LibKa0s-TooltipBlock-1.0's block, so the game's tooltip lines keep their own font
 objects and the width goes back for the next owner.
 
 - **SM-RV124A-CL-1** (new) Bars > LDB tooltip with a custom (non-preset) Bar text template stored. Under
-  Tooltip style Classic the *Custom text* box is gone. Set Tooltip style to Main window (Tooltips > LDB
-  tooltip), then open Bars > LDB tooltip again: the box shows with your template. Pick a preset in Bar
+  Tooltip style Classic the *Custom text* box is gone. Set Tooltip style to Main window (Broker >
+  Tooltip), then open Bars > LDB tooltip again: the box shows with your template. Pick a preset in Bar
   text: the box goes. Bars > Main window shows its own *Custom text* box whenever its Bar text reads Custom.
-- **SM-RV124A-CL-2** (new) Tooltips > Main window tooltip > Font size 16. Hover a skill row in the main
+- **SM-RV124A-CL-2** (new) Bars > Main window tooltip > Size > Font size 16. Hover a skill row in the main
   window: the row tooltip's lines are larger, its title 2 px larger than the rest, and the bar sits under
-  the numbers line at Tooltips > Bar width with room to spare. Move off, then hover a bag item: the item
+  the numbers line at its Bar width (px) with room to spare. Move off, then hover a bag item: the item
   tooltip's lines are the game's normal size and it is not widened. Set Font size back to 12, hover the row
   again, then reload (`/reload`) and hover a bag item: still the normal size (no size stuck until reload).
-- **SM-RV124A-CL-3** (new) Tooltips > LDB tooltip: Tooltip style Classic, Apply skin off, Font size 14.
+- **SM-RV124A-CL-3** (new) Broker > Tooltip: Tooltip style Classic, Apply skin off; Bars > LDB tooltip > Size: Font size 14.
   Hover the Professions broker: the plain tooltip's lines are at the size, its mini bars at their usual
   width. Move off, then hover a bag item or a unit: that tooltip is its own normal width (not about 380 px
   wide) and its own font size.
@@ -1725,7 +1739,114 @@ paths that read the same tokens; these checks compare them.
 ## LibKa0s v1.129.0 re-vendor (RV-CharacterLedger, 2026-12-08)
 
 - **SM-RV129-CL-1** (new, LibKa0s#127: the note's row gap) Open Options > Character Ledger > Layout >
-  Block order, then Rows (any block's tab), then Broker > Pins. On each the note at the top sits one row
+  All windows (its Block order list), then Rows (any block's tab), then Broker > Pins. On each the note at the top sits one row
   gap (8 px) above the first boxed row or column header, the same gap a schema row leaves under its line:
   not flush on it, and not the doubled gap of two spacers. Switch skin once and look again.
+  Result:
+
+## Settings rework (SR, 2026-12-09)
+
+The settings rework of 2026-12-09 (`docs/settings-rework/2026-12-09/`): the Skills and Tooltips pages are
+gone (nine sub-pages), Layout has one tab per window, and every row kept its schema path, so stored values
+carry over. These rows describe page layouts and are new.
+
+- **SM-SR-1** (new) Open Settings > Character Ledger. The sidebar lists General, Layout, Bars, Rows, Broker,
+  Alerts, Journal, Trainers and Waypoints and Profiles: no Skills page, no Tooltips page. Layout's strip reads
+  All windows, Professions, Skills, Character Stats, Currencies, Reputations, Statistics, Detached windows, on
+  one line. All windows: Spacing and clicks (Block spacing (px), Open a row from), then Block order with its
+  note and drag list. Professions: Window, Primary, Secondary, Gathering hints. Skills: Window (ending with Show
+  unlearned skills), Weapons, Other. Character Stats: Window and its four stat blocks. Currencies, Reputations
+  and Statistics: Window, Block. Each block's width slider reads Block width (px). Drag a block on All windows:
+  the window reorders. Layout's Defaults tooltip lists the block order, the windows, the blocks, the gathering
+  hints and Show unlearned skills.
+  Result:
+- **SM-SR-2** (new) Bars > Main window tooltip > Size: Bar height, Row height, Bar width (px), Font size. Bars >
+  LDB tooltip with Tooltip style on Main window: the Size heading holds one note, "These sizes apply in the
+  Classic style. Tooltip style is on Broker > Tooltip > Style and size." Switch the style to Classic: the note
+  goes and the four Size sliders show. The window thresholds read Thresholds in the detached windows on
+  Detached windows and Thresholds in the LDB tooltip on LDB tooltip. Bars' Defaults tooltip names the two
+  tooltips' bar widths and font sizes; press it after changing one and it resets.
+  Result:
+- **SM-SR-3** (new) Broker > Tooltip opens on Style and size: Tooltip style, then Width (px) and Height (px) in
+  the Main window style, or Apply skin to the tooltip in Classic. The other style's rows are hidden, not
+  dimmed. Then Professions, Skills and Character Stats, and one Currencies, reputations and statistics
+  subsection with the three tree switches. A Tooltip style change here shows the right rows on Bars > LDB
+  tooltip next time it opens.
+  Result:
+- **SM-SR-4** (new) Alerts > Alerts: four headings, Rank and currency caps, Weapon skills, Skill ups, Sound. No
+  row sits without a heading. Hover Play a sound: it names the rank cap, weapon skill and currency cap toasts.
+  Hover Play a sound on skill up: it ends "Needs Skill-up alert." Alerts > Muted weapons: each Mute row's
+  tooltip ends "Needs Weapon skill alert. (Alerts > Alerts)".
+  Result:
+
+## Test and sim mode re-look (TS, 2026-12-09)
+
+The `/dev-copilot:wow-test-sim-mode-data` re-look of 2026-12-09 (`docs/test-sim/2026-12-09/`): every surface that
+shows sample or simulated data now carries its marker, the sample names Forever's own currencies, factions and
+statistics, and it shows the states it used to leave out. These rows are new.
+
+- **SM-TS-1** (TS-1) `/cl test`, then General > Master controls > Reset all settings and close the skin picker it
+  reopens: the amber strip is gone and your own data shows. Repeat with a simulation running: the session ends
+  and its step panel goes.
+  Result:
+- **SM-TS-2** (TS-2) Detach a block and merge two others, then `/cl test`: the detached window and the merged
+  window each show the amber strip under their band, the rows below it. Set Layout > Detached windows > Title band
+  to On hover, then Never: with the band hidden the strip still shows across the window's top and nothing
+  overlaps. `/cl test` again: the strips go and the rows move back up.
+  Result:
+- **SM-TS-3** (TS-2) With the same detached and merged windows, start the fishing trip: each shows the cyan
+  simulation strip (never the amber one too), and stopping the session clears it.
+  Result:
+- **SM-TS-4** (TS-7) `/cl test`, the Currencies window: Honor Points shows its icon (not a blank square) and
+  "1,200 / 25,000". Open the character panel's Currency tab on Forever and compare the name and the cap.
+  Result:
+- **SM-TS-5** (TS-8) On Forever, note where the Reputation tab lists Darkmoon Faire and Bloodsail Buccaneers
+  (under a header, or none), and which categories the Statistics tab files Times camped, Talent tree respecs,
+  Auctions posted, Largest hit dealt and Total kills under. Compare with `/cl test`: the two factions sit before
+  the headers, and the statistics sit under Character, Wealth, Combat and Kills.
+  Result:
+- **SM-TS-6** (TS-10) `/cl test`, set the secondary block's filter to At cap: First Aid shows, 150/150, its bar
+  full.
+  Result:
+- **SM-TS-7** (TS-11) `/cl test`: the Skinning row shows a permanent bonus segment (+5) beside its rank, the
+  legend's permanent swatch is in use, and the row's tooltip names Enchant Gloves - Skinning.
+  Result:
+- **SM-TS-8** (TS-12) `/cl test`, the Reputations window: Bloodsail Buccaneers draws a red Hostile bar,
+  Gnomeregan Exiles an Exalted bar, and the Steamwheedle Cartel header carries a bar of its own.
+  Result:
+- **SM-TS-9** (TS-13) `/cl test`, the Currencies window: Tarnished Undermine Real shows a full bar, "165 / 165".
+  Result:
+- **SM-TS-10** (TS-16) `/cl test empty`: each family window shows its "No ... to show yet." line under the amber
+  strip, the Journal's Log and Alts tab are empty, the feeds show no pins and no toast appears. `/cl test bogus`
+  changes nothing and prints the usage line. `/cl test` turns test mode off, and `/cl test` again shows the sample.
+  Result:
+
+## LibKa0s v1.130.0 re-vendor (LG, 2026-12-09)
+
+- **SM-LG-1** (LG-07, G-37: the settings pages' confirmations in combat) Out of combat, Bars > Detached windows >
+  Copy settings from, click *Copy settings…* and leave the popup open; enter combat and click *Copy*:
+  nothing changes, chat shows the library's one gray "settings are locked during combat" notice (once per
+  combat) and no "Not available in combat." line. Out of combat, General > Master controls > *Reset all
+  settings*, leave the popup open, enter combat and click *Yes*: nothing resets, the same notice at most
+  once. `/cl reset` in combat, *Yes*: the slash verb keeps its own rule and resets.
+  Result:
+- **SM-LG-2** (LG-10's Toast note, G-16: the toasts' tag) `/cl test`: every test toast's title starts with an
+  amber "TEST ·", and no amber strip sits on the stack's top edge; drag the stack and let a toast go: no strip
+  is left on the toast that becomes the head. Start the fishing trip (Sim mode): the Cooking cap toast's title
+  starts with "SIM ·". With test mode on, gain a real skill point: its toast carries no tag.
+  Result:
+- **SM-LG-3** (LG-11, G-20: the arrow's strip is the library's) `/cl test`: the sample arrow carries one amber
+  strip on its top edge reading "Test mode: everything shown is sample data.", never two stacked. With a trainer
+  waypoint set, `/cl test` and then right-click the sample and pick Clear waypoint: the strip goes with the sample
+  and the real arrow shows without it. `/cl test` again (test mode off): no strip is left on the arrow.
+  Result:
+
+## Standard v2.129.0 consumer items (STD, 2026-12-09)
+
+- **SM-STD-1** (GAPS G-30, options-ui-§22 a selector on another page or tab) Broker > Tooltip > Style and size,
+  set Tooltip style to Classic, then open Bars > LDB tooltip: Content holds Rows show and one note, "These apply
+  in the Main window style alone, so the Classic style hides them here: Bar text, Text position, Font, Icon,
+  Icon border and Expiry timer. Tooltip style is on Broker > Tooltip > Style and size." No Font, Icon or Icon
+  border heading. Set the style back to Main window: that note goes, the hidden rows return, and the Size
+  heading holds its own note (SM-SR-2).
   Result:

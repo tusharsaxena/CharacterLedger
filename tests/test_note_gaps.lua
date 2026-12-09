@@ -1,5 +1,5 @@
 -- tests/test_note_gaps.lua — the note above each drag list sits one row gap above it (LibKa0s#127,
--- ISS-LK127 of the 2026-12-08 collection sweep). The Block order tab (settings/Layout.lua), a Rows tab
+-- ISS-LK127 of the 2026-12-08 collection sweep). The Block order list (Layout > All windows), a Rows tab
 -- (settings/Rows.lua) and the Broker page's Pins tab (settings/BrokerPins.lua) each draw a note with
 -- H.TextRow and then their own list. The gap under the note is the library's row gap,
 -- O.ROW_VSPACER, drawn by TextRow's gapBelow (OptionsWidgets minor 47), never a copied number, and
@@ -44,7 +44,7 @@ local function afterNote(scroll, prefix)
 end
 
 local PAGES = {
-    { what = "Block order", title = L["Layout"], page = "layout", tab = L["Block order"],
+    { what = "Block order", title = L["Layout"], page = "layout", tab = L["All windows"],
       note = "Drag a block by its handle to move it." },
     { what = "Rows", title = L["Rows"], page = "rows", tab = function() return NS.OptionsRows.TabKey(NS.BLOCKS[1]) end,
       note = "The first eye hides a row from the window" },

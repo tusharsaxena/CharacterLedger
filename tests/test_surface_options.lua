@@ -170,8 +170,11 @@ local SIZE_ROWS = { "bars.height", "bars.rowHeight" }
 -- The source picker (S7c, design §4.6) is the tab's own too: session-only, and the copy works while linked.
 local OWN = {
     detached   = { "surfaces.detached.copyFrom" },
-    rowTooltip = { "bars.tooltipHeight", "bars.tooltipRowHeight", "bars.markersTooltip", "surfaces.rowTooltip.copyFrom" },
-    broker     = { "bars.miniHeight", "bars.brokerRowHeight", "surfaces.broker.copyFrom" },
+    -- The tooltips' bar widths and font sizes joined their Size (the settings rework of 2026-12-09).
+    rowTooltip = { "bars.tooltipHeight", "bars.tooltipRowHeight", "tooltips.row.barWidth", "tooltips.row.fontSize",
+                   "bars.markersTooltip", "surfaces.rowTooltip.copyFrom" },
+    broker     = { "bars.miniHeight", "bars.brokerRowHeight", "tooltips.ldb.barWidth", "tooltips.ldb.fontSize",
+                   "surfaces.broker.copyFrom" },
     journal    = { "bars.journalHeight", "surfaces.journal.copyFrom" },
 }
 -- §4.4's applies matrix: the main look rows (relative to main's paths) a surface does not draw.
@@ -412,9 +415,11 @@ testBars("surface looks (b): every stored mirror row's default deep-equals its p
         want[#want + 1] = "note:" .. TAB[s]
         want[#want + 1] = "surfaces." .. s .. ".copyFrom"
     end
+    want[#want + 1] = "note:" .. TAB.broker   -- the LDB Size note naming Broker > Tooltip (2026-12-09)
+    want[#want + 1] = "note:" .. TAB.broker   -- the LDB Classic note naming the hidden rows (options-ui-§22)
     table.sort(want)
     assertEqual(table.concat(skipped, ", "), table.concat(want, ", "),
-        "exactly the preset pickers, the source pickers and one hint note per surface tab are skipped")
+        "exactly the preset pickers, the source pickers, one hint note per surface tab and the LDB Size and Classic notes are skipped")
     local errors, resolved, missing = NS.ValidateSchema()
     assertEqual(errors, 0, "ValidateSchema: no error")
     assertEqual(missing, 0, "ValidateSchema: every path resolves")
@@ -613,28 +618,54 @@ testBars("surface looks (e): no orphan heading: a subsection whose rows are hidd
     end)
     NS.SetByPath("tooltips.ldb.style", "window")
     onBars(TAB.broker, function(_, from)
-        assertEqual(table.concat(headings(from), " | "), table.concat({ L["Fill"], L["Content"], L["Font"],
+        -- The settings rework of 2026-12-09 (amendment 1): under Main window the Size heading keeps one
+        -- note naming where the style is picked, and none of the four Classic sliders.
+        assertEqual(table.concat(headings(from), " | "), table.concat({ L["Size"], L["Fill"], L["Content"], L["Font"],
             L["Background"], L["Bar border"], L["Colors"], L["Marks"], L["Icon"], L["Icon border"],
-            L["Copy settings from"] }, " | "), "Main window style: no Size heading")
+            L["Copy settings from"] }, " | "), "Main window style: Size holds the note alone")
+        assertEqual(#drawn(from, "Label", L["These sizes apply in the Classic style. Tooltip style is on Broker > Tooltip > Style and size."]), 1,
+            "the Size note is drawn")
+        assertEqual(#drawn(from, "Slider", L["Row height (px)"]), 0, "no Classic row height")
+        assertEqual(#drawn(from, "Slider", L["Bar width (px)"]), 0, "no Classic bar width")
     end)
+    NS.SetByPath("tooltips.ldb.style", "classic")
+    onBars(TAB.broker, function(_, from)
+        assertEqual(#drawn(from, "Label", L["These sizes apply in the Classic style. Tooltip style is on Broker > Tooltip > Style and size."]), 0,
+            "Classic: no Size note")
+        -- options-ui-§22 (v2.129.0, a selector on another page or tab): the rows Classic hides are named
+        -- in Content, with where the style is picked. red under: no note, the rows gone unexplained.
+        local hiddenNames = NS.JoinList({ L["Bar text"], L["Text position"], L["Font"], L["Icon"],
+            L["Icon border"], L["Expiry timer"] })
+        assertEqual(#drawn(from, "Label", L["These apply in the Main window style alone, so the Classic style hides them here: %s. Tooltip style is on Broker > Tooltip > Style and size."]:format(hiddenNames)), 1,
+            "Classic: Content names the hidden rows and the style's location")
+    end)
+    NS.SetByPath("tooltips.ldb.style", "window")
+    onBars(TAB.broker, function(_, from)
+        local n = 0
+        for _, w in ipairs(drawn(from, "Label")) do
+            if (w.text or ""):find("Tooltip style is on Broker > Tooltip > Style and size.", 1, true) then n = n + 1 end
+        end
+        assertEqual(n, 1, "Main window style: the Size note alone, no Classic note")
+    end)
+    NS.SetByPath("tooltips.ldb.style", "window")
     onBars(TAB.journal, function(_, from)
         assertEqual(table.concat(headings(from), " | "), table.concat({ L["Fill"], L["Background"],
             L["Bar border"], L["Colors"], L["Copy settings from"] }, " | "), "the Journal: no Marks heading")
     end)
 end)
 
-testBars("surface looks (e): a Tooltip style change on the Tooltips page reaches the hidden Bars page", function()
+testBars("surface looks (e): a Tooltip style change on Broker > Tooltip reaches the hidden Bars page", function()
     -- red under: the Bars page not marked dirty by the other page's widget write (it would show
     -- Classic's rows until something else re-rendered it).
     NS.SetByPath("tooltips.ldb.style", "classic")
     local bars, from = showBars(TAB.broker)
     assertEqual(#drawn(from, "Dropdown", L["Text position"]), 0, "Classic: hidden")
     hidePanel(bars)
-    local tips = M.__subcategories["Tooltips"]
+    local tips = M.__subcategories["Broker"]
     tips:Show()
     tips:__fire("OnShow")
     from = #aceGUI().__created
-    assertTrue(NS.Helpers.SelectTab("tooltips", L["LDB tooltip"]), "the Tooltips page's LDB tab")
+    assertTrue(NS.Helpers.SelectTab("broker", L["Tooltip"]), "the Broker page's Tooltip tab")
     local style = drawn(from, "Dropdown", L["Tooltip style"])[1]
     assertTrue(style ~= nil, "the Tooltip style dropdown is drawn")
     style:__fire("OnValueChanged", "window")
@@ -649,15 +680,23 @@ testBars("surface looks (e): a Tooltip style change on the Tooltips page reaches
     restoreBars()
 end)
 
-testBars("surface looks (e): the tooltip heights and thresholds moved to the Bars page; the Journal's height is bounded as miniHeight", function()
-    -- red under: the heights left on the Tooltips page, or a journalHeight slider whose bounds differ
-    -- from miniHeight's (migration 20 copies a miniHeight the slider must be able to show).
-    local tips = {}
-    for _, r in ipairs(NS.SchemaForPage("tooltips")) do if r.path then tips[r.path] = true end end
-    for _, p in ipairs({ "bars.tooltipHeight", "bars.tooltipRowHeight", "bars.miniHeight", "bars.brokerRowHeight",
-                         "bars.markersTooltip" }) do
-        assertEqual(NS.FindSchemaRow(p).page, "bars", p .. " on the Bars page")
-        assertTrue(not tips[p], p .. " off the Tooltips page")
+testBars("surface looks (e): the tooltip sizes and thresholds moved to the Bars page; the Journal's height is bounded as miniHeight", function()
+    -- red under: a size left off its tooltip's Bars tab (the Tooltips page retired in the settings rework
+    -- of 2026-12-09), or a journalHeight slider whose bounds differ from miniHeight's (migration 20
+    -- copies a miniHeight the slider must be able to show).
+    assertEqual(#NS.SchemaForPage("tooltips"), 0, "the Tooltips page is gone")
+    local TABOF = {
+        ["bars.tooltipHeight"] = TAB.rowTooltip, ["bars.tooltipRowHeight"] = TAB.rowTooltip,
+        ["tooltips.row.barWidth"] = TAB.rowTooltip, ["tooltips.row.fontSize"] = TAB.rowTooltip,
+        ["bars.markersTooltip"] = TAB.rowTooltip,
+        ["bars.miniHeight"] = TAB.broker, ["bars.brokerRowHeight"] = TAB.broker,
+        ["tooltips.ldb.barWidth"] = TAB.broker, ["tooltips.ldb.fontSize"] = TAB.broker,
+    }
+    for p, tab in pairs(TABOF) do
+        local r = NS.FindSchemaRow(p)
+        assertEqual(r.page, "bars", p .. " on the Bars page")
+        assertEqual(r.group, tab, p .. " on " .. tab)
+        if p ~= "bars.markersTooltip" then assertEqual(r.subgroup, L["Size"], p .. " under Size") end
     end
     local j, m = NS.FindSchemaRow("bars.journalHeight"), NS.FindSchemaRow("bars.miniHeight")
     assertEqual(j.min, 3, "journalHeight min")
@@ -667,10 +706,6 @@ testBars("surface looks (e): the tooltip heights and thresholds moved to the Bar
     assertEqual(j.label, L["Bar height (px)"], "labeled Bar height")
     assertEqual(j.desc, "Height of the Alts bars in the Journal window.")
     assertEqual(m.desc, "Height of the bars in the LDB (broker) tooltip, Classic style.")
-    -- Each Tooltips tab keeps two rows at least (options-ui-§13).
-    local per = {}
-    for _, r in ipairs(NS.SchemaForPage("tooltips")) do per[r.group] = (per[r.group] or 0) + 1 end
-    assertTrue(per[L["Main window tooltip"]] >= 2 and per[L["LDB tooltip"]] >= 2, "two rows a tab at least")
 end)
 
 testBars("surface looks (e): the Bars Defaults resets every tab, each switch and the moved heights; both tooltips say so", function()
@@ -681,17 +716,18 @@ testBars("surface looks (e): the Bars Defaults resets every tab, each switch and
     NS.SetByPath("bars.miniHeight", NS.defaults.profile.bars.miniHeight - 2)
     NS.SetByPath("bars.journalHeight", NS.defaults.profile.bars.journalHeight + 2)
     NS.SetByPath("bars.markersTooltip", not NS.defaults.profile.bars.markersTooltip)
+    NS.SetByPath("tooltips.row.barWidth", NS.defaults.profile.tooltips.row.barWidth + 10)
+    NS.SetByPath("tooltips.ldb.fontSize", NS.defaults.profile.tooltips.ldb.fontSize + 1)
     NS.Helpers.RestoreDefaults("bars")
     M.__fireTimers()
     for _, s in ipairs(SURFACES) do assertEqual(NS.GetSetting(linkPath(s)), true, s .. " linked again") end
     for _, p in ipairs({ "surfaces.journal.bars.colorMode", "bars.tooltipHeight", "bars.miniHeight",
-                         "bars.journalHeight", "bars.markersTooltip" }) do
+                         "bars.journalHeight", "bars.markersTooltip", "tooltips.row.barWidth", "tooltips.ldb.fontSize" }) do
         assertEqual(NS.GetSetting(p), defaultAt(p), p .. " reset")
     end
     assertEqual(M.__subcategories["Bars"].defaultsTooltip,
-        "Restore every Bars setting on this profile to its default: every tab's look, each Link to Main window, and the heights.")
-    assertEqual(M.__subcategories["Tooltips"].defaultsTooltip,
-        "Restore every Tooltips setting on this profile to its default. The tooltips' bar and row heights are set on Bars > Main window tooltip and Bars > LDB tooltip.")
+        "Restore every Bars setting on this profile to its default: every tab's look, each Link to Main window, the heights, and the two tooltips' bar widths and font sizes.")
+    assertTrue(M.__subcategories["Tooltips"] == nil, "no Tooltips page to say so")
 end)
 
 testBars("surface looks (e): no subsection restates its tab's stem, repeats its neighbor, or holds one row", function()
@@ -925,10 +961,10 @@ testBars("surface looks (e): each tab's Copy settings tooltip says exactly what 
         detached = tip("detached", "Fill, Content, Font, Background, Bar border, Colors, Marks, Icon and Icon border",
             "Link to Main window and Source tab"),
         rowTooltip = tip("rowTooltip", "Fill, Background, Bar border, Colors and Marks",
-            "Link to Main window, Source tab, Bar height (px), Row height (px) and Thresholds in the row tooltip"),
+            "Link to Main window, Source tab, Bar height (px), Row height (px), Bar width (px), Font size and Thresholds in the row tooltip"),
         broker = tip("broker", "Fill, Content, Font, Background, Bar border, Colors, Marks, Icon and Icon border",
-            "Link to Main window, Source tab, Bar height (px) and Row height (px)",
-            "Copied even while Tooltip style (Tooltips > LDB tooltip) is Classic hides them: Bar text, Text position, Font, Icon, Icon border and Expiry timer."),
+            "Link to Main window, Source tab, Bar height (px), Row height (px), Bar width (px) and Font size",
+            "Copied even while Tooltip style (Broker > Tooltip) is Classic hides them: Bar text, Text position, Font, Icon, Icon border and Expiry timer."),
         journal = tip("journal", "Fill, Background, Bar border and Colors", "Link to Main window, Source tab and Bar height (px)"),
     }
     for _, s in ipairs(SURFACES) do
@@ -1069,10 +1105,12 @@ testBars("surface looks (e): a copy is one redraw; Cancel writes nothing; the LD
 end)
 
 testBars("surface looks (e): Copy settings is refused in combat, at the click and at the accept", function()
-    -- red under: an OnAccept that writes in combat (a popup shown before combat, accepted during it), or a
-    -- refusal that is silent.
+    -- red under: an OnAccept that writes in combat (a popup shown before combat, accepted during it), or one
+    -- that refuses in its own words or through InCombatLockdown rather than the library's O.RefuseInCombat
+    -- (options-ui-§2, anti-pattern #132; LibKa0s v1.130.0, Options 41).
     NS.SetByPath("bars.colorMode", "flat")
-    local realLock = M.InCombatLockdown
+    local realLock, realRefuse = M.InCombatLockdown, NS.Helpers.RefuseInCombat
+    local asked = {}
     local ok, err = pcall(function()
         local before = #M.__popupShows
         assertTrue(clickCopy("detached", nil, true) == nil, "in combat the click shows no popup")
@@ -1080,17 +1118,22 @@ testBars("surface looks (e): Copy settings is refused in combat, at the click an
         local shown = clickCopy("detached")
         assertTrue(shown ~= nil, "out of combat the popup shows")
         M.InCombatLockdown = function() return true end
+        rawset(NS.Helpers, "RefuseInCombat", function(kind, ...)
+            asked[#asked + 1] = kind
+            return realRefuse(kind, ...)
+        end)
         local printed = #M.__printed()
         local paths = recordWrites(function() accept(shown) end)
         assertEqual(#paths, 0, "accepted in combat: nothing written")
-        local refusals = 0
+        assertEqual(#asked, 1, "the accept asks the library's refusal once")
+        assertEqual(asked[1], "copy", "naming the act")
         local all = M.__printed()
         for i = printed + 1, #all do
-            if tostring(all[i]):find("Not available in combat.", 1, true) then refusals = refusals + 1 end
+            assertTrue(not tostring(all[i]):find("Not available in combat.", 1, true), "no sentence of its own")
         end
-        assertEqual(refusals, 1, "the addon's refusal line, once")
     end)
     M.InCombatLockdown = realLock
+    rawset(NS.Helpers, "RefuseInCombat", realRefuse)
     if not ok then error(err, 0) end
     assertEqual(NS.GetSetting("surfaces.detached.bars.colorMode"), NS.defaults.profile.bars.colorMode, "untouched")
 end)

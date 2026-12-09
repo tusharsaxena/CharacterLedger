@@ -18,7 +18,11 @@ NS.LANDING = {
     } },
 }
 
--- The global reset's confirmation (options-ui-§12).
+-- The global reset's confirmation (options-ui-§12). Opened from the settings page it carries
+-- `{ settings = true }`: the popup sits above the page's combat cover and can be accepted mid-pull, so
+-- the press and the accept both refuse through the library (options-ui-§2; LibKa0s v1.130.0, Options 41).
+-- The slash verb's popup carries no data and keeps the addon's own rule (a slash verb is not the
+-- options surface).
 StaticPopupDialogs.CHARACTERLEDGER_RESET_ALL = {
     text         = L["Reset this profile to the addon's defaults? Everything you have configured in it is discarded \226\128\148 your other profiles are not affected."],
     button1      = YES,
@@ -26,12 +30,16 @@ StaticPopupDialogs.CHARACTERLEDGER_RESET_ALL = {
     timeout      = 0,
     whileDead    = true,
     hideOnEscape = true,
-    OnAccept     = function()
+    OnAccept     = function(_, data)
+        if type(data) == "table" and data.settings and H.RefuseInCombat("reset", "all") then return end
         NS.Helpers.RestoreAllDefaults()
         NS.Print(L["All settings reset to defaults."])
     end,
 }
-local function confirmResetAll() StaticPopup_Show("CHARACTERLEDGER_RESET_ALL") end
+local function confirmResetAll()
+    if H.RefuseInCombat("reset", "all") then return end
+    StaticPopup_Show("CHARACTERLEDGER_RESET_ALL", nil, nil, { settings = true })
+end
 
 -- ---------------------------------------------------------------------------------------------
 -- Master controls: one declaration, composed by the library (options-ui-§15). No General
@@ -91,6 +99,9 @@ local rowStorage = {
         end,
     },
     [DEBUG_CONSOLE_PATH] = consoleCheckbox,
+    -- Reset all settings ends test mode (options-ui-§15): the composed row declares `default = false`
+    -- (OptionsComposeMaster minor 2, LibKa0s v1.130.0; TS-1 of docs/test-sim/2026-12-09/ until then), and
+    -- NS.ApplyDefault turns test mode off through `set`, which takes a value.
     [TEST_MODE_PATH] = {
         get = function() return NS.IsTestMode() end,
         set = function(v) if (v and true or false) ~= NS.IsTestMode() then NS.ToggleTestMode() end end,

@@ -214,6 +214,9 @@ function WA.Instance()
         onClick = onClick, onEnter = onEnter, onLeave = onLeave, onArrive = onArrive,
         onClear = function() WA.Clear() end, onSampleClear = function() WA.Clear() end,
         menuItems = menuItems, strings = ARROW_STRINGS,
+        -- The sample's test strip is the library's (WaypointArrow minor 4, LibKa0s v1.130.0; preview-mode,
+        -- *Where the strip sits*): shown with the sample, hidden with it, on Suspend and under a real target.
+        sampleStrip = L["Test mode: everything shown is sample data."],
         debug = function(_, msg) if NS.Debug then NS.Debug("Arrow", "%s", tostring(msg)) end end,
     })
     inst:ConfigureFrom(get, WA.PATHS)
@@ -325,6 +328,8 @@ function WA.ShowTest()
     local a = WA.Instance()
     state.test = sample
     configure(a)
+    -- The library docks and shows the test strip on the arrow's top edge (`sampleStrip`, TS-5): the label
+    -- under the arrow names the trainer, not the test.
     a:ShowSample(sampleLabel(sample))
 end
 
@@ -334,7 +339,7 @@ function WA.HideTest()
     state.test = nil
     if not inst then return end
     if state.target and not WA.Wanted() then inst:Clear() end
-    inst:HideSample()
+    inst:HideSample()   -- the library hides the sample's strip with it
 end
 
 --- A skin switch (core/SkinSetup.lua's listener): the built arrow takes its settings again, so its
@@ -371,7 +376,7 @@ function WA.ResetPosition()
     if a then a:ResetPosition() end
 end
 
---- The menu's Arrow settings...: the Trainers and Waypoints page, where the Waypoint arrow, Arrow
+--- The menu's Arrow settings...: the Trainers and Waypoints page, where the Arrow, Arrow
 --- text and Arrow position subgroups sit (the options library's page opener, else the main panel).
 function WA.OpenSettings()
     local H = NS.Helpers

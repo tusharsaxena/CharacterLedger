@@ -1,9 +1,10 @@
 local addonName, NS = ...
 -- modules/BrokerPanel.lua — the LDB tooltip in the main window's style (owner feedback round 6,
--- R6-10; Tooltips > Tooltip style "Main window", the default for a new profile). An addon-owned
+-- R6-10; Broker > Tooltip > Tooltip style "Main window", the default for a new profile). An addon-owned
 -- frame at TOOLTIP strata that draws what the main window draws: the skin's window shell and title
 -- band, test mode's strip (docked by the library directly under the title band, Widgets' `dock =
--- "title"`, AD-88-SM; the body moves down by its BodyOffset), the window's block headers (NS.Blocks, the chevron showing the block's
+-- "title"`, AD-88-SM; the body moves down by its BodyOffset) and the simulator's beside it (TS-4), neither
+-- taking a click, the window's block headers (NS.Blocks, the chevron showing the block's
 -- collapse in the window; no sort or filter mark since round 8, R8-4, the rows following the
 -- window's sort and filter all the same) and the window's rows (NS.Rows: icon, name, the
 -- shared bar with its text inside it, the action mark at its right end), at the window's row
@@ -47,7 +48,7 @@ local function settings()
     return t and t.ldb or NS.defaults.profile.tooltips.ldb
 end
 
---- The body's width: the tooltip's Width as Layout > Window width counts it (the window's column).
+--- The body's width: the tooltip's Width as a window's Window width (px) counts it (the window's column).
 function P.ContentWidth() return (tonumber(settings().width) or 420) - 4 - SCROLLBAR_W end
 --- The frame's width: the body, the scroll bar's gutter and the edges, as the window's.
 function P.Width() return P.ContentWidth() + 4 + SCROLL_GUTTER end
@@ -221,14 +222,19 @@ local function build()
     -- window's own strip or /cl test). Docked under the title band by the library, full width (AD-88-SM,
     -- LibKa0s#88).
     frame.titleBar = NS.Chrome.TitleBar(frame)
-    frame.strip = NS.Widgets.TestStrip(frame, {
-        text  = L["Test mode: the skills shown are sample data."],
-        owner = addonName,
-        dock = "title", titleBar = frame.titleBar, window = frame,
-    })
-    if frame.strip then
-        frame.strip:EnableMouse(false)
-        frame.strip:SetFrameLevel(frame:GetFrameLevel() + LAYERS.LEVEL.OVERLAY)
+    -- The simulation's strip too (TS-4 of docs/test-sim/2026-12-09/): the feeds draw the session's data.
+    for _, kind in ipairs({ "test", "sim" }) do
+        local s = NS.Widgets.TestStrip(frame, {
+            text  = kind == "sim" and L["Simulation: a sample character plays scripted events."]
+                or L["Test mode: everything shown is sample data."],
+            owner = addonName, kind = kind,
+            dock = "title", titleBar = frame.titleBar, window = frame,
+        })
+        if s then
+            s:EnableMouse(false)
+            s:SetFrameLevel(frame:GetFrameLevel() + LAYERS.LEVEL.OVERLAY)
+        end
+        frame[kind == "sim" and "simStrip" or "strip"] = s
     end
     buildBody()
     -- The hint lines (NS.Broker.FooterText) stay a FontString of their own, wrapped and as tall as
@@ -340,7 +346,8 @@ end
 
 --- Size the frame to its body, up to Height; past it, the body scrolls.
 local function fit(y, keepScroll)
-    local top = NS.Chrome.TitleBottom(frame) + NS.Chrome.StripOffset(frame.strip)
+    local top = NS.Chrome.TitleBottom(frame)
+        + math.max(NS.Chrome.StripOffset(frame.strip), NS.Chrome.StripOffset(frame.simStrip))
     local w = P.Width()
     frame:SetWidth(w)
     frame.footer:SetWidth(w - 2 * PAD)
@@ -378,7 +385,7 @@ function P.Fill(keepScroll)
     S.Text(frame.gains, "muted")
     layTitle()
     S.Text(frame.empty, "muted")
-    if frame.strip then frame.strip:SetShown(NS.IsTestMode()) end
+    NS.Chrome.PaintModeStrips(frame)   -- the test strip, or the sim strip while a session runs
     frame.footer:SetText(NS.Broker.FooterText())
     S.Text(frame.footer, "muted")
     fit(layBody(), keepScroll)

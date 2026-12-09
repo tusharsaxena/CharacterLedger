@@ -181,7 +181,7 @@ The window, the detached frames, the rows, the trainer popup and the waypoint ar
 binding clicks a plain, non-secure button. The settings panel never opens in combat (the library
 refuses, options-ui-§2). The one secure surface is the action marks' overlays
 (`modules/SecureOverlay.lua`, T3.3; owner feedback round 4: a row's mark is the action; round 8,
-R8-1: Layout > Window > *Open a row from*, `layout.openFrom`, says whether a click anywhere on the row
+R8-1: Layout > All windows > *Open a row from*, `layout.openFrom`, says whether a click anywhere on the row
 does it too, *Full row*, the default, or the mark alone, *Go icon only*; the detached and merged
 windows follow it). Two kinds of `SecureActionButtonTemplate`: one per profession whose window
 opens by a cast (`type1 = "spell"`, the localized open spell), and one per character-panel row (a
@@ -215,7 +215,7 @@ character-panel clicks still call `ToggleCharacter` from the addon, so on Foreve
 same tainted `OnShow` error ([known-limitations.md](known-limitations.md)). The exception is the Main window style (round 7,
 R7-6): its rows are the window's, and the overlays scan them too while the panel shows
 (`NS.BrokerPanel.Armed`, either *Open a row from*), so the hovered row gets the window's own spell
-cast or micro-button macro, over the whole row with Tooltips > LDB tooltip > *Open a row from* on
+cast or micro-button macro, over the whole row with the LDB tooltip's own *Open a row from* (retired by SMW-07) on
 *Full row* (`tooltips.ldb.openFrom = "row"`, the default since round 8, R8-1; each panel row carries
 it as `row.openFrom`) or over its go icon on *Go icon only*. Over the panel (TOOLTIP, the top strata, which `STRATA_ABOVE` has no row for)
 the overlay stays in TOOLTIP, `LEVEL.SECURE` above the panel, which is not a toplevel window. The
@@ -287,14 +287,16 @@ the reputation, currency and Statistics shapes the six-windows run built on Bliz
 
 Frozen and generated material is out of the map and named once per directory (documentation-§3):
 `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`, `docs/perf-analysis/<run>/`,
-`docs/revendor/<date>-v<tag>/`, `docs/seed-research/<date>-<flavor>/` (a seed-validation run's frozen
+`docs/revendor/<date>-v<tag>/`, `docs/test-sim/<date>/` (a `/dev-copilot:wow-test-sim-mode-data` re-look of the test
+mode and simulator data: inventory, coverage, fix list and plan), `docs/settings-rework/<date>/` (a
+`/dev-copilot:wow-settings-rework` run: the settings inventory, the proposal and its approval), `docs/seed-research/<date>-<flavor>/` (a seed-validation run's frozen
 bundle, [validate-seeds.md](validate-seeds.md)), `docs/trainer-probe/<date>[-<run>]/` (a trainer probe
 run's report, JSON and suggested patch, [trainer-provenance.md](trainer-provenance.md)), `docs/superpowers/` (dated design specs under `specs/`, with the v1 mockup
 sources, and build plans under `plans/`, with the v1 status ledger; the 2026-11-28 and 2026-11-29 plans and spec have
 no same-topic partner and stay unrenamed; the next spec and its plan share one `<topic>`: `specs/<date>-<topic>-design.md` beside `plans/<date>-<topic>.md`, documentation-§3)
 and `docs/investigations/`. Of these, `docs/audits/`,
-`docs/reviews/`, `docs/revendor/`, `docs/seed-research/`, `docs/trainer-probe/`, `docs/superpowers/` and
-`docs/automated-tests/<run>/` exist today.
+`docs/reviews/`, `docs/revendor/`, `docs/test-sim/`, `docs/settings-rework/`, `docs/seed-research/`, `docs/trainer-probe/`,
+`docs/superpowers/` and `docs/automated-tests/<run>/` exist today.
 
 ## Documented deviations
 
@@ -313,7 +315,7 @@ and `docs/investigations/`. Of these, `docs/audits/`,
 
 ### Files over the 1500-line cap
 
-Nothing is over the cap today (as measured on 2026-12-08). Five files sit in layout-§1's 1000–1500
-band: `tests/test_round6.lua` (1487) closest, then `modules/Journal.lua` (1458), `tests/test_surface_looks.lua`
-(1219), `tests/test_surface_options.lua` (1096) and `modules/Window.lua` (1008). The watch and its planned
+Nothing is over the cap today (as measured on 2026-12-09). Five files sit in layout-§1's 1000–1500
+band: `tests/test_round6.lua` (1489) closest, then `modules/Journal.lua` (1449), `tests/test_surface_looks.lua`
+(1229), `tests/test_surface_options.lua` (1139) and `modules/Window.lua` (1008). The watch and its planned
 splits are in `module-map.md`, under *File-size watch*.

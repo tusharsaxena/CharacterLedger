@@ -29,7 +29,7 @@ test("window: test mode shows the localized strip, and turning it off hides it",
     NS.ToggleTestMode()
     local strip = W.Frame().strip
     assertTrue(strip ~= nil and strip:IsShown(), "the test strip shows in test mode")
-    assertEqual(strip.text:GetText(), "Test mode: the skills shown are sample data.")
+    assertEqual(strip.text:GetText(), "Test mode: everything shown is sample data.")
     NS.ToggleTestMode()
     assertFalse(strip:IsShown(), "and hides when test mode ends")
     W.Hide()

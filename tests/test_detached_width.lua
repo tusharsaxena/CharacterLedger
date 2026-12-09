@@ -43,7 +43,7 @@ local function withDetached(fn)
     if not ok then error(err, 0) end
 end
 
-test("FB-SM-04 the width row: Layout > Blocks, beside Block scale, 200 to 600 in steps of 10, 280 by default", function()
+test("FB-SM-04 the width row: on its window's Layout tab, beside Block scale, 200 to 600 in steps of 10, 280 by default", function()
     local row = NS.FindSchemaRow("layout.blocks." .. ID .. ".width")
     assertTrue(row ~= nil, "a width row per block")
     assertEqual(row.page, "layout", "on the Layout page")

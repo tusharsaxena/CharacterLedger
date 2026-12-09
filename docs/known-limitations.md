@@ -21,9 +21,9 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
   `Raise` and `OnShow` and once more on the next frame; a window of the same strata raised above
   the host (the Journal) does not re-level the host's overlays.
   The hover lays it before the press, since the client gives a click to the frame under the press.
-- The gathering and fishing helpers are tooltip lines, switched by `skills.helperTooltip` (Skills >
-  General > Gathering and fishing hints), plus the optional one-line hint under the row,
-  `skills.helperHint` (Skills > General > Hint under the row, off by default; design §12 item 4).
+- The gathering and fishing helpers are tooltip lines, switched by `skills.helperTooltip` (Layout >
+  Professions > Gathering and fishing hints), plus the optional one-line hint under the row,
+  `skills.helperHint` (Layout > Professions > Hint under the row, off by default; design §12 item 4).
 - No per-element font for the window, block headers, tooltips and toasts: they follow the skin and
   the Skin tab's overrides. Only the bars have their own font block.
 - Two columns place each docked block in the shorter column so far, so the block order reads down

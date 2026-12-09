@@ -1106,18 +1106,9 @@ local function buildTabs()
     NS.Skin.Divider(frame.rule)
 end
 
--- The test-mode strip (round 6, R6-2): the main window's own, while test mode is on, docked by the
--- library directly under the title bar, full width (AD-88-SM, LibKa0s#88).
-local function buildStrip()
-    frame.strip = NS.Widgets.TestStrip(frame, {
-        text  = L["Test mode: the skills shown are sample data."],
-        owner = addonName,
-        onEnd = function() NS.ToggleTestMode() end,
-        dock = "title", titleBar = frame.titleBar, window = frame,
-    })
-    if not frame.strip then return end
-    frame.strip:SetFrameLevel(frame:GetFrameLevel() + LAYERS.LEVEL.OVERLAY)
-end
+-- The mode strips (round 6, R6-2; the sim strip since TS-3 of docs/test-sim/2026-12-09/, the Log being the
+-- session's): docked by the library directly under the title bar, full width (AD-88-SM, LibKa0s#88).
+local function buildStrip() NS.Chrome.ModeStrips(frame, frame.titleBar) end
 
 local function buildChrome()
     frame.title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -1169,7 +1160,7 @@ end
 local function shift()
     if not frame then return 0 end
     local C = NS.Chrome
-    return (C.TitleBottom(frame) - TITLE_H) + C.StripOffset(frame.strip)
+    return (C.TitleBottom(frame) - TITLE_H) + math.max(C.StripOffset(frame.strip), C.StripOffset(frame.simStrip))
 end
 
 --- Anchor the tabs, their rule and both panels `shift()` below their place.
@@ -1301,15 +1292,15 @@ end
 
 -- ── the surface ──────────────────────────────────────────────────────────────────────────────
 
---- Show the strip while test mode is on (without the widgets library, the title says it), and move
+--- Show the strip of the mode in force (without the widgets library, the title says it), and move
 --- the tabs and the body when it comes or goes or the title band's bottom moves (a skin switch).
 local function syncStrip()
-    local on = NS.IsTestMode()
     if not frame.strip then
         local title = L["Character Ledger \194\183 Journal"]
-        frame.title:SetText(on and L["%s - %s"]:format(title, L["Test mode"]) or title)
-    elseif frame.strip:IsShown() ~= on then
-        frame.strip:SetShown(on)
+        local word = NS.IsTestMode() and L["Test mode"] or (NS.IsSimRunning and NS.IsSimRunning() and L["Simulation"])
+        frame.title:SetText(word and L["%s - %s"]:format(title, word) or title)
+    else
+        NS.Chrome.PaintModeStrips(frame)
     end
     if frame.placedShift == shift() then return end
     placeTop()
