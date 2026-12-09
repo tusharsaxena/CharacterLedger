@@ -73,7 +73,7 @@ Composed by `H.MasterControls` with General visibility omitted (the window is op
 | Test mode | `state.testMode` (session) |
 | Sim mode | `state.sim` (session; composed from `NS.IsSimMode` / `NS.ToggleSim`) |
 | Reset position | button: `NS.MainWindow.ResetPosition` |
-| Reset all settings | button: the confirmation, then the profile reset |
+| Reset all settings | button: the confirmation, then the profile reset; the press and the accept refuse in combat through `O.RefuseInCombat` (the `/cl reset` popup keeps the slash verb's own rule) |
 
 ### Skin
 
@@ -267,8 +267,9 @@ LDB tab what Classic hides but the copy still writes. The click asks first
 (`CHARACTERLEDGER_COPY_SETTINGS`, "Copy settings from <source> onto <tab>? ..."); accepting copies
 the source tab's own values (even while it is linked) onto every gated row of the tab that the source
 tab also has, deep-copied, in one bulk run with one redraw. The switch, the heights and the pickers
-are never written. The library refuses the click in combat, and the popup's accept refuses too
-("Not available in combat."). The picker and the button are never dimmed: a copy works while linked,
+are never written. The library refuses the click in combat, and the popup's accept refuses too,
+through the library's `O.RefuseInCombat` (LibKa0s v1.130.0, options-ui-§2): its gray notice once per
+combat, no line of the addon's. The picker and the button are never dimmed: a copy works while linked,
 and nothing changes on screen until the tab is unlinked.
 
 The page's Defaults covers every tab, each *Link to Main window*, the heights and the two tooltips'

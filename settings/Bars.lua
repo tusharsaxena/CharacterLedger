@@ -596,12 +596,10 @@ StaticPopupDialogs.CHARACTERLEDGER_COPY_SETTINGS = {
     timeout      = 0,
     whileDead    = true,
     hideOnEscape = true,
-    -- A popup shown before combat can be accepted during it: refused here too, nothing written.
+    -- A popup shown before combat can be accepted during it: refused here too, through the library's
+    -- refusal (options-ui-§2; LibKa0s v1.130.0, Options 41), so nothing is written.
     OnAccept     = function(_, data)
-        if InCombatLockdown() then
-            NS.Print(L["Not available in combat."])
-            return
-        end
+        if H.RefuseInCombat("copy", type(data) == "table" and data.target or "?") then return end
         if type(data) == "table" then copySettings(data.target, data.source) end
     end,
 }
@@ -635,13 +633,15 @@ for s in pairs(LOOK) do
 end
 
 --- The act, after the Copy settings from heading's last row: one hook for the four tabs, the surface
---- read from the tab. Refused in combat by the library's button.
+--- read from the tab. Refused in combat on the press (the library's button, and the library's refusal
+--- asked again before the popup) and at the accept.
 local function drawCopy(ctx, group)
     local s = SURFACE_OF[group]
     if not copyTips[s] then return end
     H.InlineButtonPair(ctx, {
         text = L["Copy settings\226\128\166"], tooltip = copyTips[s],
         onClick = function()
+            if H.RefuseInCombat("copy", s) then return end
             local src = copyFrom[s] or "main"
             StaticPopup_Show("CHARACTERLEDGER_COPY_SETTINGS", location(src), location(s), { target = s, source = src })
         end,

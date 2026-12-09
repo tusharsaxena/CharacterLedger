@@ -283,3 +283,43 @@ test("options: the library-absent load keeps every hand-written row; the compose
     assertEqual(degraded, 443, "the library-absent schema (SMW-04: six rows per family window; SMW-05: a template pair per feed; SMW-07: no LDB Open a row from; SMW-08: the Reputations block's eight; SMW-09: the Currencies block's eight and the Currency cap alert; SMW-10: the Statistics block's eight; #1 S7b: the four surface tabs' hand-written rows; #1 S7c: their four Source tab pickers; the 2026-12-09 rework: the LDB Size note)")
     assertEqual(full - degraded, 171, "Master controls (8, Sim mode among them), the Bars blocks (25, and 25 on Detached windows and LDB tooltip each, 16 on Main window tooltip and Journal each), the icon border block (8, and 8 on Detached windows and LDB tooltip each), the trainer name color (3), the detached background and border (9) and the waypoint arrow's blocks (20)")
 end)
+
+-- Reset all settings' confirmation sits above the page's combat cover, so its accept refuses too, through the
+-- library (options-ui-§2, A host confirmation is refused in combat too; LibKa0s v1.130.0, Options 41). The
+-- slash verb shows the same popup with no data and keeps the addon's own rule (options-ui-§2: a slash verb
+-- is not the options surface).
+-- red under: the accept resetting in combat (no check), or refusing the slash verb's popup as well.
+test("options: Reset all settings' accept refuses in combat through the library; the slash verb's does not", function()
+    local H, P = NS.Helpers, NS.db.profile
+    local dialog = M.StaticPopupDialogs.CHARACTERLEDGER_RESET_ALL
+    assertTrue(dialog ~= nil and type(dialog.OnAccept) == "function", "the dialog accepts")
+    local realLock, realRestore, realRefuse = M.InCombatLockdown, H.RestoreAllDefaults, H.RefuseInCombat
+    local restored, asked = 0, {}
+    local ok, err = pcall(function()
+        local before = #M.__popupShows
+        local panel = M.__subcategories[NS.L["General"]]
+        assertTrue(panel ~= nil and type(panel.defaultsOnClick) == "function", "the General page's Defaults")
+        panel.defaultsOnClick()
+        local shown = M.__popupShows[before + 1]
+        assertTrue(shown ~= nil and shown.name == "CHARACTERLEDGER_RESET_ALL", "the page's press shows the popup")
+        rawset(H, "RestoreAllDefaults", function() restored = restored + 1 end)
+        rawset(H, "RefuseInCombat", function(kind, ...)
+            asked[#asked + 1] = kind
+            return realRefuse(kind, ...)
+        end)
+        M.InCombatLockdown = function() return true end
+        dialog.OnAccept(nil, shown.data)
+        assertEqual(restored, 0, "accepted in combat from the page: nothing reset")
+        assertEqual(asked[#asked], "reset", "the library's refusal asked")
+        dialog.OnAccept(nil, nil)
+        assertEqual(restored, 1, "the slash verb's popup (no data) keeps its own rule and resets")
+        M.InCombatLockdown = function() return false end
+        dialog.OnAccept(nil, shown.data)
+        assertEqual(restored, 2, "out of combat the page's accept resets")
+    end)
+    M.InCombatLockdown = realLock
+    rawset(H, "RestoreAllDefaults", realRestore)
+    rawset(H, "RefuseInCombat", realRefuse)
+    P.skin.pickerSeen = true
+    if not ok then error(err, 0) end
+end)

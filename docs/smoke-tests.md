@@ -1658,6 +1658,7 @@ with *Copy settings from* (design `docs/superpowers/specs/2026-11-29-surface-loo
 - **SM-LOOK-13** (new) In combat: the Bars page's tab strip is locked by the library, *Copy settings…*
   does nothing, and no taint warning appears. Out of combat, click *Copy settings…*, leave the popup
   open, enter combat and click *Copy*: chat prints "Not available in combat." and nothing changes.
+  (From LibKa0s v1.130.0 the accept prints the library's gray notice instead of that line: SM-LG-1.)
   Result: PASS (owner, 2026-11-30: "looks good, mark them as pass").
 - **SM-LOOK-14** (new) Bars > LDB tooltip under Tooltip style Classic, with a custom (non-preset) Bar
   text template stored: the *Custom text* box shows though Classic draws no text (the documented
@@ -1816,4 +1817,14 @@ statistics, and it shows the states it used to leave out. These rows are new.
 - **SM-TS-10** (TS-16) `/cl test empty`: each family window shows its "No ... to show yet." line under the amber
   strip, the Journal's Log and Alts tab are empty, the feeds show no pins and no toast appears. `/cl test bogus`
   changes nothing and prints the usage line. `/cl test` turns test mode off, and `/cl test` again shows the sample.
+  Result:
+
+## LibKa0s v1.130.0 re-vendor (LG, 2026-12-09)
+
+- **SM-LG-1** (LG-07, G-37: the settings pages' confirmations in combat) Out of combat, Bars > Detached windows >
+  Copy settings from, click *Copy settings…* and leave the popup open; enter combat and click *Copy*:
+  nothing changes, chat shows the library's one gray "settings are locked during combat" notice (once per
+  combat) and no "Not available in combat." line. Out of combat, General > Master controls > *Reset all
+  settings*, leave the popup open, enter combat and click *Yes*: nothing resets, the same notice at most
+  once. `/cl reset` in combat, *Yes*: the slash verb keeps its own rule and resets.
   Result:

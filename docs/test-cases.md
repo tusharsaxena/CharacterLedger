@@ -26,7 +26,7 @@ Total.
 - schema: the minimap row says SHOWN while LibDBIcon's stored key says hidden (launcher-§3)
 - schema: the reset-all veto keeps the minimap row and every profile row out of the walk
 
-### test_options.lua (16)
+### test_options.lua (17)
 
 - test_options_every_bar_style_key_has_row
 - options: every display default outside bars and layout has a row too
@@ -44,6 +44,7 @@ Total.
 - options: every new page renders on its first show without raising
 - options: the journal's length is honored
 - options: the library-absent load keeps every hand-written row; the composers' rows are the gap
+- options: Reset all settings' accept refuses in combat through the library; the slash verb's does not
 
 ### test_flow_report.lua (1)
 
@@ -1593,7 +1594,7 @@ Total.
 |-------|------:|
 | test_loadorder.lua | 6 |
 | test_schema.lua | 6 |
-| test_options.lua | 16 |
+| test_options.lua | 17 |
 | test_flow_report.lua | 1 |
 | test_template_rows.lua | 9 |
 | test_row_display.lua | 8 |
@@ -1700,4 +1701,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1254** |
+| **Total** | **1255** |

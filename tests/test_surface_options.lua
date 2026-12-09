@@ -1090,10 +1090,12 @@ testBars("surface looks (e): a copy is one redraw; Cancel writes nothing; the LD
 end)
 
 testBars("surface looks (e): Copy settings is refused in combat, at the click and at the accept", function()
-    -- red under: an OnAccept that writes in combat (a popup shown before combat, accepted during it), or a
-    -- refusal that is silent.
+    -- red under: an OnAccept that writes in combat (a popup shown before combat, accepted during it), or one
+    -- that refuses in its own words or through InCombatLockdown rather than the library's O.RefuseInCombat
+    -- (options-ui-§2, anti-pattern #132; LibKa0s v1.130.0, Options 41).
     NS.SetByPath("bars.colorMode", "flat")
-    local realLock = M.InCombatLockdown
+    local realLock, realRefuse = M.InCombatLockdown, NS.Helpers.RefuseInCombat
+    local asked = {}
     local ok, err = pcall(function()
         local before = #M.__popupShows
         assertTrue(clickCopy("detached", nil, true) == nil, "in combat the click shows no popup")
@@ -1101,17 +1103,22 @@ testBars("surface looks (e): Copy settings is refused in combat, at the click an
         local shown = clickCopy("detached")
         assertTrue(shown ~= nil, "out of combat the popup shows")
         M.InCombatLockdown = function() return true end
+        rawset(NS.Helpers, "RefuseInCombat", function(kind, ...)
+            asked[#asked + 1] = kind
+            return realRefuse(kind, ...)
+        end)
         local printed = #M.__printed()
         local paths = recordWrites(function() accept(shown) end)
         assertEqual(#paths, 0, "accepted in combat: nothing written")
-        local refusals = 0
+        assertEqual(#asked, 1, "the accept asks the library's refusal once")
+        assertEqual(asked[1], "copy", "naming the act")
         local all = M.__printed()
         for i = printed + 1, #all do
-            if tostring(all[i]):find("Not available in combat.", 1, true) then refusals = refusals + 1 end
+            assertTrue(not tostring(all[i]):find("Not available in combat.", 1, true), "no sentence of its own")
         end
-        assertEqual(refusals, 1, "the addon's refusal line, once")
     end)
     M.InCombatLockdown = realLock
+    rawset(NS.Helpers, "RefuseInCombat", realRefuse)
     if not ok then error(err, 0) end
     assertEqual(NS.GetSetting("surfaces.detached.bars.colorMode"), NS.defaults.profile.bars.colorMode, "untouched")
 end)
