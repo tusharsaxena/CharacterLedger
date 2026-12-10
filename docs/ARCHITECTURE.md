@@ -20,7 +20,7 @@ Defense, level-tied skill caps and weapon-master trainers do not exist on Retail
 professions are a different system, so the addon's core has nothing to show there. The TOC carries
 `## Interface: 16001` with `## AllowLoadGameType: camelot` and `## ExcludeLoadGameType: standard`.
 
-The build (TOC `0.1.0` until the release bump; the README's Version History carries the 0.1.0
+The build (TOC `2.0.0`; the README's Version History carries the 2.0.0
 row) holds the whole v1 design: the Ace3 substrate and one LibKa0s setup file per major, each with
 its degradation stub; the data layer (skills, bonuses, stats, trainers, helpers); the display (the
 bar widget, the blocks and rows in one or two columns, the detached frames and the merged windows
