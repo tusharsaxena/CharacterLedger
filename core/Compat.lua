@@ -30,10 +30,10 @@ local _, NS = ...
 -- PlayerLevel to SpellName (T5.2), and PlayerName (FB-17), exist so the simulator's seam (core/SimSetup.lua, LibKa0s-Sim-1.0) can answer
 -- every client read a simulated character needs (preview-mode, H1): a module reads them as
 -- `NS.Compat.Member(...)` at call time and never captures one in a local.
--- The skill list (T2.1): the kit's Forever API set lists it as C_SkillInfo.* and not as the 1.12
--- globals, so C_SkillInfo is read first and the 1.12 globals second, until `/cl probe` settles
--- which the client carries (docs/forever-quirks.md, the assumed-API table). The bare
--- GetSkillLineInfo rung stays because the Forever set is best-effort, not measured.
+-- The skill list (T2.1): C_SkillInfo only. The owner's `/cl probe` on WoW Forever 1.60.1 build 71346
+-- (2026-12-10) found every C_SkillInfo call and none of the 1.12 globals (GetNumSkillLines,
+-- GetSkillLineInfo, Expand/CollapseSkillHeader, SetSelectedSkill, SkillFrame_SetSelection,
+-- SkillFrame_UpdateSkills), so their rungs are gone (docs/compat-layer.md, *The 1.12 rungs*).
 --
 -- modules/Probe.lua reads the same APIs raw on purpose: its job is the unnormalized return.
 
@@ -44,14 +44,11 @@ local Compat = NS.Compat
 -- T2.1: the skill list
 -- ---------------------------------------------------------------------------------------------
 
---- The skill-list API this client has: C_SkillInfo first, then the 1.12 globals; nil for neither.
+--- The skill-list API: C_SkillInfo's four calls, or nil on a client without it.
 local function skillApi()
     local ns = C_SkillInfo
     if type(ns) == "table" and type(ns.GetSkillLineInfo) == "function" then
         return ns.GetNumSkillLines, ns.GetSkillLineInfo, ns.ExpandSkillHeader, ns.CollapseSkillHeader
-    end
-    if type(GetSkillLineInfo) == "function" then
-        return GetNumSkillLines, GetSkillLineInfo, ExpandSkillHeader, CollapseSkillHeader
     end
     return nil
 end
@@ -139,29 +136,22 @@ function Compat.OpenTradeSkill(skillLineID)
     return ok and res ~= false
 end
 
--- The calls that select a line in Character -> Skills, first that exists wins. The 1.12 global and
--- its C_SkillInfo twin take the line's index; the stock frame's own helper redraws the detail pane.
--- Which of them WoW Forever's Skills tab answers is UNVERIFIED (`/cl probe` lists them).
+-- The call that selects a line in Character -> Skills, by the line's index. WoW Forever answers
+-- C_SkillInfo.SetSelectedSkill (seen working, build 70888); the 1.12 SetSelectedSkill and the
+-- SkillFrame_* helpers are absent (`/cl probe`, build 71346). Compat.RefreshSkillsTab redraws the tab.
 local SELECTORS = {
     { "C_SkillInfo.SetSelectedSkill", function() return C_SkillInfo and C_SkillInfo.SetSelectedSkill end },
-    { "SetSelectedSkill", function() return SetSelectedSkill end },
 }
 Compat.SKILL_SELECTORS = SELECTORS
 
---- Select line `i` in Character -> Skills, then let the frame redraw (SkillFrame_SetSelection or
---- SkillFrame_UpdateSkills when the client has them).
+--- Select line `i` in Character -> Skills.
 --- @return string|nil the name of the call that ran
 function Compat.SelectSkillLine(i)
-    local ran
     for _, s in ipairs(SELECTORS) do
         local fn = s[2]()
-        if type(fn) == "function" and pcall(fn, i) then ran = s[1] break end
+        if type(fn) == "function" and pcall(fn, i) then return s[1] end
     end
-    if type(SkillFrame_SetSelection) == "function" and pcall(SkillFrame_SetSelection, i) then
-        ran = ran or "SkillFrame_SetSelection"
-    end
-    if type(SkillFrame_UpdateSkills) == "function" then pcall(SkillFrame_UpdateSkills) end
-    return ran
+    return nil
 end
 
 --- WoW Forever's Skills tab (Camelot CharacterFrame: its sub-frame is SkillsFrame, not 1.12's

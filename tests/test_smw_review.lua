@@ -544,7 +544,32 @@ test("smw-rev: in the Reputations window, Collapse all folds the headers; a coll
     end)
 end)
 
+-- The Professions window needs rows to draw. Through 2026-12-10 these cases read a skill list
+-- test_probe.lua leaves behind in the 1.12 globals; WoW Forever has none of those (`/cl probe`,
+-- build 71346), so the case installs its own C_SkillInfo list, Forever's struct, and puts the model
+-- back afterward.
+local function withProfessionSkills(fn)
+    local lines = {
+        { name = "Professions", isHeader = true, isCollapsed = false, rank = 0, maxRank = 0, modifier = 0,
+          tempPoints = 0, skillID = 11, parentSkillLineID = 0 },
+        { name = "Leatherworking", isHeader = false, isCollapsed = false, rank = 146, maxRank = 150,
+          modifier = 0, tempPoints = 0, skillID = 165, parentSkillLineID = 0 },
+        { name = "Skinning", isHeader = false, isCollapsed = false, rank = 122, maxRank = 150,
+          modifier = 5, tempPoints = 0, skillID = 393, parentSkillLineID = 0 },
+    }
+    local saved = M.C_SkillInfo
+    M.C_SkillInfo = { GetNumSkillLines = function() return #lines end,
+                      GetSkillLineInfo = function(i) return lines[i] end,
+                      ExpandSkillHeader = function() end, CollapseSkillHeader = function() end }
+    NS.SkillData:Scan()
+    local ok, err = pcall(fn)
+    M.C_SkillInfo = saved
+    NS.SkillData:Reset()
+    if not ok then error(err, 0) end
+end
+
 test("smw-rev: the skill windows' Expand / Collapse all still collapses and expands their blocks", function()
+  withProfessionSkills(function()
     local W = NS.Windows.Get("professions")
     W.Show()
     local ids = NS.Blocks.DockedIn("professions")
@@ -559,6 +584,7 @@ test("smw-rev: the skill windows' Expand / Collapse all still collapses and expa
     for i, id in ipairs(ids) do NS.Blocks:SetCollapsed(id, saved[i]) end
     NS.Windows.HideAll()
     if not ok then error(err, 0) end
+  end)
 end)
 
 -- ---------------------------------------------------------------------------------------------

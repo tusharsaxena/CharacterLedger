@@ -28,7 +28,7 @@ unnormalized return shape the owner sends back, so it is the one reader outside 
 | `Compat.TomTom()` | `C_AddOns.IsAddOnLoaded("TomTom")`, then the `TomTom` global and its `AddWaypoint` | the real TomTom addon's table, told by its folder name so another addon answering TomTom's API is ignored (round 7, R7-7), or nil; the bare `IsAddOnLoaded` is never called (AF-SM-TOMTOM) |
 | `Compat.ClassIcon(classFile)` | `C_Texture.GetAtlasInfo("classicon-<class>")`, then `CLASS_ICON_TCOORDS` on `Interface\GLUES\CHARACTERCREATE\UI-CHARACTERCREATE-CLASSES` | `{ atlas }` where the client carries the atlas, else `{ file, coords }`, else `nil` (the summary line hides the icon). Pure: it reads no character, so the simulator passes it through |
 | `Compat.OpenTradeSkill(skillLineID)` | `C_TradeSkillUI.OpenTradeSkill` under pcall | Opens a profession's window by its skill line; `true` when the client took the call and did not answer `false`, `false` without the API. Unverified on WoW Forever |
-| `Compat.SelectSkillLine(i)` | `Compat.SKILL_SELECTORS` (`C_SkillInfo.SetSelectedSkill`, then `SetSelectedSkill`), first that exists, then `SkillFrame_SetSelection` / `SkillFrame_UpdateSkills` | Selects line `i` in Character -> Skills and lets the frame redraw; answers the name of the call that ran, or `nil`. Which selector Forever answers is unverified (`/cl probe` lists them) |
+| `Compat.SelectSkillLine(i)` | `Compat.SKILL_SELECTORS` (`C_SkillInfo.SetSelectedSkill`) | Selects line `i` in Character -> Skills; answers the name of the call that ran, or `nil`. `Compat.RefreshSkillsTab` redraws the tab. The 1.12 `SetSelectedSkill` and the `SkillFrame_*` helpers are absent on WoW Forever (`/cl probe`, build 71346) |
 | `Compat.RefreshSkillsTab()` | Forever's `SkillsFrame`, `CharacterFrame`'s right pane and `EventRegistry` | Opens the collapsed detail pane, fires `SkillsFrame.NewSkillLineSelected` and refreshes each entry's highlight after a selection made outside the tab; `false` on a client without `SkillsFrame` |
 | `Compat.TradeSkillLink(names)` | `C_SpellBook.GetSpellBookItemTradeSkillLink` by slot, with `GetNumSpellBookSkillLines` / `GetSpellBookSkillLineInfo` / `GetSpellBookItemName` | The trade link of the first spellbook spell named one of `names`, scanning past the skill lines' end until `Compat.PAST_LINES` (8) empty slots in a row, stopping at `Compat.MAX_BOOK_SLOT` (1000); `nil` when none is found or without the API |
 | `Compat.NumFactions()` / `FactionDataByIndex(i)` | `C_Reputation.GetNumFactions` / `GetFactionDataByIndex`, under pcall | The listed faction rows' count (only an expanded header's children are listed), `0` without the API; listed row `i` as one FactionData table, or `nil` (SMW-08) |
@@ -58,14 +58,15 @@ table at load with LibKa0s-Sim-1.0's seam, and `modules/Simulator.lua` answers e
 simulated world while a session runs. A module reads them as `NS.Compat.Member(...)` at call time,
 never through a captured local, and `tests/test_sim.lua` asserts `seam:Unwrapped()` is empty.
 
-## Why both rungs stay
+## The 1.12 rungs
 
-The kit's Forever API set (`tests/_kit/client_globals_forever.lua`) lists the skill list as
-`C_SkillInfo.*` and none of the 1.12 globals. That set is best-effort, not a measurement, so the
-1.12 rung is not dead code under compat's dead-fallback-rung rule until `/cl probe` answers
-(`docs/forever-quirks.md`, the addon's assumed-API table). When the probe confirms which API the
-client carries, delete the rung it rules out.
+The skill list used to fall back to the 1.12 globals (`GetNumSkillLines`, `GetSkillLineInfo`,
+`ExpandSkillHeader`, `CollapseSkillHeader`), and the Skills-tab selection to `SetSelectedSkill`,
+`SkillFrame_SetSelection` and `SkillFrame_UpdateSkills`, while the kit's best-effort Forever set was the
+only evidence. The owner's `/cl probe` on build 71346 (2026-12-10) found every `C_SkillInfo` call and none
+of those globals, so the rungs were deleted under compat's dead-fallback-rung rule. `modules/Probe.lua`
+still reports them under `apis`, on purpose: its job is the raw answer.
 
-Tests: `tests/test_skilldata.lua` (`compat:` cases) drive all three shapes, the struct through
-`C_SkillInfo`, the positional list through `C_SkillInfo` and through the 1.12 globals, and the
-no-API case.
+Tests: `tests/test_skilldata.lua` (`compat:` cases) drive the struct and the positional list through
+`C_SkillInfo`, the no-API case, and two cases that fail if a 1.12 rung comes back: the bare globals
+alone read as no skill list, and the selection never calls the 1.12 `SetSelectedSkill`.

@@ -40,7 +40,7 @@ Test mode fills everything with a sample character, a level 22 Dwarf Hunter, so 
 
 `/cl journal`, or the journal mark in a window's title bar, opens the Journal: every skill-up, reputation change and currency gain or spend, an estimate of how long each skill will take to reach its cap at your current pace, and your other characters side by side. New session starts the count over, and Clear log empties this character's log after asking. Each Log row says its type (Skill-up, Reputation or Currency) in a color of its own. Click a Log column header (Date, Time, Type, Name, Change, Zone) to filter by it: a day, a part of the day, one type, one skill, faction or currency, gains or losses, a zone. Filters combine, the summary beside the Log counts what they leave, and Clear filters drops them all.
 
-The minimap button opens the settings on a left-click and a menu on a right-click, whose *Journal* entry opens or closes the Journal. `/cl disable` turns the whole addon off until you type `/cl enable`. If you'd like to help, type `/cl probe` once, press Copy on the debug console it writes to, and send the text to the author. It records how WoW Forever reports your skills, reputations, currencies and Statistics, and changes nothing.
+The minimap button opens the settings on a left-click and a menu on a right-click, whose *Journal* entry opens or closes the Journal. `/cl disable` turns the whole addon off until you type `/cl enable`.
 
 Everything else lives under Settings → AddOns → Ka0s Character Ledger, and `/cl help` (or `/characterledger help`) lists every command.
 

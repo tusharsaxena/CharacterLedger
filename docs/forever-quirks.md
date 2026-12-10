@@ -365,6 +365,14 @@ below on both clients.
   - `C_Item.GetWeaponEnchantInfo(weaponSlot)` needs a slot (`Enum.WeaponSlot` = `MainHand 0`, `OffHand 1`,
     `Ranged 2`), errors on 16 and without one, and answers one array of records: `hasEnchant`,
     `timeLeft`, `charges`, `enchantID`, `enchantIconID` and `enchantType`.
+  - **Build 71346 (the owner's `/cl probe`, 2026-12-10).** Every `C_SkillInfo` call the addon uses is present,
+    including `SetSelectedSkill`; `SetSelectedSkill`, `SkillFrame_SetSelection` and `SkillFrame_UpdateSkills`
+    are absent, so `core/Compat.lua` keeps no 1.12 skill rung. The bare `GetWeaponEnchantInfo` is present, though
+    the kit's Forever set leaves it out. Present by `apis`: the stat readers `GetCritChance`,
+    `GetRangedCritChance`, `GetDodgeChance`, `GetParryChance`, `GetBlockChance`, `GetHitModifier`,
+    `GetSpellHitModifier`, `GetSpellBonusDamage`, `GetSpellCritChance`, `GetCombatRating`, `GetUnitSpeed` and
+    `UnitResistance`, plus `CastSpellByName`, `C_TradeSkillUI.OpenTradeSkill`, `C_Map.GetBestMapForUnit` and
+    `C_Map.SetUserWaypoint`. Presence is not behavior: each row below keeps its probe for the shape.
   - `UnitStat` answering a secret number and `C_UnitAuras.GetBuffDataByIndex` raising are this
     addon's measurements, promoted to the catalog above (forever-quirks-§3) and not restated here. How
     this addon handles them: StatData keeps the last plain value, marked stale, and rescans on
@@ -397,8 +405,8 @@ below on both clients.
 | `C_Texture.GetAtlasInfo("classicon-<class>")`, `CLASS_ICON_TCOORDS` | the atlas answers a table where the client has it; else the class sheet's `{ l, r, t, b }` per class file | assumed; which source Forever carries is not measured (SM-DISP-13), probe P6 | MainWindow summary line (FB-17) |
 | `UnitName("player")` | the player's name | assumed | MainWindow summary line (FB-17) |
 | `C_Spell.GetSpellName(spellID)` (fallback: `GetSpellInfo(spellID)`) | the spell's localized name | listed (inherited from live); the catalog's `openSpellID`s (vanilla Apprentice ranks) unverified, probe P7 | SecureOverlay (the crafting cast) |
-| `C_TradeSkillUI.OpenTradeSkill(skillLineID)` | opens a profession's window by its line; not protected on Retail | assumed; Skinning (393) and Fishing (356) have their own window on Forever (seen in game, 2026-11-11), the call unverified, probe P8 | Interact (Skinning, Fishing: owner feedback round 3) |
-| `C_SkillInfo.SetSelectedSkill(i)` / `SetSelectedSkill(i)`, `SkillFrame_SetSelection(i)` | select line i in Character > Skills | assumed; `C_SkillInfo.SetSelectedSkill` seen working (build 70888); the tab switch after it, probe P2 | Interact (a weapon or Other row's click, round 3) |
+| `C_TradeSkillUI.OpenTradeSkill(skillLineID)` | opens a profession's window by its line; not protected on Retail | present (build 71346); Skinning (393) and Fishing (356) have their own window on Forever (seen in game, 2026-11-11), the call unverified, probe P8 | Interact (Skinning, Fishing: owner feedback round 3) |
+| `C_SkillInfo.SetSelectedSkill(i)` | select line i in Character > Skills | seen working (build 70888); the 1.12 `SetSelectedSkill` and `SkillFrame_*` **measured** absent (build 71346); the tab switch after it, probe P2 | Interact (a weapon or Other row's click, round 3) |
 | `UnitStat(unit, i)`, `UnitAttackPower(unit)`, `UnitRangedAttackPower(unit)` | `base, effective, pos, neg`; `base, pos, neg` | assumed (1.12); `UnitStat` **measured** to answer secret numbers in an AceTimer callback; the rest, probe P5 | StatData (T2.3) |
 | `UnitArmor(unit)` | `base, effective, armor, pos, neg`; mitigation derived from the effective armor and the level, capped at 75% | assumed (1.12), probe P5 | StatData (T2.3) |
 | `UnitDefenseSkill(unit)` | `base, modifier` (the kit's Forever set lists it; neither set lists `UnitDefense`) | listed by the kit's Forever set; shape assumed, probe P5 | StatData (T2.3) |
@@ -439,16 +447,16 @@ yet: `/cl probe`'s three sections (SMW-01) settle each row through probes P12-P1
 
 | API | Shape from Blizzard's Forever source | Status | The probe's field |
 |---|---|---|---|
-| `C_Reputation.GetNumFactions()`, `GetFactionDataByIndex(i)` | the count of listed rows; one FactionData table: `factionID, name, description, reaction (1-8), currentReactionThreshold, nextReactionThreshold, currentStanding, atWarWith, canToggleAtWar, isChild, isHeader, isHeaderWithRep, isCollapsed, isWatched, hasBonusRepGain, canSetInactive, isAccountWide` | source, not probed | `factions.rows` (the first 60, headers opened), `factions.count` |
+| `C_Reputation.GetNumFactions()`, `GetFactionDataByIndex(i)` | the count of listed rows; one FactionData table: `factionID, name, description, reaction (1-8), currentReactionThreshold, nextReactionThreshold, currentStanding, atWarWith, canToggleAtWar, isChild, isHeader, isHeaderWithRep, isCollapsed, isWatched, hasBonusRepGain, canSetInactive, isAccountWide` | **measured** (build 71346): the fields as listed, 17 rows | `factions.rows` (the first 60, headers opened), `factions.count` |
 | `C_Reputation.ExpandFactionHeader(i)` / `CollapseFactionHeader(i)` | open / close listed row `i`; the rows below shift | source, not probed | `factions.expanded`, `factions.skipped` |
 | `C_Reputation.GetFactionDataByID(id)` | the same table for one faction, touching no state | source; whether it answers for a child of a collapsed header is the open question | `factions.byIDCollapsed` (`answered`) |
-| Headers | a top header is `isHeader` and not `isChild` (Alliance, Other); a sub-header is both, with its own bar when `isHeaderWithRep` (Steamwheedle Cartel); whether an Inactive header, friendships or major factions occur is open | source, not probed | `factions.rows` |
+| Headers | a top header is `isHeader` and not `isChild` (Alliance, Other); a sub-header is both, with its own bar when `isHeaderWithRep`; whether an Inactive header, friendships or major factions occur is open | **measured** (build 71346): no row is `isChild`; Steamwheedle Cartel is a top header like Alliance and Other (`isHeaderWithRep` false), the two still carry standing values, and Other's `factionID` is 0 | `factions.rows` |
 | Standing bar | `currentStanding` between the two thresholds; `reaction` 8 (Exalted) drawn full; label `GetText("FACTION_STANDING_LABEL"..reaction, UnitSex("player"))`, color `FACTION_BAR_COLORS[reaction]` | source, not probed | `factions.rows` |
-| `C_CurrencyInfo.GetCurrencyListSize()`, `GetCurrencyListInfo(i)` | the count; one CurrencyInfo table: `name, currencyID, isHeader, isHeaderExpanded, currencyListDepth, quantity, maxQuantity, canEarnPerWeek, quantityEarnedThisWeek, maxWeeklyQuantity, iconFileID, description, ...`; gold is not in the list | source, not probed | `currencies.rows` (the whole list), `currencies.count` |
+| `C_CurrencyInfo.GetCurrencyListSize()`, `GetCurrencyListInfo(i)` | the count; one CurrencyInfo table: `name, currencyID, isHeader, isHeaderExpanded, currencyListDepth, quantity, maxQuantity, canEarnPerWeek, quantityEarnedThisWeek, maxWeeklyQuantity, iconFileID, description, ...`; gold is not in the list | **measured** (build 71346): the fields as listed, a header row has no `iconFileID`, gold not listed | `currencies.rows` (the whole list), `currencies.count` |
 | `C_CurrencyInfo.ExpandCurrencyList(i, expand)` | opens or closes header `i` | source, not probed | `currencies.expanded`, `currencies.skipped` |
-| `C_CurrencyInfo.GetCurrencyInfo(id)` | one currency by id, touching no state | source, not probed | `currencies.byID` |
-| `GetStatisticsCategoryList()`, `GetCategoryInfo(id)` | a table of category ids, ordered by numeric key; `name, parentID` (-1 for a root), any depth | source, not probed | `statistics.categories` (`id, name, parent`) |
-| `GetCategoryNumAchievements(id)`, `GetStatistic(categoryID, i)`, `GetAchievementInfo(statID)` | the row count; `quantity, skip, statID` (Forever's form; Retail's is `GetStatistic(achievementID)`); the name is the second return. Blizzard skips a row with `skip` or no `statID`, and shows a number or `--` | source, not probed; whether a Wealth row answers copper or a money string is open | `statistics.categories[].rows` (3 per category), `statistics.retailForm` |
+| `C_CurrencyInfo.GetCurrencyInfo(id)` | one currency by id, touching no state | **measured** (build 71346): answers the list's table plus `transferPercentage` | `currencies.byID` |
+| `GetStatisticsCategoryList()`, `GetCategoryInfo(id)` | a table of category ids, ordered by numeric key; `name, parentID` (-1 for a root), any depth | **measured** (build 71346): 26 categories | `statistics.categories` (`id, name, parent`) |
+| `GetCategoryNumAchievements(id)`, `GetStatistic(categoryID, i)`, `GetAchievementInfo(statID)` | the row count; `quantity, skip, statID` (Forever's form; Retail's is `GetStatistic(achievementID)`); the name is the second return. Blizzard skips a row with `skip` or no `statID`, and shows a number or `--` | **measured** (build 71346): the two-argument form answers; so does the one-argument Retail form. A Wealth row's copied quantity reads `230 58 36` (gold, silver, copper); how it draws is open, probe P14 | `statistics.categories[].rows` (3 per category), `statistics.retailForm` |
 | `UPDATE_FACTION`, `CURRENCY_DISPLAY_UPDATE` (`currencyType`, nil for a bulk refresh), `CRITERIA_UPDATE` (no payload, noisy) | the refresh events Blizzard's panels use | source, not probed | none (an event is not a one-shot read) |
 
 *Source:* the recon `wf_29cd618e-8fa` of 2026-11-26, recorded in
