@@ -727,9 +727,18 @@ function Windows.New(fid)
     end
 
     --- Redraw the rows' values in place (a bonus tick, a stat or a rank change): no anchor moves.
+    --- Reached from W.Render (already timed) or alone, by Blocks' BONUSES_UPDATED revalue: alone it times
+    --- itself under windowRender, so the first Breakdown's gear read after an items invalidation lands in
+    --- a bucket (PF-CL-01 review).
     function W.RefreshValues()
         if not (frame and frame:IsShown()) then return end
+        local t0 = Perf.on and not NS.Blocks.RenderBucket() and debugprofilestop()
+        local outer = t0 and NS.Blocks.SetRenderBucket("windowRender")
         NS.Rows.RefreshValues(rowPool, NS.Blocks.Lookup(NS.Blocks.Data()))
+        if t0 then
+            NS.Blocks.SetRenderBucket(outer)
+            Perf.Note("windowRender", debugprofilestop() - t0)
+        end
     end
 
     --- The window's body, one pass: a full layout when the row set changed, else values in place. The

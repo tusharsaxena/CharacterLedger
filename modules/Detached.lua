@@ -593,8 +593,13 @@ function D.Refresh(anchor)
     if NS.SecureOverlay then NS.SecureOverlay:Sync() end
 end
 
---- Redraw the shown rows' values without moving anything (a bonus tick, combat).
+--- Redraw the shown rows' values without moving anything (a bonus tick, combat). Blocks' BONUSES_UPDATED
+--- revalue calls it outside every render, so the pass over every shown detached block and merged window
+--- times itself as one detachedRender note (only when one was shown): the first Breakdown's gear read after
+--- an items invalidation lands in a bucket (PF-CL-01 review).
 function D.RefreshValues()
+    local t0 = Perf.on and not NS.Blocks.RenderBucket() and debugprofilestop()
+    local outer = t0 and NS.Blocks.SetRenderBucket("detachedRender")
     local lookup
     for _, f in pairs(frames) do
         if f:IsShown() then
@@ -602,7 +607,11 @@ function D.RefreshValues()
             NS.Rows.RefreshValues(f.rowPool, lookup)
         end
     end
-    if NS.Groups then NS.Groups.RefreshValues() end
+    local merged = NS.Groups and NS.Groups.RefreshValues()
+    if t0 then
+        NS.Blocks.SetRenderBucket(outer)
+        if lookup or merged then Perf.Note("detachedRender", debugprofilestop() - t0) end
+    end
 end
 
 --- Stand-down: every detached frame hidden, its rows parked.

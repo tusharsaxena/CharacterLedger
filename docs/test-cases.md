@@ -140,7 +140,7 @@ Total.
 - skin: /cl skin opens the library's picker
 - skin: Ignore settings panel defaults to on, Ignore fonts to off (skinning-§3)
 
-### test_perf.lua (7)
+### test_perf.lua (8)
 
 - perf: windowRender is noted while a capture is on, and nothing is noted while off
 - perf: every event-path bucket (detachedRender, skillScan, statScan, bonusRefresh) is reached
@@ -149,6 +149,7 @@ Total.
 - perf: statisticsRead read outside any render notes top level (false), not an unstated parent
 - perf: SD:Use and SD:Refresh note the parent they observed, top level as false (C-2)
 - perf: repRead and currencyRead are reached by the full read and the refresh, and nothing while off (SM-06)
+- perf: a bonus value redraw (BONUSES_UPDATED) is timed under the shown display's render bucket (PF-CL-01)
 
 ### test_probe.lua (10)
 
@@ -1626,7 +1627,7 @@ Total.
 | test_keybinds.lua | 4 |
 | test_locale.lua | 8 |
 | test_skinsetup.lua | 5 |
-| test_perf.lua | 7 |
+| test_perf.lua | 8 |
 | test_probe.lua | 10 |
 | test_probe_sections.lua | 11 |
 | test_skilldata.lua | 27 |
@@ -1722,4 +1723,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1272** |
+| **Total** | **1273** |

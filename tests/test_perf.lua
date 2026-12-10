@@ -1,7 +1,7 @@
 -- tests/test_perf.lua — every declared perf bucket is reached by a real bracket (performance).
 local T = _G.CL_TEST
 local NS = T.NS
-local test, assertTrue = T.test, T.assertTrue
+local test, assertTrue, assertEqual = T.test, T.assertTrue, T.assertEqual
 
 test("perf: windowRender is noted while a capture is on, and nothing is noted while off", function()
     local P = NS.Perf
@@ -171,4 +171,53 @@ test("perf: repRead and currencyRead are reached by the full read and the refres
     for _, key in ipairs({ "repRead", "currencyRead" }) do
         assertTrue((seen[key] or 0) >= 2, key .. " was not reached by both the full read and the refresh")
     end
+end)
+
+test("perf: a bonus value redraw (BONUSES_UPDATED) is timed under the shown display's render bucket (PF-CL-01)", function()
+    -- red under: the revalue path (W.RefreshValues, D.RefreshValues) carrying no bracket, which leaves the
+    -- first Breakdown (the 19-slot gear read after an items invalidation) outside every bucket (review, PF-CL-01).
+    -- Test mode supplies the rows; a spy over its breakdown source stands for the live read and records
+    -- whether a render bucket was open when the redraw asked.
+    local P = NS.Perf
+    local realNote, seen = P.Note, {}
+    P.Note = function(key) seen[key] = (seen[key] or 0) + 1 end
+    local function redraw()
+        NS.Bonuses.Invalidate("items")
+        NS.bus:SendMessage(NS.MSG.BONUSES_UPDATED)
+    end
+    local asked, outside = 0, 0
+    local ok, err = pcall(function()
+        P.on = true
+        redraw()   -- nothing shown: no value pass ran, so nothing is noted
+        assertTrue(next(seen) == nil, "a redraw with nothing shown noted " .. tostring(next(seen)))
+        P.on = false
+        NS.Preview.Apply(true)
+        local breakdown = NS.Bonuses.source
+        NS.Bonuses.source = function(key)
+            if P.on then
+                asked = asked + 1
+                if not NS.Blocks.RenderBucket() then outside = outside + 1 end
+            end
+            return breakdown(key)
+        end
+        NS.MainWindow.Show()
+        NS.Blocks:Detach("other")
+        NS.Detached.Render("other")
+        redraw()
+        assertTrue(next(seen) == nil, "a bracket noted with capture off: " .. tostring(next(seen)))
+        P.on = true
+        redraw()
+        P.on = false
+        assertTrue(NS.Blocks.RenderBucket() == nil, "the render bucket outlived the value redraw")
+    end)
+    P.on = false
+    P.Note = realNote
+    NS.Blocks:Dock("other")
+    NS.MainWindow.Hide()
+    NS.Preview.Apply(false)
+    if not ok then error(err, 0) end
+    assertTrue((seen.windowRender or 0) >= 1, "the window's value redraw was not timed under windowRender")
+    assertTrue((seen.detachedRender or 0) >= 1, "the detached value redraw was not timed under detachedRender")
+    assertTrue(asked > 0, "the value redraw never asked for a breakdown")
+    assertEqual(outside, 0, "a breakdown (the gear read) ran outside every render bucket")
 end)

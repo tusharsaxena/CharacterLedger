@@ -6,11 +6,11 @@ The harness is LibKa0s-Perf-1.0 (`core/PerfSetup.lua`), with captures in `Charac
 
 | Bucket | Bracketed in | Measures | Within |
 |---|---|---|---|
-| `windowRender` | `modules/Window.lua` `W.Render` | one pass over a family window's body | top level |
-| `detachedRender` | `modules/Detached.lua` `D.Render`, `modules/Groups.lua` `G.Render` | one detached block's rows, or one merged window | top level |
+| `windowRender` | `modules/Window.lua` `W.Render`, and `W.RefreshValues` when it runs alone | one pass over a family window's body, or one value redraw in place (the `BONUSES_UPDATED` revalue, `modules/Blocks.lua`) | top level |
+| `detachedRender` | `modules/Detached.lua` `D.Render`, `modules/Groups.lua` `G.Render`, and `D.RefreshValues` when it runs alone | one detached block's rows, or one merged window, or one value redraw over every shown detached block and merged window (the `BONUSES_UPDATED` revalue; noted only when one was shown) | top level |
 | `skillScan` | `modules/SkillData.lua` `SD:Scan` | reading the skill list and building the model, before its messages | top level |
 | `statScan` | `modules/StatData.lua` `S:Scan` | reading every stat (the throttled flush, a speed change) | top level |
-| `bonusRefresh` | `modules/Bonuses.lua` `B.Refresh` | the invalidate and live-temp check, before `BONUSES_UPDATED`: the buffs and, while a temp enchant is on, the main-hand tooltip; never the 19 equipped tooltips, which the first `Breakdown` after reads (inside the render that asks) | top level |
+| `bonusRefresh` | `modules/Bonuses.lua` `B.Refresh` | the invalidate and live-temp check, before `BONUSES_UPDATED`: the buffs and, while a temp enchant is on, the main-hand tooltip; never the 19 equipped tooltips, which the first `Breakdown` after reads: inside the `windowRender` or `detachedRender` of the shown display whose render or value redraw asks first (the revalue `BONUSES_UPDATED` sends), else inside an LDB or row tooltip, which no bucket times | top level |
 | `statisticsRead` | `modules/StatisticsData.lua` `SD:Use`, `SD:Open`, `SD:Refresh` | the Statistics category tree's first build, an unfolded category's rows, the debounced re-read (SMW-10); `tests/perf.lua`'s `statisticsFullRead` and `statisticsRefresh` time it on a 1000-row fixture | declared `windowRender`; `SD:Use`, `SD:Open` and `SD:Refresh` pass the parent each observed |
 | `repRead` | `modules/RepData.lua` `RD:Read`, `RD:Refresh` | the reputations' full read (every header opened, read, closed) and the by-id refresh, before `REP_CHANGED` / `REPS_UPDATED` (SM-06) | top level |
 | `currencyRead` | `modules/CurrencyData.lua` `CD:Read`, `CD:Refresh` | the currencies' full read and the refresh, before `CURRENCY_CHANGED` / `CURRENCIES_UPDATED` (SM-06) | top level |

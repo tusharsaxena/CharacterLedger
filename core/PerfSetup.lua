@@ -29,9 +29,10 @@ NS.Perf = lib:New({
     sv        = addonName .. "PerfDB",
     -- Declared in report order. Each is reached by a real bracket (tests/test_perf.lua):
     buckets = {
-        { key = "windowRender" },   -- modules/Window.lua W.Render, one pass over a family window's body
+        { key = "windowRender" },   -- modules/Window.lua W.Render, one pass over a family window's body, and
+                                    -- W.RefreshValues alone (the BONUSES_UPDATED value redraw)
         { key = "detachedRender" }, -- modules/Detached.lua D.Render, one detached block's rows; modules/Groups.lua
-                                    -- G.Render, one merged window
+                                    -- G.Render, one merged window; D.RefreshValues alone, the value redraw
         { key = "skillScan" },      -- modules/SkillData.lua Scan: read the list, build the model
         { key = "statScan" },       -- modules/StatData.lua Scan: read every stat
         { key = "bonusRefresh" },   -- modules/Bonuses.lua Refresh: invalidate, the live-temp check
