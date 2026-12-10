@@ -312,15 +312,18 @@ test("bonuses: UNIT_AURA re-reads the buffs only, never the equipped tooltips", 
         local ok, err = pcall(function()
             NS.RegisterRuntime()
             M.__fireTimers()
-            assertEqual(itemReads, NS.Bonuses.SLOTS, "the start-up refresh reads every slot")
+            NS.Bonuses:Breakdown("fishing")
+            assertEqual(itemReads, NS.Bonuses.SLOTS, "the first breakdown reads every slot")
             itemReads, buffReads = 0, 0
             M.__fire("UNIT_AURA", "player")
             M.__fireTimers()
+            NS.Bonuses:Breakdown("fishing")
             assertEqual(itemReads, 0, "an aura change leaves the item tooltips cached")
             assertTrue(buffReads > 0, "an aura change re-reads the buffs")
             itemReads, buffReads = 0, 0
             M.__fire("UNIT_INVENTORY_CHANGED", "player")
             M.__fireTimers()
+            NS.Bonuses:Breakdown("fishing")
             assertEqual(itemReads, NS.Bonuses.SLOTS, "an inventory change re-reads every slot")
         end)
         NS.addon:UnregisterEvent("UNIT_INVENTORY_CHANGED")
@@ -328,6 +331,71 @@ test("bonuses: UNIT_AURA re-reads the buffs only, never the equipped tooltips", 
         NS.addon:CancelAllTimers()
         NS.Bonuses.__ticker, NS.Bonuses.__pending = nil, nil
         if not ok then error(err, 0) end
+    end)
+end)
+
+-- perf 20261210-122441 (WoW Forever): bonusRefresh cost ~4.5 ms a call in combat with no window shown,
+-- the 19 equipped tooltips re-read inside the bracket by the live-temp check.
+test("bonuses: a refresh reads no equipped tooltip; liveness comes from the enchant and the buffs (PF-CL-01)", function()
+    withWorld({
+        race = { "Dwarf", "Dwarf" }, now = 1000,
+        skills = { fishing = entry("fishing", "Fishing", 107, 150, 30) },
+        enchant = { false },
+        items = { [1] = { "Fishing Hat", "Equip: Increased Fishing +5." },
+                  [16] = { "Strong Fishing Pole", "Fishing Lure (+25 Fishing Skill) (1 min)" } },
+    }, function()
+        local reads = {}
+        local tip = M.C_TooltipInfo
+        local getItem = tip.GetInventoryItem
+        tip.GetInventoryItem = function(u, slot) reads[#reads + 1] = slot; return getItem(u, slot) end
+        for i = #M.__timers, 1, -1 do M.__timers[i] = nil end
+        local ok, err = pcall(function()
+            -- red under: B.Refresh rebuilding every candidate (19 slot reads) to answer the live-temp check
+            NS.Bonuses.Refresh()
+            assertEqual(#reads, 0, "no enchant, no shown display: the refresh reads no equipped tooltip")
+            assertTrue(NS.Bonuses.__ticker == nil, "no temp bonus: no ticker")
+            M.C_Item.GetWeaponEnchantInfo = function() return true, 60000 end   -- the lure goes on
+            NS.Bonuses.Refresh()
+            assertEqual(#reads, 1, "an enchant on: the main hand alone is read")
+            assertEqual(reads[1], NS.Bonuses.MAIN_HAND)
+            assertTrue(NS.Bonuses.__ticker ~= nil, "the lure is live: the ticker runs")
+            M.__fireTimers()
+            assertEqual(#reads, 1, "a tick re-reads nothing while the enchant is cached")
+            -- the first consumer reads the gear, once, and sees both sources
+            local b = NS.Bonuses:Breakdown("fishing")
+            assertEqual(sum(b), 30)
+            local by = {}
+            for _, src in ipairs(b.sources) do by[src.source] = (by[src.source] or 0) + src.amount end
+            assertEqual(by.item, 5)
+            assertEqual(by.enchant, 25)
+            assertEqual(#reads, 1 + NS.Bonuses.SLOTS, "the breakdown read every slot once")
+            NS.Bonuses:Breakdown("fishing")
+            assertEqual(#reads, 1 + NS.Bonuses.SLOTS, "a second breakdown reads from the cache")
+        end)
+        NS.addon:CancelAllTimers()
+        NS.Bonuses.__ticker, NS.Bonuses.__pending = nil, nil
+        if not ok then error(err, 0) end
+    end)
+end)
+
+test("bonuses: a skill buff alone keeps the ticker alive without a gear read (PF-CL-01)", function()
+    withWorld({
+        race = { "Gnome", "Gnome" }, now = 50,
+        skills = { fishing = entry("fishing", "Fishing", 120, 150, 10) },
+        buffs = { { name = "Fisherman's Focus", auraInstanceID = 9, expirationTime = 650 } },
+        buffLines = { [9] = { "Fisherman's Focus", "Increased Fishing +10." } },
+    }, function()
+        local reads = 0
+        local tip = M.C_TooltipInfo
+        local getItem = tip.GetInventoryItem
+        tip.GetInventoryItem = function(...) reads = reads + 1; return getItem(...) end
+        for i = #M.__timers, 1, -1 do M.__timers[i] = nil end
+        NS.Bonuses.Refresh()
+        local ticker = NS.Bonuses.__ticker
+        NS.addon:CancelAllTimers()
+        NS.Bonuses.__ticker = nil
+        assertTrue(ticker ~= nil, "a live skill buff runs the ticker")
+        assertEqual(reads, 0, "the buff's liveness needs no equipped tooltip")
     end)
 end)
 

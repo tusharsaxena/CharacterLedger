@@ -280,7 +280,7 @@ Total.
 - helpers: WeaponCap is five per level
 - helpers: FishingNeedHere reads the map ID first, then the zone text
 
-### test_bonuses.lua (16)
+### test_bonuses.lua (18)
 
 - bonuses: lure on the pole is one temp enchant source with its expiry
 - bonuses: a Dwarf's Guns +5 is one permanent racial source (the mechanism; Forever ships none)
@@ -295,6 +295,8 @@ Total.
 - racials: WoW Forever has none, verified against its DB2 (GitHub issue #10)
 - racials: every racial skill key is a catalog key
 - bonuses: UNIT_AURA re-reads the buffs only, never the equipped tooltips
+- bonuses: a refresh reads no equipped tooltip; liveness comes from the enchant and the buffs (PF-CL-01)
+- bonuses: a skill buff alone keeps the ticker alive without a gear read (PF-CL-01)
 - bonuses: a temp '+N' line that names no skill starts no ticker
 - bonuses: a blocked aura read never raises and keeps the last buffs read in full
 - bonuses: an aura with a secret field is treated as a blocked read
@@ -1631,7 +1633,7 @@ Total.
 | test_trainers.lua | 38 |
 | test_trainer_probe.lua | 18 |
 | test_helpers.lua | 8 |
-| test_bonuses.lua | 16 |
+| test_bonuses.lua | 18 |
 | test_statdata.lua | 17 |
 | test_bar.lua | 14 |
 | test_bars_live.lua | 18 |
@@ -1720,4 +1722,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1270** |
+| **Total** | **1272** |

@@ -10,7 +10,7 @@ The harness is LibKa0s-Perf-1.0 (`core/PerfSetup.lua`), with captures in `Charac
 | `detachedRender` | `modules/Detached.lua` `D.Render`, `modules/Groups.lua` `G.Render` | one detached block's rows, or one merged window | top level |
 | `skillScan` | `modules/SkillData.lua` `SD:Scan` | reading the skill list and building the model, before its messages | top level |
 | `statScan` | `modules/StatData.lua` `S:Scan` | reading every stat (the throttled flush, a speed change) | top level |
-| `bonusRefresh` | `modules/Bonuses.lua` `B.Refresh` | the invalidate and live-temp check, before `BONUSES_UPDATED` | top level |
+| `bonusRefresh` | `modules/Bonuses.lua` `B.Refresh` | the invalidate and live-temp check, before `BONUSES_UPDATED`: the buffs and, while a temp enchant is on, the main-hand tooltip; never the 19 equipped tooltips, which the first `Breakdown` after reads (inside the render that asks) | top level |
 | `statisticsRead` | `modules/StatisticsData.lua` `SD:Use`, `SD:Open`, `SD:Refresh` | the Statistics category tree's first build, an unfolded category's rows, the debounced re-read (SMW-10); `tests/perf.lua`'s `statisticsFullRead` and `statisticsRefresh` time it on a 1000-row fixture | declared `windowRender`; `SD:Use`, `SD:Open` and `SD:Refresh` pass the parent each observed |
 | `repRead` | `modules/RepData.lua` `RD:Read`, `RD:Refresh` | the reputations' full read (every header opened, read, closed) and the by-id refresh, before `REP_CHANGED` / `REPS_UPDATED` (SM-06) | top level |
 | `currencyRead` | `modules/CurrencyData.lua` `CD:Read`, `CD:Refresh` | the currencies' full read and the refresh, before `CURRENCY_CHANGED` / `CURRENCIES_UPDATED` (SM-06) | top level |

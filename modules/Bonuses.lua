@@ -216,11 +216,24 @@ local function candidates()
     return B.__cache
 end
 
---- Drop the cached sources: `part` "items" or "buffs" drops that part only, nil drops both.
+--- Drop the cached sources: `part` "items" or "buffs" drops that part only, nil drops both. Nothing is
+--- read here: the next Breakdown (a shown display, a row tooltip) or HasLiveTemp reads again.
 function B.Invalidate(part)
-    if part ~= "buffs" then B.__items = nil end
+    if part ~= "buffs" then B.__items, B.__enchant = nil, nil end
     if part ~= "items" then B.__buffs = nil end
     B.__cache = nil
+end
+
+--- The main-hand temp enchant's candidates: one slot's tooltip, read only while an enchant is on, and
+--- kept until the items are invalidated. Liveness needs no more of the gear: item lines are always
+--- "perm" (parseSlot), so only the enchant and the buffs carry temp candidates (perf 20261210-122441).
+local function enchantCandidates()
+    if not B.__enchant then
+        local list, expires = {}, mainEnchantExpiry()
+        if expires then parseSlot(list, B.MAIN_HAND, expires, patterns()) end
+        B.__enchant = list
+    end
+    return B.__enchant
 end
 
 --- The catalog's skill names, normalized like a candidate's name (built on first use).
@@ -235,14 +248,21 @@ local function skillNames()
     return B.__skillNames
 end
 
---- True while a cached temp candidate that names a skill has not run out. A temp line naming no
---- skill ("+15 Stamina" on a buff) is no skill bonus and keeps no ticker alive.
-function B.HasLiveTemp()
-    local t, names = now(), skillNames()
-    for _, c in ipairs(candidates()) do
+local function anyLive(list, t, names)
+    for _, c in ipairs(list) do
         if c.kind == "temp" and names[c.name] and (c.expires == nil or c.expires > t) then return true end
     end
     return false
+end
+
+--- True while a temp candidate that names a skill has not run out. A temp line naming no skill
+--- ("+15 Stamina" on a buff) is no skill bonus and keeps no ticker alive. Reads the buffs and the
+--- main-hand enchant only (the cached gear when a display already read it), never the 19 equipped
+--- tooltips: a refresh in combat with nothing shown costs no gear read.
+function B.HasLiveTemp()
+    local t, names = now(), skillNames()
+    B.__buffs = B.__buffs or collectBuffs()
+    return anyLive(B.__items or enchantCandidates(), t, names) or anyLive(B.__buffs, t, names)
 end
 
 -- ---------------------------------------------------------------------------------------------
@@ -315,8 +335,9 @@ local function stopTicker()
     B.__ticker = nil
 end
 
---- Re-read what the debounced events touched (everything when called directly), publish, and keep
---- the ticker running exactly while a temp bonus lives.
+--- Drop what the debounced events touched (everything when called directly), publish, and keep the
+--- ticker running exactly while a temp bonus lives. The gear is read again by the first Breakdown
+--- after, so with no display shown a refresh reads no equipped tooltip (perf 20261210-122441).
 function B.Refresh()
     local t0 = Perf.on and debugprofilestop()
     local part = B.__dirty
