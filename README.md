@@ -4,7 +4,7 @@
 ![CurseForge Version](https://img.shields.io/curseforge/v/1864857)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1270%2F1270_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1274%2F1274_passing-green)
 
 Character Ledger puts your character's skills into windows of bars you can style: each weapon skill, your primary and secondary professions, Defense, Lockpicking and Riding, and your character stats. A bar shows your rank against its cap, and anything raising it (a racial, an item, a fishing lure, a buff) as its own colored segment, with a timer when it runs out. An unlearned skill tells you where to train it. Character Ledger also shows what the character panel's other tabs show: your reputations, your currencies and your Statistics.
 

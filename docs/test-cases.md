@@ -132,15 +132,16 @@ Total.
 - locale: each stub is gated on its own locale, silent elsewhere, and a subset of enUS
 - locale: the stub gate is falsifiable, an ungated chunk writes on every client
 
-### test_skinsetup.lua (5)
+### test_skinsetup.lua (6)
 
 - skin: this addon is a registered owner wearing its stored choice
 - skin: writing the skin row applies it through the owner
 - skin: the picker's preview is the test mode (skinning-§10)
 - skin: /cl skin opens the library's picker
 - skin: Ignore settings panel defaults to on, Ignore fonts to off (skinning-§3)
+- skin: closing the first-run picker with no choice leaves the client's default skin (PF-LK-04)
 
-### test_perf.lua (7)
+### test_perf.lua (8)
 
 - perf: windowRender is noted while a capture is on, and nothing is noted while off
 - perf: every event-path bucket (detachedRender, skillScan, statScan, bonusRefresh) is reached
@@ -149,6 +150,7 @@ Total.
 - perf: statisticsRead read outside any render notes top level (false), not an unstated parent
 - perf: SD:Use and SD:Refresh note the parent they observed, top level as false (C-2)
 - perf: repRead and currencyRead are reached by the full read and the refresh, and nothing while off (SM-06)
+- perf: a bonus value redraw (BONUSES_UPDATED) is timed under the shown display's render bucket (PF-CL-01)
 
 ### test_probe.lua (10)
 
@@ -280,7 +282,7 @@ Total.
 - helpers: WeaponCap is five per level
 - helpers: FishingNeedHere reads the map ID first, then the zone text
 
-### test_bonuses.lua (16)
+### test_bonuses.lua (18)
 
 - bonuses: lure on the pole is one temp enchant source with its expiry
 - bonuses: a Dwarf's Guns +5 is one permanent racial source (the mechanism; Forever ships none)
@@ -295,6 +297,8 @@ Total.
 - racials: WoW Forever has none, verified against its DB2 (GitHub issue #10)
 - racials: every racial skill key is a catalog key
 - bonuses: UNIT_AURA re-reads the buffs only, never the equipped tooltips
+- bonuses: a refresh reads no equipped tooltip; liveness comes from the enchant and the buffs (PF-CL-01)
+- bonuses: a skill buff alone keeps the ticker alive without a gear read (PF-CL-01)
 - bonuses: a temp '+N' line that names no skill starts no ticker
 - bonuses: a blocked aura read never raises and keeps the last buffs read in full
 - bonuses: an aura with a secret field is treated as a blocked read
@@ -1623,15 +1627,15 @@ Total.
 | test_launcher.lua | 4 |
 | test_keybinds.lua | 4 |
 | test_locale.lua | 8 |
-| test_skinsetup.lua | 5 |
-| test_perf.lua | 7 |
+| test_skinsetup.lua | 6 |
+| test_perf.lua | 8 |
 | test_probe.lua | 10 |
 | test_probe_sections.lua | 11 |
 | test_skilldata.lua | 27 |
 | test_trainers.lua | 38 |
 | test_trainer_probe.lua | 18 |
 | test_helpers.lua | 8 |
-| test_bonuses.lua | 16 |
+| test_bonuses.lua | 18 |
 | test_statdata.lua | 17 |
 | test_bar.lua | 14 |
 | test_bars_live.lua | 18 |
@@ -1720,4 +1724,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1270** |
+| **Total** | **1274** |

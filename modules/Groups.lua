@@ -945,7 +945,8 @@ function G.Section(gid, id)
     return f and f.sections[id]
 end
 
---- Redraw the shown rows' values without moving anything.
+--- Redraw the shown rows' values without moving anything; answers whether a merged window was shown (the
+--- caller, D.RefreshValues, times the pass under detachedRender).
 function G.RefreshValues()
     local lookup
     for _, f in pairs(frames) do
@@ -954,6 +955,7 @@ function G.RefreshValues()
             NS.Rows.RefreshValues(f.rowPool, lookup)
         end
     end
+    return lookup ~= nil
 end
 
 --- Stand-down: every merged window hidden, its rows parked.
