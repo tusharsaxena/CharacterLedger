@@ -132,13 +132,14 @@ Total.
 - locale: each stub is gated on its own locale, silent elsewhere, and a subset of enUS
 - locale: the stub gate is falsifiable, an ungated chunk writes on every client
 
-### test_skinsetup.lua (5)
+### test_skinsetup.lua (6)
 
 - skin: this addon is a registered owner wearing its stored choice
 - skin: writing the skin row applies it through the owner
 - skin: the picker's preview is the test mode (skinning-§10)
 - skin: /cl skin opens the library's picker
 - skin: Ignore settings panel defaults to on, Ignore fonts to off (skinning-§3)
+- skin: closing the first-run picker with no choice leaves the client's default skin (PF-LK-04)
 
 ### test_perf.lua (8)
 
@@ -1626,7 +1627,7 @@ Total.
 | test_launcher.lua | 4 |
 | test_keybinds.lua | 4 |
 | test_locale.lua | 8 |
-| test_skinsetup.lua | 5 |
+| test_skinsetup.lua | 6 |
 | test_perf.lua | 8 |
 | test_probe.lua | 10 |
 | test_probe_sections.lua | 11 |
@@ -1723,4 +1724,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1273** |
+| **Total** | **1274** |
