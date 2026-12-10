@@ -67,4 +67,7 @@ armed only while its surface is up or its gesture lasts, and taken down with it:
   feed until the tooltip hides;
 - the layout's one-shot coalescing pass (`modules/Chrome.lua`), one OnUpdate that clears itself on the
   next frame.
-In-game captures live in [perf-analysis/README.md](perf-analysis/README.md); none has been taken.
+In-game captures live in [perf-analysis/README.md](perf-analysis/README.md). The first,
+[20261210-122441](perf-analysis/20261210-122441/ANALYSIS.md) (WoW Forever, 0.1.0), measured the background
+data path only (no window or detached block shown): 0.393 ms/s, almost all `bonusRefresh` at ~4.5 ms a call,
+which PF-CL-01 then took off the hot path (the refresh no longer reads the 19 equipped tooltips).
