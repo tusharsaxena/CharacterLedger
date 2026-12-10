@@ -187,6 +187,19 @@ function Trainers.LearnNote(t)
     return nil
 end
 
+-- A `learn` table's requirement in words: the level and the skill rank (the skill needs both its name and its
+-- rank), either alone, or nil when neither is known.
+local function learnRequirement(learn, L)
+    local def = learn.skill and NS.SkillCatalog[learn.skill]
+    local skill = def and learn.minSkill and (L[def.name] or def.name)
+    if learn.minLevel and skill then
+        return L["requires level %d and %s %d"]:format(learn.minLevel, skill, learn.minSkill)
+    end
+    if skill then return L["requires %s %d"]:format(skill, learn.minSkill) end
+    if learn.minLevel then return L["requires level %d"]:format(learn.minLevel) end
+    return nil
+end
+
 --- GitHub issue #4: what a book or quest source costs and requires, from the seeds-run values in its
 --- `learn` table (defaults/Trainers_Forever.lua): "1g, requires level 20 and Fishing 125". A value
 --- the sources do not hold is nil in the data and is left out; nil when none is known.
@@ -194,16 +207,7 @@ function Trainers.LearnDetail(t)
     local learn = t and t.learn
     if not learn then return nil end
     local L = NS.L
-    local def = learn.skill and NS.SkillCatalog[learn.skill]
-    local skill = def and learn.minSkill and (L[def.name] or def.name)
-    local req
-    if learn.minLevel and skill then
-        req = L["requires level %d and %s %d"]:format(learn.minLevel, skill, learn.minSkill)
-    elseif skill then
-        req = L["requires %s %d"]:format(skill, learn.minSkill)
-    elseif learn.minLevel then
-        req = L["requires level %d"]:format(learn.minLevel)
-    end
+    local req = learnRequirement(learn, L)
     local cost = learn.cost and NS.Rows.Money(learn.cost)
     if cost and req then return L["%s, %s"]:format(cost, req) end
     return cost or req

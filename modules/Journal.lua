@@ -796,6 +796,26 @@ local function tipLine(s, token, wrap)
     GameTooltip:AddLine(s, c[1], c[2], c[3], wrap)
 end
 
+-- The header tooltip's first two lines: the name in its class color, then level, race and class.
+local function headWho(item, r)
+    local c = classColor(r)
+    if c then GameTooltip:AddLine(r.name or item.key, c.r, c.g, c.b) else tipLine(r.name or item.key, "gtip.title") end
+    local sub = L["Lv %d %s %s"]:format(r.level or 0, r.race or "", r.className or r.class or "")
+    if item.isCurrent then sub = L["%s \194\183 this character"]:format(sub) end
+    tipLine(sub, "gtip.body")
+end
+
+-- The header tooltip's muted lines: realm and faction, and for another character when it was last seen
+-- and how to forget it.
+local function headWhere(item, r)
+    local realm = J.RealmOf(item.key, r.name)
+    if realm ~= "" then tipLine(L["Realm: %s"]:format(realm), "gtip.muted") end
+    if r.faction then tipLine(r.faction, "gtip.muted") end
+    if item.isCurrent then return end
+    if tonumber(r.updated) then tipLine(L["Last seen: %s"]:format(date(L["%m/%d %H:%M"], r.updated)), "gtip.muted") end
+    tipLine(L["Right-click to forget this character."], "gtip.muted", true)
+end
+
 --- The column header's tooltip: everything about the character the two lines leave out. A list's
 --- column header is a BODY element (standalone-windows, *Tooltip placement*, Terms; LibKa0s#92,
 --- AD-92-SM): beside the Journal, its window group, level with the header (NS.Chrome.PlaceBeside).
@@ -805,18 +825,8 @@ local function onHeadEnter(head)
     if not (GameTooltip and item) then return end
     local r = item.record
     GameTooltip:SetOwner(head, "ANCHOR_NONE")
-    local c = classColor(r)
-    if c then GameTooltip:AddLine(r.name or item.key, c.r, c.g, c.b) else tipLine(r.name or item.key, "gtip.title") end
-    local sub = L["Lv %d %s %s"]:format(r.level or 0, r.race or "", r.className or r.class or "")
-    if item.isCurrent then sub = L["%s \194\183 this character"]:format(sub) end
-    tipLine(sub, "gtip.body")
-    local realm = J.RealmOf(item.key, r.name)
-    if realm ~= "" then tipLine(L["Realm: %s"]:format(realm), "gtip.muted") end
-    if r.faction then tipLine(r.faction, "gtip.muted") end
-    if not item.isCurrent then
-        if tonumber(r.updated) then tipLine(L["Last seen: %s"]:format(date(L["%m/%d %H:%M"], r.updated)), "gtip.muted") end
-        tipLine(L["Right-click to forget this character."], "gtip.muted", true)
-    end
+    headWho(item, r)
+    headWhere(item, r)
     GameTooltip:Show()
     NS.Chrome.PlaceBeside(GameTooltip, head, frame)
 end
@@ -997,6 +1007,19 @@ local ALT_EMPTY = {
     currency = L["No character has a currency recorded yet."],
 }
 
+-- The Alts tab's shown rows, from its scroll offset: the pool released and refilled; answers how many.
+local function renderAltRows(p, keys, names, kind, list)
+    Pool.ReleaseAll(p.pool)
+    if #list == 0 then return 0 end
+    local shown = 0
+    for i = 1 + state.altOffset, min(#keys, state.altOffset + state.altRows) do
+        shown = shown + 1
+        bindAltRow(p, Pool.Acquire(p.pool, function() return newAltRow(p) end),
+            keys[i], names[keys[i]], kind, list, shown)
+    end
+    return shown
+end
+
 local function renderAlts(p)
     local list = NS.Preview.Alts():List()
     local keys, names, kind = J.AltRows(list, state.filter)
@@ -1007,15 +1030,7 @@ local function renderAlts(p)
         bindHead(p.heads[c], c <= state.altCols and list[c + state.colOffset] or nil)
     end
     for f, chip in pairs(p.chips) do NS.Skin.SetTabSelection(chip, f == state.filter) end
-    Pool.ReleaseAll(p.pool)
-    local shown = 0
-    if #list > 0 then
-        for i = 1 + state.altOffset, min(#keys, state.altOffset + state.altRows) do
-            shown = shown + 1
-            bindAltRow(p, Pool.Acquire(p.pool, function() return newAltRow(p) end),
-                keys[i], names[keys[i]], kind, list, shown)
-        end
-    end
+    local shown = renderAltRows(p, keys, names, kind, list)
     p.empty:SetShown(#list == 0 or #keys == 0)
     p.empty:SetText(#list == 0 and L["No characters recorded yet."] or ALT_EMPTY[kind] or ALT_EMPTY.skill)
     p.shown, p.rows, p.list = shown, keys, list

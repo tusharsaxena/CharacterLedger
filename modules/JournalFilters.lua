@@ -285,17 +285,22 @@ function JF.Menu(col, anchor, list, ctx)
     return JF.menu
 end
 
+-- Per column, the filter key its header's tooltip reads and the words for its value (none: the value itself).
+local DATE_LABEL = { today = L["Today"], yesterday = L["Yesterday"] }
+local HEADER_LABEL = {
+    date   = { key = "date", words = function(v) return DATE_LABEL[v] or v end },
+    time   = { key = "time", words = function(v) return TIME_LABEL[v] end },
+    type   = { key = "kind", words = function(v) return KIND_LABEL[v] end },
+    name   = { key = "name" },
+    change = { key = "change", words = function(v) return CHANGE_LABEL[v] end },
+    zone   = { key = "zone" },
+}
+
 --- The words a header's tooltip says of its filter: the choice in force, or nil while none is.
 function JF.Label(col)
-    if col == "date" and filters.date then
-        if filters.date == "today" then return L["Today"] end
-        if filters.date == "yesterday" then return L["Yesterday"] end
-        return filters.date
-    end
-    if col == "time" and filters.time then return TIME_LABEL[filters.time] end
-    if col == "type" and filters.kind then return KIND_LABEL[filters.kind] end
-    if col == "name" and filters.name then return filters.name end
-    if col == "change" and filters.change then return CHANGE_LABEL[filters.change] end
-    if col == "zone" and filters.zone then return filters.zone end
-    return nil
+    local spec = HEADER_LABEL[col]
+    local v = spec and filters[spec.key]
+    if not v then return nil end
+    if not spec.words then return v end
+    return spec.words(v)
 end

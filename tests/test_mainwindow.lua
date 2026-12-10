@@ -75,6 +75,39 @@ end)
 
 local function layout() return NS.db.profile.windows.professions end   -- SMW-04: the Professions window's
 
+--- Spy window `f` for a grip drag: the widths its body, its first column and itself are set to, and the
+--- points it is pinned at, standing at (300, 700) by its top-left (NS.Chrome.PinTopLeft). Answers both.
+local function spyGripWindow(f)
+    local widths, pins = {}, {}
+    local function spyWidth(frame, key)
+        rawset(frame, "SetWidth", function(_, v) widths[key] = v end)
+    end
+    spyWidth(f.content, "content")
+    spyWidth(f.columns[1], "column")
+    spyWidth(f, "frame")
+    rawset(f, "GetLeft", function() return 300 end)
+    rawset(f, "GetTop", function() return 700 end)
+    rawset(f, "SetPoint", function(_, ...) pins[#pins + 1] = { ... } end)
+    rawset(f, "GetPoint", function() return "TOPLEFT", M.UIParent, "BOTTOMLEFT", 300, 700 end)
+    return widths, pins
+end
+
+--- Three frames of a grip drag on `f`, three size changes each, then the frame's tick; answers the layout
+--- passes each frame ran (`layouts()` reads the running count).
+local function gripThreeFrames(f, layouts)
+    local perFrame = {}
+    for i = 1, 3 do
+        local before = layouts()
+        for step = 1, 3 do
+            f:__setGeom(500 + i * 10 + step, 520 + i * 20 + step)
+            f:__fire("OnSizeChanged", f:GetWidth(), f:GetHeight())
+        end
+        f.resizeDriver:__fire("OnUpdate", 0.016)
+        perFrame[i] = layouts() - before
+    end
+    return perFrame
+end
+
 test("window: a grip drag reflows the columns at most once per frame and redraws once, after the release", function()
     -- red under: no grip on the main window; a handler that runs the full redraw (W.Render) from
     -- OnSizeChanged or once per size change; the size written per tick or never.
@@ -91,37 +124,14 @@ test("window: a grip drag reflows the columns at most once per frame and redraws
     local renders, layouts = 0, 0
     W.Render = function(...) renders = renders + 1 return realRender(...) end
     W.Relayout = function(...) layouts = layouts + 1 return realRelayout(...) end
-    local driver = f.resizeDriver
-    local function frameTick() driver:__fire("OnUpdate", 0.016) end
-    local widths = {}
-    local function spyWidth(frame, key)
-        rawset(frame, "SetWidth", function(_, v) widths[key] = v end)
-    end
-    spyWidth(f.content, "content")
-    spyWidth(f.columns[1], "column")
-    spyWidth(f, "frame")
-    -- Where the window stands: the grab pins it by its top-left there (NS.Chrome.PinTopLeft).
-    local pins = {}
-    rawset(f, "GetLeft", function() return 300 end)
-    rawset(f, "GetTop", function() return 700 end)
-    rawset(f, "SetPoint", function(_, ...) pins[#pins + 1] = { ... } end)
-    rawset(f, "GetPoint", function() return "TOPLEFT", M.UIParent, "BOTTOMLEFT", 300, 700 end)
+    local widths, pins = spyGripWindow(f)
 
     grip:__fire("OnMouseDown", "LeftButton")
     assertTrue(f.__sizingCount > 0, "the grab starts sizing")
     local pin = pins[#pins]
     assertTrue(pin and pin[1] == "TOPLEFT" and pin[3] == "BOTTOMLEFT" and pin[4] == 300 and pin[5] == 700,
         "pinned by its top-left where it stood, before sizing")
-    local perFrame = {}
-    for i = 1, 3 do
-        local before = layouts
-        for step = 1, 3 do
-            f:__setGeom(500 + i * 10 + step, 520 + i * 20 + step)
-            f:__fire("OnSizeChanged", f:GetWidth(), f:GetHeight())
-        end
-        frameTick()
-        perFrame[i] = layouts - before
-    end
+    local perFrame = gripThreeFrames(f, function() return layouts end)
     assertEqual(renders, 0, "no full redraw while sizing")
     assertEqual(L0.width, 420, "Window width is not written per tick")
     assertEqual(L0.maxHeight, 560, "nor Window height")

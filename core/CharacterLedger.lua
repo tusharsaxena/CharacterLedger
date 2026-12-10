@@ -56,23 +56,31 @@ local function holdState(state)
     return true
 end
 
+--- Whether test mode may not START now: in combat, or while a simulation runs (the two modes are
+--- exclusive, H5). Says why on a refusal. Stopping is never refused.
+local function startRefused()
+    if NS.IsTestMode() then return false end
+    if InCombatLockdown() then
+        NS.Print(NS.L["Test mode cannot start in combat."])
+        NS.Debug("Test", "start refused (in combat)")
+        return true
+    end
+    if NS.Sim and NS.Sim:IsActive() then
+        NS.Print(NS.L["Test mode cannot start while a simulation runs."])
+        NS.Debug("Test", "start refused (simulation running)")
+        return true
+    end
+    return false
+end
+
 --- Flip test mode, or with a state word (`empty`) hold it in that state. Refuses while stood down (the one
---- refusal helper), and refuses to START in combat or while a simulation runs (the two modes are exclusive,
---- H5). Answers the new state.
+--- refusal helper), and refuses to START in combat or while a simulation runs (startRefused). Answers the
+--- new state.
 function NS.ToggleTestMode(state)
     local refusal = NS.StoodDownRefusal()
     if refusal then NS.Print(refusal) return NS.IsTestMode() end
     if holdState(state) then return NS.IsTestMode() end
-    if not NS.IsTestMode() and InCombatLockdown() then
-        NS.Print(NS.L["Test mode cannot start in combat."])
-        NS.Debug("Test", "start refused (in combat)")
-        return false
-    end
-    if not NS.IsTestMode() and NS.Sim and NS.Sim:IsActive() then
-        NS.Print(NS.L["Test mode cannot start while a simulation runs."])
-        NS.Debug("Test", "start refused (simulation running)")
-        return false
-    end
+    if startRefused() then return false end
     NS.State.testMode = not NS.IsTestMode()
     NS.Debug("Test", "test mode %s", NS.State.testMode and "on" or "off")
     if NS.Preview then NS.Preview.Apply(NS.State.testMode, state) end

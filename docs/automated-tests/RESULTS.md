@@ -32,6 +32,8 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261210-030804`](20261210-030804/) | `098ce4a` | **dirty** | 0.1.0 | 0/0 | 219 | 1270/1/1271 | pass | 46793 | 6615 | 6.6 | 2.5 | 14 | 0 | **green** |
+| [`20261210-030252`](20261210-030252/) | `098ce4a` | clean | 0.1.0 | 0/0 | 219 | 0/0/0 | pass | 46793 | 6615 | 6.6 | 2.5 | 14 | 0 | **red** |
 | [`20261209-201439`](20261209-201439/) | `916ea99` | clean | 0.1.0 | 0/0 | 218 | 1258/1/1259 | pass | 46275 | 6522 | 6.6 | 2.5 | 15 | 0 | **green** |
 | [`20261129-030054`](20261129-030054/) | `195598b` | clean | 0.1.0 | 0/0 | 208 | 1105/1/1106 | pass | 41850 | 5955 | 6.5 | 2.5 | 15 | 0 | **green** |
 | [`20261110-063942`](20261110-063942/) | `21b1936` | clean | 0.1.0 | 0/0 | 122 | 397/1/398 | pass | 14708 | 2141 | 5.8 | 2.4 | 15 | 0 | **green** |
@@ -39,18 +41,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**1259 cases** — 1258 passed, 0 failed, 1 skipped. The generated inventory
-[`20261209-201439/test-cases.md`](20261209-201439/test-cases.md) is the authority on which cases existed at this run;
+**1271 cases** — 1270 passed, 0 failed, 1 skipped. The generated inventory
+[`20261210-030804/test-cases.md`](20261210-030804/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **1106 → 1259** since the previous run.
+Moved **0 → 1271** since the previous run.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 218 files** (`luacheck .`).
+**0 warnings / 0 errors over 219 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 6 path(s) from it — `libs/`, `docs/audits/`, `docs/reviews/`, `docs/revendor/`, `_dev/`, `tests/_kit/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -60,34 +62,34 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **17 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261209-201439/perf.json`](20261209-201439/perf.json).
+[`20261210-030804/perf.json`](20261210-030804/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `api/iter` | `bytes/iter` |
 |---|---|---|---|---|
-| `windowRenderOff` | 1000 | 0.09993 | 18.0 | 8616.4 |
-| `windowRenderOn` | 1000 | 0.09617 | 20.0 | 8616.4 |
-| `settingsRead` | 10000 | 0.00046 | 0.0 | 0.0 |
-| `bonusRefresh` | 1000 | 0.08572 | 3.0 | 8021.5 |
-| `statScan` | 1000 | 0.01092 | 3.0 | 744.0 |
-| `skillScan` | 1000 | 0.22832 | 32.0 | 15090.1 |
-| `detachedRender` | 1000 | 0.04295 | 6.0 | 3848.2 |
-| `repRead` | 1000 | 0.24128 | 31.0 | 14963.7 |
-| `repRefresh` | 1000 | 0.24661 | 30.0 | 14527.0 |
-| `currencyRead` | 1000 | 0.23572 | 31.0 | 14892.2 |
-| `currencyRefresh` | 1000 | 0.23348 | 30.0 | 14465.7 |
-| `statisticsFullRead` | 50 | 3.43924 | 2085.0 | 266308.1 |
-| `statisticsRefresh` | 50 | 3.15150 | 1069.0 | 171901.1 |
-| `validateSchema` | 200 | 0.64660 | 0.0 | 32855.6 |
-| `barsPageRender` | 50 | 2.73320 | 16.0 | 1457799.6 |
-| `barsMainPaired` | 50 | 2.36156 | 16.0 | 1472291.9 |
-| `barsDetachedTabRender` | 50 | 2.65608 | 14.0 | 1540495.1 |
+| `windowRenderOff` | 1000 | 0.09235 | 18.0 | 8616.4 |
+| `windowRenderOn` | 1000 | 0.09292 | 20.0 | 8616.4 |
+| `settingsRead` | 10000 | 0.00048 | 0.0 | 0.0 |
+| `bonusRefresh` | 1000 | 0.08101 | 3.0 | 8013.8 |
+| `statScan` | 1000 | 0.00994 | 3.0 | 744.0 |
+| `skillScan` | 1000 | 0.22727 | 32.0 | 15088.5 |
+| `detachedRender` | 1000 | 0.04166 | 6.0 | 3848.2 |
+| `repRead` | 1000 | 0.22161 | 31.0 | 14960.8 |
+| `repRefresh` | 1000 | 0.22705 | 30.0 | 14514.7 |
+| `currencyRead` | 1000 | 0.21713 | 31.0 | 14880.8 |
+| `currencyRefresh` | 1000 | 0.21418 | 30.0 | 14458.7 |
+| `statisticsFullRead` | 50 | 3.33012 | 2085.0 | 266255.6 |
+| `statisticsRefresh` | 50 | 2.81680 | 1069.0 | 172253.1 |
+| `validateSchema` | 200 | 0.62115 | 0.0 | 32818.8 |
+| `barsPageRender` | 50 | 2.42888 | 16.0 | 1457800.9 |
+| `barsMainPaired` | 50 | 2.38926 | 16.0 | 1472293.2 |
+| `barsDetachedTabRender` | 50 | 2.64168 | 14.0 | 1540430.8 |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261209-201439`](20261209-201439/) — **this run's measurement, not its diff.** Max CCN **15** across 6522
+Current as of [`20261210-030804`](20261210-030804/) — **this run's measurement, not its diff.** Max CCN **14** across 6615
 functions, **0** of them warned on; 5 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
@@ -107,7 +109,7 @@ None.
 
 | Band | File | LOC | Disposition |
 |---|---|---|---|
-| 1000–1500 (on notice) | `modules/Journal.lua` | 1449 | **Already tracked as `F-007`** (review 2026-11-28): split the Alts tab out into `modules/JournalAlts.lua` along the Log / Alts seam before the next Journal feature lands (`docs/module-map.md` › *File-size watch*) |
+| 1000–1500 (on notice) | `modules/Journal.lua` | 1464 | **Already tracked as `F-007`** (review 2026-11-28): split the Alts tab out into `modules/JournalAlts.lua` along the Log / Alts seam before the next Journal feature lands (`docs/module-map.md` › *File-size watch*) |
 | 1000–1500 (on notice) | `modules/Window.lua` | 1008 | **Accepted** — 8 lines into the band, well short of the cap; watched under `F-007` (`docs/module-map.md` › *File-size watch*) |
 | 1000–1500 (on notice) | `tests/test_round6.lua` | 1489 | **Accepted** — case count, not tangle (one round's suite); 11 lines short of the cap — split the R6-11 cases into `tests/test_round6_arrow.lua` before the next case lands, watched under `F-007` (`docs/module-map.md` › *File-size watch*) |
 | 1000–1500 (on notice) | `tests/test_surface_looks.lua` | 1229 | **Accepted** — case count, not tangle (one settings-surface suite, grown by GitHub issue #1); 271 lines short of the cap, watched under `F-007` (`docs/module-map.md` › *File-size watch*) |

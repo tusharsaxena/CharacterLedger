@@ -508,7 +508,7 @@ Total.
 - round5 groups: schemaVersion 6 normalizes a stored layout.groups and drops a malformed one
 - round5 groups: the diagnostics' layout section names each group and each block's
 
-### test_round5_snap.lua (19)
+### test_round5_snap.lua (20)
 
 - round5 snap: each of the four sides is found where the dragged window's facing edge meets it
 - round5 snap: the radius is SNAP_RADIUS, inclusive; one unit past it is no candidate
@@ -529,6 +529,7 @@ Total.
 - round5 snap: locked refuses every drag: a window's, a group's and a section's
 - round5 snap: in combat a drop still moves, and the merge it asks for waits for combat's end
 - round5 snap: a stand-down mid-drag drops the drag, the driver disarmed and the glow hidden
+- round5 snap: the glow strip lies along a side drop's edge and over a bottom drop's column
 
 ### test_round5_followups.lua (27)
 
@@ -1450,6 +1451,20 @@ Total.
 - testsim TS-16: an unknown test word changes nothing and says which words there are
 - testsim TS-16: an unknown word while test mode is on leaves it on and answers true
 
+### test_sf_ccn.lua (11)
+
+- sf ccn: JF.Label names the choice in force per column, nil while none is or for a foreign column
+- sf ccn: C.PaintBorder draws Solid edges, an LSM backdrop child, or nothing, and sizes the edges
+- sf ccn: a Chrome mark paints hot and at rest, badged or not, its glyph in step
+- sf ccn: a Journal column header's tooltip, for this character and for another
+- sf ccn: the Alts tab with no character says so, and draws no row
+- sf ccn: the speed ticker watches only while a shown, expanded surface draws the utility stats
+- sf ccn: Compat.MapWorldPos answers nil on every malformed answer from the client
+- sf ccn: A:Snapshot keeps the stored race and faction when the client cannot answer them
+- sf ccn: test mode refuses to start in combat or while a simulation runs, and stops in either
+- sf ccn: LearnDetail joins the cost and the requirement, and needs both halves of a skill
+- sf ccn: the tree rows of the Statistics feed's tooltip, headers and leaves
+
 ### test_disabled.lua (9)
 
 - disabled 1: the enabled addon registers something to stand down from
@@ -1632,7 +1647,7 @@ Total.
 | test_round5.lua | 11 |
 | test_round5_style.lua | 9 |
 | test_round5_groups.lua | 31 |
-| test_round5_snap.lua | 19 |
+| test_round5_snap.lua | 20 |
 | test_round5_followups.lua | 27 |
 | test_round6.lua | 53 |
 | test_trainer_tiers.lua | 3 |
@@ -1692,6 +1707,7 @@ Total.
 | test_note_gaps.lua | 3 |
 | test_settings_rework.lua | 8 |
 | test_testsim.lua | 29 |
+| test_sf_ccn.lua | 11 |
 | test_disabled.lua | 9 |
 | test_diagnostics.lua | 10 |
 | test_diagnostics_contract.lua | 8 |
@@ -1704,4 +1720,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1258** |
+| **Total** | **1270** |
