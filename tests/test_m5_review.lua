@@ -7,7 +7,7 @@
 --     the secondary-skill green), so a palette, mode or flat-color edit shows in it;
 --   * test mode writes nothing of the character's own: a sample row's menu cannot pin it.
 local T = _G.CL_TEST
-local NS = T.NS
+local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 
 local function firstBarHeight()
@@ -29,7 +29,32 @@ local function withProfile(name, fn)
     if not ok then error(err, 0) end
 end
 
+-- The Professions window needs rows to draw. Through 2026-12-10 these cases read a skill list
+-- test_probe.lua leaves behind in the 1.12 globals; WoW Forever has none of those (`/cl probe`,
+-- build 71346), so the case installs its own C_SkillInfo list, Forever's struct, and puts the model
+-- back afterward.
+local function withProfessionSkills(fn)
+    local lines = {
+        { name = "Professions", isHeader = true, isCollapsed = false, rank = 0, maxRank = 0, modifier = 0,
+          tempPoints = 0, skillID = 11, parentSkillLineID = 0 },
+        { name = "Leatherworking", isHeader = false, isCollapsed = false, rank = 146, maxRank = 150,
+          modifier = 0, tempPoints = 0, skillID = 165, parentSkillLineID = 0 },
+        { name = "Skinning", isHeader = false, isCollapsed = false, rank = 122, maxRank = 150,
+          modifier = 5, tempPoints = 0, skillID = 393, parentSkillLineID = 0 },
+    }
+    local saved = M.C_SkillInfo
+    M.C_SkillInfo = { GetNumSkillLines = function() return #lines end,
+                      GetSkillLineInfo = function(i) return lines[i] end,
+                      ExpandSkillHeader = function() end, CollapseSkillHeader = function() end }
+    NS.SkillData:Scan()
+    local ok, err = pcall(fn)
+    M.C_SkillInfo = saved
+    NS.SkillData:Reset()
+    if not ok then error(err, 0) end
+end
+
 test("profile switch: the window's bars restyle from the new profile with the same row set", function()
+  withProfessionSkills(function()
     -- red under: reloadProfile's values-only MainWindow.Refresh(), which keeps every bar in the old
     -- profile's look while the row set's signature is unchanged.
     local default = NS.defaults.profile.bars.height
@@ -44,6 +69,7 @@ test("profile switch: the window's bars restyle from the new profile with the sa
     assertEqual(firstBarHeight(), default + 6, "and the old one's again on the way back")
     NS.SetByPath("bars.height", default)
     if not wasShown then NS.MainWindow.Hide() end
+  end)
 end)
 
 test("profile switch: the broker feed re-reads the new profile's template", function()

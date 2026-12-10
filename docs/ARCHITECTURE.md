@@ -233,7 +233,7 @@ modes and both styles.
 What the addon does not do yet, and what is still unverified in game: [known-limitations.md](known-limitations.md).
 The main themes are the character panel opened from the Classic-style broker tooltip (a tainted `OnShow`),
 the secure overlays' placement and the Skills tab's tainted switch, the trainer popup's and the waypoint
-arrow's measurements, test mode and the simulator's reach, and the client APIs assumed until `/cl probe` (among them
+arrow's measurements, test mode and the simulator's reach, and the client APIs `/cl probe` has only partly settled (build 71346; among them
 the reputation, currency and Statistics shapes the six-windows run built on Blizzard's Forever source).
 
 ## Documentation map

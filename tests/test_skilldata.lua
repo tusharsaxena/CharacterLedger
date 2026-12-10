@@ -8,7 +8,8 @@ local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.asse
 -- The fixture: a skill list of headers, each with its lines, in the shape `shape` names:
 --   "table"  C_SkillInfo.GetSkillLineInfo answering the modern struct (the default)
 --   "multi"  C_SkillInfo.GetSkillLineInfo answering the 1.12 positional list
---   "global" only the 1.12 globals (GetNumSkillLines, GetSkillLineInfo, ...)
+--   "global" only the 1.12 globals (GetNumSkillLines, GetSkillLineInfo, ...), which WoW Forever
+--            does not have (`/cl probe`, build 71346): the adapter must ignore them
 -- A line is { name, rank, tempPoints, modifier, max }. A collapsed header hides its lines, as the
 -- stock Skills tab does, and Expand/Collapse change what the indices answer.
 -- ---------------------------------------------------------------------------------------------
@@ -242,7 +243,7 @@ end)
 -- The adapter: one normalized record from either return shape
 -- ---------------------------------------------------------------------------------------------
 
-for _, shape in ipairs({ "table", "multi", "global" }) do
+for _, shape in ipairs({ "table", "multi" }) do
     test("compat: SkillLineInfo normalizes the " .. shape .. " shape", function()
         withSkills(hunterSpec(), shape, function()
             assertEqual(NS.Compat.NumSkillLines(), 17)
@@ -410,13 +411,40 @@ test("skilldata: unlearned weapon and riding rows are synthesized for a Dwarf Hu
     end, DWARF_HUNTER)
 end)
 
-test("skilldata: the 1.12 global shape scans the same model", function()
+test("compat: the 1.12 skill globals alone are not read (absent on WoW Forever, /cl probe build 71346)", function()
+    -- red under: the 1.12 GetSkillLineInfo rung restored in core/Compat.lua's skillApi
     withSkills(hunterSpec(), "global", function()
+        assertEqual(NS.Compat.NumSkillLines(), 0)
+        assertEqual(NS.Compat.SkillLineInfo(1), nil)
+        assertFalse(NS.Compat.SetSkillHeaderExpanded(4, true))
+    end, DWARF_HUNTER)
+end)
+
+test("skilldata: the positional shape through C_SkillInfo scans the same model", function()
+    withSkills(hunterSpec(), "multi", function()
         local m = NS.SkillData:Scan()
         assertEqual(m.byKey.guns.rank, 105)
         assertEqual(m.byKey.guns.modifier, 5)
         assertEqual(m.byKey.fishing.category, "secondary")
     end, DWARF_HUNTER)
+end)
+
+test("compat: a skill line is selected through C_SkillInfo.SetSelectedSkill alone", function()
+    -- red under: the 1.12 SetSelectedSkill or a SkillFrame_* call back in Compat.SelectSkillLine
+    local savedC, savedG = M.C_SkillInfo, M.SetSelectedSkill
+    local picked, global = nil, false
+    M.C_SkillInfo = { SetSelectedSkill = function(i) picked = i end }
+    M.SetSelectedSkill = function() global = true end
+    local ok, err = pcall(function()
+        assertEqual(NS.Compat.SelectSkillLine(7), "C_SkillInfo.SetSelectedSkill")
+        assertEqual(picked, 7)
+        assertFalse(global, "the 1.12 global is never called")
+        M.C_SkillInfo = {}
+        assertEqual(NS.Compat.SelectSkillLine(7), nil, "no C_SkillInfo call: nothing selects")
+        assertFalse(global, "still not the 1.12 global")
+    end)
+    M.C_SkillInfo, M.SetSelectedSkill = savedC, savedG
+    if not ok then error(err, 0) end
 end)
 
 test("skilldata: the three events are debounced into one scan 0.1 s later", function()
@@ -482,9 +510,9 @@ test("skilldata: two racial riding lines are one Riding row at the higher rank",
 end)
 
 test("compat: the 1.12 positional reader asks the client once per line", function()
-    withSkills(hunterSpec(), "global", function()
-        local real, calls = M.GetSkillLineInfo, 0
-        M.GetSkillLineInfo = function(i) calls = calls + 1; return real(i) end
+    withSkills(hunterSpec(), "multi", function()
+        local real, calls = M.C_SkillInfo.GetSkillLineInfo, 0
+        M.C_SkillInfo.GetSkillLineInfo = function(i) calls = calls + 1; return real(i) end
         local r = NS.Compat.SkillLineInfo(2)
         assertEqual(r and r.name, "Marksmanship")
         assertEqual(calls, 1)
