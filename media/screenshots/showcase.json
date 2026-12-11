@@ -1,0 +1,312 @@
+{
+  "schemaVersion": 1,
+  "addon": {
+    "name": "Character Ledger",
+    "tagline": "Every skill and stat as bars",
+    "accent": "#3a8dde"
+  },
+  "shots": [
+    {
+      "id": "01-hero",
+      "file": "01-hero.png",
+      "skin": "ka0s",
+      "setup": [
+        "On WoW Forever (the addon is Forever-only)",
+        "Hide the chat frame and player names (/console UnitNameOwn 0)",
+        "/cl test",
+        "/cl professions, /cl skills and /cl stats",
+        "Drop the three windows side by side"
+      ],
+      "shows": "The Professions, Skills and Character Stats windows filled with the sample Dwarf Hunter, each with its test band; no names or chat in the crop"
+    },
+    {
+      "id": "02-professions",
+      "file": "02-professions.png",
+      "skin": "ka0s",
+      "setup": [
+        "On WoW Forever (the addon is Forever-only)",
+        "/cl test",
+        "/cl professions",
+        "Hover the Fishing row so its tooltip shows the lure bonus"
+      ],
+      "shows": "The Professions window's Primary and Secondary blocks with rank bars, a colored bonus segment and the row tooltip beside it"
+    },
+    {
+      "id": "03-trainers",
+      "file": "03-trainers.png",
+      "skin": "ka0s",
+      "setup": [
+        "On WoW Forever (the addon is Forever-only)",
+        "/cl test",
+        "/cl skills",
+        "Click an unlearned weapon skill to open its trainers",
+        "Press the waypoint button on the nearest trainer"
+      ],
+      "shows": "The trainer window (trainers nearest first, with yards) and the waypoint arrow with its test strip"
+    },
+    {
+      "id": "04-panel-tabs",
+      "file": "04-panel-tabs.png",
+      "skin": "ka0s",
+      "setup": [
+        "On WoW Forever (the addon is Forever-only)",
+        "/cl test",
+        "/cl reputations and /cl currencies",
+        "Drop the two windows side by side, one category of each unfolded"
+      ],
+      "shows": "Reputation standing bars under their faction headers and currencies under their headers, one with a cap bar"
+    },
+    {
+      "id": "05-journal",
+      "file": "05-journal.png",
+      "skin": "ka0s",
+      "setup": [
+        "On WoW Forever (the addon is Forever-only)",
+        "/cl test",
+        "/cl journal, Log tab"
+      ],
+      "shows": "The Journal's Log with Skill-up, Reputation and Currency rows, the column headers and the summary beside it"
+    }
+  ],
+  "slides": [
+    {
+      "id": "01-hero",
+      "layout": "title",
+      "shot": "01-hero",
+      "crop": "auto",
+      "kicker": "SKILLS AND STATS",
+      "headline": [
+        "Your character,",
+        "as bars"
+      ],
+      "body": "Weapon skills, professions, stats, reputations, currencies\nand Statistics in six windows you can style. For WoW Forever."
+    },
+    {
+      "id": "02-professions",
+      "layout": "callouts",
+      "shot": "02-professions",
+      "crop": "auto",
+      "kicker": "PROFESSIONS",
+      "headline": [
+        "Rank, cap",
+        "and every bonus"
+      ],
+      "body": "Each bar shows your rank against its cap. Racials, items, lures\nand buffs each get their own colored segment, with a timer.",
+      "callouts": [
+        {
+          "title": "Blocks",
+          "text": "Primary and Secondary, each one folds",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Rank and cap",
+          "text": "The bar fills toward the rank's cap",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Bonus segments",
+          "text": "A lure or a buff shows in its own color",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Block marks",
+          "text": "Sort, filter or pop a block out",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Tooltips",
+          "text": "The bonus breakdown and the next rank",
+          "target": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "03-trainers",
+      "layout": "callouts",
+      "shot": "03-trainers",
+      "crop": "auto",
+      "kicker": "TRAINERS",
+      "headline": [
+        "Find your",
+        "next trainer"
+      ],
+      "body": "Click an unlearned skill or a capped profession for its trainers,\nnearest first, then set a waypoint with an arrow that points the way.",
+      "callouts": [
+        {
+          "title": "Trainers",
+          "text": "Nearest first, with the distance in yards",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Waypoint",
+          "text": "A map pin, TomTom or directions in chat",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Arrow",
+          "text": "Drag it anywhere, right-click for options",
+          "target": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "04-panel-tabs",
+      "layout": "callouts",
+      "shot": "04-panel-tabs",
+      "crop": "auto",
+      "kicker": "REPUTATIONS AND CURRENCIES",
+      "headline": [
+        "The character panel,",
+        "in one place"
+      ],
+      "body": "Reputations and currencies grouped the way the game groups them.\nEach header folds, and any category can get a window of its own.",
+      "callouts": [
+        {
+          "title": "Standing bars",
+          "text": "Such as Honored 3,672 / 12,000",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Faction headers",
+          "text": "Fold one, or pull it out",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Currencies",
+          "text": "Under the Currency tab's headers",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Caps",
+          "text": "A bar where a currency has a cap",
+          "target": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "05-journal",
+      "layout": "callouts",
+      "shot": "05-journal",
+      "crop": "auto",
+      "kicker": "JOURNAL",
+      "headline": [
+        "Every gain,",
+        "logged"
+      ],
+      "body": "Skill-ups, reputation changes and currency gains and spends,\nwith an estimate to each cap and your alts side by side.",
+      "callouts": [
+        {
+          "title": "Log",
+          "text": "Newest first, each type in its own color",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Column filters",
+          "text": "Click a header to filter by it",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Summary",
+          "text": "Counts what the filters leave",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Alts tab",
+          "text": "Your other characters side by side",
+          "target": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "06-skins",
+      "layout": "skins",
+      "kicker": "SKINS",
+      "headline": [
+        "Nine skins,",
+        "one click"
+      ],
+      "body": "Windows, bars, the Journal and the waypoint arrow follow the skin\nyou pick. Preview each one on the sample character with /cl skin.",
+      "style": "grid",
+      "callouts": [
+        {
+          "title": "Bar colors",
+          "text": "Bars take the skin's colors unless you pick your own."
+        },
+        {
+          "title": "Fonts",
+          "text": "Each skin brings its own faces."
+        },
+        {
+          "title": "Frames and borders",
+          "text": "Windows, the Journal and the arrow."
+        },
+        {
+          "title": "Live preview",
+          "text": "The sample character shows while the picker is open."
+        }
+      ]
+    }
+  ],
+  "skins": {
+    "surface": "the skin picker (/cl skin) with the sample character's Professions window beside it",
+    "shots": {
+      "ka0s": "skin-ka0s.png",
+      "obsidian": "skin-obsidian.png",
+      "azeroth": "skin-azeroth.png",
+      "glass": "skin-glass.png",
+      "contrast": "skin-contrast.png",
+      "ember": "skin-ember.png",
+      "wow": "skin-wow.png",
+      "midnight": "skin-midnight.png",
+      "forever": "skin-forever.png"
+    }
+  }
+}

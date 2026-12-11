@@ -13,6 +13,7 @@ ignore:
   - tests
   - media/logos/*.png   # the editable logo source (layout-§4): committed, never loadable, never shipped
   - media/logos/*.jpg   # a .jpg render of the logo, for the project page; same reason
+  - media/screenshots   # the showcase deck, its crops and captures: project-page art, never loaded (packaging)
   - _dev
   - tools            # dev-only: the seed validator (tools/seeds/), never loaded in game
   - "*.bak"
