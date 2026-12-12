@@ -7,6 +7,8 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-1274%2F1274_passing-green)
 
+![Character Ledger: Every skill and stat as bars](https://media.forgecdn.net/attachments/2383/795/characterledger-showcase-gif.gif)
+
 Character Ledger puts your character's skills into windows of bars you can style: each weapon skill, your primary and secondary professions, Defense, Lockpicking and Riding, and your character stats. A bar shows your rank against its cap, and anything raising it (a racial, an item, a fishing lure, a buff) as its own colored segment, with a timer when it runs out. An unlearned skill tells you where to train it. Character Ledger also shows what the character panel's other tabs show: your reputations, your currencies and your Statistics.
 
 - Six windows, one for each part of the character panel: Professions (primary and secondary), Skills (weapon skills and the rest), Character Stats (the paper doll's numbers), Currencies, Reputations, and Statistics (the Statistics tab's counters, such as Times camped).
@@ -22,6 +24,32 @@ Character Ledger puts your character's skills into windows of bars you can style
 You set it up in the game's Settings → AddOns → Ka0s Character Ledger, or with `/cl`.
 
 WoW Forever only. Retail has no weapon skills, Defense, level-based skill caps or weapon masters, so there is nothing for this addon to show there.
+
+## Screenshots
+
+**_Your character, as bars_**
+
+![Your character, as bars](https://media.forgecdn.net/attachments/2383/796/characterledger-showcase-01-jpg.jpg)
+
+**_Rank, cap and every bonus_**
+
+![Rank, cap and every bonus](https://media.forgecdn.net/attachments/2383/797/characterledger-showcase-02-jpg.jpg)
+
+**_Find your next trainer_**
+
+![Find your next trainer](https://media.forgecdn.net/attachments/2383/798/characterledger-showcase-03-jpg.jpg)
+
+**_The character panel, in one place_**
+
+![The character panel, in one place](https://media.forgecdn.net/attachments/2383/799/characterledger-showcase-04-jpg.jpg)
+
+**_Every gain, logged_**
+
+![Every gain, logged](https://media.forgecdn.net/attachments/2383/800/characterledger-showcase-05-jpg.jpg)
+
+**_Nine skins, one click_**
+
+![Nine skins, one click](https://media.forgecdn.net/attachments/2383/801/characterledger-showcase-06-jpg.jpg)
 
 ## Usage
 

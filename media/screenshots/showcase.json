@@ -364,5 +364,55 @@
   "capture": {
     "commit": "c12c9c8bd52fecc9fe1accabbe28151a65417355",
     "date": "2026-12-12"
+  },
+  "published": {
+    "curseforge": {
+      "projectId": 1864857,
+      "date": "2026-12-12",
+      "images": [
+        {
+          "id": 2383795,
+          "file": "showcase.gif",
+          "title": "Character Ledger: Every skill and stat as bars",
+          "url": "https://media.forgecdn.net/attachments/2383/795/characterledger-showcase-gif.gif"
+        },
+        {
+          "id": 2383796,
+          "file": "01-hero.jpg",
+          "title": "Your character, as bars",
+          "url": "https://media.forgecdn.net/attachments/2383/796/characterledger-showcase-01-jpg.jpg"
+        },
+        {
+          "id": 2383797,
+          "file": "02-professions.jpg",
+          "title": "Rank, cap and every bonus",
+          "url": "https://media.forgecdn.net/attachments/2383/797/characterledger-showcase-02-jpg.jpg"
+        },
+        {
+          "id": 2383798,
+          "file": "03-trainers.jpg",
+          "title": "Find your next trainer",
+          "url": "https://media.forgecdn.net/attachments/2383/798/characterledger-showcase-03-jpg.jpg"
+        },
+        {
+          "id": 2383799,
+          "file": "04-panel-tabs.jpg",
+          "title": "The character panel, in one place",
+          "url": "https://media.forgecdn.net/attachments/2383/799/characterledger-showcase-04-jpg.jpg"
+        },
+        {
+          "id": 2383800,
+          "file": "05-journal.jpg",
+          "title": "Every gain, logged",
+          "url": "https://media.forgecdn.net/attachments/2383/800/characterledger-showcase-05-jpg.jpg"
+        },
+        {
+          "id": 2383801,
+          "file": "06-skins.jpg",
+          "title": "Nine skins, one click",
+          "url": "https://media.forgecdn.net/attachments/2383/801/characterledger-showcase-06-jpg.jpg"
+        }
+      ]
+    }
   }
 }
