@@ -71,7 +71,12 @@
       "id": "01-hero",
       "layout": "title",
       "shot": "01-hero",
-      "crop": "auto",
+      "crop": [
+        911,
+        349,
+        1546,
+        672
+      ],
       "kicker": "SKILLS AND STATS",
       "headline": [
         "Your character,",
@@ -83,7 +88,12 @@
       "id": "02-professions",
       "layout": "callouts",
       "shot": "02-professions",
-      "crop": "auto",
+      "crop": [
+        1426,
+        350,
+        1068,
+        671
+      ],
       "kicker": "PROFESSIONS",
       "headline": [
         "Rank, cap",
@@ -93,34 +103,26 @@
       "callouts": [
         {
           "title": "Blocks",
-          "text": "Primary and Secondary, each one folds",
+          "text": "Each folds; filter, sort or pop it out",
           "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Block marks",
-          "text": "Filter, sort or pop a block out",
-          "target": [
-            0.5,
-            0.5
+            0.451,
+            0.148
           ]
         },
         {
           "title": "Bonus segment",
           "text": "A lure in its own color, with its timer",
           "target": [
-            0.5,
-            0.5
+            0.451,
+            0.374
           ]
         },
         {
           "title": "Tooltip",
           "text": "The bonus breakdown, next rank and trainer",
           "target": [
-            0.5,
-            0.5
+            0.562,
+            0.462
           ]
         }
       ]
@@ -129,7 +131,12 @@
       "id": "03-trainers",
       "layout": "callouts",
       "shot": "03-trainers",
-      "crop": "auto",
+      "crop": [
+        1488,
+        342,
+        991,
+        670
+      ],
       "kicker": "TRAINERS",
       "headline": [
         "Find your",
@@ -141,32 +148,32 @@
           "title": "Weapon skills",
           "text": "Each one against five times your level",
           "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Not learned",
-          "text": "Names who teaches it, and where",
-          "target": [
-            0.5,
-            0.5
+            0.486,
+            0.148
           ]
         },
         {
           "title": "Trainers",
           "text": "Nearest first, with the distance in yards",
           "target": [
-            0.5,
-            0.5
+            0.9,
+            0.382
           ]
         },
         {
           "title": "Waypoint",
           "text": "A map pin and arrow, TomTom, or chat",
           "target": [
-            0.5,
-            0.5
+            0.686,
+            0.612
+          ]
+        },
+        {
+          "title": "Not learned",
+          "text": "Names who teaches it, and where",
+          "target": [
+            0.486,
+            0.733
           ]
         }
       ]
@@ -175,7 +182,12 @@
       "id": "04-panel-tabs",
       "layout": "callouts",
       "shot": "04-panel-tabs",
-      "crop": "auto",
+      "crop": [
+        1162,
+        394,
+        1031,
+        672
+      ],
       "kicker": "REPUTATIONS AND CURRENCIES",
       "headline": [
         "The character panel,",
@@ -184,35 +196,35 @@
       "body": "Reputations and currencies grouped the way the game groups them.\nEach header folds, and any category can get a window of its own.",
       "callouts": [
         {
-          "title": "Standing bars",
-          "text": "Such as Honored 3,672 / 12,000",
-          "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Faction headers",
+          "title": "Category headers",
           "text": "Fold one, or pull it out",
           "target": [
-            0.5,
-            0.5
+            0.621,
+            0.22
           ]
         },
         {
           "title": "Currencies",
           "text": "Under the Currency tab's headers",
           "target": [
-            0.5,
-            0.5
+            0.725,
+            0.256
           ]
         },
         {
           "title": "Caps",
           "text": "A bar where a currency has a cap",
           "target": [
-            0.5,
-            0.5
+            0.948,
+            0.292
+          ]
+        },
+        {
+          "title": "Standing bars",
+          "text": "Each faction's standing and progress",
+          "target": [
+            0.448,
+            0.506
           ]
         }
       ]
@@ -221,7 +233,12 @@
       "id": "05-journal",
       "layout": "callouts",
       "shot": "05-journal",
-      "crop": "auto",
+      "crop": [
+        1244,
+        381,
+        1008,
+        503
+      ],
       "kicker": "JOURNAL",
       "headline": [
         "Every gain,",
@@ -233,32 +250,32 @@
           "title": "Alts tab",
           "text": "Your other characters side by side",
           "target": [
-            0.5,
-            0.5
+            0.238,
+            0.149
           ]
         },
         {
-          "title": "Column filters",
-          "text": "Click a header to filter by it",
+          "title": "Filters",
+          "text": "Click a column header, or pick a time range",
           "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Log",
-          "text": "Newest first, each type in its own color",
-          "target": [
-            0.5,
-            0.5
+            0.992,
+            0.213
           ]
         },
         {
           "title": "ETA to cap",
           "text": "How long each skill has to go",
           "target": [
-            0.5,
-            0.5
+            0.841,
+            0.495
+          ]
+        },
+        {
+          "title": "Log",
+          "text": "Newest first, each type in its own color",
+          "target": [
+            0.733,
+            0.686
           ]
         }
       ]
@@ -286,6 +303,66 @@
       "wow": "06-WoWScrnShot_121226_015727.png",
       "midnight": "06-WoWScrnShot_121226_015730.png",
       "forever": "06-WoWScrnShot_121226_015735.png"
+    },
+    "crop": {
+      "ka0s": [
+        1426,
+        349,
+        516,
+        672
+      ],
+      "obsidian": [
+        1426,
+        349,
+        516,
+        672
+      ],
+      "azeroth": [
+        1426,
+        349,
+        516,
+        672
+      ],
+      "glass": [
+        1427,
+        350,
+        514,
+        670
+      ],
+      "contrast": [
+        1426,
+        349,
+        516,
+        672
+      ],
+      "ember": [
+        1426,
+        349,
+        516,
+        672
+      ],
+      "wow": [
+        1419,
+        346,
+        528,
+        679
+      ],
+      "midnight": [
+        1426,
+        349,
+        516,
+        672
+      ],
+      "forever": [
+        1426,
+        349,
+        516,
+        672
+      ]
     }
+  },
+  "capture": {
+    "commit": "c12c9c8bd52fecc9fe1accabbe28151a65417355",
+    "date": "2026-12-12"
   }
 }
