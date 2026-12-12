@@ -8,64 +8,62 @@
   "shots": [
     {
       "id": "01-hero",
-      "file": "01-hero.png",
+      "file": "01-WoWScrnShot_121226_021039.png",
       "skin": "ka0s",
       "setup": [
         "On WoW Forever (the addon is Forever-only)",
-        "Hide the chat frame and player names (/console UnitNameOwn 0)",
         "/cl test",
-        "/cl professions, /cl skills and /cl stats",
+        "/cl skills, /cl professions and /cl stats",
         "Drop the three windows side by side"
       ],
-      "shows": "The Professions, Skills and Character Stats windows filled with the sample Dwarf Hunter, each with its test band; no names or chat in the crop"
+      "shows": "The Skills, Professions and Character Stats windows side by side, filled with the sample Dwarf Hunter"
     },
     {
       "id": "02-professions",
-      "file": "02-professions.png",
+      "file": "02-WoWScrnShot_121226_015315.png",
       "skin": "ka0s",
       "setup": [
         "On WoW Forever (the addon is Forever-only)",
         "/cl test",
         "/cl professions",
-        "Hover the Fishing row so its tooltip shows the lure bonus"
+        "Hover the Fishing row so its tooltip shows"
       ],
-      "shows": "The Professions window's Primary and Secondary blocks with rank bars, a colored bonus segment and the row tooltip beside it"
+      "shows": "The Professions window's Primary and Secondary blocks, Fishing's lure segment and timer, and the Fishing tooltip beside the window"
     },
     {
       "id": "03-trainers",
-      "file": "03-trainers.png",
+      "file": "03-WoWScrnShot_121226_015344.png",
       "skin": "ka0s",
       "setup": [
         "On WoW Forever (the addon is Forever-only)",
         "/cl test",
         "/cl skills",
-        "Click an unlearned weapon skill to open its trainers",
-        "Press the waypoint button on the nearest trainer"
+        "Click the unlearned Polearms row to open its trainers"
       ],
-      "shows": "The trainer window (trainers nearest first, with yards) and the waypoint arrow with its test strip"
+      "shows": "The Skills window with the Learn: Polearms trainer card beside it (trainer, place, yards, Set waypoint, Print to chat)"
     },
     {
       "id": "04-panel-tabs",
-      "file": "04-panel-tabs.png",
+      "file": "04-WoWScrnShot_121226_015426.png",
       "skin": "ka0s",
       "setup": [
         "On WoW Forever (the addon is Forever-only)",
         "/cl test",
         "/cl reputations and /cl currencies",
-        "Drop the two windows side by side, one category of each unfolded"
+        "Drop the two windows side by side, Alliance and Steamwheedle Cartel unfolded"
       ],
-      "shows": "Reputation standing bars under their faction headers and currencies under their headers, one with a cap bar"
+      "shows": "Reputation standing bars under their faction headers and the Currencies window with Honor Points' cap bar"
     },
     {
       "id": "05-journal",
-      "file": "05-journal.png",
+      "file": "05-WoWScrnShot_121226_015539.png",
       "skin": "ka0s",
       "setup": [
         "On WoW Forever (the addon is Forever-only)",
         "/cl test",
         "/cl journal, Log tab"
       ],
-      "shows": "The Journal's Log with Skill-up, Reputation and Currency rows, the column headers and the summary beside it"
+      "shows": "The Journal's Log with Skill-up, Reputation and Currency rows, the column headers and the summary with ETA to cap"
     }
   ],
   "slides": [
@@ -102,32 +100,24 @@
           ]
         },
         {
-          "title": "Rank and cap",
-          "text": "The bar fills toward the rank's cap",
-          "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Bonus segments",
-          "text": "A lure or a buff shows in its own color",
-          "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
           "title": "Block marks",
-          "text": "Sort, filter or pop a block out",
+          "text": "Filter, sort or pop a block out",
           "target": [
             0.5,
             0.5
           ]
         },
         {
-          "title": "Tooltips",
-          "text": "The bonus breakdown and the next rank",
+          "title": "Bonus segment",
+          "text": "A lure in its own color, with its timer",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Tooltip",
+          "text": "The bonus breakdown, next rank and trainer",
           "target": [
             0.5,
             0.5
@@ -148,6 +138,22 @@
       "body": "Click an unlearned skill or a capped profession for its trainers,\nnearest first, then set a waypoint with an arrow that points the way.",
       "callouts": [
         {
+          "title": "Weapon skills",
+          "text": "Each one against five times your level",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Not learned",
+          "text": "Names who teaches it, and where",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
           "title": "Trainers",
           "text": "Nearest first, with the distance in yards",
           "target": [
@@ -157,15 +163,7 @@
         },
         {
           "title": "Waypoint",
-          "text": "A map pin, TomTom or directions in chat",
-          "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Arrow",
-          "text": "Drag it anywhere, right-click for options",
+          "text": "A map pin and arrow, TomTom, or chat",
           "target": [
             0.5,
             0.5
@@ -232,8 +230,8 @@
       "body": "Skill-ups, reputation changes and currency gains and spends,\nwith an estimate to each cap and your alts side by side.",
       "callouts": [
         {
-          "title": "Log",
-          "text": "Newest first, each type in its own color",
+          "title": "Alts tab",
+          "text": "Your other characters side by side",
           "target": [
             0.5,
             0.5
@@ -248,16 +246,16 @@
           ]
         },
         {
-          "title": "Summary",
-          "text": "Counts what the filters leave",
+          "title": "Log",
+          "text": "Newest first, each type in its own color",
           "target": [
             0.5,
             0.5
           ]
         },
         {
-          "title": "Alts tab",
-          "text": "Your other characters side by side",
+          "title": "ETA to cap",
+          "text": "How long each skill has to go",
           "target": [
             0.5,
             0.5
@@ -273,40 +271,21 @@
         "Nine skins,",
         "one click"
       ],
-      "body": "Windows, bars, the Journal and the waypoint arrow follow the skin\nyou pick. Preview each one on the sample character with /cl skin.",
-      "style": "grid",
-      "callouts": [
-        {
-          "title": "Bar colors",
-          "text": "Bars take the skin's colors unless you pick your own."
-        },
-        {
-          "title": "Fonts",
-          "text": "Each skin brings its own faces."
-        },
-        {
-          "title": "Frames and borders",
-          "text": "Windows, the Journal and the arrow."
-        },
-        {
-          "title": "Live preview",
-          "text": "The sample character shows while the picker is open."
-        }
-      ]
+      "body": "Windows, bars, the Journal and the waypoint arrow follow the skin\nyou pick. Preview each one on the sample character with /cl skin."
     }
   ],
   "skins": {
     "surface": "the skin picker (/cl skin) with the sample character's Professions window beside it",
     "shots": {
-      "ka0s": "skin-ka0s.png",
-      "obsidian": "skin-obsidian.png",
-      "azeroth": "skin-azeroth.png",
-      "glass": "skin-glass.png",
-      "contrast": "skin-contrast.png",
-      "ember": "skin-ember.png",
-      "wow": "skin-wow.png",
-      "midnight": "skin-midnight.png",
-      "forever": "skin-forever.png"
+      "ka0s": "06-WoWScrnShot_121226_015646.png",
+      "obsidian": "06-WoWScrnShot_121226_015708.png",
+      "azeroth": "06-WoWScrnShot_121226_015711.png",
+      "glass": "06-WoWScrnShot_121226_015716.png",
+      "contrast": "06-WoWScrnShot_121226_015720.png",
+      "ember": "06-WoWScrnShot_121226_015723.png",
+      "wow": "06-WoWScrnShot_121226_015727.png",
+      "midnight": "06-WoWScrnShot_121226_015730.png",
+      "forever": "06-WoWScrnShot_121226_015735.png"
     }
   }
 }
