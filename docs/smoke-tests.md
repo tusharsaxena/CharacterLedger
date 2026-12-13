@@ -1877,3 +1877,49 @@ statistics, and it shows the states it used to leave out. These rows are new.
   on 2026-12-13: the seed tests pass, `status` answers, and a `--replay` derive plus `evidence` over
   `2026-11-29-forever` give byte-identical output before and after the split.)
   Result:
+
+## Profession specializations (CL-12, GitHub issue #12, 2026-12-14)
+
+- **SM-SPEC-1** (Engineering) On a character with Engineering 200+ and no specialization, hover the Engineering
+  row: a "Specialization" line reads "available: Gnomish or Goblin" (below level 30, "at level 30: Gnomish or
+  Goblin"). Click the row for the trainer window: after the rank groups, "Gnomish Engineering" and "Goblin
+  Engineering" headings list Tinkmaster Overspark (Alliance) or Oglethorpe Obnoticus (Horde) with "Quest: Show Your
+  Work (requires level 30 and Engineering 200)", and Nixx Sprocketspring (Gadgetzan) with the same quest, then
+  Vazario Linkgrease and Melbin Powderfuse reading "Trains Goblin Engineering". Set waypoint on each: the pin stands
+  on the NPC. Does each NPC stand there, and does Vazario Linkgrease (Ratchet) train Goblin recipes?
+  Result:
+- **SM-SPEC-2** (detection) Finish "Show Your Work" (or use a character that already holds a school): hover the
+  Engineering row, the line reads "Specialization | Gnomish Engineering" (or Goblin) with no "(set by hand)",
+  and `/cl spec` says "(from your spellbook)". This is the check that Forever's spellbook reports spell 20219 or
+  20222: if it reads nothing, note it here, then `/cl spec gnomish` and the line shows "(set by hand)".
+  Result:
+- **SM-SPEC-3** (Leatherworking) Leatherworking 225+, level 40+, no specialization: the row's line reads
+  "available: Dragonscale, Elemental or Tribal", and the trainer window lists the faction's three masters (Alliance:
+  Peter Galen, Azshara; Sarah Tanner, Searing Gorge; Caryssia Moonhunter, Feralas. Horde: Thorkaf Dragoneye, Badlands;
+  Brumn Winterhoof, Arathi Highlands; Se'Jib, Stranglethorn Vale), each with its quest. Spot-check one pin and one
+  quest's level and skill requirement in the quest log.
+  Result:
+- **SM-SPEC-4** (Blacksmithing) Blacksmithing 200+, level 40+: "available: Armor or Weapon", and the window lists
+  Grumnus Steelshaper and Ironus Coldsteel (Ironforge) or Okothos Ironrager and Borgosh Corebender (Orgrimmar). On a
+  Weaponsmith at 250+: the tooltip reads "Weaponsmith" and "available: Axe, Hammer or Sword", and the window lists
+  "Weaponsmith (yours)" then Kilram, Lilith the Lithe and Seril Scourgebane in Everlook (Winterspring) with their
+  quests. An Armorsmith sees no masters. Does Forever's Blacksmithing quest come from the classic quest (5283/5284,
+  5301/5302) or from Forever's own re-issues (82662, 85712, 85713)?
+  Result:
+- **SM-SPEC-5** (Journal) Log out a character with a specialization, log in another, open the Journal's Alts tab:
+  that character's profession cell reads like "230/300 · Gnomish" (a Weaponsmith with a master, "· Sword"), and
+  hovering the cell names the specialization; a character with none shows no suffix, and never the logged-in
+  character's.
+  Result:
+- **SM-SPEC-6** (unlearning) At the specialization's master, is there any way to unlearn or switch it short of
+  unlearning the profession? The data says no (vanilla's rule).
+  Result:
+- **SM-SPEC-7** (`/cl spec`) `/cl spec` lists your specializations and the ids; `/cl spec goblin` on a character
+  whose spellbook names Gnomish refuses ("already shows your Engineering specialization"); on one with none it sets
+  Goblin by hand; `/cl spec clear engineering` clears it; `/cl spec nonsense` lists the valid ids. In test mode
+  (`/cl test`) setting is refused.
+  Result:
+- **SM-SPEC-8** (Norzsh, Durotar) Talk to Norzsh (40.5, 68.1): what does he train? QuestieDB titles him Weaponsmith,
+  the newest evidence tag Junior Mining Trainer (with Kagil and Zor'la beside him as Junior Skinning and Herbalism
+  trainers). The data keeps him as a Journeyman Blacksmithing trainer and does not relabel him until this is known.
+  Result:

@@ -352,9 +352,11 @@ end
 -- Journeyman or Expert title one rank below (JT, ET: the owner's ruling), a plain gathering or secondary title as the capitals' (to 300,
 -- to 150), a plain craft title Journeyman (an untitled village trainer's reach in the 1.12 dump),
 -- Expert for Alard Schmied and Vanessa Sellers (Method.gg's Forever guides). Melbin Powderfuse,
--- "Master Goblin Engineer", trains the Goblin specialization, which the data does not model: he is
--- read as a plain Engineering trainer (Journeyman), not an Artisan one. Norzsh, "Weaponsmith", is
--- read as a Blacksmithing trainer (Journeyman). Rows: { name, faction, mapName, mapID, key, ranks,
+-- "Master Goblin Engineer", is read as a plain Engineering trainer (Journeyman), not an Artisan one;
+-- defaults/Specializations_Forever.lua lists him as a Goblin Engineering trainer, and the popup and the
+-- row tooltip say so (GitHub issue #12). Norzsh, "Weaponsmith" in QuestieDB, is read as a Blacksmithing
+-- trainer (Journeyman) and not relabeled: the newest evidence tag names him a Junior Mining Trainer
+-- (docs/known-limitations.md). Rows: { name, faction, mapName, mapID, key, ranks,
 -- npcID, x, y } (city = the zone: QuestieDB names no subzone).
 local FOREVER_ONLY = "Forever-only, from QuestieDB spawn, not yet seen in game"
 local SRC_FOREVER = "QuestieDB data/Forever (NS.DataMeta.Trainers_Forever); Zephras Isle and Riverglades sides: "

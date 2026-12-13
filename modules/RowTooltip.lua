@@ -10,7 +10,7 @@ local _, NS = ...
 --   { divider = true } }, pure; tones: body, muted, heading, accent, temp, perm, good, warn, bad.
 -- NS.RowTooltip.Show(row), .ShowEntry(owner, entry, kind, opts), .Hide(row), .Bar()
 --
--- `alt` (R6-SM-04, the Journal's Alts cells): { level, faction, race } of another character, whose entry is its
+-- `alt` (R6-SM-04, the Journal's Alts cells): { level, faction, race, specs } of another character, whose entry is its
 -- snapshot row (modules/Alts.lua). The lines then leave out what only the player's own client knows: the bonus
 -- breakdown (live buffs, items, racials), this session's gains and ETA (the log is the player's), the fishing
 -- helper (the player's zone); the next rank, its trainer and a weapon's cap are that character's own.
@@ -82,7 +82,7 @@ local function trainerText(t)
     local text = ("%s, %s"):format(t.name, NS.Rows.Place(t))
     local learn = NS.Trainers.LearnNote(t)   -- GitHub issue #3: a book or quest, not a trainer
     if learn then text = text .. " \194\183 " .. learn end
-    return text
+    return NS.Specs and NS.Specs.WithRole(t, text) or text   -- GitHub issue #12: Melbin's school
 end
 
 local function rankLines(out, e, alt)
@@ -91,6 +91,18 @@ local function rankLines(out, e, alt)
     if not nr then return end
     line(out, L["Next rank"], L["%s at %d \194\183 Lv %d"]:format(nr.rankName, e.max, nr.minLevel), "muted", "body")
     if nr.trainers[1] then line(out, L["Trainer"], trainerText(nr.trainers[1]), "muted", "body") end
+end
+
+-- GitHub issue #12: the character's specializations, else the hint at the gate (NS.Specs.TooltipLines); another
+-- character's from its snapshot (alt.specs), the player's from the spellbook over the stored record.
+local function specLines(out, e, alt)
+    local S = NS.Specs
+    if not (S and S.For(e.key)) then return end
+    local map, level = alt and alt.specs, alt and alt.level
+    if not alt then map, level = S.Mine(), NS.Compat.PlayerLevel() end
+    for _, l in ipairs(S.TooltipLines(map, e, level)) do
+        line(out, l.left, l.right, l.tone, l.rightTone)
+    end
 end
 
 local function weaponLines(out, e, alt)
@@ -185,6 +197,7 @@ local function skillLines(e, openFrom, alt)
     out[#out + 1] = { divider = true }
     if not alt then sessionLines(out, e) end
     rankLines(out, e, alt)
+    specLines(out, e, alt)
     if e.category == "weapon" or e.key == "defense" then weaponLines(out, e, alt) end
     if HELPERS[e.key] and helpersOn() and not (alt and LIVE_HELPERS[e.key]) then HELPERS[e.key](out, e) end
     hint(out, "skill", e, openFrom)

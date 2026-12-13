@@ -312,6 +312,7 @@ Kit.run{
         "test_skilldata",
         "test_trainers",
         "test_trainer_probe",
+        "test_specs",
         "test_helpers",
         "test_bonuses",
         "test_statdata",

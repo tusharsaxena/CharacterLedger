@@ -106,6 +106,8 @@ defaults\TrainerProvenance_Forever.lua
 # read at FILE SCOPE by defaults\Trainers_Forever.lua.
 defaults\TrainerEvidence_Forever.lua
 defaults\Trainers_Forever.lua
+# GitHub issue #12: NS.Specializations_Forever, read by modules\Specs.lua at CALL time.
+defaults\Specializations_Forever.lua
 defaults\Gathering_Forever.lua
 defaults\Fishing_Forever.lua
 # T2.2: NS.Racials_Forever, read by modules\Bonuses.lua at call time.
@@ -174,6 +176,9 @@ modules\ProbeSections.lua
 modules\SkillData.lua
 # Conventional: pure lookups over the defaults\*_Forever.lua tables, read at CALL time (T2.4).
 modules\Trainers.lua
+# GitHub issue #12: the specializations; registers LEARNED_SPELL_IN_SKILL_LINE on a tracked bus target at FILE SCOPE
+# (after core\Bus.lua); reads NS.Alts, NS.Compat and the data at CALL time.
+modules\Specs.lua
 # Conventional: publishes NS.SkillHelpers (NS.Helpers is the options library, settings\OptionsSetup.lua).
 modules\Helpers.lua
 # T2.2: defines NS.addon:OnBonusesUnitChanged at FILE SCOPE, so it follows core\CharacterLedger.lua; reads NS.SkillData at call time.

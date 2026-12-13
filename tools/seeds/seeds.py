@@ -43,6 +43,10 @@ WHAT THIS IS
                                                 minSkill differ from the row's BuyPrice, RequiredLevel
                                                 (0 = none), RequiredSkill (a child line counts as its
                                                 parent) and RequiredSkillRank
+        specs      skill / spell-unknown /      a specialization (defaults/Specializations_Forever.lua,
+                   spell-name                   GitHub issue #12) names no catalog key, or its passive
+                                                spell id is no SpellName row or is named otherwise
+        specNpcs   map-unknown, map-name, map-instance (as trainers), on each specialization NPC
     A flag is ruled `keep` or `remove`. `remove` exists only for a trainer or fishing row (the
     one change `apply` can make without inventing data); a catalog, alias or spell flag is fixed by
     hand in the seed file, and its flag disappears on the next derive.
@@ -70,6 +74,10 @@ WHAT THIS IS
                                 titled otherwise, or its minLevel or skill and minSkill differ from the
                                 quest row's minLevel or qx's requiredSkill (DB2 holds no quest, so a
                                 quest is checked only with --foreverdb; without it, `unchecked`)
+        specNpcs   fdb-npc / fdb-name / fdb-side / fdb-spot / fdb-role   as trainers, on each
+                                specialization NPC (GitHub issue #12)
+        specQuests fdb-quest / fdb-quest-level / fdb-quest-skill   as learn, on each quest that teaches a
+                                specialization (its minLevel and minSkill are the spec's gate)
     Each learn source's verdict keeps the values it compared (`learn.verdicts`), and `evidence`
     confirms a source whose shipped values now equal them (the price and requirement are fixed by
     hand, then the flag ruled `keep`).
@@ -123,7 +131,7 @@ if str(HERE) not in sys.path:   # lua_read.py and source.py sit beside this file
 # The Lua and seed-file readers (lua_read.py) and the build's tables (source.py), peeled out of this
 # file for the 1500-line cap (GitHub issue #21). Re-exported, so `seeds.<name>` callers keep working.
 from lua_read import (DEFAULTS, REPO, LuaTable, Name, read_catalog, read_fishing,  # noqa: E402,F401
-                      read_gathering, read_learn, read_lua, read_seeds, read_trainers, slug)
+                      read_gathering, read_learn, read_lua, read_seeds, read_specs, read_trainers, slug)
 from source import (BUILDS_URL, CHUNK, DB, SENTINELS, TABLE_URL, USER_AGENT, fetch_table,  # noqa: E402,F401
                     http_get, iter_rows, live_build, log)
 
@@ -150,10 +158,11 @@ TABLES = (
 # The seed parse's own floor: names the parser must find, and the least it must read.
 SEED_SENTINELS = {"trainers": ("Woo Ping", "Nat Pagle", "Randal Hunter", "Tel'Athir", "Genn Fairweather"),
                   "fishing": (1429, 1453, 1423)}
-SEED_MINIMUMS = {"trainers": 190, "fishing": 40, "catalog": 31, "gathering": 30, "learn": 7}
+SEED_MINIMUMS = {"trainers": 190, "fishing": 40, "catalog": 31, "gathering": 30, "learn": 7, "specs": 10}
 
 CANDIDATE_LISTS = ("fishing", "catalog")
-FLAG_LISTS = ("trainers", "fishing", "catalog", "alias", "openSpell", "iconSpell", "gathering", "learn")
+FLAG_LISTS = ("trainers", "fishing", "catalog", "alias", "openSpell", "iconSpell", "gathering", "learn",
+              "specs", "specNpcs", "specQuests")
 REMOVABLE_LISTS = ("trainers", "fishing")
 CANDIDATE_RULINGS = ("reject",)
 FLAG_RULINGS = ("keep", "remove")
@@ -272,6 +281,30 @@ def catalog_flags(db: DB, cat: dict) -> list[dict]:
     return out
 
 
+def spec_flags(db: DB, specs: list[dict], catalog_keys) -> list[dict]:
+    """GitHub issue #12: each specialization's profession against the catalog and its passive against
+    SpellName (spell-unknown / spell-name, list `specs`), and each of its NPCs' map, as a trainer's
+    (map-unknown / map-name / map-instance, list `specNpcs`)."""
+    out = []
+    for sp in specs:
+        if sp["profession"] not in catalog_keys:
+            out.append(_flag("skill", "specs", sp["id"], sp["name"], "%r is not a SkillCatalog key" % sp["profession"]))
+        name = db.spells.get(sp["spellID"])
+        if name is None:
+            out.append(_flag("spell-unknown", "specs", sp["id"], sp["name"], "spell %s is no SpellName row" % sp["spellID"]))
+        elif name != sp["spell"]:
+            out.append(_flag("spell-name", "specs", sp["id"], sp["name"], "spell %d is %r" % (sp["spellID"], name)))
+        for n in sp["npcs"]:
+            out += map_flags(db, "specNpcs", n["id"], n["name"], n["mapID"], n["mapName"])
+    return out
+
+
+def spec_rows(specs: list[dict]) -> tuple[list, list]:
+    """`(npcs, quests)`: every specialization NPC and every quest that teaches one, for the ForeverDB checks."""
+    npcs = [n for sp in specs for n in sp["npcs"]]
+    return npcs, [n["quest"] for n in npcs if n["quest"]]
+
+
 def fishing_candidates(db: DB, zones: list[dict]) -> list[dict]:
     shipped = {z["id"] for z in zones}
     out = []
@@ -305,7 +338,8 @@ def catalog_candidates(db: DB, cat: dict) -> list[dict]:
 LEARN_FIELDS = ("cost", "minLevel", "skill", "minSkill")
 
 
-def _learn_compare(lst_kind: str, row: dict, evidence: dict, skill_ids: dict, kinds: dict) -> tuple[list, dict]:
+def _learn_compare(lst_kind: str, row: dict, evidence: dict, skill_ids: dict, kinds: dict,
+                   lst: str = "learn") -> tuple[list, dict]:
     """`(flags, fields)`: each of evidence's fields against the shipped row's; `skill` compares the
     catalog key's skill-line id with the evidence's top-level line."""
     flags, fields = [], {}
@@ -315,7 +349,7 @@ def _learn_compare(lst_kind: str, row: dict, evidence: dict, skill_ids: dict, ki
         fields[field] = "ok" if ok else "mismatch"
         if not ok:
             kind = kinds["skill" if field in ("skill", "minSkill") else field]
-            flags.append(_flag(kind, "learn", row["id"], row["name"], "%s: shipped %s; %s says %s" % (
+            flags.append(_flag(kind, lst, row["id"], row["name"], "%s: shipped %s; %s says %s" % (
                 field, "skill line %s (%s)" % (shipped, row["skill"]) if field == "skill" else
                 ("none" if shipped is None else shipped), lst_kind, "none" if value is None else value)))
     return flags, fields
@@ -441,7 +475,8 @@ class ForeverDB:
         return out, "spw"
 
 
-def fdb_trainer_flags(fdb: ForeverDB, trainers: list[dict], skill_ids: dict) -> tuple[list, dict]:
+def fdb_trainer_flags(fdb: ForeverDB, trainers: list[dict], skill_ids: dict,
+                      lst: str = "trainers") -> tuple[list, dict]:
     """`(flags, verdicts)` for each trainer: its npcID against npc (found, missing, name-mismatch),
     its side against nfac, its point against the NPC's spots on the shipped map (ok, position-off,
     no-spot), and its `teaches` against spf's ProfessionTrainers and WeaponMasters."""
@@ -453,11 +488,11 @@ def fdb_trainer_flags(fdb: ForeverDB, trainers: list[dict], skill_ids: dict) -> 
         row = fdb.npc.get(str(nid)) if nid is not None else None
         if not isinstance(row, list) or not row:
             v["npc"] = "missing"
-            flags.append(_flag("fdb-npc", "trainers", t["id"], t["name"], "npcID %s is no ForeverDB npc row" % nid))
+            flags.append(_flag("fdb-npc", lst, t["id"], t["name"], "npcID %s is no ForeverDB npc row" % nid))
             continue
         if row[0] != t["name"]:
             v["npc"] = "name-mismatch"
-            flags.append(_flag("fdb-name", "trainers", t["id"], t["name"], "ForeverDB npc %d is named %r" % (nid, row[0])))
+            flags.append(_flag("fdb-name", lst, t["id"], t["name"], "ForeverDB npc %d is named %r" % (nid, row[0])))
         else:
             v["npc"] = "found"
         side = fdb.nfac.get(str(nid))
@@ -465,7 +500,7 @@ def fdb_trainer_flags(fdb: ForeverDB, trainers: list[dict], skill_ids: dict) -> 
             v["side"] = "unknown"
         elif side != SIDES.get(t["faction"]):
             v["side"] = "mismatch"
-            flags.append(_flag("fdb-side", "trainers", t["id"], t["name"], "shipped %s; ForeverDB nfac says %r"
+            flags.append(_flag("fdb-side", lst, t["id"], t["name"], "shipped %s; ForeverDB nfac says %r"
                                % (t["faction"], side)))
         else:
             v["side"] = "ok"
@@ -473,14 +508,14 @@ def fdb_trainer_flags(fdb: ForeverDB, trainers: list[dict], skill_ids: dict) -> 
             pts, src = fdb.spots(nid, t["mapID"])
             if not pts:
                 v["spot"] = "no-spot"
-                flags.append(_flag("fdb-spot", "trainers", t["id"], t["name"], "ForeverDB has no spot of npc %d on UiMap %d"
+                flags.append(_flag("fdb-spot", lst, t["id"], t["name"], "ForeverDB has no spot of npc %d on UiMap %d"
                                    % (nid, t["mapID"])))
             else:
                 best = min(pts, key=lambda p: math.hypot(p[0] - t["x"], p[1] - t["y"]))
                 dist = round(math.hypot(best[0] - t["x"], best[1] - t["y"]), 2)
                 v["spot"], v["dist"], v["spotSource"] = ("ok" if dist <= SPOT_TOLERANCE else "position-off"), dist, src
                 if dist > SPOT_TOLERANCE:
-                    flags.append(_flag("fdb-spot", "trainers", t["id"], t["name"],
+                    flags.append(_flag("fdb-spot", lst, t["id"], t["name"],
                                        "shipped %.1f, %.1f; nearest ForeverDB spot (%s, %d) %.1f, %.1f is %.1f map-%% away"
                                        % (t["x"], t["y"], src, len(pts), best[0], best[1], dist)))
         teach = {skill_ids[k] for k in t["teaches"] if k in skill_ids}
@@ -489,13 +524,13 @@ def fdb_trainer_flags(fdb: ForeverDB, trainers: list[dict], skill_ids: dict) -> 
         if isinstance(prof, int):
             v["role"] = "ok" if prof in teach else "mismatch"
             if prof not in teach:
-                flags.append(_flag("fdb-role", "trainers", t["id"], t["name"], "spf ProfessionTrainers says skill line %d; "
+                flags.append(_flag("fdb-role", lst, t["id"], t["name"], "spf ProfessionTrainers says skill line %d; "
                                    "the record teaches %s" % (prof, sorted(teach))))
         elif isinstance(weap, list):
             want = {w for w in weap if isinstance(w, int)}
             v["role"] = "ok" if want == teach else "mismatch"
             if want != teach:
-                flags.append(_flag("fdb-role", "trainers", t["id"], t["name"], "spf WeaponMasters lacks %s and adds %s"
+                flags.append(_flag("fdb-role", lst, t["id"], t["name"], "spf WeaponMasters lacks %s and adds %s"
                                    % (sorted(teach - want), sorted(want - teach))))
         else:
             v["role"] = "absent"
@@ -513,7 +548,7 @@ def fdb_gathering_flags(fdb: ForeverDB, nodes: list[dict]) -> tuple[list, dict]:
     return flags, verdicts
 
 
-def fdb_learn_flags(fdb: ForeverDB, learn: list[dict], skill_ids: dict) -> tuple[list, dict]:
+def fdb_learn_flags(fdb: ForeverDB, learn: list[dict], skill_ids: dict, lst: str = "learn") -> tuple[list, dict]:
     """`(flags, verdicts)` for each learn quest: its title against ForeverDB's quest row, its
     minLevel against the row's, its skill and minSkill against qx's requiredSkill. A quest costs
     nothing, so it carries no price to compare."""
@@ -526,14 +561,14 @@ def fdb_learn_flags(fdb: ForeverDB, learn: list[dict], skill_ids: dict) -> tuple
         if not isinstance(q, list) or not q or q[0] != row["name"]:
             verdicts[row["id"]] = {"status": "missing" if not isinstance(q, list) or not q else "name-mismatch",
                                    "source": "foreverdb@%s" % fdb.tag}
-            flags.append(_flag("fdb-quest", "learn", row["id"], row["name"], "quest %d is no ForeverDB quest row" % row["ident"]
+            flags.append(_flag("fdb-quest", lst, row["id"], row["name"], "quest %d is no ForeverDB quest row" % row["ident"]
                                if verdicts[row["id"]]["status"] == "missing" else "ForeverDB quest %d is titled %r"
                                % (row["ident"], q[0])))
             continue
         line, rank = _qx_skill(fdb.qx.get(str(row["ident"])))
         min_level = q[2] if len(q) > 2 and isinstance(q[2], int) and q[2] > 0 else None
         evidence = {"minLevel": min_level, "skill": line, "minSkill": rank}
-        f, fields = _learn_compare("ForeverDB quest %d" % row["ident"], row, evidence, skill_ids, kinds)
+        f, fields = _learn_compare("ForeverDB quest %d" % row["ident"], row, evidence, skill_ids, kinds, lst)
         flags += f
         verdicts[row["id"]] = {"status": "found", "source": "foreverdb@%s" % fdb.tag, "evidence": evidence,
                                "fields": fields}
@@ -551,22 +586,26 @@ def derive_doc(db: DB, seeds: dict, flavor: str, build: str, created: str, date:
     candidates = fishing_candidates(db, seeds["fishing"]) + catalog_candidates(db, cat)
     matched = sorted(t["name"] for t in seeds["trainers"] if t["name"] in db.creatures)
     lflags, lverdicts = learn_flags(db, seeds["learn"], cat["skillLineIDs"], build)
-    flags += lflags
+    flags += lflags + spec_flags(db, seeds["specs"], cat["keys"])
     evidence = None
     if fdb is not None:
         tflags, tverdicts = fdb_trainer_flags(fdb, seeds["trainers"], cat["skillLineIDs"])
         gflags, gverdicts = fdb_gathering_flags(fdb, seeds["gathering"])
         qflags, qverdicts = fdb_learn_flags(fdb, seeds["learn"], cat["skillLineIDs"])
+        npcs, quests = spec_rows(seeds["specs"])
+        nflags, nverdicts = fdb_trainer_flags(fdb, npcs, cat["skillLineIDs"], "specNpcs")
+        sflags, sverdicts = fdb_learn_flags(fdb, quests, cat["skillLineIDs"], "specQuests")
         lverdicts.update(qverdicts)
-        flags += tflags + gflags + qflags
-        evidence = dict(fdb.summary(), verdicts={"trainers": tverdicts, "gathering": gverdicts})
+        flags += tflags + gflags + qflags + nflags + sflags
+        evidence = dict(fdb.summary(), verdicts={"trainers": tverdicts, "gathering": gverdicts,
+                                                 "specNpcs": nverdicts, "specQuests": sverdicts})
     doc = {
         "flavor": flavor, "product": FLAVORS[flavor], "build": build, "buildCreated": created, "date": date,
         "tool": "tools/seeds/seeds.py derive",
         "shipped": {"trainers": len(seeds["trainers"]), "fishing": len(seeds["fishing"]),
                     "catalog": len(cat["skillLineIDs"]), "alias": len(cat["aliasIDs"]),
                     "openSpell": len(cat["openSpellIDs"]), "iconSpell": len(cat["iconSpellIDs"]),
-                    "learn": len(seeds["learn"])},
+                    "learn": len(seeds["learn"]), "specs": len(seeds["specs"])},
         "creature": {"tableRows": len(db.creatures), "trainersMatched": matched,
                      "note": "the client's Creature table holds companions and mounts, not trainers: report only"},
         "candidates": candidates, "flags": flags,

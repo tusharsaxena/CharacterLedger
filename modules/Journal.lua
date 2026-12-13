@@ -925,8 +925,8 @@ function CELL.stat(cell, v)
     cell.value:SetText(v.display or tostring(v.value))
     drawMiniBar(cell, clamp(tonumber(v.pct) or 0, 0, 100), 100, NS.Rows.FillColor(v, true, "journal"))
 end
-function CELL.skill(cell, v)
-    cell.value:SetText(("%d/%d"):format(v.rank or 0, v.max or 0))
+function CELL.skill(cell, v, r, key)   -- the suffix: the character's specialization (GitHub issue #12)
+    cell.value:SetText(("%d/%d"):format(v.rank or 0, v.max or 0) .. NS.Specs.Suffix(r and r.specs, key))
     local e = { category = v.category or "other", rank = v.rank or 0, max = v.max or 0 }
     drawMiniBar(cell, e.rank, e.max, NS.Rows.FillColor(e, nil, "journal"))
 end
@@ -951,7 +951,7 @@ function J.AltTip(r, v, key, name, kind)
     local fn = ALT_ENTRY[kind]
     if not (r and v and fn) then return nil end
     return { entry = fn(v, key, name), kind = kind,
-             alt = { level = r.level, faction = r.faction, race = r.raceFile or "" } }
+             alt = { level = r.level, faction = r.faction, race = r.raceFile or "", specs = r.specs } }
 end
 --- Draw the mini bar on an Alts cell (the tree kinds' cells, J.RegisterAltKind).
 function J.CellBar(cell, value, maxValue, color) drawMiniBar(cell, value, maxValue, color) end
@@ -984,7 +984,7 @@ local function bindCell(cell, item, key, kind, name)
     followTooltip(cell)
     showFaces(cell, r, v, key, kind)
     if not v then return cell.bar:Hide() end
-    return (CELL[kind] or CELL.skill)(cell, v)
+    return (CELL[kind] or CELL.skill)(cell, v, r, key)
 end
 
 local function bindAltRow(p, row, key, name, kind, list, i)

@@ -147,6 +147,30 @@ NS.Gathering_Forever = {
 }
 '''
 
+# GitHub issue #12: two invented specializations. "brewer"'s passive (900500) is no SpellName row; "still"'s
+# (2259) is, under its own name. Vel'Morra gives the invented quest 900400 (qx wants Fishing 225, the spec
+# says Alchemy 200: a skill flag), on a mapName UiMap 1453 does not carry.
+SPECS = '''local _, NS = ...
+local TAG = "wowf@test"
+NS.Specializations_Forever = {
+    alchemy = {
+        { id = "brewer", name = "Invented Brewing", short = "Brew", group = "school", minSkill = 200, minLevel = 30,
+          spellID = 900500, spell = "Invented Brewer", spellVerified = TAG, unlearnable = false,
+          npcs = {
+              { name = "Vel'Morra", npcID = 900001, faction = "Alliance", city = "Stormwind", mapName = "Stormwind",
+                mapID = 1453, x = 50.0, y = 50.0, role = "quest",
+                quest = { questID = 900400, quest = "Invented Errand", verified = TAG }, verified = false },
+          } },
+        { id = "still", name = "Invented Distilling", short = "Still", group = "school", minSkill = 200, minLevel = 30,
+          spellID = 2259, spell = "Alchemy", spellVerified = TAG, unlearnable = false,
+          npcs = {
+              { name = "Zara Invented", npcID = 900006, faction = "Neutral", city = "Elwynn Forest",
+                mapName = "Elwynn Forest", mapID = 1429, x = 25.0, y = 30.0, role = "trainer", verified = false },
+          } },
+    },
+}
+'''
+
 # An invented ForeverDB in its real shape (positional rows, string creature keys, spm in 0..1000,
 # spw world points through umaa): made-up names, ids from 900000 up, made-up coordinates. Never a
 # real ForeverDB row (its data is GPL-3.0; the repo is MIT).
@@ -202,10 +226,11 @@ class Fixture(unittest.TestCase):
         self.defaults = self.tmp / "defaults"
         self.defaults.mkdir()
         for name, text in (("Trainers_Forever.lua", TRAINERS), ("Fishing_Forever.lua", FISHING),
-                           ("SkillCatalog_Forever.lua", CATALOG), ("Gathering_Forever.lua", GATHERING)):
+                           ("SkillCatalog_Forever.lua", CATALOG), ("Gathering_Forever.lua", GATHERING),
+                           ("Specializations_Forever.lua", SPECS)):
             (self.defaults / name).write_bytes(crlf(text))
         floor = mock.patch.multiple(seeds, SEED_MINIMUMS={"trainers": 1, "fishing": 1, "catalog": 1, "gathering": 1,
-                                                                  "learn": 1},
+                                                                  "learn": 1, "specs": 1},
                                     SEED_SENTINELS={"trainers": ("Hesk Dunmarrow",), "fishing": (1429,)})
         floor.start()
         self.addCleanup(floor.stop)
@@ -600,6 +625,57 @@ class LearnSources(Fixture):
         self.tables["ItemSparse"] = path
         with self.assertRaises(SystemExit):
             self.doc()
+
+
+class Specializations(Fixture):
+    """GitHub issue #12: defaults/Specializations_Forever.lua's spells against SpellName, its NPCs' maps, and
+    with --foreverdb its NPCs and quests as the trainers' and learn quests' are."""
+
+    def test_reads_the_specs(self):
+        specs = {sp["id"]: sp for sp in seeds.read_seeds(self.defaults)["specs"]}
+        self.assertEqual(sorted(specs), ["alchemy.brewer", "alchemy.still"])
+        npc = specs["alchemy.brewer"]["npcs"][0]
+        self.assertEqual((npc["id"], npc["npcID"], npc["mapID"], npc["teaches"]), ("brewer.vel_morra", 900001, 1453, ["alchemy"]))
+        self.assertEqual(npc["quest"], {"id": "quest.900400", "kind": "quest", "ident": 900400, "name": "Invented Errand",
+                                        "skill": "alchemy", "minSkill": 200, "minLevel": 30})
+        self.assertIsNone(specs["alchemy.still"]["npcs"][0]["quest"])
+
+    def test_the_shipped_specs_parse(self):
+        text = (seeds.DEFAULTS / "Specializations_Forever.lua").read_bytes().decode("utf-8").replace("\r\n", "\n")
+        specs = seeds.read_specs(text)
+        self.assertEqual(len(specs), 10)
+        self.assertEqual({sp["profession"] for sp in specs}, {"blacksmithing", "engineering", "leatherworking"})
+        self.assertTrue(all(n["npcID"] and n["mapID"] for sp in specs for n in sp["npcs"]))
+
+    def test_spell_and_map_flags(self):
+        kinds = {(f["kind"], f["list"], f["id"]) for f in self.doc()["flags"]}
+        self.assertIn(("spell-unknown", "specs", "alchemy.brewer"), kinds)
+        self.assertNotIn(("spell-unknown", "specs", "alchemy.still"), kinds)
+        self.assertNotIn(("spell-name", "specs", "alchemy.still"), kinds)
+        self.assertIn(("map-name", "specNpcs", "brewer.vel_morra"), kinds)       # Stormwind vs Stormwind City
+        self.assertEqual(self.doc()["shipped"]["specs"], 2)
+
+    def test_foreverdb_npcs_and_quests(self):
+        fdb = seeds.ForeverDB(write_foreverdb(self.tmp / "fdb"))
+        doc = self.doc(fdb)
+        v = doc["foreverdb"]["verdicts"]
+        self.assertEqual(v["specNpcs"]["brewer.vel_morra"]["spot"], "ok")
+        self.assertEqual(v["specNpcs"]["still.zara_invented"]["side"], "mismatch")   # shipped Neutral, nfac H
+        self.assertEqual(v["specQuests"]["quest.900400"]["fields"]["skill"], "mismatch")
+        kinds = {(f["kind"], f["list"], f["id"]) for f in doc["flags"]}
+        self.assertIn(("fdb-quest-skill", "specQuests", "quest.900400"), kinds)
+        self.assertIn(("fdb-side", "specNpcs", "still.zara_invented"), kinds)
+        self.assertNotIn(("fdb-quest-level", "specQuests", "quest.900400"), kinds)  # minLevel 30 both
+
+    def test_a_spec_flag_is_keep_only(self):
+        doc = self.doc()
+        key = next(f["key"] for f in doc["flags"] if f["list"] == "specs")
+        rulings = {}
+        with self.assertRaises(SystemExit):
+            seeds.set_ruling(rulings, key, "remove", "x")
+        seeds.set_ruling(rulings, key, "keep", "x")
+        self.assertEqual(rulings[key]["ruling"], "keep")
+
 
 if __name__ == "__main__":
     unittest.main()

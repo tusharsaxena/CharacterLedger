@@ -19,7 +19,7 @@ it rename the global `SkillMasterDB` to `CharacterLedgerDB` (and `SkillMasterPer
 ```
 CharacterLedgerDB
   global
-    schemaVersion = 0            -- default 0; the runner raises it to NS.SCHEMA_VERSION (20)
+    schemaVersion = 0            -- default 0; the runner raises it to NS.SCHEMA_VERSION (21)
     minimap = { hide = false }   -- LibDBIcon's own table (launcher-§3); LibDBIcon adds minimapPos
     characters = {}              -- the alt snapshots (modules/Alts.lua), keyed "<realm>-<name>" from
                                  -- AceDB 40's db.keys: "<ruleset>-<First Surname>" (forever-quirks-§4);
@@ -32,7 +32,11 @@ CharacterLedgerDB
                                  -- reps = { [factionID] = { name, reaction, standing, value, max,
                                  -- exalted } } (SMW-08: the Alts tab's Reputations sub-tab),
                                  -- currencies = { [currencyID] = { name, quantity, maxQuantity,
-                                 -- icon } } (SMW-09: its Currencies sub-tab; never gold) }
+                                 -- icon } } (SMW-09: its Currencies sub-tab; never gold),
+                                 -- specs = { [specID] = "spell" | "manual" } (GitHub issue #12,
+                                 -- modules/Specs.lua: the profession specializations, "spell" from
+                                 -- the spellbook at each snapshot, "manual" from `/cl spec`; absent
+                                 -- = unknown; schemaVersion 21 drops a malformed one) }
   char.<db.keys.char>
     pins = {}                    -- the pins per broker (modules/Pins.lua, SMW-06, GitHub issue #11): {
                                  -- [family] = { key, ... } }, in order, up to 5 per feed; a skill's key,
@@ -304,7 +308,8 @@ settings…* (GitHub issue #1): it writes the target tab's copy rows (`surfaces.
 writers: `profile.windows.<family>.point`, owned by `modules/Window.lua` (each window's `savePoint` on drag
 stop, `W.ResetPosition`); `profile.journal.point` and `profile.journal.size`, owned by
 `modules/Journal.lua` (`savePoint` on drag stop and `J.ResetPosition`; `saveSize` on the resize
-grip's release); `global.characters`, owned by `modules/Alts.lua` (`Snapshot`, `Forget`);
+grip's release); `global.characters`, owned by `modules/Alts.lua` (`Snapshot`, `Forget`), whose `specs` field `modules/Specs.lua`
+also writes (`SetManual`, `Clear`: `/cl spec`, GitHub issue #12);
 `char.log`, owned by `modules/SessionLog.lua` (`Add`, `Clear`); `profile.alerts.point`, owned by
 `modules/Alerts.lua` (the toast's `setPosition`); `profile.layout.blocks.<id>.point`, owned by
 `modules/Detached.lua` (`savePoint` on drag stop, `StorePoint` for a section split or unmerged from a

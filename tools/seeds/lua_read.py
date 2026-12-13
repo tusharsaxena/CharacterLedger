@@ -2,7 +2,8 @@
 """tools/seeds/lua_read.py: the Lua literal reader and the seed-file readers behind seeds.py.
 
 Reads Character Ledger's hand-made seed tables under defaults/ (Trainers_Forever.lua, the learn
-sources in it, Fishing_Forever.lua, SkillCatalog_Forever.lua, Gathering_Forever.lua) into plain
+sources in it, Fishing_Forever.lua, SkillCatalog_Forever.lua, Gathering_Forever.lua,
+Specializations_Forever.lua) into plain
 Python values. Peeled out of seeds.py (GitHub issue #21, the 1500-line cap); seeds.py re-exports
 every name here, so `seeds.read_seeds` and the rest keep working. seeds.py's docstring is the
 reference for what the values mean.
@@ -347,6 +348,35 @@ def read_catalog(text: str) -> dict:
             "openSpellIDs": ids("local OPEN_SPELL_IDS ="), "iconSpellIDs": ids("local ICON_SPELL_IDS =")}
 
 
+def read_specs(text: str) -> list[dict]:
+    """Every specialization of defaults/Specializations_Forever.lua (GitHub issue #12): `{id: <key>.<spec>,
+    profession, spec, name, spellID, spell, minSkill, minLevel, npcs: [{id: <spec>.<slug>, name, npcID,
+    faction, city, subzone, mapName, mapID, x, y, teaches: [profession], quest: {id: quest.<questID>,
+    kind, ident, name, skill, minSkill, minLevel}|None}]}`, professions sorted, specs in file order."""
+    tab = _read_at(text, "NS.Specializations_Forever =")
+    out = []
+    for key in sorted(tab.fields):
+        for spec in tab.fields[key].items:
+            f = spec.fields
+            npcs = []
+            for n in f["npcs"].items:
+                nf = n.fields
+                q = nf.get("quest")
+                quest = None
+                if q is not None:
+                    quest = {"id": "quest.%d" % q.fields["questID"], "kind": "quest", "ident": q.fields["questID"],
+                             "name": q.fields["quest"], "skill": key, "minSkill": f.get("minSkill"),
+                             "minLevel": f.get("minLevel")}
+                npcs.append({"id": "%s.%s" % (f["id"], slug(nf["name"])), "name": nf["name"], "npcID": nf.get("npcID"),
+                             "faction": nf.get("faction"), "city": nf.get("city"), "subzone": nf.get("subzone"),
+                             "mapName": nf.get("mapName"), "mapID": nf.get("mapID"), "x": nf.get("x"), "y": nf.get("y"),
+                             "teaches": [key], "quest": quest})
+            out.append({"id": "%s.%s" % (key, f["id"]), "profession": key, "spec": f["id"], "name": f["name"],
+                        "spellID": f.get("spellID"), "spell": f.get("spell"), "minSkill": f.get("minSkill"),
+                        "minLevel": f.get("minLevel"), "npcs": npcs})
+    return out
+
+
 def read_seeds(defaults: Path = DEFAULTS) -> dict:
     def text(name: str) -> str:
         return (defaults / name).read_bytes().decode("utf-8").replace("\r\n", "\n")
@@ -355,5 +385,6 @@ def read_seeds(defaults: Path = DEFAULTS) -> dict:
     seeds = {"trainers": read_trainers(trainers), "learn": read_learn(trainers),
              "fishing": read_fishing(text("Fishing_Forever.lua")),
              "catalog": read_catalog(text("SkillCatalog_Forever.lua")),
-             "gathering": read_gathering(text("Gathering_Forever.lua"))}
+             "gathering": read_gathering(text("Gathering_Forever.lua")),
+             "specs": read_specs(text("Specializations_Forever.lua"))}
     return seeds

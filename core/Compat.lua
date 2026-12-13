@@ -306,6 +306,17 @@ function Compat.SpellName(spellID)
     return nil
 end
 
+--- Whether the player knows spell `spellID` (GitHub issue #12: a profession specialization's passive). Forever
+--- carries C_SpellBook.IsSpellKnown and neither bare IsSpellKnown nor IsPlayerSpell (Ketho's forever branch).
+--- @return boolean|nil true or false; nil without the API or when the call errors (unknown, never "no")
+function Compat.SpellKnown(spellID)
+    local SB = C_SpellBook
+    if type(SB) ~= "table" or type(SB.IsSpellKnown) ~= "function" then return nil end
+    local ok, known = pcall(SB.IsSpellKnown, spellID)
+    if not ok or isSecret(known) then return nil end
+    return known == true
+end
+
 -- The four C_SpellBook members Compat.TradeSkillLink reads; the API counts as present only with all four.
 local BOOK_MEMBERS = { "GetSpellBookItemTradeSkillLink", "GetNumSpellBookSkillLines",
                        "GetSpellBookSkillLineInfo", "GetSpellBookItemName" }

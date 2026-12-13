@@ -81,6 +81,7 @@ L["List available commands"] = true
 L["Open the settings panel"] = true
 L["Choose a skin: open the skin picker"] = true
 L["Show or hide the Journal: the skill-up log and your alts"] = true
+L["List your profession specializations \226\128\148 `/cl spec <id>` sets one by hand"] = true
 L["Lock every window in place"] = true
 L["Unlock every window so it can be dragged"] = true
 L["Turn test mode on or off \226\128\148 `/cl test empty` shows the empty views"] = true
@@ -963,6 +964,28 @@ L["Currencies, reputations and statistics"] = true
 L["Rank and currency caps"] = true
 L["Sound"] = true
 L["Map pin and chat"] = true
+
+-- Profession specializations (modules/Specs.lua, GitHub issue #12): the row tooltip, the trainer popup and
+-- `/cl spec`. The specialization, quest and NPC names are enUS data, as the trainers' are.
+L["Specialization"] = true
+L["(set by hand)"] = true
+L["%s or %s"] = true
+L["available: %s"] = true
+L["at level %d: %s"] = true
+L["Trains %s"] = true
+L["Needs level %d."] = true
+L["%s (yours)"] = true
+L["Unknown specialization '%s'. Try: %s"] = true
+L["Not while test mode or a simulation runs."] = true
+L["No character record yet; try again after login finishes."] = true
+L["Your spellbook already shows your %s specialization; nothing to set."] = true
+L["Specialization set by hand: %s."] = true
+L["No hand-set specialization matches '%s'."] = true
+L["Cleared %d hand-set specialization(s)."] = true
+L["%s (set by hand)"] = true
+L["%s (from your spellbook)"] = true
+L["No specialization recorded."] = true
+L["Set one: /cl spec <id> (%s); clear: /cl spec clear <profession|id|all>."] = true
 
 -- The metatable answers the key itself; `true` above only documents the key. Replace each `true`
 -- with the key so a lookup never answers a boolean.
