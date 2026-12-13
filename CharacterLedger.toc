@@ -38,6 +38,8 @@ libs\LibDBIcon-1.0\lib.xml
 locales\enUS.lua
 # Conventional: the six windows' strings, a topic file of NS.L (after locales\enUS.lua, which creates it).
 locales\enUS_Windows.lua
+# Conventional: the stat and weapon-skill explanations' strings (GitHub issue #20), a topic file of NS.L.
+locales\enUS_StatMeaning.lua
 # LOAD-BEARING: each translation fills NS.L (created by locales\enUS.lua) at FILE SCOPE, after every
 # enUS file; each is gated on its own GetLocale() (localization-§1) and is a stub until filled.
 locales\deDE.lua
@@ -114,6 +116,8 @@ defaults\Fishing_Forever.lua
 defaults\Racials_Forever.lua
 # Conventional: NS.STAT_DEFS, read by modules\StatData.lua at CALL time.
 defaults\Stats_Forever.lua
+# LOAD-BEARING: NS.StatMeaning_Forever (GitHub issue #20), read at FILE SCOPE by modules\StatMeaning.lua.
+defaults\StatMeaning_Forever.lua
 # Conventional: NS.Preview_Forever, test mode's sample character, read by modules\Preview.lua and
 # modules\Simulator.lua at CALL time.
 defaults\Preview_Forever.lua
@@ -152,6 +156,9 @@ modules\GroupsSnap.lua
 # the click map, the row tooltip, the trainer popup and the waypoint providers.
 modules\SecureOverlay.lua
 modules\Interact.lua
+# Conventional: NS.StatMeaning (GitHub issue #20), the row tooltip's explanations; reads NS.StatMeaning_Forever at
+# FILE SCOPE (a # Defaults file), NS.Preview and NS.StatData at CALL time.
+modules\StatMeaning.lua
 modules\RowTooltip.lua
 modules\TrainerPopup.lua
 modules\Waypoints.lua

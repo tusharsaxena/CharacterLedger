@@ -5,7 +5,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1278%2F1278_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1303%2F1303_passing-green)
 
 ![Character Ledger: Every skill and stat as bars](https://media.forgecdn.net/attachments/2383/795/characterledger-showcase-gif.gif)
 
@@ -15,6 +15,7 @@ Character Ledger puts your character's skills into windows of bars you can style
 - Skills in four groups (Primary, Secondary, Weapon, Other) and stats in four more. Each group is a block you can collapse, reorder, sort, filter (only the professions at their cap that need training, say, or only the stats that aren't zero) or pop out into a frame of its own.
 - Reputations grouped the way the Reputation tab groups them, each a standing bar such as "Honored 3,672 / 12,000"; currencies under the Currency tab's headers, with a bar where a currency has a cap; the Statistics categories nested as the tab nests them. Each header folds, and folding never touches the character panel itself.
 - Hover tooltips with the bonus breakdown, the next rank and its trainer, your profession specialization, how far a weapon is behind its cap, and gathering and fishing hints.
+- Tooltips that explain what a stat or weapon skill does for this character: Agility's crit, attack power and armor, the chance to miss a boss, the damage armor and resistances cut. Values marked ~ are estimates from published formulas. Turn it off under Layout > Character Stats.
 - Click a profession to open it, or an unlearned skill for its trainers, nearest first with their distance in yards, and a waypoint: a map pin with Character Ledger's own arrow pointing the way, a TomTom waypoint if you use TomTom, or directions in chat.
 - Six broker feeds for Titan Panel and the like, one per window, each showing up to five rows you pin.
 - Alerts: a short toast on every skill-up, a warning when a profession reaches the top of its rank and needs training, another when a weapon skill falls behind its cap (25 points by default), and (if you turn it on) one when a currency fills to its cap.

@@ -204,7 +204,9 @@ NS.defaults = {
         -- bar and row heights stay at bars.tooltipHeight / tooltipRowHeight (the main window's) and
         -- bars.miniHeight / brokerRowHeight (the LDB tooltip's), their rows moved to that page.
         tooltips = {
-            row = { barWidth = 200, fontSize = 12 },   -- the tooltip of a main window or detached row
+            -- The tooltip of a main window or detached row. explain (GitHub issue #20): what a stat or weapon-skill
+            -- value does in game, with this character's numbers (modules/StatMeaning.lua).
+            row = { barWidth = 200, fontSize = 12, explain = true },
             -- The LDB (broker) tooltip. style (round 6, R6-10): "window", drawn as the main window (its
             -- own frame, the window's headers, rows, bars and fonts; width and height its own, the main
             -- window's default size to start), or "classic", the tooltip lines with mini bars (barWidth,

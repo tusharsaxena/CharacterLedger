@@ -88,6 +88,27 @@ neg`; `UnitDefenseSkill` answers `base, modifier`; `GetManaRegen` answers mana p
 second (7 = 100%). A reader the client lacks leaves its stat out of the defaults (clients-§3), and
 `GetCombatRating` is left out unless it answers. Result: 2026-12-10, build 1.60.1.71346, enUS Night Elf Hunter (the owner's `/cl probe`, transcribed): `apis` only: `GetCritChance`, `GetRangedCritChance`, `GetDodgeChance`, `GetParryChance`, `GetBlockChance`, `GetHitModifier`, `GetSpellHitModifier`, `GetSpellBonusDamage`, `GetSpellCritChance`, `GetCombatRating`, `GetUnitSpeed` and `UnitResistance` present. Still open: every shape against the stock panel, and the readers `P.APIS` does not list.
 
+**P15. The stat and weapon-skill explanations (GitHub issue #20).** Hover each Character Stats row and a
+weapon row with *Explain stats and weapon skills* on (Layout > Character Stats > Window), out of combat, beside
+the stock character panel's stat tooltips. **Assumes:** the client readers answer as Blizzard's own Forever
+paper doll uses them (wow-ui-source forever 1.60.1 71346, `Camelot/PaperDollFrameStats.lua`):
+`GetAttackPowerForStat(stat, value)` and `GetRangedAttackPowerForStat(stat, value)` the attack power, and
+`GetCritChanceFromStat(2, agility)`, `GetSpellCritChanceFromStat(4, intellect)` and
+`GetDodgeChanceFromAttribute()` a fraction (shown x 100); `UnitHPPerStamina("player")` the health per Stamina
+past 20; `GetHealthRegenFromSpirit()`, `GetManaRegenFromSpirit()`, `GetHealthRegen()` and `GetManaRegen()` per
+second (shown x 5, Spirit's health x 0.75 standing); `UnitAttackSpeed` and `UnitRangedDamage` the swing
+speed first; `GetShieldBlock()` the block value; `C_PaperDollInfo.GetArmorEffectiveness(armor, attackerLevel)`
+a fraction. Each number should equal the stock panel's. The estimates, marked `~` in the tooltip
+(`defaults/StatMeaning_Forever.lua`, the vanilla 1.12 figures): a +3 boss takes 1.8% crit at the weapon cap
+(0.6% from the skill gap, 1.2% more), parries 14% and glances 40% of white hits at 65% damage at 300 skill;
+white hits dual wielding miss 19% more; at least 1% of spells always miss; a cast gains its bonus x
+min(cast, 3.5) / 3.5; a melee crit deals 200% and a spell crit 150%; a death costs 10% durability. The
+client's `GetGlancingBlowChance` and `GetGlancingBlowPenalty` exist on Forever (the kit's Forever list) but
+their arguments are unpublished: `/run print(GetGlancingBlowChance())` and `/run print(GetGlancingBlowPenalty())`
+at level 60 with a 300 weapon, and with a target selected, would let the glancing lines read the client.
+A figure that differs is a finding for forever-quirks.md's own section and a correction in
+`defaults/StatMeaning_Forever.lua`. Result:
+
 ## Icons and names
 
 **P6. The catalog's icons.** Open every window and read every row's icon, and the summary line's

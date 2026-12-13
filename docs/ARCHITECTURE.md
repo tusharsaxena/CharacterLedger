@@ -47,7 +47,7 @@ Env, Core, Skin, Bus, Pool, Widgets, Lifecycle, Perf, DebugLog, Launcher), the A
 (`core/CharacterLedger.lua`) and the store (`core/Database.lua`); `core/Compat.lua` is the compat family (the skill-list shims and the reads the simulator answers),
 wrapped at load by the simulator's seam (`core/SimSetup.lua`);
 `defaults/Profile.lua` is the defaults tree and `defaults/*_Forever.lua` the data tables (the skill
-catalog, the class weapon lists, trainers, ranks, gathering, fishing, racials, stat definitions);
+catalog, the class weapon lists, trainers, ranks, gathering, fishing, racials, stat definitions, and what each stat means, `defaults/StatMeaning_Forever.lua`);
 `modules/` holds the display (the bar style `NS.BarStyle`, this addon's settings for LibKa0s-Widgets-1.0's
 Bar, which draws every data bar, and beside it `NS.Look`, the one resolver every bar reads its look through:
 each of the five surfaces (main window, detached and merged windows, row tooltip, LDB tooltip, Journal)
@@ -55,7 +55,7 @@ draws main's `profile.bars` / `profile.icons` while its `surfaces.<s>.linked` is
 `profile.surfaces.<s>` subtree, GitHub issue #1; the title-bar controls `NS.Chrome`, the
 blocks `NS.Blocks`, the rows `NS.Rows`, the detached frames, the merged windows `NS.Groups` and their drags `NS.GroupsSnap`, the
 main window, the secure crafting
-overlays, the click map `NS.Interact`, the row tooltip, the trainer popup, `NS.Waypoints` and
+overlays, the click map `NS.Interact`, the row tooltip and its stat and weapon-skill explanations (`NS.StatMeaning`, GitHub issue #20), the trainer popup, `NS.Waypoints` and
 Character Ledger's own waypoint arrow `NS.WaypointArrow`, an adapter on `LibKa0s-WaypointArrow-1.0`), the
 `/cl probe` report, the skills model (`SkillData`), the bonus breakdown (`Bonuses`), the stats
 model (`StatData`), the trainer lookups (`Trainers`), the skill helpers (`NS.SkillHelpers`,

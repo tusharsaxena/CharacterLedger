@@ -1923,3 +1923,35 @@ statistics, and it shows the states it used to leave out. These rows are new.
   the newest evidence tag Junior Mining Trainer (with Kagil and Zor'la beside him as Junior Skinning and Herbalism
   trainers). The data keeps him as a Journeyman Blacksmithing trainer and does not relabel him until this is known.
   Result:
+
+## Stat and weapon-skill explanations (CL-20, GitHub issue #20, 2026-12-14)
+
+- **SM-CL20-1** (primary stats) Out of combat, open the Character Stats window beside the stock character panel and
+  hover Strength, Agility, Stamina, Intellect and Spirit: under the numbers a "What it means" section lists, with no
+  "~", the attack power, crit, ranged attack power, armor and dodge from Agility, the health from Stamina, the mana
+  and spell crit from Intellect, and Spirit's health and mana regen per 5 s. Each number equals the stock panel's
+  stat tooltip for your class (a warrior's or rogue's Intellect shows no mana; a warrior, paladin or shaman's
+  Strength adds shield block value). Probe P15 records any number that differs.
+  Result:
+- **SM-CL20-2** (combat stats) Hover Attack Power, Ranged Attack Power, Melee Hit, Spell Hit, Armor, Defense and a
+  resistance: AP reads its damage per second (AP / 14) and the per-hit amount at your weapon's speed; Melee Hit
+  reads your miss chance against a same-level target and a +3 boss (with a "~" dual-wield line while dual
+  wielding); Armor reads the damage cut against a same-level attacker and a +3 boss, matching the stock Armor
+  tooltip; Defense reads a mob's and a boss's miss and crit chance on you (and crushing blows against a boss), and
+  "No crits from a +3 boss at 440" at level 60.
+  Result:
+- **SM-CL20-3** (weapon skills) Hover a weapon row below its cap (for example Swords 290/300) in the Skills window:
+  the tooltip lists, for a same-level target and a +3 boss, your miss, dual-wield miss (one-handed weapons only),
+  dodge, parry, glancing blows and crit change, each marked "~", then "At 300 against the boss". A bow or gun
+  shows no parry, glancing or dual-wield line. A weapon at its cap has no "At ..." line. The footer explains the
+  "~".
+  Result:
+- **SM-CL20-4** (the switch, test mode, alts) Layout > Character Stats > Window ends with Explain stats and weapon
+  skills, on. Untick it: the stat and weapon tooltips lose the "What it means" section and keep everything else;
+  tick it again. `/cl test`: the sample's stat tooltips still explain, with "The client's own readings show
+  outside test and sim modes." and no number from your own character. In the Journal's Alts tab, a weapon cell's tooltip
+  uses that character's level.
+  Result:
+- **SM-CL20-5** (combat and secrets) Enter combat and hover a stat row: no Lua error; a line whose reading the
+  client keeps secret is left out or shows its "~" estimate, never a wrong number. Leave combat: the lines return.
+  Result:

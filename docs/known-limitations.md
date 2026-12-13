@@ -24,6 +24,13 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
 - The gathering and fishing helpers are tooltip lines, switched by `skills.helperTooltip` (Layout >
   Professions > Gathering and fishing hints), plus the optional one-line hint under the row,
   `skills.helperHint` (Layout > Professions > Hint under the row, off by default; design §12 item 4).
+- The row tooltip's explanations (GitHub issue #20, `tooltips.row.explain`) draw a client reader's number where
+  WoW Forever has one and the Forever UI's own formula where it has one; the rest (a +3 boss's crit
+  suppression, parry and glancing, dual-wield misses, spell coefficients, the 1% spell-miss floor, a weapon
+  skill's attack table below the cap) are published vanilla formulas, marked `~` and unmeasured on Forever until
+  probe P15 ([forever-probes.md](forever-probes.md)) answers. Test mode, a simulation and an alt's cell ask no
+  reader, since the client's answers are the player's own; a reader answered secret drops its line or falls back
+  to the marked estimate.
 - No per-element font for the window, block headers, tooltips and toasts: they follow the skin and
   the Skin tab's overrides. Only the bars have their own font block.
 - Two columns place each docked block in the shorter column so far, so the block order reads down

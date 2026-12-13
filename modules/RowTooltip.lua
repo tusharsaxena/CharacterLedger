@@ -3,7 +3,8 @@ local _, NS = ...
 -- numbers with the effective rank, the bar, every bonus source (a temp one with its time left), the
 -- session's gains and the ETA (T4.3's session log, when loaded), the next rank and its trainer, a
 -- weapon's distance to its cap, the gathering and fishing helpers (design §12 item 4), a stat's
--- markers and scale, and the click hints. Drawn on GameTooltip with one tooltip-style Widgets Bar laid
+-- markers and scale, what a stat or weapon-skill value does in game (NS.StatMeaning, GitHub issue #20), and the
+-- click hints. Drawn on GameTooltip with one tooltip-style Widgets Bar laid
 -- under its numbers line; GameTooltip is never re-skinned (Skin's Tooltip is for library tooltips).
 --
 -- NS.RowTooltip.Lines(entry, kind, openFrom[, alt]) -> { { left, right, tone, rightTone } | { bar = true } |
@@ -116,6 +117,15 @@ local function weaponLines(out, e, alt)
     line(out, L["Below cap by"], ("%d" .. DOT .. "%s"):format(math.max(gap, 0), word), "muted", tone)
 end
 
+-- GitHub issue #20: what the value does in game, with this character's numbers (NS.StatMeaning), under the
+-- numbers while Bars > Main window tooltip > Explain stats and weapon skills is on.
+local function meaningLines(out, e, kind, alt)
+    local lines = NS.StatMeaning and NS.StatMeaning.Lines(e, kind, alt) or {}
+    if #lines == 0 then return end
+    out[#out + 1] = { divider = true }
+    for _, l in ipairs(lines) do out[#out + 1] = l end
+end
+
 --- The rank that next raises the skinnable level: every 5 from 100, every 10 below.
 local function skinBreakpoint(rank)
     if rank >= 100 then return rank - rank % 5 + 5 end
@@ -199,6 +209,7 @@ local function skillLines(e, openFrom, alt)
     rankLines(out, e, alt)
     specLines(out, e, alt)
     if e.category == "weapon" or e.key == "defense" then weaponLines(out, e, alt) end
+    meaningLines(out, e, "skill", alt)
     if HELPERS[e.key] and helpersOn() and not (alt and LIVE_HELPERS[e.key]) then HELPERS[e.key](out, e) end
     hint(out, "skill", e, openFrom)
     return out
@@ -218,6 +229,7 @@ local function statLines(e, openFrom)
         line(out, ("\194\183 %s%s %s"):format(tostring(m.value or ""), pct, m.label or ""), nil, "muted")
     end
     if e.ref then line(out, L["Scale: vs %s"]:format(tostring(e.ref) .. pct), nil, "muted") end
+    meaningLines(out, e, "stat")
     hint(out, "stat", e, openFrom)
     return out
 end

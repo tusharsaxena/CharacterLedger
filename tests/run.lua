@@ -375,6 +375,7 @@ Kit.run{
         "test_header_buttons",
         "test_hb_bands",
         "test_tooltips",
+        "test_statmeaning",
         "test_no_foreverdb",
         "test_skin_defaults",
         "test_seams",
