@@ -245,7 +245,7 @@ the checks below that cover each item:
   style Classic: today's lines and mini bars, and the row menu over them is whole too. An existing
   profile from before this build opens on Classic.
 - **SM-DISP-40** (round 6, R6-9) In a broker display add the second feed, Character Ledger Stats: it reads
-  `Stats`. Hover it: its tooltip lists the stat blocks (Base & Combat, Spell & Regen, Defense &
+  `Stats`. Hover it: its tooltip lists the stat blocks (Base and Combat, Spell and Regen, Defense and
   Resists, Utility) in the chosen Tooltip style, and the Character Ledger feed's tooltip lists skills
   only. Right-click Ranged Crit (in the window or the stats tooltip) > Pin to the broker feed: the
   feed reads `Ranged Crit 9.1%` (your value) at once; log on an alt: its feed reads `Stats`; pin again
@@ -287,7 +287,7 @@ the checks below that cover each item:
   arrow and set it again: the map pin with the game's own arrow. Trainers and Waypoints > Waypoint
   method offers Map pin and Chat only, no TomTom entry. A profile that had TomTom first or Map pin
   stored reads Map pin after the upgrade.
-- **SM-DISP-48** (round 7, R7-3) Expand Stats · Base & Combat in the main window, a detached frame, a
+- **SM-DISP-48** (round 7, R7-3) Expand Stats · Base and Combat in the main window, a detached frame, a
   merged window and the Character Ledger Stats feed's tooltip (both styles): no `vs highest primary` (or
   any other muted text) beside any block title; the header holds the chevron, the title and its marks
   only. Hover a stat row: its tooltip still has the `Scale: vs ...` line.
@@ -389,8 +389,8 @@ the checks below that cover each item:
   it lies on the ground at once; switch back: Raised. `/cl test`: the sample arrow draws in the chosen
   look.
 - **SM-DISP-59** (round 9: the Rows page's tabs) Open Settings > Rows: a tab strip reads Primary,
-  Secondary, Weapons, (Other, when a catalog skill is uncategorized,) Base & Combat, Spell & Regen,
-  Defense & Resists and Utility, each hovered tab naming its block in full. The first tab shows only
+  Secondary, Weapons, (Other, when a catalog skill is uncategorized,) Base and Combat, Spell and Regen,
+  Defense and Resists and Utility, each hovered tab naming its block in full. The first tab shows only
   the primary professions; switching tabs and clicking eyes is quick, with no hitch. Hide Axes on the
   Weapons tab: the window drops it at once and its eye dims; the heading's eye shows it again.
 - **SM-DISP-60** (round 9, R9-1/R9-3: the arrow's text) Set a weapon master's waypoint: the arrow
@@ -551,8 +551,8 @@ In each check, the tooltip's words are what they were before this change.
 - **SM-JRN-3** (FB-33) Log in a second character, then back: Alts shows both as columns, this
   character first, each name on two lines inside its column (the given name over the surname, in
   the class color); hovering a name shows its level, race, class, realm, faction and when it was
-  last seen. The sub-tabs are the main window's blocks: Primary, Secondary, Weapons, Other, Base &
-  Combat, Spell & Regen, Defense & Resists, Utility, all on one line; each lists every row its block
+  last seen. The sub-tabs are the main window's blocks: Primary, Secondary, Weapons, Other, Base and
+  Combat, Spell and Regen, Defense and Resists, Utility, all on one line; each lists every row its block
   does, a mini bar per value and a dash where a character has none (every stat of a character not
   logged in since this update is a dash until it logs in). Right-click the other character's name,
   confirm, and it is gone.
@@ -1358,9 +1358,9 @@ none is passed until you say so.
   Currencies windows do the same with their headers; the Professions, Skills and Character Stats windows still
   collapse and expand their blocks ("Collapse all blocks").
   Result:
-- **SM-REV-6** (new, SMW-REV) `/cl stats`: the Character Ledger · Character Stats window's four blocks read Base &
-  Combat, Spell & Regen, Defense & Resists and Utility, with no "Stats ·" in front; so do the Character Stats
-  feed's tooltip sections in both styles. Detach one: the detached frame reads "Stats · Base & Combat" as before.
+- **SM-REV-6** (new, SMW-REV) `/cl stats`: the Character Ledger · Character Stats window's four blocks read Base and
+  Combat, Spell and Regen, Defense and Resists and Utility, with no "Stats ·" in front; so do the Character Stats
+  feed's tooltip sections in both styles. Detach one: the detached frame reads "Stats · Base and Combat" as before.
   Result:
 
 ## Owner feedback round 5 (R5-SM, 2026-11-26)
@@ -1492,7 +1492,7 @@ none is passed until you say so.
   character's trainer (their faction's), with no Bonuses section, no This session or ETA lines and no
   "Click: ... · Shift-click: link · Right-click: menu" hint. Leave it: the tooltip goes. Hover a cell reading "-" (the
   old "Unlearned", now a muted dash) and a dash where the class cannot train it: no tooltip. Weapons: "Cap at their
-  level" with that character's level. Secondary and Other the same as Primary. Base & Combat, Spell & Regen, Defense &
+  level" with that character's level. Secondary and Other the same as Primary. Base and Combat, Spell and Regen, Defense and
   Resists, Utility: the stat's name and value with its bar, no hint. Currencies: Amount and, for a capped one, Cap with
   its bar. Reputations: Standing, Progress and the bar in the standing's color, no This session line. Your current
   character's column shows the same kind of tooltip from its snapshot. Each tooltip stands beside the Journal.
@@ -1515,8 +1515,8 @@ none is passed until you say so.
   trainer popup's Riding cost reads 100g. Result: PASS (owner-waived 2026-11-27: "i dont have a way to smoke test, so just assume it passes")
 - **SM-10-4** (new) Open the Fishing helper (hover Fishing) in **Stormwind, Ironforge, Darnassus, Orgrimmar, Thunder Bluff
   or Undercity**: the zone needs **75** skill to land every cast (was 25). Result: PASS (owner-waived 2026-11-27: "i dont have a way to smoke test, so just assume it passes")
-- **SM-10-5** (new) Character Stats, Defense & Resists: each resistance equals the number the character sheet shows for it
-  (with a resistance item or buff on, so it is not 0). Base & Combat: Melee and Ranged Hit, and Spell & Regen's Spell Hit,
+- **SM-10-5** (new) Character Stats, Defense and Resists: each resistance equals the number the character sheet shows for it
+  (with a resistance item or buff on, so it is not 0). Base and Combat: Melee and Ranged Hit, and Spell and Regen's Spell Hit,
   match the sheet's hit tooltips; Spell Hit's "vs raid boss" marker sits at **17%**. Result: PASS (owner-waived 2026-11-27: "i dont have a way to smoke test, so just assume it passes")
 
 ## Audit and review fixes (AR, 2026-11-28)
@@ -1850,3 +1850,20 @@ statistics, and it shows the states it used to leave out. These rows are new.
   border heading. Set the style back to Main window: that note goes, the hidden rows return, and the Size
   heading holds its own note (SM-SR-2).
   Result: pass (owner-marked 2026-12-10)
+
+## LibKa0s v1.132.0 re-vendor (RV-CL, 2026-12-13)
+
+- **SM-RV132-1** (LibKa0s#138, the real-name check) `/cl test`, then open the Professions, Skills and Character
+  Stats windows, `/cl journal` and hover the LDB launcher: no window, tooltip or chat line shows your character's
+  name or realm; the summary line names the sample character. `/cl test` off, start the fishing trip (`/cl sim
+  start fishingTrip`) and let it play to the end: the same, nowhere your own name.
+  Result:
+- **SM-RV132-2** (LibKa0s#135 SR-SF-4, options-ui-§21) The Character Stats window's block headers, the Rows page's
+  sub-tabs (Bars > Rows), the Journal's stat chips and both LDB tooltip styles read Base and Combat, Spell and
+  Regen, Defense and Resists, never "&". Detach a stat block: its frame reads "Stats · Base and Combat". Rows you
+  hid under the old names stay hidden after the update.
+  Result:
+- **SM-RV132-3** (LibKa0s v1.132.0, Perf minor 19) `/cl perf`, start a capture, wait a few seconds, finish it: the
+  report's context opens with a `client:    WoW Forever (<interface>)` line, and its `who:` line reads your whole
+  two-word name with the realm's ruleset in brackets.
+  Result:

@@ -230,6 +230,10 @@ local function skillUp(key) return { kind = "skillUp", skill = key } end
 
 --- The steps, in order: six skill-ups around a lure on and off and a mount up and down, a seventh to Cooking's cap,
 --- then a reputation gain across a standing and two currency gains, the second to its cap (SMW-11, TS-15, TS-17).
+--- Three event-driven features have no step, for cost (docs/test-sim/2026-12-09/04_PLAN.md D3, preview-mode's
+--- coverage rule): E4, a weapon falling behind a raised cap (its gap toast), needs a level step that also moves
+--- every weapon's max, and test mode already draws that toast; E8, a skill being trained, needs a new step kind
+--- and a new learned line; E12, a statistic changing, is read only while its Statistics category is open.
 function H.Timeline()
     return {
         skillUp("fishing"),

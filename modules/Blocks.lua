@@ -49,12 +49,12 @@ NS.BlockDefs = {
     secondary     = def("secondary", L["Secondary Professions"], L["Secondary"], "skills", "secondary"),
     weapon        = def("weapon", L["Weapon Skills"], L["Weapons"], "skills", "weapon"),
     other         = def("other", L["Other skills"], L["Other"], "skills", "other"),
-    stats_base    = def("stats_base", L["Stats \194\183 Base & Combat"], L["Base & Combat"], "stats", "base",
-                        L["Base & Combat"]),
-    stats_spell   = def("stats_spell", L["Stats \194\183 Spell & Regen"], L["Spell & Regen"], "stats", "spell",
-                        L["Spell & Regen"]),
-    stats_defense = def("stats_defense", L["Stats \194\183 Defense & Resists"], L["Defense & Resists"], "stats",
-                        "defense", L["Defense & Resists"]),
+    stats_base    = def("stats_base", L["Stats \194\183 Base and Combat"], L["Base and Combat"], "stats", "base",
+                        L["Base and Combat"]),
+    stats_spell   = def("stats_spell", L["Stats \194\183 Spell and Regen"], L["Spell and Regen"], "stats", "spell",
+                        L["Spell and Regen"]),
+    stats_defense = def("stats_defense", L["Stats \194\183 Defense and Resists"], L["Defense and Resists"], "stats",
+                        "defense", L["Defense and Resists"]),
     stats_utility = def("stats_utility", L["Stats \194\183 Utility"], L["Utility"], "stats", "utility", L["Utility"]),
     -- The tree families' one block each (SMW-08..10): its rows are its family's tree (modules/Tree.lua),
     -- folded per header rather than sorted or filtered.
@@ -665,7 +665,7 @@ end
 
 -- ---------------------------------------------------------------------------------------------
 -- The block header: chevron, title, detach (or dock) control. Nothing beside the title: no counts
--- (owner feedback round 4) and no scale note (round 7, R7-3: Base & Combat's "vs highest primary"
+-- (owner feedback round 4) and no scale note (round 7, R7-3: Base and Combat's "vs highest primary"
 -- went; the row tooltip's Scale line still says what a stat bar scales to).
 -- ---------------------------------------------------------------------------------------------
 

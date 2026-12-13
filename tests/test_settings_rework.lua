@@ -52,7 +52,7 @@ test("settings rework: each Layout tab's subsections, in order, each one contigu
         [L["All windows"]] = { L["Spacing and clicks"], L["Block order"] },
         [L["Professions"]] = { L["Window"], L["Primary"], L["Secondary"], L["Gathering hints"] },
         [L["Skills"]] = { L["Window"], L["Weapons"], L["Other"] },
-        [L["Character Stats"]] = { L["Window"], L["Base & Combat"], L["Spell & Regen"], L["Defense & Resists"], L["Utility"] },
+        [L["Character Stats"]] = { L["Window"], L["Base and Combat"], L["Spell and Regen"], L["Defense and Resists"], L["Utility"] },
         [L["Currencies"]] = { L["Window"], L["Block"] },
         [L["Reputations"]] = { L["Window"], L["Block"] },
         [L["Statistics"]] = { L["Window"], L["Block"] },

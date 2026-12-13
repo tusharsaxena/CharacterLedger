@@ -719,7 +719,7 @@ Total.
 - af tomtom: Compat.TomTom answers the real addon only, by name
 - round7 icon border: Use the row's color is off on a new profile, so the skin's icon border draws
 - round7 icon border: schemaVersion 12 keeps the row's color on every profile stored before
-- round7 header meta: no block header carries a line beside its title, Base & Combat included
+- round7 header meta: no block header carries a line beside its title, Base and Combat included
 - round7 titles: each feed's tooltip reads its window's title (SMW-05), Character Ledger · Professions ...
 - round7 titles: the panel's title never overlaps its gains text, centered while it fits
 - round7 scroll bar: an always-shown bar is drawn disabled while nothing scrolls, enabled once it does
@@ -1186,10 +1186,13 @@ Total.
 - preview: no hand-kept copy of the sample people (LibKa0s#104)
 - preview: a library-absent load draws a nameless sample character and no alts
 
-### test_sample_names.lua (2)
+### test_sample_names.lua (5)
 
 - sample names: the matcher finds a planted name and passes an identifier
 - sample names: no Sample*/Mock* name literal outside tests/, libs/ and the frozen docs
+- lk138: live, the summary line names the player, so the check sees this addon's reads
+- lk138: test mode's windows, journal and LDB tooltip never draw the player's real name
+- lk138: a sim session's every step never draws the player's real name
 
 ### test_sim.lua (12)
 
@@ -1689,7 +1692,7 @@ Total.
 | test_preview_trees.lua | 6 |
 | test_polish.lua | 12 |
 | test_preview.lua | 9 |
-| test_sample_names.lua | 2 |
+| test_sample_names.lua | 5 |
 | test_sim.lua | 12 |
 | test_sim_start_panel.lua | 5 |
 | test_dropdown_selected.lua | 3 |
@@ -1725,4 +1728,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1275** |
+| **Total** | **1278** |

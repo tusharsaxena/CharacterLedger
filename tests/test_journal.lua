@@ -178,7 +178,7 @@ test("journal: the alts sub-tabs are the main window's blocks, in its order", fu
     local p = J.Frame().altsPanel
     for _, id in ipairs(want) do assertTrue(p.chips[id] ~= nil, "a chip for " .. id) end
     assertEqual(p.chips.statistics, nil, "no Statistics chip")
-    assertEqual(p.chips.stats_defense.text:GetText(), "Defense & Resists")
+    assertEqual(p.chips.stats_defense.text:GetText(), "Defense and Resists")
     local right = 0
     for _, chip in pairs(p.chips) do
         local _, _, _, x = chip:GetPoint(1)
@@ -202,7 +202,7 @@ test("journal: a stats sub-tab lists every stat of its block; a snapshot without
     local want = 0
     for _, def in ipairs(NS.STAT_DEFS) do if def.group == "base" then want = want + 1 end end
     local keys = J.AltRows(p.list, "stats_base")
-    assertEqual(#keys, want, "every Base & Combat stat the main window's block reads")
+    assertEqual(#keys, want, "every Base and Combat stat the main window's block reads")
     local str = rowOf(p, "strength")
     local ember, quill = columnOf(p, "Samplerealm-Samplehunter Mockstride"), columnOf(p, "Samplerealm-Mockshield Sampleforge")
     assertEqual(str.label:GetText(), "Strength")

@@ -16,7 +16,8 @@ local _, NS = ...
 -- Provenance (issue #3): the offline trainer probe (tools/trainer_probe.lua) checks every record
 -- against QuestieDB's Forever NPC table and writes defaults/TrainerProvenance_Forever.lua. A record
 -- it confirmed carries `verified` = the run's tag (NS.DataMeta.Trainers_Forever.verified); every
--- other record is `verified = false` with the probe's `unverified` reason, and the popup marks it.
+-- other record is `verified = false` with the probe's `unverified` reason; the popup
+-- shows no mark for it (modules/Waypoints.lua:61).
 -- Coordinates are given only where a source printed them: since the probe, QuestieDB's spawn (one
 -- standing point, rounded to 0.1 map-%), which replaced the weapon masters' Era-frame points; a
 -- record with no single point keeps x and y nil and the waypoint falls back to chat. npcID is the

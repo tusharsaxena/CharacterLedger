@@ -332,7 +332,7 @@ end
 -- Tooltip content
 -- ---------------------------------------------------------------------------------------------
 
---- A section's title: the block's title in its own family's window (Primary Professions, Base & Combat, ...).
+--- A section's title: the block's title in its own family's window (Primary Professions, Base and Combat, ...).
 local function sectionTitle(id)
     return NS.Blocks.HomeTitle(id)
 end

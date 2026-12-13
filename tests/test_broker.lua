@@ -217,7 +217,7 @@ test("broker: each section has its own switch", function()
         tip = recordingTip()
         local rows = B.FillTooltip(tip, "stats")
         text = joined(tip)
-        assertFalse(text:find("Ranged Crit", 1, true) ~= nil, "Base & Combat off\n" .. text)
+        assertFalse(text:find("Ranged Crit", 1, true) ~= nil, "Base and Combat off\n" .. text)
         assertTrue(text:find("Speed", 1, true) ~= nil, "the stats feed draws Utility\n" .. text)
         local stat = false
         for _, r in ipairs(rows) do stat = stat or (r.kind == "stat" and r.key == "speed") end
