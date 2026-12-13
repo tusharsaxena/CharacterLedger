@@ -256,7 +256,7 @@ the reputation, currency and Statistics shapes the six-windows run built on Bliz
 |---|---|---|
 | `slash-dispatch.md` | Present | `NS.COMMANDS` carries eight or more commands (29 as measured on 2026-11-27) |
 | `forever-quirks.md` | Present | Clients includes Forever (forever-quirks-§1); holds the vendored Forever catalog and this addon's assumed-API table |
-| `forever-probes.md` | Present | Clients includes Forever and the port carries unanswered probes (documentation-§3, v2.127.0): fourteen `Result:` lines still empty on 2026-12-08 (`grep -cE 'Result:\s*$' docs/forever-probes.md`). The `/cl probe` report's fields, and each probe (P1-P14) with what to read and the default it settles |
+| `forever-probes.md` | Present | Clients includes Forever and the port carries unanswered probes (documentation-§3, v2.127.0): one `Result:` line still empty on 2026-12-13, P11 (TomTom by name) (`grep -cE 'Result:\s*$' docs/forever-probes.md`). The `/cl probe` report's fields, and each probe (P1-P14) with what to read and the default it settles |
 | `midnight-quirks.md` | Not applicable | Clients is `Forever`; the Retail catalog is carried only where Clients includes Retail (client-quirks-§1) |
 | `debug.md` | Present | The diagnostics dump is a debug surface beyond the default console (debug-logging-§14) |
 | `profiles.md` | Present | The Profiles page ships in the options UI |
@@ -296,7 +296,7 @@ sources, and build plans under `plans/`, with the v1 status ledger; the 2026-11-
 no same-topic partner and stay unrenamed; the next spec and its plan share one `<topic>`: `specs/<date>-<topic>-design.md` beside `plans/<date>-<topic>.md`, documentation-§3)
 and `docs/investigations/`. Of these, `docs/audits/`,
 `docs/reviews/`, `docs/revendor/`, `docs/test-sim/`, `docs/settings-rework/`, `docs/seed-research/`, `docs/trainer-probe/`,
-`docs/superpowers/` and `docs/automated-tests/<run>/` exist today.
+`docs/superpowers/`, `docs/automated-tests/<run>/` and `docs/perf-analysis/<run>/` exist today.
 
 ## Documented deviations
 
@@ -315,7 +315,7 @@ and `docs/investigations/`. Of these, `docs/audits/`,
 
 ### Files over the 1500-line cap
 
-Nothing is over the cap today (as measured on 2026-12-09). Five files sit in layout-§1's 1000–1500
-band: `tests/test_round6.lua` (1489) closest, then `modules/Journal.lua` (1449), `tests/test_surface_looks.lua`
-(1229), `tests/test_surface_options.lua` (1139) and `modules/Window.lua` (1008). The watch and its planned
+Nothing is over the cap today (as measured on 2026-12-13). Five files sit in layout-§1's 1000–1500
+band: `tests/test_round6.lua` (1489) closest, then `modules/Journal.lua` (1464), `tests/test_surface_looks.lua`
+(1229), `tests/test_surface_options.lua` (1139) and `modules/Window.lua` (1017). The watch and its planned
 splits are in `module-map.md`, under *File-size watch*.
