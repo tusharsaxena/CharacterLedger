@@ -184,6 +184,30 @@ test("statmeaning: an alt's weapon lines use its level; test mode asks no client
     end)
 end)
 
+test("statmeaning: test mode's avoidance never reads the player's defense; an alt and test mode memo apart (CL-REV)", function()
+    local realGet = NS.StatData.Get
+    NS.StatData.Get = function(_, key) if key == "defense" then return { value = 999 } end end
+    local ok, err = pcall(function()
+        withClient({}, { level = 60 }, function()
+            assertTrue(has(text(SM.Lines(stat("dodge", 10), "stat")), "Against a +3 boss | ~10.0%"), "live: own defense")
+            NS.ToggleTestMode()
+            local inner, ierr = pcall(function()
+                SM.__memo.at = -1
+                local lv = NS.Preview.Character().level
+                local s = text(SM.Lines(stat("dodge", 10), "stat"))
+                assertTrue(has(s, ("Against a +3 boss | ~%.1f%%"):format(10 - 15 * 0.04)), "the cap, not 999: " .. s)
+                -- An alt at the sample's level asks the memo the same entry: it must not get test mode's footer.
+                local altText = text(SM.Lines(stat("dodge", 10), "stat", { level = lv }))
+                assertTrue(not has(altText, "outside test and sim modes"), altText)
+            end)
+            NS.ToggleTestMode()
+            if not inner then error(ierr, 0) end
+        end)
+    end)
+    NS.StatData.Get = realGet
+    if not ok then error(err, 0) end
+end)
+
 test("statmeaning: the row tooltip carries the lines; Explain stats and weapon skills switches them, on by default", function()
     local row
     for _, r in ipairs(NS.Schema) do if r.path == "tooltips.row.explain" then row = r end end

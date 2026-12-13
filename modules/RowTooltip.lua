@@ -100,7 +100,7 @@ local function specLines(out, e, alt)
     local S = NS.Specs
     if not (S and S.For(e.key)) then return end
     local map, level = alt and alt.specs, alt and alt.level
-    if not alt then map, level = S.Mine(), NS.Compat.PlayerLevel() end
+    if not alt then map, level = S.Mine(), NS.Preview.Character().level end   -- the sample's level in test mode
     for _, l in ipairs(S.TooltipLines(map, e, level)) do
         line(out, l.left, l.right, l.tone, l.rightTone)
     end

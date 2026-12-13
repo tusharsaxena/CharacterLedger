@@ -273,7 +273,7 @@ Total.
 - trainer probe: a held record is never confirmed, and its reason is the hold
 - trainer probe: the specialization NPCs load as trainer-shaped records, the same checks run (#12)
 
-### test_specs.lua (11)
+### test_specs.lua (12)
 
 - specs data: three professions, unique ids, every spell checked, every NPC placed
 - specs: SpellKnown is nil without C_SpellBook or on an error, else the client's answer
@@ -282,6 +282,7 @@ Total.
 - specs: schemaVersion 21 cleans each record's specs and keeps the rest
 - specs tooltip: the gate hint, the level it needs, the held spec, the master's hint after Weaponsmith
 - specs tooltip: an alt's cell reads that character's specs, never the player's
+- specs tooltip: in test mode the gate hint reads the sample's level, never the player's (CL-REV)
 - specs relabel: Melbin Powderfuse reads as a Goblin Engineering trainer; Norzsh is untouched
 - specs popup: at the gate each school's quest giver and trainers list under its name
 - specs popup: a held spec lists alone and says so; a Weaponsmith sees the masters
@@ -1294,7 +1295,7 @@ Total.
 - tooltips: without the library a mark's tooltip attaches centered above it, never at a game anchor
 - tooltips: the addon's own Lua names no game tooltip anchor but ANCHOR_NONE (no cursor, no corner offset)
 
-### test_statmeaning.lua (13)
+### test_statmeaning.lua (14)
 
 - statmeaning: the miss and dodge model meets the client's own tables at the weapon cap
 - statmeaning: a +3 boss at 300 skill: 40% glancing at 65% damage, 14% parry, 1.8% less crit
@@ -1306,6 +1307,7 @@ Total.
 - statmeaning: hit draws the client's miss table less hit; spell miss never under 1% and that is marked
 - statmeaning: a weapon skill below cap shows both targets and the cap; kinds pick their lines
 - statmeaning: an alt's weapon lines use its level; test mode asks no client reader
+- statmeaning: test mode's avoidance never reads the player's defense; an alt and test mode memo apart (CL-REV)
 - statmeaning: the row tooltip carries the lines; Explain stats and weapon skills switches them, on by default
 - statmeaning: every stat the catalog defines has an explanation and a sourced data row
 - statmeaning: a hover inside the same second answers the memo
@@ -1669,7 +1671,7 @@ Total.
 | test_skilldata.lua | 28 |
 | test_trainers.lua | 38 |
 | test_trainer_probe.lua | 19 |
-| test_specs.lua | 11 |
+| test_specs.lua | 12 |
 | test_helpers.lua | 8 |
 | test_bonuses.lua | 18 |
 | test_statdata.lua | 17 |
@@ -1732,7 +1734,7 @@ Total.
 | test_header_buttons.lua | 9 |
 | test_hb_bands.lua | 9 |
 | test_tooltips.lua | 11 |
-| test_statmeaning.lua | 13 |
+| test_statmeaning.lua | 14 |
 | test_no_foreverdb.lua | 7 |
 | test_skin_defaults.lua | 8 |
 | test_seams.lua | 5 |
@@ -1761,4 +1763,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1303** |
+| **Total** | **1305** |

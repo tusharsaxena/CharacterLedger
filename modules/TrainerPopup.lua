@@ -641,7 +641,8 @@ end
 local function withSpecs(groups, key, faction)
     local e = skillEntry(key)
     if not (e and e.learned ~= false) then return groups end
-    local groupsOf = NS.Specs.PopupGroups(key, e, faction ~= "" and faction or nil, NS.Compat.PlayerLevel())
+    local groupsOf = NS.Specs.PopupGroups(key, e, faction ~= "" and faction or nil,
+        NS.Preview.Character().level)   -- the sample's level in test mode, as its entry is the sample's
     for _, g in ipairs(groupsOf) do groups[#groups + 1] = g end
     return groups
 end

@@ -182,6 +182,23 @@ test("specs tooltip: an alt's cell reads that character's specs, never the playe
     assertEqual(S.Suffix(nil, "engineering"), "")
 end)
 
+test("specs tooltip: in test mode the gate hint reads the sample's level, never the player's (CL-REV)", function()
+    local c = M.__context
+    local saved = c.level
+    c.level = 60
+    NS.ToggleTestMode()
+    local ok, err = pcall(function()
+        local e = { key = "engineering", name = "Engineering", category = "primary", rank = 230, max = 300, learned = true }
+        local text = rights(NS.RowTooltip.Lines(e, "skill", "none"))
+        local need = NS.Preview.Character().level
+        assertTrue(need < 30, "the sample is under the gate's level 30")
+        assertTrue(text:find("Specialization | at level 30: Gnomish or Goblin", 1, true) ~= nil, text)
+    end)
+    NS.ToggleTestMode()
+    c.level = saved
+    if not ok then error(err, 0) end
+end)
+
 test("specs relabel: Melbin Powderfuse reads as a Goblin Engineering trainer; Norzsh is untouched", function()
     local melbin, norzsh
     for _, t in ipairs(NS.Trainers_Forever) do

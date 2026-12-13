@@ -307,9 +307,10 @@ end
 
 function STAT.defense(out, e, ctx) defenseLines(out, e.value, ctx.level) end
 
---- The player's defense for an avoidance line: the stat model's, else the cap.
+--- The player's defense for an avoidance line: the stat model's (the player's own, so only while `live`), else
+--- the cap.
 local function playerDefense(ctx)
-    local d = NS.StatData and NS.StatData.Get and NS.StatData:Get("defense")
+    local d = ctx.live and NS.StatData and NS.StatData.Get and NS.StatData:Get("defense")
     return d and tonumber(d.value) or C.SKILL_PER_LEVEL * ctx.level
 end
 
@@ -410,7 +411,7 @@ M.__memo = memo
 
 local function signature(e, kind, ctx)
     return table.concat({ kind, tostring(e.key), tostring(e.value), tostring(e.raw), tostring(e.rank),
-        tostring(e.modifier), ctx.level, tostring(ctx.class), tostring(ctx.live) }, "|")
+        tostring(e.modifier), ctx.level, tostring(ctx.class), tostring(ctx.live), tostring(ctx.alt ~= nil) }, "|")
 end
 
 local function build(e, kind, ctx)
