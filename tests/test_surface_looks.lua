@@ -1168,8 +1168,8 @@ local function another(row, v)
 end
 
 test("surface looks (g): NS.ClosesLdb runs each row's own onChange, then closes the LDB tooltip once", function()
-    -- red under: no NS.ClosesLdb in settings/OptionsSetup.lua (the close lived in a Tooltips.lua
-    -- file-local), or a wrap that drops the row's own onChange or closes before it runs.
+    -- red under: no NS.ClosesLdb in settings/OptionsSetup.lua (the close lived in a file-local of the
+    -- retired settings/Tooltips.lua), or a wrap that drops the row's own onChange or closes before it runs.
     assertEqual(type(NS.ClosesLdb), "function", "the shared seam (settings/OptionsSetup.lua)")
     local order = {}
     local live = { path = "x.live", onChange = function(v) order[#order + 1] = "live:" .. tostring(v) end }

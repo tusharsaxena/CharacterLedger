@@ -116,7 +116,7 @@ QuestieDB's Forever NPC table, cross-checks it with the CMaNGOS 1.12 dump (ItemT
 Method.gg names list, and writes `docs/trainer-probe/<run>/` and `defaults/TrainerProvenance_Forever.lua`
 (the modules: `io`, `questiedb`, `cmangos`, `pfquest`, `checks`, `era`, `report`; tests in
 `tests/test_trainer_probe.lua`; what it checks and the licensing rule: [trainer-provenance.md](trainer-provenance.md)).
-`libs/` and `tests/_kit/` are vendored from LibKa0s v1.131.0 (the root `CLAUDE.md` provenance line) and never
+`libs/` and `tests/_kit/` are vendored from LibKa0s v1.131.1 (the root `CLAUDE.md` provenance line) and never
 edited.
 
 ## Window chrome
@@ -235,12 +235,12 @@ mid-drag cancels it (`NS.Groups.StandDown`). Secret or unanswered geometry gives
 
 ## File-size watch
 
-layout-§1's 1000–1500-line on-notice band holds five files as measured on 2026-12-09 (review F-007, then
-GitHub issue #1's two surface suites): `tests/test_round6.lua` (1489), `modules/Journal.lua` (1449),
+layout-§1's 1000–1500-line on-notice band holds five files as measured on 2026-12-13 (review F-007, then
+GitHub issue #1's two surface suites): `tests/test_round6.lua` (1489), `modules/Journal.lua` (1464),
 `tests/test_surface_looks.lua` (1229), `tests/test_surface_options.lua` (1139) and `modules/Window.lua`
-(1008). None is over
+(1017). None is over
 the cap ([Files over the 1500-line cap](ARCHITECTURE.md#files-over-the-1500-line-cap)). `modules/Journal.lua`
-is 51 lines short of it: when the next Journal feature lands, split the Alts tab out into
+is 36 lines short of it: when the next Journal feature lands, split the Alts tab out into
 `modules/JournalAlts.lua` along the Log / Alts tab seam, before the feature is added.
 `tests/test_round6.lua` grew to 1481 during the 2026-11-28 remediation (the F-003 helpers), to 1484
 with GitHub issue #1, to 1487 with HB-CL (2026-12-01) and to 1489 by 2026-12-09, and is 11 lines short: before the next case lands in it, split the R6-11 waypoint-arrow cases (its `R6-11` and

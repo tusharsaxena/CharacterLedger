@@ -5,7 +5,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1274%2F1274_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1275%2F1275_passing-green)
 
 ![Character Ledger: Every skill and stat as bars](https://media.forgecdn.net/attachments/2383/795/characterledger-showcase-gif.gif)
 
@@ -124,7 +124,7 @@ Please file reports there rather than in comments, so nothing gets lost.
 
 | Version | Date | Highlights |
 |---|---|---|
-| 2.0.0 | 2026-12-10 | - Added bars for every weapon skill, profession, Defense, Lockpicking and Riding, with bonus segments, timers and tooltips that break each bonus down<br>- Added six windows (Professions, Skills, Character Stats, Currencies, Reputations and Statistics), each with a broker feed that holds up to five pins<br>- Added trainer directions and waypoints for unlearned skills and the next rank<br>- Added blocks you can collapse, reorder, detach and lay out in one or two columns, with a separate bar look for detached windows, tooltips and the Journal<br>- Added cap and weapon alerts, the Journal, an alt overview, test and sim modes, a key binding per window and a minimap button |
+| 2.0.0 | 2026-12-13 | - Added bars for every weapon skill, profession, Defense, Lockpicking and Riding, with bonus segments, timers and tooltips that break each bonus down<br>- Added six windows (Professions, Skills, Character Stats, Currencies, Reputations and Statistics), each with a broker feed that holds up to five pins<br>- Added trainer directions and waypoints for unlearned skills and the next rank<br>- Added blocks you can collapse, reorder, detach and lay out in one or two columns, with a separate bar look for detached windows, tooltips and the Journal<br>- Added cap and weapon alerts, the Journal, an alt overview, test and sim modes, a key binding per window and a minimap button |
 
 ## Credits
 
