@@ -8,7 +8,8 @@ the interface the command reads, so keep their names.
 
 Each run ends in a frozen bundle under `docs/seed-research/<date>-forever/` (raw tables, `SOURCES.md`,
 `candidates.json`, `RULINGS.md` and a hand-written `ANALYSIS.md`). The tool is `tools/seeds/seeds.py`
-(its docstring is the reference), with its tests in `tools/seeds/test_seeds.py`. The first run is
+(its docstring is the reference; its seed-file readers sit beside it in `lua_read.py` and its build fetch in
+`source.py`), with its tests in `tools/seeds/test_seeds.py`. The first run is
 `docs/seed-research/2026-11-15-forever/`; the first with ForeverDB evidence is
 `docs/seed-research/2026-11-25-forever/` (LibKa0s#102).
 

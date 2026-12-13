@@ -110,6 +110,9 @@ round-6 `media/waypoint/` copy is gone.
 the trainer, fishing-zone and skill-catalog seeds against WoW Forever's DB2, and the trainers and gathering
 nodes against ForeverDB as secondary evidence ([validate-seeds.md](validate-seeds.md)),
 `forever_rulings.json` holds its rulings (written only by `seeds.py rule`), `test_seeds.py` its offline tests.
+`seeds.py` keeps the flags, rulings and CLI; `lua_read.py` holds the Lua literal reader and the seed-file readers,
+`source.py` the build lookup, table fetch and `DB` (both peeled out for the 1500-line cap, GitHub issue #21, and
+re-exported by `seeds.py`).
 `tools/trainer_probe.lua` and `tools/trainer_probe/` are dev-only too (GitHub issue #3): the offline trainer
 probe, run from the shell (`lua tools/trainer_probe.lua <QuestieDB> ...`), checks every trainer record against
 QuestieDB's Forever NPC table, cross-checks it with the CMaNGOS 1.12 dump (ItemTree's method), pfQuest and a

@@ -1867,3 +1867,13 @@ statistics, and it shows the states it used to leave out. These rows are new.
   report's context opens with a `client:    WoW Forever (<interface>)` line, and its `who:` line reads your whole
   two-word name with the realm's ruleset in brackets.
   Result:
+
+## Seed tool peel (CL-21, 2026-12-13)
+
+- **SM-CL21-1** (GitHub issue #21, dev tool, no client) The next `/dev-copilot:validate-seeds CharacterLedger forever`
+  run goes through end to end on the split tool (`tools/seeds/seeds.py`, with `lua_read.py` and `source.py` beside
+  it): `status`, a fresh `derive` that fetches the new build's tables, `check`, `report`, `apply` and `evidence`
+  all run with no import error, and every file under `tools/seeds/` stays at or under 1500 lines. (Checked offline
+  on 2026-12-13: the seed tests pass, `status` answers, and a `--replay` derive plus `evidence` over
+  `2026-11-29-forever` give byte-identical output before and after the split.)
+  Result:
