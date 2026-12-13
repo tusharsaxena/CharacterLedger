@@ -154,7 +154,7 @@ local function iconRowColorKept(_, profile, from)
 end
 
 --- 12 -> 13 (ISF-SM-01, Ka0sAddonsCommonTasks docs/2026-11-25-ITEM_SEARCH_FEEDBACK/ spec §8): Skill
---- Master no longer reads ForeverDB (only Drop Watcher does), so Trainers > Use ForeverDB is gone and a
+--- Master no longer reads ForeverDB (Item Search and TradeCraft do), so Trainers > Use ForeverDB is gone and a
 --- stored `trainers.foreverDB` (SF-SM-02's switch, on by default, so only a stored false was a choice)
 --- names nothing any more: it goes, whatever it holds.
 local function foreverDBRetired(_, profile)
