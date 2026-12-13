@@ -1,0 +1,12 @@
+CL-REV independent review of feat/2026-12-13-issue-batch (RV-CL, CL-21, CL-20, CL-12). Verdict: PASS after fixes (ed7c1e9).
+Payload: libs/LibKa0s and tests/_kit match LibKa0s v1.132.0 archive (icons pruned to the CLAUDE.md declaration incl. ph: set, sounds pruned per 'none'); provenance line v1.132.0; kit revision 75.
+Findings:
+1 CONFIRMED+FIXED: RowTooltip specLines and TrainerPopup withSpecs used Compat.PlayerLevel() while test mode draws the sample's ranks (gate hint level wrong in test mode); now Preview.Character().level.
+2 CONFIRMED+FIXED: StatMeaning avoidance (+3 boss dodge/parry/block) read the player's live StatData defense in test/sim mode, against SM-CL20-4 'no number from your own character'; now cap unless ctx.live.
+3 CONFIRMED+FIXED: StatMeaning memo signature lacked the alt flag (alt vs test-mode footer could share an entry); added.
+4 CONFIRMED+FIXED (docs drift): testing.md kit revision 74 and 1278/1279 cases; ARCHITECTURE census seeds.py 1113 (actual 1148); counts and README badge to 1305.
+5 DISMISSED (nit): /cl spec lets a master be set by hand without Weaponsmith; harmless, manual override by ruling.
+6 DISMISSED (nit): '/cl spec clear' with no word prints a no-match line.
+7 DISMISSED: Norzsh not relabeled; evidence conflict recorded in known-limitations and SM-SPEC-8.
+Checked: schema 21 migration (global walk, idempotent, tested), secret handling (Compat.SpellKnown, M.Api), no OnUpdate/hot-path cost (10 pcalls per hover, 1 s memo), LEARNED_SPELL_IN_SKILL_LINE via SafeRegisterEvent, locale keys all defined, US English, smoke rows present.
+Gate: KA0S_KIT_CLIENT=forever lua tests/run.lua 1305 passed / 0 failed / 1 skipped (1306); ka0s-bounded luacheck 0 warnings / 0 errors in 226 files; pytest tools/seeds 40 passed; no authored file over 1500 lines.
