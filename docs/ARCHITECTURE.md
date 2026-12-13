@@ -315,7 +315,8 @@ and `docs/investigations/`. Of these, `docs/audits/`,
 
 ### Files over the 1500-line cap
 
-Nothing is over the cap today (as measured on 2026-12-13). Five files sit in layout-§1's 1000–1500
+No `.lua` file is over the cap today (as measured on 2026-12-13). One authored tool is:
+`tools/seeds/seeds.py` (1584 lines), the Forever seed generator; issue to be filed. Five `.lua` files sit in layout-§1's 1000–1500
 band: `tests/test_round6.lua` (1489) closest, then `modules/Journal.lua` (1464), `tests/test_surface_looks.lua`
 (1229), `tests/test_surface_options.lua` (1139) and `modules/Window.lua` (1017). The watch and its planned
 splits are in `module-map.md`, under *File-size watch*.

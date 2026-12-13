@@ -75,7 +75,7 @@ NS.SKIN_OWNER_TOKENS = {
 
 --- A token's color as { r, g, b, a }: the skin's, else the owner token's own default, so a
 --- degraded load (no LibKa0s) still draws. Every surface's one color read (re-homed from
---- modules/Bar.lua's Bar.Color, AD-80-SM).
+--- the retired modules/Bar.lua's Bar.Color, AD-80-SM).
 function NS.SkinColor(token)
     local c = NS.Skin and NS.Skin.Token and NS.Skin.Token(token)
     if type(c) == "table" then return c end

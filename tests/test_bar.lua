@@ -161,7 +161,7 @@ test("bar: a secret width (a tooltip-anchored bar, tainted) lays out on the last
 end)
 
 -- AD-80-SM: the swap keeps every bar's look. The widget draws this addon's owner tokens, so the
--- colors a bar paints are the ones modules/Bar.lua painted, and the bonus slots are remapped from
+-- colors a bar paints are the ones the retired modules/Bar.lua painted, and the bonus slots are remapped from
 -- the widget's defaults (sem.info / sem.good) onto cl.bonusTemp / cl.bonusPerm.
 test("bar: the bars are LibKa0s-Widgets-1.0's Bar, owned by this addon's skin", function()
     local bar = fresh()

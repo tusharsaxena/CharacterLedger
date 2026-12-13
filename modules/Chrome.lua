@@ -46,9 +46,10 @@ local addonName, NS = ...
 --                                                                      borderStyle, borderSize }: the
 --                                                                      edges for Solid, an LSM border
 --                                                                      on a backdrop child otherwise
---                                                                      (re-homed from modules/Bar.lua,
---                                                                      AD-80-SM: the icon well, the
---                                                                      detached frame, the snap ghost)
+--                                                                      (re-homed from the retired
+--                                                                      modules/Bar.lua, AD-80-SM: the
+--                                                                      icon well, the detached frame,
+--                                                                      the snap ghost)
 
 NS.Chrome = {}
 local C = NS.Chrome

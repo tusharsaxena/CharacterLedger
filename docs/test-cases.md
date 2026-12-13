@@ -179,7 +179,7 @@ Total.
 - probe sections: statistics is the category tree with up to 3 raw rows each
 - probe sections: statistics records whether the Retail form GetStatistic(statID) answers, under pcall
 
-### test_skilldata.lua (27)
+### test_skilldata.lua (28)
 
 - skillcatalog: every vanilla profession, the 16 weapon lines, Defense, Lockpicking and Riding
 - skillcatalog: kinds, tiers and the window each row opens
@@ -189,7 +189,6 @@ Total.
 - classweapons: every class lists only catalog keys
 - compat: SkillLineInfo normalizes the table shape
 - compat: SkillLineInfo normalizes the multi shape
-- compat: SkillLineInfo normalizes the global shape
 - compat: no skill-list API at all answers 0 lines and nil, never an error
 - skilldata: classifies categories (Leatherworking, Fishing + lure, Guns + racial, Defense)
 - skilldata: armor, languages and class spell lines are left out (design §3)
@@ -200,7 +199,9 @@ Total.
 - skilldata: a rank rising 80 -> 81 sends SKILL_UP("bows", 80, 81) once
 - skilldata: the first scan sends no SKILL_UP
 - skilldata: unlearned weapon and riding rows are synthesized for a Dwarf Hunter
-- skilldata: the 1.12 global shape scans the same model
+- compat: the 1.12 skill globals alone are not read (absent on WoW Forever, /cl probe build 71346)
+- skilldata: the positional shape through C_SkillInfo scans the same model
+- compat: a skill line is selected through C_SkillInfo.SetSelectedSkill alone
 - skilldata: the three events are debounced into one scan 0.1 s later
 - skilldata: PLAYER_LEVEL_UP lifts the weapon cap to 5 x the new level before the list catches up
 - skilldata: the scan's own header toggles do not schedule another scan
@@ -1631,7 +1632,7 @@ Total.
 | test_perf.lua | 8 |
 | test_probe.lua | 10 |
 | test_probe_sections.lua | 11 |
-| test_skilldata.lua | 27 |
+| test_skilldata.lua | 28 |
 | test_trainers.lua | 38 |
 | test_trainer_probe.lua | 18 |
 | test_helpers.lua | 8 |
@@ -1724,4 +1725,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1274** |
+| **Total** | **1275** |
