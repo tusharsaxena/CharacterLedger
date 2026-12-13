@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "categories": {
+    "main": "Plugins > Data Broker",
+    "additional": [
+      "Professions"
+    ]
+  },
+  "flags": {
+    "allowComments": true,
+    "unlisted": false,
+    "projectPages": true,
+    "thirdPartyDistribution": true,
+    "automaticPackaging": true
+  },
+  "wiki": "",
+  "donation": null,
+  "socials": [],
+  "relations": [
+    {
+      "project": "EllesmereUI",
+      "type": "Optional Dependency"
+    }
+  ],
+  "logo": {
+    "sha256": "194b4a7e4017d8368572c7edc170d9ffbbe6e1e5c02f1d70ce5f8aa778ecbb83",
+    "date": "2026-12-13"
+  }
+}
