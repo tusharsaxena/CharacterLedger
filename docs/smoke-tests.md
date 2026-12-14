@@ -2050,3 +2050,8 @@ client. These rows are new.
   "205/205" and Maces "188/205". Hover Swords: "Against a Lv 41 target (defense 205)" and no "At 205 against the
   boss" line. Hover Maces: "At 205 against the boss" is there.
   Result:
+- **SM-TS-15** (TS-5, Forever) On a character above level 22, start the fishing trip and hover the Defense stat in
+  the Character Stats window: "No crits from a +3 boss at" reads your own level's number (440 at level 60), not
+  250, and no line says the readings show outside test and sim modes. Hover the Guns skill row: it still reads
+  "Against a Lv 22 target (defense 110)" and ends with that line.
+  Result:

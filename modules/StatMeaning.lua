@@ -397,8 +397,15 @@ function M.On()
 end
 
 --- Whose numbers the lines use: `alt` (another character's level), else the displays' character.
---- `live` says the client's readings are the player's: not in test mode, not in a simulation.
-function M.Context(alt)
+--- `live` says the client's readings are the player's: not in test mode, not in a simulation. In a session a
+--- `kind` "stat" row is the player's own reading (the world answers only the speed; the stat readers are globals,
+--- modules/StatData.lua), so it is explained live: the player's real level and class through NS.SimSeam:Live, and
+--- the client readers (TS-5 of docs/test-sim/2026-12-14/). A weapon or Defense skill row is the world's.
+function M.Context(alt, kind)
+    if not alt and kind == "stat" and NS.Sim and NS.Sim:IsActive() and not NS.Preview.IsOn() then
+        local c = NS.SimSeam:Live(NS.Preview.Character)
+        return { level = max(1, tonumber(c.level) or 1), class = c.classFile, live = true }
+    end
     local c = NS.Preview.Character()
     local sample = NS.Preview.IsOn() or (NS.IsSimMode and NS.IsSimMode()) or false
     return { level = max(1, tonumber(alt and alt.level or c.level) or 1), class = not alt and c.classFile or nil,
@@ -437,7 +444,7 @@ end
 --- The explanation lines for a stat or skill entry; empty while the setting is off.
 function M.Lines(e, kind, alt)
     if not (e and M.On()) then return {} end
-    local ctx = M.Context(alt)
+    local ctx = M.Context(alt, kind)
     ctx.alt = alt
     local now = floor(type(GetTime) == "function" and GetTime() or 0)
     if memo.at ~= now then memo.at, memo.lines = now, {} end

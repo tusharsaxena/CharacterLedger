@@ -240,3 +240,46 @@ test("statmeaning: a hover inside the same second answers the memo", function()
     local a = SM.Lines(e, "stat")
     assertTrue(SM.Lines(e, "stat") == a, "the same table")
 end)
+
+-- ── TS-5 of docs/test-sim/2026-12-14/: a stat row's explanation during a simulation ─────────────────────────────
+
+--- `fn` while the fishing trip runs (the world: the level-22 sample); the session stopped and its panel hidden after.
+local function inSession(fn)
+    local ok, err = pcall(function()
+        assertTrue(NS.Sim:Start({ scenario = NS.SimHost.SCENARIO }), "a session runs")
+        M.__fireTimers()
+        SM.__memo.at = -1
+        fn()
+    end)
+    if NS.Sim:IsActive() then NS.Sim:Stop("stop") end
+    NS.Sim:HidePanel()
+    M.__fireTimers()
+    if not ok then error(err, 0) end
+end
+
+-- red under: M.Context taking the seam's level (the world's 22) for a stat row in a session, and asking no reader
+test("statmeaning TS-5: in a session a stat row explains at your real level with your readers; a weapon row at the world's", function()
+    local realGet = NS.StatData.Get
+    NS.StatData.Get = function(_, key) if key == "defense" then return { value = 300 } end end
+    local ok, err = pcall(withClient, { GetShieldBlock = function() return 40 end }, { level = 60 }, function()
+        inSession(function()
+            assertEqual(NS.Compat.PlayerLevel(), 22, "the world answers level 22")
+            local s = text(SM.Lines(stat("defense", 300), "stat"))
+            assertTrue(has(s, "No crits from a +3 boss at | 440"), "the player's level 60: " .. s)
+            assertTrue(has(s, "Same-level mob | misses 5.0%"), s)
+            assertTrue(not has(s, "outside test and sim modes"), "live readings: no footer: " .. s)
+            assertTrue(has(text(SM.Lines(stat("block", 5), "stat")), "A block stops | 40 damage"), "the reader answers")
+            local dodge = text(SM.Lines(stat("dodge", 10), "stat"))
+            assertTrue(has(dodge, "Against a +3 boss | ~9.4%"), "the player's own defense 300, 15 under 315: " .. dodge)
+            local guns = { key = "guns", name = "Guns", category = "weapon", rank = 105, max = 110, modifier = 0, learned = true }
+            local w = text(SM.Lines(guns, "skill"))
+            assertTrue(has(w, "Against a Lv 22 target (defense 110)"), "a weapon row is the world's: " .. w)
+            assertTrue(has(w, "outside test and sim modes"), "and says its readings are not live: " .. w)
+            local d = text(SM.Lines({ key = "defense", name = "Defense", category = "defense", rank = 100, max = 110,
+                modifier = 0, learned = true }, "skill"))
+            assertTrue(has(d, "No crits from a +3 boss at | 250"), "the Defense skill row is the world's: " .. d)
+        end)
+    end)
+    NS.StatData.Get = realGet
+    if not ok then error(err, 0) end
+end)
