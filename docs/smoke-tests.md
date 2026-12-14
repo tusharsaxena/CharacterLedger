@@ -1955,3 +1955,12 @@ statistics, and it shows the states it used to leave out. These rows are new.
 - **SM-CL20-5** (combat and secrets) Enter combat and hover a stat row: no Lua error; a line whose reading the
   client keeps secret is left out or shows its "~" estimate, never a wrong number. Leave combat: the lines return.
   Result:
+
+## LibKa0s v1.133.0 re-vendor (RV133-CL, 2026-12-14)
+
+- **SM-RV133-1** (LibKa0s#139, DebugLogWindow minor 6) `/cl debug` opens the debug console: its title bar reads,
+  left to right, Copy, Clear, a minimize mark (-), settings and close, and the minimize mark draws its art, not a
+  blank square. Click it: the console folds to its title bar (log, scrollbar, footer and grip hidden) and the mark
+  turns to expand (+); the title bar stays where it was. Click again: the console comes back at its height. Close
+  and reopen it in the same session: it keeps the fold; after a `/reload` it opens expanded.
+  Result:
