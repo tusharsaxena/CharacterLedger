@@ -101,19 +101,20 @@ test("statmeaning: Agility on a Hunter draws the client's conversions with this 
     end)
 end)
 
+-- red under: M.Api comparing, converting or doing arithmetic on a reader's answer before its isSecret check (TS-7
+-- of docs/test-sim/2026-12-14/: the kit's secret simulator traps every such operation; a plain number would not)
 test("statmeaning: an absent or secret reader drops its line or falls back to a marked estimate, never the secret", function()
-    local SECRET = 4242.5
-    local savedIs = M.issecretvalue
-    M.issecretvalue = function(v) return v == SECRET end
-    local ok, err = pcall(withClient, { UnitHPPerStamina = function() return SECRET end,
-        GetCritChanceFromStat = false }, { level = 60 }, function()
+    local restore = T.installSecretValue(M)
+    local ok, err = pcall(withClient, { UnitHPPerStamina = function() return T.secret(10) end,
+        GetAttackPowerForStat = function() return T.secret(800) end, GetCritChanceFromStat = false }, { level = 60 }, function()
         assertTrue(has(text(SM.Lines(stat("stamina", 200), "stat")), "Health from Stamina | ~+1820"),
             "secret: the vanilla rate, marked an estimate, never the secret")
         local s = text(SM.Lines(stat("agility", 400), "stat"))
         assertFalse(has(s, "Crit chance from Agility"), "absent")
+        assertFalse(has(s, "Attack power from Agility"), "secret: the line left out")
         assertTrue(has(s, "Armor from Agility | +800"), "the client constant still draws")
     end)
-    M.issecretvalue = savedIs
+    restore()
     if not ok then error(err, 0) end
 end)
 

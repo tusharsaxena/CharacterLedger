@@ -64,6 +64,6 @@ takes both halves; D7 the IDs.
 | TS-3 | `/cl test specs` | done | 126363b |
 | TS-4 | The Warrior alt's weapon skills | done | ea7aca3 |
 | TS-5 | A stat row's explanation is live in a session | done | 3b13cfa |
-| TS-6 | The fold's markers pinned | done | the `TS-6: ` commit |
-| TS-7 | The secret path on the kit's simulator | pending | |
+| TS-6 | The fold's markers pinned | done | bef2a56 |
+| TS-7 | The secret path on the kit's simulator | done | the `TS-7: ` commit |
 | TS-8 | Doc lines | pending | |
