@@ -623,3 +623,44 @@ test("testsim TS-16: an unknown word while test mode is on leaves it on and answ
     stopAll()
     if not ok then error(err, 0) end
 end)
+
+-- ── The 2026-12-14 re-look (docs/test-sim/2026-12-14/): the 2026-12-13 batch's features ────────────────
+
+--- `fn` with the player's stored record holding `specs` and the spellbook answering `known` (spellID -> true).
+local function withMySpecs(specs, known, fn)
+    local key, chars = NS.Alts:Key(), NS.db.global.characters
+    local savedRec, savedBook = chars[key], M.C_SpellBook
+    chars[key] = { specs = specs }
+    M.C_SpellBook = { IsSpellKnown = function(id) return known[id] == true end }
+    local ok, err = pcall(fn)
+    chars[key], M.C_SpellBook = savedRec, savedBook
+    stopAll()
+    if not ok then error(err, 0) end
+end
+
+local function tipText(lines)
+    local out = {}
+    for _, l in ipairs(lines) do out[#out + 1] = (l.left or "") .. " | " .. (l.right or "") end
+    return table.concat(out, "\n")
+end
+
+-- red under: S.Mine reading the stored record in a session (modules/Specs.lua), or the world answering no
+-- SpellKnown (modules/Simulator.lua's providers)
+test("testsim 12-14 TS-1: a session draws no live specialization on the sample's rows", function()
+    withMySpecs({ dragonscale = "manual" }, { [10656] = true }, function()
+        assertEqual(NS.Specs.Mine().dragonscale, "spell", "live: the player's own spec")
+        stopAll()
+        start()
+        assertTrue(NS.Sim:IsActive(), "a session runs")
+        local e = NS.SkillData:Get("leatherworking")
+        assertEqual(e.rank, 146, "the sample's Leatherworking")
+        local text = tipText(NS.RowTooltip.Lines(e, "skill", "none"))
+        assertTrue(text:find("Specialization", 1, true) == nil, "no Specialization line: " .. text)
+        assertEqual(#NS.Specs.PopupGroups("leatherworking", e, "Alliance", 22), 0, "no popup group")
+        assertTrue(NS.Specs.Mine() == nil, "no own specs in a session")
+        assertTrue(NS.Compat.SpellKnown(10656) == false, "the world knows no spec passive")
+        stopAll()
+        assertEqual(NS.Specs.Mine().dragonscale, "spell", "after the stop the player's own spec is back")
+        assertTrue(NS.Compat.SpellKnown(10656) == true, "and the spellbook answers live")
+    end)
+end)

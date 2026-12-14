@@ -2022,3 +2022,16 @@ statistics, and it shows the states it used to leave out. These rows are new.
 - **SM-TB-3** (test mode) `/cl test` with a block detached: the amber strip sits right under the window's band and the
   rows start under the strip.
   Result:
+
+## Test and sim mode re-look (TS, 2026-12-14)
+
+The `/dev-copilot:wow-test-sim-mode-data` re-look of 2026-12-14 (`docs/test-sim/2026-12-14/`) for the 2026-12-13
+batch's features: test mode and a simulation now draw the specializations and the explanations' missing states,
+and a simulation no longer shows the player's own specialization or stat level on the sample. Forever, the one
+client. These rows are new.
+
+- **SM-TS-11** (TS-1, Forever) On a character holding a specialization (or with one set by hand, `/cl spec
+  dragonscale`), start the fishing trip: the sample's Leatherworking row tooltip (146/150) has no Specialization
+  line and its trainer popup lists no specialization group; `/cl spec` lists "No specialization recorded.". Stop
+  the session: your own row's Specialization line is back.
+  Result:

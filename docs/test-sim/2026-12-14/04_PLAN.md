@@ -1,0 +1,58 @@
+# Test and sim mode re-look, 2026-12-14: the plan (Phase 2b)
+
+Files 01 to 03 are frozen from this approval on; only the ledger below moves.
+
+## Approval
+
+The fix list in `03_FIX_LIST.md` was approved under the owner's instruction for this run: "add test mode/sim
+mode data for all the new features you added". The run lead's task approved TS-1 to TS-8 (every P1 row, and
+every P2 or P3 row on a 2026-12-13 batch feature) and left TS-9 and TS-10 deferred. Work lands on
+`feat/2026-12-14-test-sim`. Commit subjects start `TS-<n>: `. No version bump, no push, no merge, no tag.
+Smoke rows continue at SM-TS-11 under *Test and sim mode re-look (TS, 2026-12-14)* in `docs/smoke-tests.md`,
+each with its Result blank.
+
+## Baseline
+
+Before the first fix (`d2b09a0`, the Phase 1 bundle): `KA0S_KIT_CLIENT=forever lua tests/run.lua` 1321 passed,
+0 failed, 1 skipped; `luacheck .` 0 warnings / 0 errors in 229 files; the seed tool's tests 40 passed. Forever is
+the one client (`roster_clients.py CharacterLedger` answers `forever`).
+
+## The approved rows
+
+| ID | Priority | Fix | Characterization case |
+|---|---|---|---|
+| TS-1 | P1 | `S.Mine()` answers nil while a session runs; the world answers `Compat.SpellKnown` false | `tests/test_testsim.lua`, "testsim 12-14 TS-1" |
+| TS-2 | P2 | The Paladin alt holds Weaponsmith (spell) and Master Hammersmith (manual); `buildAlts` copies `specs` | `tests/test_testsim.lua`, "testsim 12-14 TS-2" |
+| TS-3 | P2 | The held state word `/cl test specs`: Leatherworking at Expert 225/225, the Log rebased | `tests/test_testsim.lua`, "testsim 12-14 TS-3" |
+| TS-4 | P2 | The Warrior alt carries Swords 205/205 and Maces 188/205 | `tests/test_testsim.lua`, "testsim 12-14 TS-4" |
+| TS-5 | P2 | A stat row's explanation in a session is the live one | `tests/test_statmeaning.lua`, "statmeaning TS-5" |
+| TS-6 | P3 | Suite cases pin the fold's markers in a session and on the Journal, detached and merged windows | `tests/test_minimize.lua`, "minimize TS-6" |
+| TS-7 | P3 | The readers' secret path runs on the kit's secret simulator | `tests/test_statmeaning.lua` |
+| TS-8 | P3 | Doc lines: E16 in the no-step list, `/cl test specs`, module-map rows, header comments | none |
+
+## Open decisions (Claude's calls, recorded in `03_FIX_LIST.md`)
+
+D1 the word is `specs`; D2 `specs` draws Leatherworking at Expert 225/225 with the Log rebased; D3 the Paladin
+holds Weaponsmith and Master Hammersmith, the Warrior none; D4 the Warrior carries Swords 205/205 and Maces
+188/205; D5 TS-5 makes a stat row's explanation live in a session (sample stats are TS-9, deferred); D6 TS-1
+takes both halves; D7 the IDs.
+
+## Left for later
+
+| ID | Why |
+|---|---|
+| TS-9 | Deferred: the Character Stats window in a session predates the batch (an older feature, the owner's to choose). |
+| TS-10 | Deferred: 2026-12-09's E4, E8 and E12, carried forward with that bundle's D3. |
+
+## Ledger
+
+| ID | Fix | Status | Commit |
+|---|---|---|---|
+| TS-1 | A session draws no live specialization | done | the `TS-1: ` commit |
+| TS-2 | The Paladin alt holds a school and its master | pending | |
+| TS-3 | `/cl test specs` | pending | |
+| TS-4 | The Warrior alt's weapon skills | pending | |
+| TS-5 | A stat row's explanation is live in a session | pending | |
+| TS-6 | The fold's markers pinned | pending | |
+| TS-7 | The secret path on the kit's simulator | pending | |
+| TS-8 | Doc lines | pending | |
