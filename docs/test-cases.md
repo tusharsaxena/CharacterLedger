@@ -1281,6 +1281,14 @@ Total.
 - HB-CL bands: a skin switch keeps the badge and repaints it in the new skin's tokens
 - HB-CL bands: with no LibKa0s (a real library-absent load) the band is this addon's own marks
 
+### test_minimize.lua (5)
+
+- min characterization: an expanded family window shows its body, its footer and, unlocked, its grip
+- min characterization: showing, rendering and hiding a family window writes no size or position
+- min characterization: an expanded Journal shows its tabs and panel and, unlocked, its grip; no size is written
+- min characterization: a detached block's collapse control folds the block to its band and back
+- min characterization: a merged window's Collapse all folds every section, then opens them all
+
 ### test_tooltips.lua (11)
 
 - tooltips: a main window row opens beside the window (PlaceBeside), never at ANCHOR_RIGHT
@@ -1733,6 +1741,7 @@ Total.
 | test_window_chrome.lua | 15 |
 | test_header_buttons.lua | 9 |
 | test_hb_bands.lua | 9 |
+| test_minimize.lua | 5 |
 | test_tooltips.lua | 11 |
 | test_statmeaning.lua | 14 |
 | test_no_foreverdb.lua | 7 |
@@ -1763,4 +1772,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1305** |
+| **Total** | **1310** |

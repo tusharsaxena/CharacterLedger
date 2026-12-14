@@ -374,6 +374,7 @@ Kit.run{
         "test_window_chrome",
         "test_header_buttons",
         "test_hb_bands",
+        "test_minimize",
         "test_tooltips",
         "test_statmeaning",
         "test_no_foreverdb",
