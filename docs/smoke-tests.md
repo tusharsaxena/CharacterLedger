@@ -2035,3 +2035,8 @@ client. These rows are new.
   line and its trainer popup lists no specialization group; `/cl spec` lists "No specialization recorded.". Stop
   the session: your own row's Specialization line is back.
   Result:
+- **SM-TS-12** (TS-2, Forever) `/cl test`, the Journal's Alts tab, Professions: the Paladin's Blacksmithing cell
+  reads "300/300 · Hammer"; its tooltip reads "Specialization | Weaponsmith · Master Hammersmith (set by hand)".
+  The Warrior's Blacksmithing cell reads "218/225" with no suffix, its tooltip "Specialization | available: Armor
+  or Weapon".
+  Result:

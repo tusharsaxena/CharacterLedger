@@ -22,7 +22,8 @@ local _, NS = ...
 --              old, new, zone[, from, to] (the standings a move crossed) } (R5-SM-12); `sessionAgo`
 --              is when the session began.
 --   alts       the other characters' snapshots, each skill { rank, max }; `sample` is each one's
---              shared row, as for the character.
+--              shared row, as for the character; `specs` the record's specializations ({ [specID] =
+--              "spell" | "manual" }, modules/Specs.lua's store).
 --   pinned, mainHand  catalog English names: the broker's {pinned} skills (a list, joined in order; the
 --              first is {pinned1}) and its {equippedWeapon} skill.
 --   reputations  the Reputation tab as the panel groups it (SMW-11): each top `header` { name, id, kids }, a
@@ -203,6 +204,9 @@ NS.Preview_Forever = {
           race = "Dwarf", class = "PALADIN", className = "Paladin",
           faction = "Alliance", updatedAgo = 86400 * 12,
           skills = { blacksmithing = { 300, 300 }, mining = { 300, 300 }, cooking = { 300, 300 },
-                     fishing = { 265, 300 } } },
+                     fishing = { 265, 300 } },
+          -- A school from the spellbook and its master by hand (GitHub issue #12, TS-2 of docs/test-sim/2026-12-14/):
+          -- the Alts suffix " · Hammer", the held line and "(set by hand)" in one cell tooltip.
+          specs = { weaponsmith = "spell", hammersmith = "manual" } },
     },
 }

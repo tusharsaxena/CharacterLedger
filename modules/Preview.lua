@@ -219,6 +219,14 @@ local function ownRecord(c, skills, now, stats, trees)
              reps = NS.Alts.RepsOf(trees.reputations), currencies = NS.Alts.CurrenciesOf(trees.currencies) }
 end
 
+-- A shallow copy of `t` (nil stays nil): a record never hands out the fixture's own table.
+local function copyMap(t)
+    if type(t) ~= "table" then return nil end
+    local out = {}
+    for k, v in pairs(t) do out[k] = v end
+    return out
+end
+
 local function buildAlts(c, skills, now, stats, trees)
     if fixture().empty then return NS.Alts.View({}) end   -- no character recorded, this one neither
     local list = { { key = c.realm .. "-" .. c.name, record = ownRecord(c, skills, now, stats, trees),
@@ -231,7 +239,8 @@ local function buildAlts(c, skills, now, stats, trees)
             for key, v in pairs(a.skills) do s[key] = catalogSkill(key, v[1], v[2]) end
             others[#others + 1] = { key = a.realm .. "-" .. a.name, isCurrent = false,
                 record = { name = a.name, class = a.class, className = L[a.className], race = L[a.race],
-                           level = a.level, faction = a.faction, updated = now - (a.updatedAgo or 0), skills = s } }
+                           level = a.level, faction = a.faction, updated = now - (a.updatedAgo or 0), skills = s,
+                           specs = copyMap(a.specs) } }   -- its specializations (TS-2 of docs/test-sim/2026-12-14/)
         end
     end
     table.sort(others, function(x, y) return x.record.name < y.record.name end)

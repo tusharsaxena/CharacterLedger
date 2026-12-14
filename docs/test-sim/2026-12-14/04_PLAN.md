@@ -48,8 +48,8 @@ takes both halves; D7 the IDs.
 
 | ID | Fix | Status | Commit |
 |---|---|---|---|
-| TS-1 | A session draws no live specialization | done | the `TS-1: ` commit |
-| TS-2 | The Paladin alt holds a school and its master | pending | |
+| TS-1 | A session draws no live specialization | done | 12b0546 |
+| TS-2 | The Paladin alt holds a school and its master | done | the `TS-2: ` commit |
 | TS-3 | `/cl test specs` | pending | |
 | TS-4 | The Warrior alt's weapon skills | pending | |
 | TS-5 | A stat row's explanation is live in a session | pending | |

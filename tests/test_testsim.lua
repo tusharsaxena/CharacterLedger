@@ -664,3 +664,42 @@ test("testsim 12-14 TS-1: a session draws no live specialization on the sample's
         assertTrue(NS.Compat.SpellKnown(10656) == true, "and the spellbook answers live")
     end)
 end)
+
+--- The sample alt of class `classFile` in test mode's alt list.
+local function sampleAlt(classFile)
+    for _, a in ipairs(NS.Preview.Alts():List()) do if a.record.class == classFile then return a end end
+    return nil
+end
+
+--- The open Journal Alts tab's cell for alt `a` on row `key` (the filter `filter` selected), and its tooltip text.
+local function altCell(a, key, filter)
+    local J = NS.Journal
+    J.Show()
+    J.SelectTab("alts")
+    J.SelectFilter(filter)
+    local p, col, row = J.Frame().altsPanel, nil, nil
+    for c, item in ipairs(p.list) do if item.key == a.key then col = c end end
+    for _, r in ipairs(p.pool.active) do if r.key == key then row = r end end
+    local cell = row and col and row.cells[col]
+    local tip = cell and cell.tip
+    local text = tip and tipText(NS.RowTooltip.Lines(tip.entry, tip.kind, "none", tip.alt)) or ""
+    local value = cell and cell.value:IsShown() and cell.value:GetText() or nil
+    J.SelectFilter("primary")
+    J.SelectTab("log")
+    J.Hide()
+    return value, text
+end
+
+-- red under: buildAlts dropping an alt's specs (modules/Preview.lua), or the Paladin's fixture row without them
+test("testsim 12-14 TS-2: the sample Paladin holds Weaponsmith and Master Hammersmith by hand; the Warrior none", function()
+    withTest(function()
+        local pal, war = sampleAlt("PALADIN"), sampleAlt("WARRIOR")
+        assertEqual(NS.Specs.Suffix(pal.record.specs, "blacksmithing"), " \194\183 Hammer", "the master's suffix")
+        local value, text = altCell(pal, "blacksmithing", "primary")
+        assertEqual(value, "300/300 \194\183 Hammer", "the Alts cell")
+        assertTrue(text:find("Specialization | Weaponsmith \194\183 Master Hammersmith (set by hand)", 1, true) ~= nil, text)
+        value, text = altCell(war, "blacksmithing", "primary")
+        assertEqual(value, "218/225", "the Warrior's cell carries no suffix")
+        assertTrue(text:find("Specialization | available: Armor or Weapon", 1, true) ~= nil, text)
+    end)
+end)
