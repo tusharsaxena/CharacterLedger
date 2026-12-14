@@ -302,9 +302,9 @@ test("test_rowtooltip_lines_fishing_lure: the lure, its timer, the session and t
             end
             local all = table.concat(text, "\n")
             assertEqual(lines[1].left, "Fishing")
-            assertEqual(lines[1].right, "Secondary")
-            assertTrue(all:find("107 +25 / 150", 1, true) ~= nil, all)
-            assertTrue(all:find("effective 132", 1, true) ~= nil, all)
+            -- CL-TIP: the numbers sit right of the name, the kind of skill muted under it
+            assertEqual(lines[1].right, "107 +25 / 150 \194\183 effective 132")
+            assertEqual(lines[2].left, "Secondary skill")
             assertTrue(lure ~= nil, "the lure is a bonus line: " .. all)
             assertEqual(lure.right, "+25 \194\183 4:12", "amount and time left")
             assertEqual(lure.tone, "temp")
@@ -320,8 +320,8 @@ test("test_rowtooltip_lines_fishing_lure: the lure, its timer, the session and t
 end)
 
 test("rowtooltip: the session line is this skill's gains and rate; the ETA reads in hours", function()
-    -- red under: the tooltip asks the session log for a method it does not have, so the mockup's
-    -- "This session +6 (3 / h)" line never draws; or the ETA prints as a clock ("14:00:00")
+    -- red under: the tooltip asks the session log for a method it does not have, so the
+    -- "This session +6 \194\183 3 per hour" line never draws; or the ETA prints as a clock ("14:00:00")
     withWorld(function(_, skills)
         local SL = NS.SessionLog
         local c = NS.db.char
@@ -337,12 +337,12 @@ test("rowtooltip: the session line is this skill's gains and rate; the ETA reads
             local session, eta
             for _, l in ipairs(NS.RowTooltip.Lines(skills.byKey.fishing, "skill")) do
                 if l.left == "This session" then session = l end
-                if (l.left or ""):find("ETA to", 1, true) then eta = l end
+                if l.left == "To 150" then eta = l end
             end
             assertTrue(session ~= nil, "the session line draws")
-            assertEqual(session.right, "+6 (3 / h)", "this skill's points and its rate over the session")
-            assertTrue(eta ~= nil, "the ETA line draws")
-            assertEqual(eta.right, "~14 h at this rate")
+            assertEqual(session.right, "+6 \194\183 3 per hour", "this skill's points and its rate over the session")
+            assertTrue(eta ~= nil, "the ETA line draws, named for the max it reaches (CL-TIP)")
+            assertEqual(eta.right, "about 14 h")
         end)
         c.log, SL.ETA = savedLog, savedETA
         SL:NewSession(savedStart)
@@ -361,10 +361,10 @@ test("rowtooltip: skinning names the mob level and the next breakpoint; a weapon
         assertTrue(sk:find("Lv 24", 1, true) ~= nil, sk)
         assertTrue(sk:find("125", 1, true) ~= nil and sk:find("Lv 25", 1, true) ~= nil, sk)
         local guns = joined(skills.byKey.guns)
-        assertTrue(guns:find("110 (5 \195\151 22)", 1, true) ~= nil, guns)
-        -- the mockup's "Below cap by 5 · fine" for Guns 105 +5 / 110: the base rank's distance, the
+        assertTrue(guns:find("Your cap (Lv 22) | 110", 1, true) ~= nil, guns)
+        -- "Below cap 5 · fine" for Guns 105 +5 / 110: the base rank's distance, the
         -- same number the weapon-gap alert measures (red under: the effective rank's 0)
-        assertTrue(guns:find("Below cap by | 5 \194\183 fine", 1, true) ~= nil, guns)
+        assertTrue(guns:find("Below cap | 5 \194\183 fine", 1, true) ~= nil, guns)
         assertTrue(guns:find("Bonuses", 1, true) ~= nil, guns)
         local stat = {}
         for _, l in ipairs(NS.RowTooltip.Lines({ key = "hit", label = "Hit", display = "2.0%", pct = 22.2, ref = 9,

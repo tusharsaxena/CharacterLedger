@@ -357,7 +357,8 @@ test("r6 sm-04: a learned profession cell shows the main window's tooltip, from 
         local s, shown = hover(rec, cell)
         assertTrue(shown, "a tooltip")
         local first = rec[1] or ""
-        assertEqual(first, "Leatherworking | Primary", "the main window's title line")
+        assertEqual(first, "Leatherworking | 146 / 150", "the main window's title line: the numbers right (CL-TIP)")
+        assertEqual(rec[2], "Primary skill", "the kind of skill under it")
         assertTrue(has(s, "146") and has(s, "150"), "its rank and max: " .. s)
         assertTrue(RT.Bar() ~= nil and RT.Bar():IsShown(), "the tooltip bar")
         assertTrue(math.abs(RT.Bar().geom.fill - 146 / 150) < 1e-9, "drawn from the snapshot")
@@ -373,9 +374,9 @@ end)
 test("r6 sm-04: a weapon cell measures the cap at that character's level", function()
     withAlt(function(rec)
         local s = hover(rec, altCell("weapon", "bows"))
-        assertTrue(has(s, "Cap at their level | 110 (5 \195\151 22)"), s)
-        assertFalse(has(s, "Cap at your level"), "not the player's level")
-        assertTrue(has(s, "Below cap by | 30"), s)
+        assertTrue(has(s, "Their cap (Lv 22) | 110"), s)
+        assertFalse(has(s, "Your cap"), "not the player's level")
+        assertTrue(has(s, "Below cap | 30"), s)
     end)
 end)
 
@@ -384,7 +385,7 @@ test("r6 sm-04: stat, reputation and currency cells show their windows' tooltips
         local s = hover(rec, altCell("stats_base", "strength"))
         assertEqual(rec[1], "Strength | 61", "the stat's title line")
         assertTrue(RT.Bar():IsShown() and math.abs(RT.Bar().geom.fill - 0.8) < 1e-9, "its bar")
-        assertFalse(has(s, "Click") or has(s, "Scale:"), "no hint, no live scale: " .. s)
+        assertFalse(has(s, "Click") or has(s, "Bar scale"), "no hint, no live scale: " .. s)
         local savedGains = SL.KindGainsFor
         SL.KindGainsFor = function() return 50 end   -- this character's log has gains: not the alt's
         s = hover(rec, altCell("reputations", "72"))

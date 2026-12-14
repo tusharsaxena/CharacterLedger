@@ -520,14 +520,18 @@ end)
 test("round8 open a row from: the row tooltip's click hint says the mode", function()
     local e = sk8("blacksmithing", "Blacksmithing", "primary", 120, 150)
     local stat = { key = "hit", label = "Hit", value = 2, display = "2.0%", pct = 22.2, markers = {} }
+    -- The hint lines after the last divider, "key | action" each (CL-TIP: one per line, a double line that never wraps).
     local function hintOf(entry, kind, mode)
-        local lines = RT8.Lines(entry, kind, mode)
-        return lines[#lines].left
+        local lines, out = RT8.Lines(entry, kind, mode), {}
+        for _, l in ipairs(lines) do
+            if l.divider then out = {} elseif l.left then out[#out + 1] = l.left .. " | " .. tostring(l.right) end
+        end
+        return table.concat(out, "; ")
     end
-    assertEqual(hintOf(e, "skill", "row"), L8["Click: open the profession \194\183 Shift-click: link \194\183 Right-click: menu"])
-    assertEqual(hintOf(e, "skill", "icon"), L8["Arrow: open the profession \194\183 Shift-click: link \194\183 Right-click: menu"])
-    assertEqual(hintOf(stat, "stat", "row"), L8["Click: character panel \194\183 Shift-click: link \194\183 Right-click: menu"])
-    assertEqual(hintOf(stat, "stat", "icon"), L8["Arrow: character panel \194\183 Shift-click: link \194\183 Right-click: menu"])
+    assertEqual(hintOf(e, "skill", "row"), "Click | open the profession; Shift-click | link in chat; Right-click | menu")
+    assertEqual(hintOf(e, "skill", "icon"), "Arrow | open the profession; Shift-click | link in chat; Right-click | menu")
+    assertEqual(hintOf(stat, "stat", "row"), "Click | character panel; Shift-click | link in chat; Right-click | menu")
+    assertEqual(hintOf(stat, "stat", "icon"), "Arrow | character panel; Shift-click | link in chat; Right-click | menu")
     for _, mode in ipairs({ "row", "icon" }) do
         withWindowRows(mode, function()
             local got, real = nil, RT8.Lines
