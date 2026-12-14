@@ -2,7 +2,9 @@
 -- one fix of its 03_FIX_LIST.md by ID, with the change that turns it red. Test mode's lifetime (preview-mode:
 -- ended by its own switch, by combat or by Reset all settings), the step panel pinned while a session runs,
 -- the markers on every window and HUD display that draws sample or simulated data, the sample's Forever
--- content and the trip's steps.
+-- content and the trip's steps. The `testsim 12-14` cases at the end pin the 2026-12-14 re-look
+-- (docs/test-sim/2026-12-14/) of the 2026-12-13 batch: no live specialization in a session (TS-1), the sample alts'
+-- specializations and weapon skills (TS-2, TS-4) and the held state word `/cl test specs` (TS-3).
 local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse

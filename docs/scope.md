@@ -21,9 +21,12 @@ Character Ledger shows a WoW Forever character's skills and stats as bars the pl
 Each piece of the window is a setting: bar sizes, fill direction, colors (the skin's or the
 player's), the border and the font, block order, docking, one or two columns, and the window's and
 the detached blocks' frame strata. Test mode shows a sample character (`/cl test`), or the same
-character with nothing recorded so every surface draws its empty view (`/cl test empty`), and the
-simulator plays a scripted session on it: skill-ups, one to Cooking's cap, a lure, a mount, a
-reputation crossing into Revered and two currency gains, the second to its cap.
+character with nothing recorded so every surface draws its empty view (`/cl test empty`), or with
+Leatherworking at a specialization's gate under its level (`/cl test specs`); its alts hold a
+specialization and weapon skills at their own level. The simulator plays a scripted session on the
+sample: skill-ups, one to Cooking's cap, a lure, a mount, a reputation crossing into Revered and two
+currency gains, the second to its cap. No step learns a specialization: the sample is under every
+specialization's level gate, and a session writes nothing (docs/test-sim/2026-12-14/).
 
 ## What it deliberately does not do
 

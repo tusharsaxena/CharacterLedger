@@ -1279,7 +1279,7 @@ Total.
 - HB-CL bands: a skin switch keeps the badge and repaints it in the new skin's tokens
 - HB-CL bands: with no LibKa0s (a real library-absent load) the band is this addon's own marks
 
-### test_minimize.lua (18)
+### test_minimize.lua (21)
 
 - min characterization: an expanded family window shows its body, its footer and, unlocked, its grip
 - min characterization: showing, rendering and hiding a family window writes no size or position
@@ -1299,6 +1299,9 @@ Total.
 - min degraded: without LibKa0s the windows build a minimize mark of this addon's own that folds them
 - TB-CL: schemaVersion 22 drops a stored Title band, whatever it holds
 - TB-CL: no Title band row, default or locale string is left
+- min TS-6: folded during a session, a family window shows no strip and its title says Simulation
+- min TS-6: the Journal folded in test mode or a session hides its strip and its title names the mode
+- min TS-6: a collapsed detached block and an all-collapsed merged window keep their amber or cyan strip
 
 ### test_tooltips.lua (11)
 
@@ -1314,7 +1317,7 @@ Total.
 - tooltips: without the library a mark's tooltip attaches centered above it, never at a game anchor
 - tooltips: the addon's own Lua names no game tooltip anchor but ANCHOR_NONE (no cursor, no corner offset)
 
-### test_statmeaning.lua (14)
+### test_statmeaning.lua (15)
 
 - statmeaning: the miss and dodge model meets the client's own tables at the weapon cap
 - statmeaning: a +3 boss at 300 skill: 40% glancing at 65% damage, 14% parry, 1.8% less crit
@@ -1330,6 +1333,7 @@ Total.
 - statmeaning: the row tooltip carries the lines; Explain stats and weapon skills switches them, on by default
 - statmeaning: every stat the catalog defines has an explanation and a sourced data row
 - statmeaning: a hover inside the same second answers the memo
+- statmeaning TS-5: in a session a stat row explains at your real level with your readers; a weapon row at the world's
 
 ### test_no_foreverdb.lua (7)
 
@@ -1479,7 +1483,7 @@ Total.
 - settings rework: Trainers and Waypoints head every row; Show all trainers leads the popup, solo
 - settings rework: the dependent rows name their parent, the moved rows their new place (options-ui-§21)
 
-### test_testsim.lua (29)
+### test_testsim.lua (35)
 
 - testsim TS-1: Reset all settings ends test mode (options-ui-§15)
 - testsim TS-1: Reset all settings stops a session and hides the step panel
@@ -1510,6 +1514,12 @@ Total.
 - testsim TS-16: /cl test empty draws every surface's empty view through the same render path
 - testsim TS-16: an unknown test word changes nothing and says which words there are
 - testsim TS-16: an unknown word while test mode is on leaves it on and answers true
+- testsim 12-14 TS-1: a session draws no live specialization on the sample's rows
+- testsim 12-14 TS-2: the sample Paladin holds Weaponsmith and Master Hammersmith by hand; the Warrior none
+- testsim 12-14 TS-4: the sample Warrior's weapons explain at its level 41, one at its cap and one below
+- testsim 12-14 TS-3: /cl test specs holds Leatherworking at Expert 225/225, at the gate under its level
+- testsim 12-14 TS-3: an unknown test word names all three words
+- testsim 12-14 TS-3: test mode off puts the held state back, so a simulation plays the plain sample
 
 ### test_sf_ccn.lua (11)
 
@@ -1752,9 +1762,9 @@ Total.
 | test_window_chrome.lua | 15 |
 | test_header_buttons.lua | 9 |
 | test_hb_bands.lua | 9 |
-| test_minimize.lua | 18 |
+| test_minimize.lua | 21 |
 | test_tooltips.lua | 11 |
-| test_statmeaning.lua | 14 |
+| test_statmeaning.lua | 15 |
 | test_no_foreverdb.lua | 7 |
 | test_skin_defaults.lua | 8 |
 | test_seams.lua | 5 |
@@ -1769,7 +1779,7 @@ Total.
 | test_pending_timers.lua | 3 |
 | test_note_gaps.lua | 3 |
 | test_settings_rework.lua | 8 |
-| test_testsim.lua | 29 |
+| test_testsim.lua | 35 |
 | test_sf_ccn.lua | 11 |
 | test_disabled.lua | 9 |
 | test_diagnostics.lua | 10 |
@@ -1783,4 +1793,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1321** |
+| **Total** | **1331** |

@@ -7,7 +7,8 @@
 -- (ruling D1, B). The waypoint arrow and the toasts are carved out.
 --
 -- The first cases characterize the windows before the change: what an expanded window shows, and that
--- showing, rendering and hiding one writes no geometry.
+-- showing, rendering and hiding one writes no geometry. The TS-6 cases at the end (docs/test-sim/2026-12-14/)
+-- pin the fold's marker in a session, on the Journal and on a collapsed detached or merged window.
 local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse

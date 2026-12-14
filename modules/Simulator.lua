@@ -241,7 +241,10 @@ local function skillUp(key) return { kind = "skillUp", skill = key } end
 --- Three event-driven features have no step, for cost (docs/test-sim/2026-12-09/04_PLAN.md D3, preview-mode's
 --- coverage rule): E4, a weapon falling behind a raised cap (its gap toast), needs a level step that also moves
 --- every weapon's max, and test mode already draws that toast; E8, a skill being trained, needs a new step kind
---- and a new learned line; E12, a statistic changing, is read only while its Statistics category is open.
+--- and a new learned line; E12, a statistic changing, is read only while its Statistics category is open. E16, a
+--- specialization learned (LEARNED_SPELL_IN_SKILL_LINE, GitHub issue #12), cannot draw: the world is the level-22
+--- sample, under every specialization's level gate (30 or 40), and a session's snapshot writes nothing (H4);
+--- `/cl test specs` draws the gate instead (docs/test-sim/2026-12-14/).
 function H.Timeline()
     return {
         skillUp("fishing"),

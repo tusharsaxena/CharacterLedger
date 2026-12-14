@@ -4,7 +4,9 @@
 --
 -- red under: a miss, dodge or defense formula that leaves the client's table at the cap; a reader answered
 -- secret drawn as a number; the setting off still drawing; test mode asking the player's client readers;
--- a two-handed weapon given a dual-wield line or a bow a glancing one; the switch's row gone.
+-- a two-handed weapon given a dual-wield line or a bow a glancing one; the switch's row gone; a stat row in a
+-- session explained at the world's level (TS-5 of docs/test-sim/2026-12-14/). The secret case runs on the kit's
+-- secret simulator (TS-7).
 local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse, assertNear = T.test, T.assertEqual, T.assertTrue, T.assertFalse,

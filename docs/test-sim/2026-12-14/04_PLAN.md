@@ -65,5 +65,15 @@ takes both halves; D7 the IDs.
 | TS-4 | The Warrior alt's weapon skills | done | ea7aca3 |
 | TS-5 | A stat row's explanation is live in a session | done | 3b13cfa |
 | TS-6 | The fold's markers pinned | done | bef2a56 |
-| TS-7 | The secret path on the kit's simulator | done | the `TS-7: ` commit |
-| TS-8 | Doc lines | pending | |
+| TS-7 | The secret path on the kit's simulator | done | 6c6a10d |
+| TS-8 | Doc lines | done | the `TS-8: ` commit |
+
+## Result
+
+The gate after the last fix: `KA0S_KIT_CLIENT=forever lua tests/run.lua` 1331 passed, 0 failed, 1 skipped (1332;
+ten cases more than the baseline); `luacheck .` 0 warnings / 0 errors in 229 files; the seed tool's tests 40
+passed. Every file stays under the 1500-line cap (`tests/test_testsim.lua` 800 lines). Coverage of the 49 focus
+rows moves from 19 shown by test mode or the trip / 13 suite-only / 11 gaps / 6 n/a to 31 / 12 / 0 / 6, as
+`02_COVERAGE.md` projected. Smoke rows owed: SM-TS-11 to SM-TS-16, each with its Result blank. The next
+`/dev-copilot:bump-version` asks Step 1b's preview and simulation question; this bundle and its `TS-<n>: ` commits
+are the evidence for a *Refreshed* answer.
