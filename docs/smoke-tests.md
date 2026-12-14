@@ -2055,3 +2055,9 @@ client. These rows are new.
   250, and no line says the readings show outside test and sim modes. Hover the Guns skill row: it still reads
   "Against a Lv 22 target (defense 110)" and ends with that line.
   Result:
+- **SM-TS-16** (TS-6, Forever) Detach a block and merge two others. `/cl test`: fold the Journal by its minimize
+  mark (no strip, its title ends "- Test mode"); collapse the detached block by its mark and fold every section of
+  the merged window: each keeps its amber strip under its band. Expand all, `/cl test` off, start the fishing trip
+  and repeat: the folded Journal's title ends "- Simulation", a folded family window's "<Family> - Simulation",
+  and the collapsed detached and merged windows keep their cyan strip.
+  Result:

@@ -403,3 +403,86 @@ test("TB-CL: no Title band row, default or locale string is left", function()
     assertTrue(NS.defaults.profile.layout.detached.titleBand == nil, "no default")
     assertTrue(rawget(NS.L, "Title band") == nil and rawget(NS.L, "On hover") == nil, "its strings are gone")
 end)
+
+-- ── TS-6 of docs/test-sim/2026-12-14/: the fold's marker in a session, on the Journal and on the bands ──────
+
+local function startSession()
+    assertTrue(NS.Sim:Start({ scenario = NS.SimHost.SCENARIO }), "a session runs")
+    M.__fireTimers()
+end
+
+local function stopModes()
+    if NS.Sim:IsActive() then NS.Sim:Stop("stop") end
+    NS.Sim:HidePanel()
+    if NS.IsTestMode() then NS.ToggleTestMode() end
+    M.__fireTimers()
+end
+
+-- red under: renderTitle dropping the sim word (modules/Window.lua), or the cyan strip left showing while folded
+test("min TS-6: folded during a session, a family window shows no strip and its title says Simulation", function()
+    local L, title = NS.L, NS.Families.professions.title
+    local ok, err = pcall(function()
+        startSession()
+        withWindow("professions", function(_, f)
+            assertTrue(f.simStrip ~= nil and f.simStrip:IsShown(), "expanded: the cyan strip")
+            click(f.minimizeButton)
+            assertFalse(f.simStrip:IsShown() or f.strip:IsShown(), "folded: no strip")
+            assertEqual(f.title:GetText(), L["%s - %s"]:format(title, L["Simulation"]), "the title names the session")
+            click(f.minimizeButton)
+            assertTrue(f.simStrip:IsShown(), "expanded: the cyan strip back")
+            assertEqual(f.title:GetText(), title, "and the plain title")
+        end)
+    end)
+    stopModes()
+    expandAll()
+    if not ok then error(err, 0) end
+end)
+
+-- red under: the Journal's syncStrip not naming the mode while folded, or painting its strips while folded
+test("min TS-6: the Journal folded in test mode or a session hides its strip and its title names the mode", function()
+    local L = NS.L
+    local plain = L["Character Ledger \194\183 Journal"]
+    J.Show()
+    local f = J.Frame()
+    local ok, err = pcall(function()
+        for _, mode in ipairs({ { "Test mode", "strip" }, { "Simulation", "simStrip" } }) do
+            if mode[1] == "Test mode" then NS.ToggleTestMode() else startSession() end
+            J.Render()
+            local strip = f[mode[2]]
+            assertTrue(strip:IsShown(), mode[1] .. ": expanded, its strip")
+            click(f.minimizeButton)
+            assertFalse(f.strip:IsShown() or f.simStrip:IsShown(), mode[1] .. ": folded, no strip")
+            assertEqual(f.title:GetText(), L["%s - %s"]:format(plain, L[mode[1]]), mode[1] .. ": the title names it")
+            click(f.minimizeButton)
+            assertTrue(strip:IsShown(), mode[1] .. ": expanded, its strip back")
+            assertEqual(f.title:GetText(), plain, mode[1] .. ": the plain title")
+            stopModes()
+        end
+    end)
+    stopModes()
+    J.Hide()
+    NS.db.profile.journal.minimized = false
+    if not ok then error(err, 0) end
+end)
+
+-- red under: D.PlaceStrips skipped while a block is collapsed (modules/Detached.lua), or the merged window's
+-- PaintModeStrips skipped with every section collapsed (modules/Groups.lua)
+test("min TS-6: a collapsed detached block and an all-collapsed merged window keep their amber or cyan strip", function()
+    local ok, err = pcall(withBands, function(band, merged, gid)
+        click(band.minimize)
+        click(merged.minimize)
+        M.__fireTimers()
+        assertTrue(NS.db.profile.layout.blocks.weapon.collapsed == true and G.AllCollapsed(gid), "both folded")
+        for _, mode in ipairs({ { "test", "strip" }, { "sim", "simStrip" } }) do
+            if mode[1] == "test" then NS.ToggleTestMode() else startSession() end
+            D.Refresh()
+            M.__fireTimers()
+            assertTrue(band[mode[2]]:IsShown(), mode[1] .. ": the collapsed block's strip under its band")
+            assertTrue(merged[mode[2]]:IsShown(), mode[1] .. ": the all-collapsed merged window's strip")
+            stopModes()
+            assertFalse(band[mode[2]]:IsShown() or merged[mode[2]]:IsShown(), mode[1] .. ": gone with the mode")
+        end
+    end)
+    stopModes()
+    if not ok then error(err, 0) end
+end)
