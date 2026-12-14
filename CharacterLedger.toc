@@ -38,6 +38,8 @@ libs\LibDBIcon-1.0\lib.xml
 locales\enUS.lua
 # Conventional: the six windows' strings, a topic file of NS.L (after locales\enUS.lua, which creates it).
 locales\enUS_Windows.lua
+# Conventional: the stat and weapon-skill explanations' strings (GitHub issue #20), a topic file of NS.L.
+locales\enUS_StatMeaning.lua
 # LOAD-BEARING: each translation fills NS.L (created by locales\enUS.lua) at FILE SCOPE, after every
 # enUS file; each is gated on its own GetLocale() (localization-§1) and is a stub until filled.
 locales\deDE.lua
@@ -106,12 +108,16 @@ defaults\TrainerProvenance_Forever.lua
 # read at FILE SCOPE by defaults\Trainers_Forever.lua.
 defaults\TrainerEvidence_Forever.lua
 defaults\Trainers_Forever.lua
+# GitHub issue #12: NS.Specializations_Forever, read by modules\Specs.lua at CALL time.
+defaults\Specializations_Forever.lua
 defaults\Gathering_Forever.lua
 defaults\Fishing_Forever.lua
 # T2.2: NS.Racials_Forever, read by modules\Bonuses.lua at call time.
 defaults\Racials_Forever.lua
 # Conventional: NS.STAT_DEFS, read by modules\StatData.lua at CALL time.
 defaults\Stats_Forever.lua
+# LOAD-BEARING: NS.StatMeaning_Forever (GitHub issue #20), read at FILE SCOPE by modules\StatMeaning.lua.
+defaults\StatMeaning_Forever.lua
 # Conventional: NS.Preview_Forever, test mode's sample character, read by modules\Preview.lua and
 # modules\Simulator.lua at CALL time.
 defaults\Preview_Forever.lua
@@ -150,6 +156,9 @@ modules\GroupsSnap.lua
 # the click map, the row tooltip, the trainer popup and the waypoint providers.
 modules\SecureOverlay.lua
 modules\Interact.lua
+# Conventional: NS.StatMeaning (GitHub issue #20), the row tooltip's explanations; reads NS.StatMeaning_Forever at
+# FILE SCOPE (a # Defaults file), NS.Preview and NS.StatData at CALL time.
+modules\StatMeaning.lua
 modules\RowTooltip.lua
 modules\TrainerPopup.lua
 modules\Waypoints.lua
@@ -159,6 +168,9 @@ modules\Waypoints.lua
 # at FILE SCOPE (the # Modules -> # Settings order guarantees it); reads NS.Compat, NS.Trainers and
 # NS.Rows at CALL time.
 modules\WaypointArrow.lua
+# Conventional: NS.WindowFold, the minimize mark's fold (MIN-CL); reads NS.Widgets, NS.Chrome and NS.L at
+# CALL time.
+modules\WindowFold.lua
 # LOAD-BEARING: NS.Windows, the six family windows (SMW-04), built at FILE SCOPE from NS.Families
 # (defaults\Families.lua) and NS.Perf (core\PerfSetup.lua); read by modules\MainWindow.lua at FILE SCOPE.
 modules\Window.lua
@@ -174,6 +186,9 @@ modules\ProbeSections.lua
 modules\SkillData.lua
 # Conventional: pure lookups over the defaults\*_Forever.lua tables, read at CALL time (T2.4).
 modules\Trainers.lua
+# GitHub issue #12: the specializations; registers LEARNED_SPELL_IN_SKILL_LINE on a tracked bus target at FILE SCOPE
+# (after core\Bus.lua); reads NS.Alts, NS.Compat and the data at CALL time.
+modules\Specs.lua
 # Conventional: publishes NS.SkillHelpers (NS.Helpers is the options library, settings\OptionsSetup.lua).
 modules\Helpers.lua
 # T2.2: defines NS.addon:OnBonusesUnitChanged at FILE SCOPE, so it follows core\CharacterLedger.lua; reads NS.SkillData at call time.

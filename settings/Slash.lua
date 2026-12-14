@@ -48,6 +48,9 @@ NS.COMMANDS = {
                                                                   function() NS.Windows.Toggle("statistics") end},
     {"journal",     L["Show or hide the Journal: the skill-up log and your alts"],
                                                                   function() NS.Journal.Toggle() end},
+    -- GitHub issue #12: the owner's manual override, for a specialization the spellbook does not name.
+    {"spec",        L["List your profession specializations \226\128\148 `/cl spec <id>` sets one by hand"],
+                                                                  function(rest) NS.Specs.RunVerb(rest) end},
     {"lock",        L["Lock every window in place"],              function() setAndEcho("locked", true) end},
     {"unlock",      L["Unlock every window so it can be dragged"], function() setAndEcho("locked", false) end},
     -- `/cl test empty` holds test mode in its empty state (TS-16): every window's, the Journal's and the feeds' empty view.

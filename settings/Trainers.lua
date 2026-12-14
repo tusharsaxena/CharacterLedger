@@ -1,6 +1,6 @@
 local _, NS = ...
 -- settings/Trainers.lua — the Trainers and Waypoints page (modules/Waypoints.lua): which waypoint a
--- trainer's Go button sets, whether chat says so, the unverified-data mark, Character Ledger's own arrow
+-- trainer's Go button sets, whether chat says so, Character Ledger's own arrow
 -- (round 6, R6-11) and its look, colors and scale (round 8, R8-5: LibKa0s-WaypointArrow-1.0's
 -- settings block), its text and position (round 9, R9-1), and the trainer popup's name color (a swatch on the skin's accent by default,
 -- with its class-color companion). FB-SM-06 (the owner, 2026-11-24: "Split Trainers and Waypoint

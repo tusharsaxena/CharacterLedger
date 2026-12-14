@@ -1,0 +1,450 @@
+local _, NS = ...
+-- modules/StatMeaning.lua — what a stat or weapon-skill value does in game, with this character's numbers
+-- (GitHub issue #20): the lines the row tooltip (modules/RowTooltip.lua) appends under its numbers while
+-- Explain stats and weapon skills (tooltips.row.explain) is on. The formulas, their sources and the
+-- constants are data (defaults/StatMeaning_Forever.lua); this file computes.
+--
+-- The model functions (Attack, Defense, Resist, Miss, Armor, Glance) are pure, for the headless suite.
+-- The readers go through M.Api(name, ...): a client function looked up by name (feature-detected,
+-- clients-§3), called under pcall, a secret answer turned away like a missing one (WoW Forever answers
+-- some stat reads secret while the code is tainted or in combat), so a line it feeds is left out rather
+-- than drawn wrong. In test mode and in a simulation the client's readings belong to the player, not
+-- the sample character, so no reader is asked and only the formulas draw.
+--
+-- M.Lines(entry, kind[, alt]) -> { { left, right, tone, rightTone } }, empty when the setting is off or
+--   the row has nothing to explain. kind: "stat" or "skill" (a weapon line, or Defense).
+-- An estimate's value leads with "~" and draws muted; a footer line names what "~" means.
+
+NS.StatMeaning = {}
+local M = NS.StatMeaning
+local L = NS.L
+local D = NS.StatMeaning_Forever
+local C = D.C
+
+local floor, max, min = math.floor, math.max, math.min
+local EST = "~"
+
+-- ── the readers ───────────────────────────────────────────────────────────────────────────────────
+
+local function isSecret(v) return type(issecretvalue) == "function" and issecretvalue(v) and true or false end
+
+--- A client function by name ("GetShieldBlock", "C_PaperDollInfo.GetArmorEffectiveness"), or nil.
+local function lookup(name)
+    local ns, fn = name:match("^([%w_]+)%.([%w_]+)$")
+    if ns then
+        local t = _G[ns]
+        return type(t) == "table" and type(t[fn]) == "function" and t[fn] or nil
+    end
+    local f = _G[name]
+    return type(f) == "function" and f or nil
+end
+
+--- Call a client reader; nil when it is absent, errors or answers a secret. Answers up to three returns.
+function M.Api(name, ...)
+    local fn = lookup(name)
+    if not fn then return nil end
+    local ok, a, b, c = pcall(fn, ...)
+    if not ok or isSecret(a) or isSecret(b) or isSecret(c) then return nil end
+    return a, b, c
+end
+
+local function number(v) return type(v) == "number" and v or nil end
+
+-- ── the model (pure) ──────────────────────────────────────────────────────────────────────────────
+
+local function clamp(v) return max(0, min(100, v)) end
+
+--- The gap a target at `targetLevel` has over a weapon `skill`: its defense (5 x its level) minus the skill.
+local function gap(skill, targetLevel) return C.SKILL_PER_LEVEL * targetLevel - skill end
+
+--- A one-weapon special attack's miss chance: 5 + diff x 0.04 up to a 10-point gap, past it 6 + diff x 0.2,
+--- which meets the client's own table (5.0, 5.2, 5.4, 9.0) at the cap.
+function M.Miss(skill, targetLevel)
+    local d = gap(skill, targetLevel)
+    if d > 10 then return clamp(C.ENEMY_BASE_MISS + 1 + d * 0.2) end
+    return clamp(C.ENEMY_BASE_MISS + d * C.PER_DEFENSE_POINT)
+end
+
+--- A white hit that glances: { chance, damage } in percent (vanilla; mobs only).
+function M.Glance(skill, level, targetLevel)
+    local cap = C.SKILL_PER_LEVEL * level
+    local chance = clamp(C.GLANCE_BASE + (C.SKILL_PER_LEVEL * targetLevel - min(skill, cap)) * C.GLANCE_PER_POINT)
+    local d = max(0, gap(skill, targetLevel))
+    local low = max(0.01, min(0.91, 1.3 - 0.05 * d))
+    local high = max(0.2, min(0.99, 1.2 - 0.03 * d))
+    return chance, (low + high) / 2 * 100
+end
+
+--- The attack table a weapon `skill` meets on a target `offset` levels above a character at `level`.
+function M.Attack(skill, level, offset)
+    local t = level + offset
+    local d = gap(skill, t)
+    local parry = d > 10 and C.ENEMY_BASE_MISS + d * C.MOB_PARRY_BOSS_STEP or C.ENEMY_BASE_MISS + d * 0.1
+    local glance, glanceDamage = M.Glance(skill, level, t)
+    return {
+        targetLevel = t, defense = C.SKILL_PER_LEVEL * t,
+        miss = M.Miss(skill, t),
+        dualWield = clamp(M.Miss(skill, t) + C.DUAL_WIELD_MISS),
+        dodge = clamp(C.ENEMY_BASE_MISS + d * 0.1),
+        parry = clamp(parry),
+        block = clamp(min(C.MOB_BLOCK_MAX, C.ENEMY_BASE_MISS + d * 0.1)),
+        glance = glance, glanceDamage = glanceDamage,
+        crit = -d * C.PER_DEFENSE_POINT - (offset >= 3 and C.BOSS_CRIT_SUPPRESS or 0),
+    }
+end
+
+--- What a mob `offset` levels above a character at `level` does against `defense`: the client's own model
+--- (PaperDollFrameStats.lua GetEnemyChanceToMiss, GetEnemyCritChance, GetEnemyCrushingBlowChance).
+function M.Defense(defense, level, offset)
+    local diff = C.SKILL_PER_LEVEL * (level + offset) - defense
+    local capped = C.SKILL_PER_LEVEL * (level + offset) - min(defense, C.SKILL_PER_LEVEL * level)
+    return {
+        missed = clamp(C.ENEMY_BASE_MISS - diff * C.PER_DEFENSE_POINT),
+        crit = clamp(C.ENEMY_BASE_CRIT + diff * C.PER_DEFENSE_POINT),
+        crushing = capped >= C.CRUSHING_MIN_DIFF and clamp(capped * 2 - 15) or 0,
+    }
+end
+
+--- The defense that leaves a +3 boss no crit: 5 x (level + 3) + 5 / 0.04 (440 at level 60).
+function M.CritImmune(level)
+    return C.SKILL_PER_LEVEL * (level + 3) + C.ENEMY_BASE_CRIT / C.PER_DEFENSE_POINT
+end
+
+--- The average share a resistance takes off a caster at `casterLevel`'s spells (the client's
+--- ExpectedSpellResistance), capped at 75%, in percent.
+function M.Resist(resist, casterLevel)
+    if casterLevel <= 0 then return 0 end
+    return min(C.RESIST_FACTOR, C.RESIST_FACTOR * resist / (C.SKILL_PER_LEVEL * casterLevel)) * 100
+end
+
+--- The vanilla armor formula, the fallback where C_PaperDollInfo.GetArmorEffectiveness does not answer.
+function M.ArmorFormula(armor, attackerLevel)
+    return min(75, max(0, armor / (armor + 400 + 85 * attackerLevel) * 100))
+end
+
+--- Physical damage cut by `armor` against an attacker at `attackerLevel`, and whether it is an estimate.
+local function armorCut(armor, attackerLevel, live)
+    local eff = live and number(M.Api("C_PaperDollInfo.GetArmorEffectiveness", armor, attackerLevel))
+    if eff then return eff * 100, false end
+    return M.ArmorFormula(armor, attackerLevel), true
+end
+
+--- A table's miss chance at a level offset (0..3) less `hit`, and whether the 1% floor applied.
+local function missAfter(tbl, offset, hit, floorAt)
+    local v = tbl[offset] - hit
+    if floorAt and v < floorAt then return floorAt, true end
+    return max(0, v), false
+end
+
+-- ── the lines ─────────────────────────────────────────────────────────────────────────────────────
+
+local function pct(v) return ("%.1f%%"):format(v) end
+local function int(v) return ("%d"):format(floor(v + 0.5)) end
+local function plus(v) return ("+%d"):format(floor(v + 0.5)) end
+local function signed(v) return ("%+.1f%%"):format(v) end
+
+--- One explanation line. An estimate's value leads with "~" and draws muted.
+local function add(out, left, right, est)
+    out.lines[#out.lines + 1] = { left = left, right = est and (EST .. right) or right, tone = "muted",
+                                  rightTone = est and "muted" or "body" }
+    if est then out.est = true end
+end
+
+local function note(out, text) out.lines[#out.lines + 1] = { left = text, tone = "muted" } end
+
+local function api(ctx, name, ...)
+    if not ctx.live then return nil end
+    return M.Api(name, ...)
+end
+
+local STAT = {}
+
+function STAT.strength(out, e, ctx)
+    local ap, est = number(api(ctx, "GetAttackPowerForStat", 1, e.value)), false
+    if not ap then   -- the client did not answer (test mode, a secret): the vanilla rate, an estimate
+        ap, est = e.value * (D.STRENGTH_AP[ctx.class or ""] or 1), true
+    end
+    if ap > 0 then
+        add(out, L["Attack power from Strength"], L["%s (%.1f damage per second)"]:format(plus(ap), ap / C.AP_PER_DPS), est)
+    end
+    if D.SHIELD_CLASSES[ctx.class or ""] then
+        add(out, L["Shield block value from Strength"], plus(floor(e.value / C.BLOCK_PER_STRENGTH)))
+    end
+end
+
+function STAT.agility(out, e, ctx)
+    local v = e.value
+    local crit = number(api(ctx, "GetCritChanceFromStat", 2, v))
+    if crit and crit > 0 then
+        add(out, L["Crit chance from Agility"], L["%s (1%% per %.1f)"]:format(signed(crit * 100), v / (crit * 100)))
+    end
+    local ap = number(api(ctx, "GetAttackPowerForStat", 2, v))
+    if ap and ap > 0 then add(out, L["Attack power from Agility"], plus(ap)) end
+    local rap = number(api(ctx, "GetRangedAttackPowerForStat", 2, v))
+    if rap and rap > 0 then add(out, L["Ranged attack power from Agility"], plus(rap)) end
+    add(out, L["Armor from Agility"], plus(v * C.ARMOR_PER_AGILITY))
+    local dodge = number(api(ctx, "GetDodgeChanceFromAttribute"))
+    if dodge and dodge > 0 then add(out, L["Dodge from Agility"], signed(dodge * 100)) end
+end
+
+--- The first 20 points of a stat give 1 each, the rest `per` each (the client's STAMINA_BREAK, INTELLECT_BREAK).
+local function broken(v, per) return min(C.STAT_BREAK, v) + (max(C.STAT_BREAK, v) - C.STAT_BREAK) * per end
+
+function STAT.stamina(out, e, ctx)
+    local per = number(api(ctx, "UnitHPPerStamina", "player"))
+    add(out, L["Health from Stamina"], plus(broken(e.value, per or C.HEALTH_PER_STAMINA)), not per)
+end
+
+function STAT.intellect(out, e, ctx)
+    if not D.NO_MANA[ctx.class or ""] then
+        add(out, L["Mana from Intellect"], plus(broken(e.value, C.MANA_PER_INTELLECT)))
+    end
+    local crit = number(api(ctx, "GetSpellCritChanceFromStat", 4, e.value))
+    if crit and crit > 0 then
+        add(out, L["Spell crit from Intellect"], L["%s (1%% per %.1f)"]:format(signed(crit * 100), e.value / (crit * 100)))
+    elseif #out.lines == 0 then
+        note(out, L["Raises your spell crit chance."])
+    end
+end
+
+local function per5(v) return L["%.1f per 5 s"]:format(v * 5) end
+
+function STAT.spirit(out, _, ctx)
+    note(out, D.NO_MANA[ctx.class or ""] and L["Raises your health regeneration out of combat."]
+        or L["Raises your health and mana regeneration out of combat."])
+    local hp = number(api(ctx, "GetHealthRegenFromSpirit"))
+    if hp then add(out, L["Health regen from Spirit"], per5(hp * C.SPIRIT_STANDING)) end
+    local mana = not D.NO_MANA[ctx.class or ""] and number(api(ctx, "GetManaRegenFromSpirit"))
+    if mana then add(out, L["Mana regen from Spirit"], per5(mana)) end
+    local hpAll = number(api(ctx, "GetHealthRegen"))
+    if hpAll then add(out, L["Health regen in all"], per5(hpAll)) end
+    if hp then note(out, L["Health regen from Spirit is shown standing; sitting is faster."]) end
+end
+
+local function attackPower(out, e, speed)
+    local dps = max(0, e.value) / C.AP_PER_DPS
+    add(out, L["Adds to weapon damage"], L["%.1f per second"]:format(dps))
+    if speed and speed > 0 then add(out, L["Per hit at %.2f s"]:format(speed), plus(dps * speed)) end
+end
+
+function STAT.attackPower(out, e, ctx)
+    attackPower(out, e, number(api(ctx, "UnitAttackSpeed", "player")))
+end
+
+function STAT.rangedAttackPower(out, e, ctx)
+    attackPower(out, e, number(api(ctx, "UnitRangedDamage", "player")))
+end
+
+function STAT.meleeCrit(out, e)
+    add(out, L["Against a same-level target"], pct(e.value))
+    add(out, L["Against a +3 boss, at your weapon cap"],
+        pct(max(0, e.value - 3 * C.SKILL_PER_LEVEL * C.PER_DEFENSE_POINT - C.BOSS_CRIT_SUPPRESS)), true)
+    add(out, L["A crit deals"], ("%d%%"):format(C.MELEE_CRIT_DAMAGE), true)
+end
+STAT.rangedCrit = STAT.meleeCrit
+
+local function hitLines(out, e, dualWield)
+    add(out, L["You miss a same-level target"], pct(missAfter(C.MELEE_MISS, 0, e.value)))
+    add(out, L["You miss a +3 boss"], pct(missAfter(C.MELEE_MISS, 3, e.value)))
+    if dualWield then
+        add(out, L["White hits miss a +3 boss, dual wielding"], pct(max(0, C.MELEE_MISS[3] + C.DUAL_WIELD_MISS - e.value)), true)
+    end
+    note(out, L["At your weapon cap; a lower weapon skill misses more (the weapon's tooltip)."])
+end
+
+function STAT.meleeHit(out, e, ctx) hitLines(out, e, api(ctx, "IsDualWielding") == true) end
+function STAT.rangedHit(out, e) hitLines(out, e, false) end
+
+function STAT.spellHit(out, e)
+    local same, f1 = missAfter(C.SPELL_MISS, 0, e.value, C.SPELL_MISS_FLOOR)
+    local boss, f2 = missAfter(C.SPELL_MISS, 3, e.value, C.SPELL_MISS_FLOOR)
+    add(out, L["Your spells miss a same-level target"], pct(same), f1)
+    add(out, L["Your spells miss a +3 boss"], pct(boss), f2)
+end
+
+local function castLines(out, e, verb)
+    local v = max(0, e.value)
+    for _, cast in ipairs({ C.SPELL_FULL_CAST, 2.5, 1.5 }) do
+        add(out, verb:format(cast), plus(v * min(cast, C.SPELL_FULL_CAST) / C.SPELL_FULL_CAST), true)
+    end
+end
+
+function STAT.spellDamage(out, e) castLines(out, e, L["A %.1f s cast gains"]) end
+function STAT.spellHealing(out, e) castLines(out, e, L["A %.1f s heal gains"]) end
+
+function STAT.spellCrit(out, e)
+    add(out, L["A spell crit deals"], ("%d%%"):format(C.SPELL_CRIT_DAMAGE), true)
+    add(out, L["Average damage added"], signed(e.value * (C.SPELL_CRIT_DAMAGE - 100) / 100), true)
+end
+
+function STAT.manaRegen(out, e, ctx)
+    add(out, L["Out of casting (5 s after a cast)"], per5(e.value / 5))
+    local _, casting = api(ctx, "GetManaRegen")
+    if number(casting) then add(out, L["While casting"], per5(casting)) end
+    local spirit = number(api(ctx, "GetManaRegenFromSpirit"))
+    if spirit then add(out, L["Of it from Spirit"], per5(spirit)) end
+end
+
+function STAT.armor(out, e, ctx)
+    local armor = tonumber(e.raw)
+    if not armor then return end
+    local same, e1 = armorCut(armor, ctx.level, ctx.live)
+    local boss, e2 = armorCut(armor, ctx.level + 3, ctx.live)
+    add(out, L["Physical damage cut, same-level attacker"], pct(same), e1)
+    add(out, L["Physical damage cut, +3 boss"], pct(boss), e2)
+end
+
+--- The defense lines: what a same-level mob and a +3 boss do against `defense` (the client's model).
+local function defenseLines(out, defense, level)
+    for _, o in ipairs({ 0, 3 }) do
+        local d = M.Defense(defense, level, o)
+        local who = o == 0 and L["Same-level mob"] or L["+3 boss"]
+        add(out, who, L["misses %s \194\183 crits %s"]:format(pct(d.missed), pct(d.crit)))
+        if d.crushing > 0 then add(out, L["%s crushing blows"]:format(who), pct(d.crushing)) end
+    end
+    add(out, L["No crits from a +3 boss at"], int(M.CritImmune(level)))
+end
+
+function STAT.defense(out, e, ctx) defenseLines(out, e.value, ctx.level) end
+
+--- The player's defense for an avoidance line: the stat model's (the player's own, so only while `live`), else
+--- the cap.
+local function playerDefense(ctx)
+    local d = ctx.live and NS.StatData and NS.StatData.Get and NS.StatData:Get("defense")
+    return d and tonumber(d.value) or C.SKILL_PER_LEVEL * ctx.level
+end
+
+local function avoidance(out, e, ctx)
+    add(out, L["Against a same-level mob"], pct(e.value))
+    local boss = C.SKILL_PER_LEVEL * (ctx.level + 3) - playerDefense(ctx)
+    add(out, L["Against a +3 boss"], pct(max(0, e.value - max(0, boss) * C.PER_DEFENSE_POINT)), true)
+end
+
+function STAT.dodge(out, e, ctx)
+    avoidance(out, e, ctx)
+    local agi = number(api(ctx, "GetDodgeChanceFromAttribute"))
+    if agi and agi > 0 then add(out, L["Of it from Agility"], signed(agi * 100)) end
+end
+
+function STAT.parry(out, e, ctx)
+    avoidance(out, e, ctx)
+    note(out, L["Only from the front, with a melee weapon."])
+end
+
+function STAT.block(out, e, ctx)
+    avoidance(out, e, ctx)
+    local value = number(api(ctx, "GetShieldBlock"))
+    if value and value > 0 then add(out, L["A block stops"], L["%d damage"]:format(floor(value + 0.5))) end
+    note(out, L["Only from the front, with a shield."])
+end
+
+local function resist(out, e, ctx)
+    add(out, L["Average cut, same-level caster"], ("%d%%"):format(floor(M.Resist(e.value, ctx.level))))
+    add(out, L["Average cut, +3 boss"], ("%d%%"):format(floor(M.Resist(e.value, ctx.level + 3))))
+end
+STAT.fireResist, STAT.natureResist, STAT.frostResist, STAT.shadowResist, STAT.arcaneResist =
+    resist, resist, resist, resist, resist
+
+local function speed(out, e)
+    add(out, L["Yards per second"], ("%.1f"):format(e.value / 100 * C.RUN_YARDS))
+end
+STAT.speed, STAT.runSpeed, STAT.swimSpeed = speed, speed, speed
+
+function STAT.durability(out)
+    note(out, L["At 0% an item breaks and gives nothing until repaired."])
+    add(out, L["Each death costs every item"], ("%d%%"):format(C.DEATH_DURABILITY), true)
+end
+
+-- ── weapon skills ─────────────────────────────────────────────────────────────────────────────────
+
+local function weaponTable(out, key, skill, level, offset)
+    local a = M.Attack(skill, level, offset)
+    local W = D.WEAPON
+    local ranged = W.RANGED[key]
+    out.lines[#out.lines + 1] = { left = offset == 0 and L["Against a Lv %d target (defense %d)"]:format(a.targetLevel, a.defense)
+        or L["Against a Lv %d boss (defense %d)"]:format(a.targetLevel, a.defense), tone = "body" }
+    add(out, L["You miss"], pct(a.miss), true)
+    if W.ONE_HAND[key] then add(out, L["White hits miss, dual wielding"], pct(a.dualWield), true) end
+    add(out, L["It dodges"], pct(a.dodge), true)
+    if not ranged then
+        add(out, L["It parries (from the front)"], pct(a.parry), true)
+        add(out, L["Glancing white hits"], L["%s at %d%% damage"]:format(pct(a.glance), floor(a.glanceDamage + 0.5)), true)
+    end
+    add(out, L["Your crit chance"], signed(a.crit), true)
+end
+
+local function weaponLines(out, e, ctx)
+    local skill = (tonumber(e.rank) or 0) + (tonumber(e.modifier) or 0)
+    weaponTable(out, e.key, skill, ctx.level, 0)
+    weaponTable(out, e.key, skill, ctx.level, 3)
+    local cap = C.SKILL_PER_LEVEL * ctx.level
+    if skill < cap then
+        local a = M.Attack(cap, ctx.level, 3)
+        add(out, L["At %d against the boss"]:format(cap), D.WEAPON.RANGED[e.key]
+            and L["miss %s"]:format(pct(a.miss))
+            or L["miss %s \194\183 glancing at %d%% damage"]:format(pct(a.miss), floor(a.glanceDamage + 0.5)), true)
+    end
+    note(out, L["Before hit from gear and talents."])
+end
+
+-- ── the entry point ───────────────────────────────────────────────────────────────────────────────
+
+--- Whether Explain stats and weapon skills (tooltips.row.explain) is on; on by default.
+function M.On()
+    local t = NS.db and NS.db.profile.tooltips
+    local row = t and t.row
+    return not (row and row.explain == false)
+end
+
+--- Whose numbers the lines use: `alt` (another character's level), else the displays' character.
+--- `live` says the client's readings are the player's: not in test mode, not in a simulation.
+function M.Context(alt)
+    local c = NS.Preview.Character()
+    local sample = NS.Preview.IsOn() or (NS.IsSimMode and NS.IsSimMode()) or false
+    return { level = max(1, tonumber(alt and alt.level or c.level) or 1), class = not alt and c.classFile or nil,
+             live = not (alt or sample) }
+end
+
+-- The last answer per entry, kept for one second: a hover redraws the tooltip, the readers stay cheap.
+local memo = { at = -1, lines = {} }
+M.__memo = memo
+
+local function signature(e, kind, ctx)
+    return table.concat({ kind, tostring(e.key), tostring(e.value), tostring(e.raw), tostring(e.rank),
+        tostring(e.modifier), ctx.level, tostring(ctx.class), tostring(ctx.live), tostring(ctx.alt ~= nil) }, "|")
+end
+
+local function build(e, kind, ctx)
+    local out = { lines = {} }
+    if kind == "stat" then
+        local fn = STAT[e.key]
+        if not (fn and tonumber(e.value)) then return {} end
+        fn(out, e, ctx)
+    elseif e.key == "defense" then
+        defenseLines(out, (tonumber(e.rank) or 0) + (tonumber(e.modifier) or 0), ctx.level)
+    elseif e.category == "weapon" and e.learned ~= false then
+        weaponLines(out, e, ctx)
+    else
+        return {}
+    end
+    if #out.lines == 0 then return {} end
+    table.insert(out.lines, 1, { left = L["What it means"], tone = "heading" })
+    if out.est then note(out, L["~ estimate: a published vanilla formula, not yet measured on WoW Forever."]) end
+    if not ctx.live and not ctx.alt then note(out, L["The client's own readings show outside test and sim modes."]) end
+    return out.lines
+end
+
+--- The explanation lines for a stat or skill entry; empty while the setting is off.
+function M.Lines(e, kind, alt)
+    if not (e and M.On()) then return {} end
+    local ctx = M.Context(alt)
+    ctx.alt = alt
+    local now = floor(type(GetTime) == "function" and GetTime() or 0)
+    if memo.at ~= now then memo.at, memo.lines = now, {} end
+    local sig = signature(e, kind, ctx)
+    local hit = memo.lines[sig]
+    if hit then return hit end
+    local lines = build(e, kind, ctx)
+    memo.lines[sig] = lines
+    return lines
+end

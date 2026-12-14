@@ -3,14 +3,15 @@ local _, NS = ...
 -- numbers with the effective rank, the bar, every bonus source (a temp one with its time left), the
 -- session's gains and the ETA (T4.3's session log, when loaded), the next rank and its trainer, a
 -- weapon's distance to its cap, the gathering and fishing helpers (design §12 item 4), a stat's
--- markers and scale, and the click hints. Drawn on GameTooltip with one tooltip-style Widgets Bar laid
+-- markers and scale, what a stat or weapon-skill value does in game (NS.StatMeaning, GitHub issue #20), and the
+-- click hints. Drawn on GameTooltip with one tooltip-style Widgets Bar laid
 -- under its numbers line; GameTooltip is never re-skinned (Skin's Tooltip is for library tooltips).
 --
 -- NS.RowTooltip.Lines(entry, kind, openFrom[, alt]) -> { { left, right, tone, rightTone } | { bar = true } |
 --   { divider = true } }, pure; tones: body, muted, heading, accent, temp, perm, good, warn, bad.
 -- NS.RowTooltip.Show(row), .ShowEntry(owner, entry, kind, opts), .Hide(row), .Bar()
 --
--- `alt` (R6-SM-04, the Journal's Alts cells): { level, faction, race } of another character, whose entry is its
+-- `alt` (R6-SM-04, the Journal's Alts cells): { level, faction, race, specs } of another character, whose entry is its
 -- snapshot row (modules/Alts.lua). The lines then leave out what only the player's own client knows: the bonus
 -- breakdown (live buffs, items, racials), this session's gains and ETA (the log is the player's), the fishing
 -- helper (the player's zone); the next rank, its trainer and a weapon's cap are that character's own.
@@ -82,7 +83,7 @@ local function trainerText(t)
     local text = ("%s, %s"):format(t.name, NS.Rows.Place(t))
     local learn = NS.Trainers.LearnNote(t)   -- GitHub issue #3: a book or quest, not a trainer
     if learn then text = text .. " \194\183 " .. learn end
-    return text
+    return NS.Specs and NS.Specs.WithRole(t, text) or text   -- GitHub issue #12: Melbin's school
 end
 
 local function rankLines(out, e, alt)
@@ -91,6 +92,18 @@ local function rankLines(out, e, alt)
     if not nr then return end
     line(out, L["Next rank"], L["%s at %d \194\183 Lv %d"]:format(nr.rankName, e.max, nr.minLevel), "muted", "body")
     if nr.trainers[1] then line(out, L["Trainer"], trainerText(nr.trainers[1]), "muted", "body") end
+end
+
+-- GitHub issue #12: the character's specializations, else the hint at the gate (NS.Specs.TooltipLines); another
+-- character's from its snapshot (alt.specs), the player's from the spellbook over the stored record.
+local function specLines(out, e, alt)
+    local S = NS.Specs
+    if not (S and S.For(e.key)) then return end
+    local map, level = alt and alt.specs, alt and alt.level
+    if not alt then map, level = S.Mine(), NS.Preview.Character().level end   -- the sample's level in test mode
+    for _, l in ipairs(S.TooltipLines(map, e, level)) do
+        line(out, l.left, l.right, l.tone, l.rightTone)
+    end
 end
 
 local function weaponLines(out, e, alt)
@@ -102,6 +115,15 @@ local function weaponLines(out, e, alt)
     local tone, word = "good", L["fine"]
     if gap >= 25 then tone, word = "bad", L["far below"] elseif gap > 10 then tone, word = "warn", L["low"] end
     line(out, L["Below cap by"], ("%d" .. DOT .. "%s"):format(math.max(gap, 0), word), "muted", tone)
+end
+
+-- GitHub issue #20: what the value does in game, with this character's numbers (NS.StatMeaning), under the
+-- numbers while Bars > Main window tooltip > Explain stats and weapon skills is on.
+local function meaningLines(out, e, kind, alt)
+    local lines = NS.StatMeaning and NS.StatMeaning.Lines(e, kind, alt) or {}
+    if #lines == 0 then return end
+    out[#out + 1] = { divider = true }
+    for _, l in ipairs(lines) do out[#out + 1] = l end
 end
 
 --- The rank that next raises the skinnable level: every 5 from 100, every 10 below.
@@ -185,7 +207,9 @@ local function skillLines(e, openFrom, alt)
     out[#out + 1] = { divider = true }
     if not alt then sessionLines(out, e) end
     rankLines(out, e, alt)
+    specLines(out, e, alt)
     if e.category == "weapon" or e.key == "defense" then weaponLines(out, e, alt) end
+    meaningLines(out, e, "skill", alt)
     if HELPERS[e.key] and helpersOn() and not (alt and LIVE_HELPERS[e.key]) then HELPERS[e.key](out, e) end
     hint(out, "skill", e, openFrom)
     return out
@@ -205,6 +229,7 @@ local function statLines(e, openFrom)
         line(out, ("\194\183 %s%s %s"):format(tostring(m.value or ""), pct, m.label or ""), nil, "muted")
     end
     if e.ref then line(out, L["Scale: vs %s"]:format(tostring(e.ref) .. pct), nil, "muted") end
+    meaningLines(out, e, "stat")
     hint(out, "stat", e, openFrom)
     return out
 end

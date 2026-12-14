@@ -218,3 +218,26 @@ test("trainer probe: a held record is never confirmed, and its reason is the hol
     rec.hold = nil
     assertEqual(Probe.Run({ rec }, { qdb = db, list = {} }, { date = "2026-11-23" }).confirmed, 1, "the same record unheld")
 end)
+
+test("trainer probe: the specialization NPCs load as trainer-shaped records, the same checks run (#12)", function()
+    local Probe = loadfile("tools/trainer_probe.lua")()
+    local recs = Probe.SpecRecords(".")
+    assertEqual(#recs, 18, "every NPC of the ten specializations")
+    local seen, melbin = {}, nil
+    for _, r in ipairs(recs) do
+        assertTrue(not seen[r.id], r.id .. " once")
+        seen[r.id] = true
+        assertTrue(r.npcID and r.mapID and r.x and r.y and r.teaches[1], r.id .. ": a checkable record")
+        assertTrue(r.ranks == nil, r.id .. ": no rank claim")
+        if r.name == "Melbin Powderfuse" then melbin = r end
+    end
+    assertEqual(melbin.id, "goblin.melbin_powderfuse")
+    assertTrue(melbin.hold ~= nil, "the Forever-only hold carries over: never confirmed until seen in game")
+    local db = source()
+    db.coefficients, db.changedAreas = {}, {}
+    db.npcs[3].subName = "Master Gnome Engineer"
+    local rec = { id = "gnomish.woo_ping", name = "Woo Ping", faction = "Alliance", mapID = 1453, x = 63.9, y = 69.1,
+                  npcID = 3, teaches = { "engineering" } }
+    local run = Probe.Run({ rec }, { qdb = db, list = {} }, { date = "2026-12-14" })
+    assertEqual(run.results[1].checks.name.ok, true, "the name check runs over a spec record")
+end)

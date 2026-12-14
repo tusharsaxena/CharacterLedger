@@ -15,12 +15,12 @@ NS.defaults = {
         -- `window.point` and `layout.width/maxHeight/fitHeight/columns/summary/strata` to `professions`.
         -- The summary strip (level, session skill-ups, next rank) is on for the two skill windows only.
         windows = {
-            professions = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1, summary = true, strata = "MEDIUM" },
-            skills      = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1, summary = true, strata = "MEDIUM" },
-            stats       = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1, summary = false, strata = "MEDIUM" },
-            currencies  = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1, summary = false, strata = "MEDIUM" },
-            reputations = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1, summary = false, strata = "MEDIUM" },
-            statistics  = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1, summary = false, strata = "MEDIUM" },
+            professions = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1, summary = true, strata = "MEDIUM", minimized = false },
+            skills      = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1, summary = true, strata = "MEDIUM", minimized = false },
+            stats       = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1, summary = false, strata = "MEDIUM", minimized = false },
+            currencies  = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1, summary = false, strata = "MEDIUM", minimized = false },
+            reputations = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1, summary = false, strata = "MEDIUM", minimized = false },
+            statistics  = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1, summary = false, strata = "MEDIUM", minimized = false },
         },
         -- T3.2 the main window's body and the blocks (modules/Blocks.lua). `blocks[id].point` is
         -- named non-setting state (the detached frames' drag writes it); every other key has a row
@@ -39,8 +39,8 @@ NS.defaults = {
             -- (modules/Detached.lua D.ApplyStyle). scale multiplies each block's own; alpha is the
             -- whole window's; the background and the border take the class color while their class
             -- companions are on, else follow the skin while their skin companions are on
-            -- (skinning-§6), else the swatches (options-ui-§17, class first; FB-SM-02); titleBand is
-            -- "always", "hover" (shown while the pointer is over the window) or "never".
+            -- (skinning-§6), else the swatches (options-ui-§17, class first; FB-SM-02). The title band
+            -- always shows: titleBand is retired (TB-CL, owner ruling D3; schemaVersion 22 drops it).
             detached = {
                 scale               = 1,
                 alpha               = 1,
@@ -53,7 +53,6 @@ NS.defaults = {
                 borderColor         = { 0.24, 0.22, 0.20, 1 },
                 useClassColorBorder = false,
                 borderFromSkin      = true,
-                titleBand           = "always",
             },
             -- Merged detached windows (round 5, R5-6; modules/Groups.lua, their one owner; named
             -- non-setting state, no row sets it): [gid] = { point = {...} | false, columns = { { id,
@@ -198,13 +197,15 @@ NS.defaults = {
         -- The Journal window: its drop point and size ({ w, h }, from its resize grip; the same rule:
         -- written by modules/Journal.lua alone), the log's length per character, the Log tab's
         -- range (FB-32) and the Alts sub-tab on open (a block id, NS.BLOCKS; FB-33).
-        journal = { point = false, size = false, keep = 500, range = "all", filter = "primary" },   -- range: All time (round 4)
+        journal = { point = false, size = false, minimized = false, keep = 500, range = "all", filter = "primary" },   -- range: All time (round 4)
         -- Owner feedback round 4 (rows on Bars > <tooltip> > Size since 2026-12-09): each tooltip's own
         -- bar width and font size. Its
         -- bar and row heights stay at bars.tooltipHeight / tooltipRowHeight (the main window's) and
         -- bars.miniHeight / brokerRowHeight (the LDB tooltip's), their rows moved to that page.
         tooltips = {
-            row = { barWidth = 200, fontSize = 12 },   -- the tooltip of a main window or detached row
+            -- The tooltip of a main window or detached row. explain (GitHub issue #20): what a stat or weapon-skill
+            -- value does in game, with this character's numbers (modules/StatMeaning.lua).
+            row = { barWidth = 200, fontSize = 12, explain = true },
             -- The LDB (broker) tooltip. style (round 6, R6-10): "window", drawn as the main window (its
             -- own frame, the window's headers, rows, bars and fonts; width and height its own, the main
             -- window's default size to start), or "classic", the tooltip lines with mini bars (barWidth,

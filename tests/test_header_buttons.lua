@@ -49,11 +49,11 @@ local function assertStrip(hb, keys, what)
     end
 end
 
-test("AD-86 main window: lock, journal, expand / collapse all, settings, close on HeaderButtons", function()
+test("AD-86 main window: lock, journal, expand / collapse all, minimize, settings, close on HeaderButtons", function()
     W.Show()
     local f = W.Frame()
     local hb = f.headerButtons
-    assertStrip(hb, { "lock", "journal", "toggleAll", "settings", "close" }, "the main window")
+    assertStrip(hb, { "lock", "journal", "toggleAll", "minimize", "settings", "close" }, "the main window")
     assertTrue(hb.settings == f.settingsButton and hb.close == f.close, "the window keeps its names")
     assertTrue(hb.extras.lock == f.lockButton and hb.extras.journal == f.journalButton
         and hb.extras.toggleAll == f.toggleAllButton, "every extra by its old name")
@@ -106,11 +106,11 @@ test("AD-86 main window: the expand / collapse all mark's tooltip follows what a
     end)
 end)
 
-test("AD-86 journal: lock, settings, close on HeaderButtons, and settings opens the settings", function()
+test("AD-86 journal: lock, minimize, settings, close on HeaderButtons, and settings opens the settings", function()
     J.Show()
     local f = J.Frame()
     local hb = f.headerButtons
-    assertStrip(hb, { "lock", "settings", "close" }, "the Journal")
+    assertStrip(hb, { "lock", "minimize", "settings", "close" }, "the Journal")
     assertTrue(hb.extras.lock == f.lockButton and hb.close == f.close and hb.settings == f.settingsButton,
         "the window keeps its names")
     assertEqual(f.lockButton.tip, NS.L["Lock or unlock every window"], "the lock keeps its words")
@@ -162,8 +162,8 @@ end
 
 test("AD-86 detached and merged bands: a settings mark in the corner, opening the settings", function()
     withBands(function(band, merged)
-        for _, w in ipairs({ { "a detached block's band", band, "restore,filter,sort,collapse,dock,settings" },
-                             { "a merged window's band", merged, "collapseAll,dockAll,settings" } }) do
+        for _, w in ipairs({ { "a detached block's band", band, "restore,filter,sort,dock,minimize,settings" },
+                             { "a merged window's band", merged, "dockAll,minimize,settings" } }) do
             local what, f, order = w[1], w[2], w[3]
             local hb = f.headerButtons
             assertTrue(type(hb) == "table", what .. ": the library's strip")
@@ -171,9 +171,7 @@ test("AD-86 detached and merged bands: a settings mark in the corner, opening th
             assertTrue(hb.close == nil, what .. ": no close is added")
             assertTrue(hb.settings ~= nil and hb.settings == f.settingsButton, what .. ": the settings mark")
             assertEqual(hb.offsets.settings, -Widgets.HEADER.PAD, what .. ": in the corner")
-            local inParts = false
-            for _, p in ipairs(f.bandParts) do if p == f.settingsButton then inParts = true end end
-            assertTrue(inParts, what .. ": shown and hidden with the band")
+            assertTrue(f.bandParts == nil, what .. ": no part list: the band always shows (TB-CL)")
             assertEqual(countOpens(function() click(f.settingsButton) end), 1, what .. ": opens the settings")
         end
     end)
@@ -198,7 +196,7 @@ test("AD-86 detached and merged bands: the skin's header places settings in the 
         local was = NS.GetSetting("skin.skin")
         local other
         for _, s in ipairs(M.LibStub("LibKa0s-Skin-1.0"):Skins()) do if s.key ~= was then other = s.key break end end
-        local regions = { band.settingsButton, band.dock, band.collapse, merged.settingsButton, merged.dockAll }
+        local regions = { band.settingsButton, band.dock, band.collapse, merged.settingsButton, merged.dockAll, merged.minimize }
         local got = rightXDuring(regions, function()
             NS.SetByPath("skin.skin", other)   -- a switch places every recorded header again
             M.__fireTimers()
@@ -208,9 +206,9 @@ test("AD-86 detached and merged bands: the skin's header places settings in the 
         for _, w in ipairs({ { "a detached block's band", band, band.dock }, { "a merged window's band", merged, merged.dockAll } }) do
             local what, f, inner = w[1], w[2], w[3]
             assertEqual(got[f.settingsButton], -H.PAD, what .. ": settings PAD from the corner")
-            assertEqual(got[inner], -(H.PAD + H.SIZE + H.GAP), what .. ": the dock mark next, GAP inward")
+            assertEqual(got[f.minimize], -(H.PAD + H.SIZE + H.GAP), what .. ": the minimize mark next, GAP inward")
+            assertEqual(got[inner], -(H.PAD + 2 * (H.SIZE + H.GAP)), what .. ": then the dock mark")
         end
-        assertEqual(got[band.collapse], -(H.PAD + 2 * (H.SIZE + H.GAP)), "the detached band's collapse mark next")
     end)
 end)
 
@@ -226,14 +224,14 @@ test("AD-86 degraded: without LibKa0s the main window and the Journal still buil
     local f = NS2.MainWindow.Frame()
     local hb = f.headerButtons
     assertTrue(type(hb) == "table", "the same strip, this addon's marks")
-    assertEqual(join(hb.order), "lock,journal,toggleAll,settings", "extras . settings (no close without Core)")
+    assertEqual(join(hb.order), "lock,journal,toggleAll,minimize,settings", "extras . minimize . settings (no close without Core)")
     local n = 0
     NS2.OpenOptionsPanel = function() n = n + 1 end
     click(f.settingsButton)
     assertEqual(n, 1, "the settings mark opens the panel")
     NS2.MainWindow.Hide()
     NS2.Journal.Show()
-    assertEqual(join(NS2.Journal.Frame().headerButtons.order), "lock,settings", "the Journal's strip")
+    assertEqual(join(NS2.Journal.Frame().headerButtons.order), "lock,minimize,settings", "the Journal's strip")
     NS2.Journal.Hide()
 end)
 

@@ -24,6 +24,13 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
 - The gathering and fishing helpers are tooltip lines, switched by `skills.helperTooltip` (Layout >
   Professions > Gathering and fishing hints), plus the optional one-line hint under the row,
   `skills.helperHint` (Layout > Professions > Hint under the row, off by default; design §12 item 4).
+- The row tooltip's explanations (GitHub issue #20, `tooltips.row.explain`) draw a client reader's number where
+  WoW Forever has one and the Forever UI's own formula where it has one; the rest (a +3 boss's crit
+  suppression, parry and glancing, dual-wield misses, spell coefficients, the 1% spell-miss floor, a weapon
+  skill's attack table below the cap) are published vanilla formulas, marked `~` and unmeasured on Forever until
+  probe P15 ([forever-probes.md](forever-probes.md)) answers. Test mode, a simulation and an alt's cell ask no
+  reader, since the client's answers are the player's own; a reader answered secret drops its line or falls back
+  to the marked estimate.
 - No per-element font for the window, block headers, tooltips and toasts: they follow the skin and
   the Skin tab's overrides. Only the bars have their own font block.
 - Two columns place each docked block in the shorter column so far, so the block order reads down
@@ -139,7 +146,8 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
 - **Trainer data (GitHub issue #3).** Since round 3: 145 of the 201 records are confirmed
   (`docs/trainer-probe/2026-11-23-r5/report.md`); the 55 Forever-only trainers ship unverified ("Forever-only,
   from QuestieDB spawn, not yet seen in game") with ranks read from their titles (a plain craft title as
-  Journeyman, Melbin Powderfuse's Goblin specialization unmodeled), and Linzy Blackbolt and Patricia Egan
+  Journeyman; Melbin Powderfuse keeps that reading and is also labeled a Goblin Engineering trainer, GitHub
+  issue #12), and Linzy Blackbolt and Patricia Egan
   stand on one point in QuestieDB. The capitals' "Artisan" trainers train Expert, and a craft's Artisan is
   its Master trainers' (round 2's research table in the spec). Since the owner's ruling (2026-11-23, "trust
   the source"), every titled craft trainer trains one rank below its title, as the 1.12 dump's rows do
@@ -160,6 +168,17 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
   discount is not applied), the four Artisan quests' from ForeverDB alone (its quest and qx tables,
   QuestieDB data), because DB2 holds no quest; the seeds run (`docs/seed-research/2026-11-29-forever/`)
   marks each `verified` with its source's tag. A value no source holds ships as nil and is not shown.
+- **Profession specializations (GitHub issue #12).** Detection reads each specialization's passive spell through
+  `C_SpellBook.IsSpellKnown`; the ten spell ids are DB2 SpellName rows under their vanilla names on 1.60.1.71139,
+  but whether Forever's spellbook reports them (it reworked other vanilla "Specialization" spells,
+  forever-quirks.md) is not measured: when it does not, `/cl spec <id>` records one by hand. The quests' titles,
+  levels and skill gates agree with the evidence tag `foreverdb@v2026.11.27.57` (QuestieDB data); the 18 NPCs'
+  places are vanilla's, each within 1.0 map-% of that tag's spawn, and none is seen in game yet. Forever's own
+  re-issues of the Blacksmithing quests (82662, 85712, 85713, with no skill gate in that data) are not modeled.
+  Unlearning is vanilla's (only by unlearning the profession), not checked on Forever. Norzsh stays a
+  Journeyman Blacksmithing trainer and is not relabeled: the evidence's newest tag names him a Junior Mining
+  Trainer (its older tag said Weaponsmith), a level-11 NPC in Durotar, so what he trains waits on the owner's
+  look (SM-SPEC-8). No Tailoring or Alchemy specialization exists on Forever (their spells are no SpellName row).
 - The Reputations, Currencies and Statistics windows are built on the shapes Blizzard's Forever UI source uses,
   not on a measurement (docs/forever-quirks.md, "Reputations, currencies and Statistics"): which currencies Forever
   lists, whether friendship or major-faction bars occur, whether `GetFactionDataByID` answers under a collapsed

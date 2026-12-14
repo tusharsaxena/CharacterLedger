@@ -598,11 +598,11 @@ test("smw-rev: the Character Stats window and feed title the stat blocks without
     local ok, err = pcall(function()
         W.Render()
         local h = W.HeaderFor("stats_base")
-        assertTrue(h ~= nil, "Base & Combat's header in the Character Stats window")
-        assertEqual(h.title:GetText(), "Base & Combat", "its own window: the short title")
+        assertTrue(h ~= nil, "Base and Combat's header in the Character Stats window")
+        assertEqual(h.title:GetText(), "Base and Combat", "its own window: the short title")
         assertEqual(NS.Blocks.HomeTitle("stats_utility"), "Utility")
         assertEqual(NS.Blocks.HomeTitle("primary"), "Primary Professions", "a skill block keeps its whole title")
-        assertEqual(NS.BlockDefs.stats_base.title, "Stats \194\183 Base & Combat",
+        assertEqual(NS.BlockDefs.stats_base.title, "Stats \194\183 Base and Combat",
             "the long title stays where families mix (a merged window, a detached frame, the Journal)")
         local lines = {}
         local tip = { lines = lines }
@@ -616,7 +616,7 @@ test("smw-rev: the Character Stats window and feed title the stat blocks without
         ldb.style = style
         if not filled then error(ferr, 0) end
         local text = table.concat(lines, "\n")
-        assertTrue(text:find("Base & Combat", 1, true) ~= nil, text)
+        assertTrue(text:find("Base and Combat", 1, true) ~= nil, text)
         assertTrue(text:find("Stats \194\183", 1, true) == nil, "no prefix in the feed's own tooltip: " .. text)
     end)
     if NS.IsTestMode() then NS.ToggleTestMode() end

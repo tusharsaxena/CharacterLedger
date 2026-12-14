@@ -14,6 +14,7 @@
 | `hide` | `NS.Windows.HideAll`: every family window | refused |
 | `professions` / `skills` / `stats` / `currencies` / `reputations` / `statistics` | `NS.Windows.Toggle(<family>)`: that window's one toggle handler, shared with its key binding (SMW-04); `professions`' is also the launcher's Show window entry's | refused |
 | `journal` | `NS.Journal.Toggle`: the Journal window | refused |
+| `spec` | `NS.Specs.RunVerb(rest)` (GitHub issue #12): bare, this character's profession specializations and how each is known (spellbook or by hand) and the usage; `spec <id>` sets one by hand (refused when the spellbook names one of that group, and in test mode or a simulation); `spec clear <profession\|id\|all>` drops the hand-set ones | refused |
 | `lock` / `unlock` | `NS.SetByPath("locked", ...)` then the stored echo | refused |
 | `test` | `NS.ToggleTestMode`: bare, the toggle (on: the sample); `test empty`, test mode on in its empty state, or a running one switched to it (`NS.Preview.State()`); another word changes nothing and prints the usage line | refused |
 | `sim` | `NS.Sim:RunVerb(rest)`: LibKa0s-Sim-1.0's grammar (bare: the status, the usage and the step panel; a `start`, like every start, opens the step panel too, Sim minor 5; `start`, `step`, `pause`, `resume`, `restart`, `stop`, `status`, `panel`) | refused |

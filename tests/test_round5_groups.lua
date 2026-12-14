@@ -238,7 +238,7 @@ test("round5 groups: Render's title, icon, columns, heights and lock, as shipped
         G.Merge("weapon", gid, "right")
         G.Merge("stats_base", gid, "right")
         local f = G.Frame(gid)
-        local log, icon = {}, nil
+        local log = {}
         local function spy(obj, name, key)
             rawset(obj, name, function(_, v) log[key] = v end)
         end
@@ -248,11 +248,6 @@ test("round5 groups: Render's title, icon, columns, heights and lock, as shipped
         spy(f.title, "SetWidth", "titleWidth")
         spy(f.body, "SetHeight", "bodyHeight")
         spy(f.band, "SetHeight", "bandHeight")
-        local realIcon = NS.Chrome.SetIcon
-        NS.Chrome.SetIcon = function(b, name, glyph, ...)
-            if b == f.collapseAll then icon = name .. "/" .. glyph end
-            return realIcon(b, name, glyph, ...)
-        end
         local ok, err = pcall(function()
             G.Render(gid)
             local w = G.Width(gid)
@@ -260,7 +255,7 @@ test("round5 groups: Render's title, icon, columns, heights and lock, as shipped
             assertEqual(f.title:GetText(), G.Title(gid))
             assertEqual(log.titleWidth, math.max(40, 3 * w - 16 - 2 * (NS.Chrome.SIZE or 18) - 3 * D.PAD),
                 "the title truncated to the band")
-            assertEqual(icon, "chevron-down/v", "a section expanded: collapse all")
+            assertFalse(f.collapseAll:GetMinimized(), "a section expanded: the minimize face (MIN-CL, ruling D1 B)")
             local tallest = 0
             for _, id in ipairs({ "primary", "secondary", "weapon", "stats_base" }) do
                 local sec = G.Section(gid, id)
@@ -281,7 +276,7 @@ test("round5 groups: Render's title, icon, columns, heights and lock, as shipped
             f.sizing = true
             G.Render(gid)
             f.sizing = nil
-            assertEqual(icon, "chevron-right/>", "all collapsed: expand all")
+            assertTrue(f.collapseAll:GetMinimized(), "all collapsed: the expand face")
             assertTrue(log.width == nil, "mid-resize: the width left to the grip")
             assertEqual(log.movable, false, "a locked member locks the window")
             assertFalse(f.resizeGrip:IsShown(), "and hides the grip")
@@ -292,7 +287,6 @@ test("round5 groups: Render's title, icon, columns, heights and lock, as shipped
             assertEqual(log.width, 2 * G.Width(gid), "two columns")
             assertFalse(f.cols[3]:IsShown(), "the third host hidden")
         end)
-        NS.Chrome.SetIcon = realIcon
         for _, k in ipairs({ "SetWidth", "SetHeight", "SetMovable" }) do rawset(f, k, nil) end
         rawset(f.title, "SetWidth", nil)
         rawset(f.body, "SetHeight", nil)
@@ -645,35 +639,17 @@ test("round5 groups style: the merged window's background and border follow the 
     end)
 end)
 
-test("round5 groups style: Title band Never hides the merged band and keeps a drag strip", function()
+-- red under: Title band's On hover / Never modes on a merged window
+test("TB-CL merged: the band and its marks always show, whatever a stale titleBand holds", function()
     withStyledGroup(function(f, gid)
-        assertTrue(f.title:IsShown() and f.dockAll:IsShown() and f.collapseAll:IsShown(), "the band shows by default")
-        set("layout.detached.titleBand", "never")
-        assertFalse(f.title:IsShown() or f.dockAll:IsShown() or f.collapseAll:IsShown(), "no title, no marks")
-        local y, h = groupBodyTop(f, gid)
-        assertEqual(y, -D.GRIP_H, "the body starts below the drag strip")
-        assertEqual(h, D.GRIP_H, "the band's drag target is the strip")
-        set("layout.detached.titleBand", "always")
-        assertTrue(f.title:IsShown() and f.dockAll:IsShown(), "the band back")
-    end)
-end)
-
-test("round5 groups style: Title band On hover shows the merged band while the pointer is over it", function()
-    withStyledGroup(function(f, gid)
-        local over = false
-        rawset(f, "IsMouseOver", function() return over end)
-        set("layout.detached.titleBand", "hover")
-        local poll = f:GetScript("OnUpdate")
-        assertTrue(poll ~= nil, "the merged window polls the pointer")
-        assertFalse(f.title:IsShown() or f.dockAll:IsShown(), "hidden with the pointer away")
-        assertEqual(groupBodyTop(f, gid), -D.TitleHeight(f), "the body stays below the band")
-        over = true
-        poll(f, 1)
-        assertTrue(f.title:IsShown() and f.dockAll:IsShown() and f.collapseAll:IsShown(), "shown with the pointer over")
-        over = false
-        poll(f, 1)
-        assertFalse(f.title:IsShown(), "hidden again when it leaves")
-        rawset(f, "IsMouseOver", nil)
+        for _, stale in ipairs({ "never", "hover" }) do
+            NS.db.profile.layout.detached.titleBand = stale
+            NS.Detached.ApplyStyle(f)
+            assertTrue(f.title:IsShown() and f.dockAll:IsShown() and f.collapseAll:IsShown(), stale .. ": the band shows")
+            assertEqual(groupBodyTop(f, gid), -D.TitleHeight(f), stale .. ": the body starts below the band")
+            assertTrue(f:GetScript("OnUpdate") == nil, stale .. ": nothing polls the pointer")
+        end
+        NS.db.profile.layout.detached.titleBand = nil
     end)
 end)
 

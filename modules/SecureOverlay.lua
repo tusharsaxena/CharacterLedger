@@ -280,11 +280,12 @@ local function place(b, row, clip)
     return true
 end
 
---- Every shown family window that is not being dragged: `scan(rows, frame, its scroll)` each (SMW-04).
+--- Every shown family window that is not being dragged or folded to its title bar (MIN-CL: its rows are
+--- hidden, so none keeps an overlay): `scan(rows, frame, its scroll)` each (SMW-04).
 local function scanWindows(scan)
     for _, W in ipairs(NS.Windows and NS.Windows.Shown() or {}) do
         local f = W.Frame()
-        if not moving[f] then scan(W.Rows(), f, f.scroll) end
+        if not moving[f] and not (W.IsFolded and W.IsFolded()) then scan(W.Rows(), f, f.scroll) end
     end
 end
 

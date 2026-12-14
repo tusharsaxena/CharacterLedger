@@ -5,7 +5,8 @@ local _, NS = ...
 -- record = { name, class, className, race, raceFile, level, faction, updated, skills = { [key] = { name,
 --   category, rank, max } }, stats = { [key] = { group, value, display, pct } }, reps = { [factionID] = { name,
 --   reaction, standing, value, max, exalted } } (SMW-08), currencies = { [currencyID] = { name, quantity,
---   maxQuantity, icon } } (SMW-09) }, learned rows only.
+--   maxQuantity, icon } } (SMW-09), specs = { [specID] = "spell" | "manual" } (GitHub issue #12,
+--   modules/Specs.lua) }, learned rows only.
 -- `stats` (FB-33) mirrors the main window's four stat blocks; a snapshot taken before it existed has
 -- none, and the Journal draws a dash for every stat it does not know (no migration: absent = unknown).
 -- THE KEY (forever-quirks-§4): "<realm>-<name>" from AceDB 40's db.keys, which is the ruleset
@@ -151,6 +152,8 @@ function A:Snapshot(t)
     rec.updated = tonumber(t) or time()
     rec.skills = learnedSkills() or rec.skills or {}
     A.SnapshotSets(rec)
+    -- GitHub issue #12: the specializations the spellbook names, over the ones set by hand (modules/Specs.lua).
+    if NS.Specs then rec.specs = NS.Specs.Merge(NS.Specs.Detect(), rec.specs) end
     chars[key] = rec
     return rec
 end

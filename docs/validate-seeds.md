@@ -8,7 +8,8 @@ the interface the command reads, so keep their names.
 
 Each run ends in a frozen bundle under `docs/seed-research/<date>-forever/` (raw tables, `SOURCES.md`,
 `candidates.json`, `RULINGS.md` and a hand-written `ANALYSIS.md`). The tool is `tools/seeds/seeds.py`
-(its docstring is the reference), with its tests in `tools/seeds/test_seeds.py`. The first run is
+(its docstring is the reference; its seed-file readers sit beside it in `lua_read.py` and its build fetch in
+`source.py`), with its tests in `tools/seeds/test_seeds.py`. The first run is
 `docs/seed-research/2026-11-15-forever/`; the first with ForeverDB evidence is
 `docs/seed-research/2026-11-25-forever/` (LibKa0s#102).
 
@@ -41,6 +42,10 @@ design mockups, and nothing in it mirrors a DB2 row.
     quest. Each verdict keeps the values it compared, and `seeds.py evidence` writes the sources whose
     shipped values equal them into `defaults/TrainerEvidence_Forever.lua`'s `learn`, the tag of the
     source that settled each (`wowf@<build>` or `foreverdb@<tag>`), which is the source's `verified`.
+  - `defaults/Specializations_Forever.lua` (GitHub issue #12): each specialization's profession against the
+    catalog (`skill`) and its passive's `spellID` and `spell` against SpellName (`spell-unknown`,
+    `spell-name`; list `specs`), and each of its NPCs' `mapID` and `mapName` as a trainer's (list
+    `specNpcs`). Its `spellVerified` is the build whose SpellName row matched, set by hand from a clean run.
   - **Measured and design values are never checked against DB2 and never proposed**: trainer
     positions (x, y), the trainers' costs, ranks and minimum levels, the gathering `need` values and
     the zone fishing levels (the learn books' price and requirement, above, are client data). The client's tables do not hold them. The trainers are measured or sourced records, so
@@ -58,6 +63,11 @@ design mockups, and nothing in it mirrors a DB2 row.
       row's minLevel (`fdb-quest-level`), its `skill` and `minSkill` against `qx`'s requiredSkill
       (`fdb-quest-skill`). Without `--foreverdb` a quest's verdict is `unchecked` and it is not
       confirmed.
+    - each specialization NPC as a trainer (`fdb-npc`, `fdb-name`, `fdb-side`, `fdb-spot`, `fdb-role`; list
+      `specNpcs`) and each quest that teaches a specialization as a learn quest (`fdb-quest`,
+      `fdb-quest-level`, `fdb-quest-skill`; list `specQuests`, its `minLevel` and `minSkill` the spec's gate),
+      verdicts under `foreverdb.verdicts.specNpcs` and `specQuests` (GitHub issue #12). The first check,
+      2026-12-14 against v2026.11.27.57 and the 2026-11-29 bundle's frozen tables, raised no flag.
       The `need` values are not checked: ForeverDB's `oskill` is empty at v2026.11.24.46.
     - ForeverDB is **evidence, not truth**: it never overrides a DB2 answer, and every disagreement
       is a flag that needs a ruling; nothing applies automatically.

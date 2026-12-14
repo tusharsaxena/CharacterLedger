@@ -248,7 +248,7 @@ end)
 
 -- ── R7-3: no header meta ─────────────────────────────────────────────────────────────────────
 
-test("round7 header meta: no block header carries a line beside its title, Base & Combat included", function()
+test("round7 header meta: no block header carries a line beside its title, Base and Combat included", function()
     assertTrue(NS.Blocks.Meta == nil, "no meta seam left")
     assertTrue(rawget(NS.L, "vs highest primary") == nil, "the dead locale key went")
     local pool = NS.Blocks.NewHeaderPool()

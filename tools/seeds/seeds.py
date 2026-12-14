@@ -43,6 +43,10 @@ WHAT THIS IS
                                                 minSkill differ from the row's BuyPrice, RequiredLevel
                                                 (0 = none), RequiredSkill (a child line counts as its
                                                 parent) and RequiredSkillRank
+        specs      skill / spell-unknown /      a specialization (defaults/Specializations_Forever.lua,
+                   spell-name                   GitHub issue #12) names no catalog key, or its passive
+                                                spell id is no SpellName row or is named otherwise
+        specNpcs   map-unknown, map-name, map-instance (as trainers), on each specialization NPC
     A flag is ruled `keep` or `remove`. `remove` exists only for a trainer or fishing row (the
     one change `apply` can make without inventing data); a catalog, alias or spell flag is fixed by
     hand in the seed file, and its flag disappears on the next derive.
@@ -70,6 +74,10 @@ WHAT THIS IS
                                 titled otherwise, or its minLevel or skill and minSkill differ from the
                                 quest row's minLevel or qx's requiredSkill (DB2 holds no quest, so a
                                 quest is checked only with --foreverdb; without it, `unchecked`)
+        specNpcs   fdb-npc / fdb-name / fdb-side / fdb-spot / fdb-role   as trainers, on each
+                                specialization NPC (GitHub issue #12)
+        specQuests fdb-quest / fdb-quest-level / fdb-quest-skill   as learn, on each quest that teaches a
+                                specialization (its minLevel and minSkill are the spec's gate)
     Each learn source's verdict keeps the values it compared (`learn.verdicts`), and `evidence`
     confirms a source whose shipped values now equal them (the price and requirement are fixed by
     hand, then the flag ruled `keep`).
@@ -105,32 +113,32 @@ Python 3.8+ and its standard library only.
 from __future__ import annotations
 
 import argparse
-import csv
 import gzip
 import hashlib
-import io
 import json
 import math
 import os
 import re
 import shutil
 import sys
-import urllib.error
-import urllib.request
 from collections import defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parent.parent
-DEFAULTS = REPO / "defaults"
+if str(HERE) not in sys.path:   # lua_read.py and source.py sit beside this file
+    sys.path.insert(0, str(HERE))
+
+# The Lua and seed-file readers (lua_read.py) and the build's tables (source.py), peeled out of this
+# file for the 1500-line cap (GitHub issue #21). Re-exported, so `seeds.<name>` callers keep working.
+from lua_read import (DEFAULTS, REPO, LuaTable, Name, read_catalog, read_fishing,  # noqa: E402,F401
+                      read_gathering, read_learn, read_lua, read_seeds, read_specs, read_trainers, slug)
+from source import (BUILDS_URL, CHUNK, DB, SENTINELS, TABLE_URL, USER_AGENT, fetch_table,  # noqa: E402,F401
+                    http_get, iter_rows, live_build, log)
+
 RESEARCH = REPO / "docs" / "seed-research"
 RULINGS_PATH = HERE / "forever_rulings.json"
 
 FLAVORS = {"forever": "wowf"}   # flavor -> wago.tools product; Character Ledger is Forever-only
-BUILDS_URL = "https://wago.tools/api/builds"
-TABLE_URL = "https://wago.tools/db2/%s/csv?build=%s"
-USER_AGENT = "CharacterLedger-seed-check"
-CHUNK = 1 << 16
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 # The tables a run reads, and why. This tuple IS the fetch list and the list SOURCES.md records.
@@ -147,36 +155,19 @@ TABLES = (
                    "price and requirement (GitHub issue #4)"),
 )
 
-# Ids the build must have, chosen from the game: a short or wrong table is a failed run, never a
-# plausible diff.
-SENTINELS = (
-    ("UiMap", "1453", "Name_lang", "Stormwind City"),
-    ("UiMap", "1445", "Name_lang", "Dustwallow Marsh"),
-    ("AreaTable", "1519", "AreaName_lang", "Stormwind City"),
-    ("AreaTable", "35", "AreaName_lang", "Booty Bay"),
-    ("Map", "0", "MapName_lang", "Eastern Kingdoms"),
-    ("Map", "1", "MapName_lang", "Kalimdor"),
-    ("SkillLine", "356", "DisplayName_lang", "Fishing"),
-    ("SkillLine", "43", "DisplayName_lang", "Swords"),
-    ("SpellName", "2259", "Name_lang", "Alchemy"),
-    ("ItemSparse", "16072", "Display_lang", "Expert Cookbook"),
-)
 # The seed parse's own floor: names the parser must find, and the least it must read.
 SEED_SENTINELS = {"trainers": ("Woo Ping", "Nat Pagle", "Randal Hunter", "Tel'Athir", "Genn Fairweather"),
                   "fishing": (1429, 1453, 1423)}
-SEED_MINIMUMS = {"trainers": 190, "fishing": 40, "catalog": 31, "gathering": 30, "learn": 7}
+SEED_MINIMUMS = {"trainers": 190, "fishing": 40, "catalog": 31, "gathering": 30, "learn": 7, "specs": 10}
 
 CANDIDATE_LISTS = ("fishing", "catalog")
-FLAG_LISTS = ("trainers", "fishing", "catalog", "alias", "openSpell", "iconSpell", "gathering", "learn")
+FLAG_LISTS = ("trainers", "fishing", "catalog", "alias", "openSpell", "iconSpell", "gathering", "learn",
+              "specs", "specNpcs", "specQuests")
 REMOVABLE_LISTS = ("trainers", "fishing")
 CANDIDATE_RULINGS = ("reject",)
 FLAG_RULINGS = ("keep", "remove")
 CATALOG_CATEGORIES = ("6", "9", "11")
 KEY = re.compile(r"^(?:shipped:(?P<kind>[a-z-]+):)?(?P<list>\w+):(?P<id>[\w.]+)$")
-
-
-def log(msg: str) -> None:
-    print(msg, file=sys.stderr)
 
 
 def write_repo_text(path: Path, text: str) -> None:
@@ -191,346 +182,6 @@ def write_json(path: Path, doc) -> None:
     write_repo_text(path, json.dumps(doc, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
 
 
-# ---------------------------------------------------------------------------
-# A small Lua literal reader (strings, numbers, names, L["..."], tables, call argument lists)
-# ---------------------------------------------------------------------------
-
-class LuaTable:
-    def __init__(self):
-        self.items: list = []
-        self.fields: dict = {}
-
-
-class Name(str):
-    """A bare Lua name (an upvalue such as J or E), kept as its text."""
-
-
-_TOKEN = re.compile(r"""\s+|--[^\n]*|"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|(-?\d+(?:\.\d+)?)|([A-Za-z_]\w*)|(.)""",
-                    re.S)
-
-
-def _unescape(text: str) -> str:
-    return re.sub(r"\\(.)", lambda m: {"n": "\n", "t": "\t"}.get(m.group(1), m.group(1)), text)
-
-
-def read_lua(text: str, pos: int):
-    """`(value, end)` of the Lua literal starting at `text[pos]` (a `{` table or a `(` argument
-    list, read as a table). Raises ValueError on anything it does not know."""
-    tokens = _tokens(text, pos)
-    value = _value(tokens)
-    return value, tokens.end
-
-
-class _Tokens:
-    def __init__(self, text: str, pos: int):
-        self.text, self.pos, self.peeked, self.end = text, pos, None, pos
-
-    def next(self):
-        if self.peeked is not None:
-            tok, self.peeked = self.peeked, None
-            return tok
-        while self.pos < len(self.text):
-            m = _TOKEN.match(self.text, self.pos)
-            self.pos = m.end()
-            self.end = self.pos
-            if m.group(1) is not None or m.group(2) is not None:
-                return ("str", _unescape(m.group(1) if m.group(1) is not None else m.group(2)))
-            if m.group(3) is not None:
-                num = m.group(3)
-                return ("num", float(num) if "." in num else int(num))
-            if m.group(4) is not None:
-                return ("name", m.group(4))
-            if m.group(5) is not None:
-                return ("sym", m.group(5))
-        return ("eof", None)
-
-    def peek(self):
-        if self.peeked is None:
-            self.peeked = self.next()
-        return self.peeked
-
-
-def _tokens(text: str, pos: int) -> _Tokens:
-    return _Tokens(text, pos)
-
-
-def _value(t: _Tokens):
-    kind, val = t.next()
-    if kind == "sym" and val in "{(":
-        return _table(t, "}" if val == "{" else ")")
-    if kind in ("str", "num"):
-        return val
-    if kind == "name":
-        if val in ("true", "false"):
-            return val == "true"
-        if val == "nil":
-            return None
-        if val == "L" and t.peek() == ("sym", "["):
-            t.next()
-            k, s = t.next()
-            if k != "str" or t.next() != ("sym", "]"):
-                raise ValueError("L[ must hold one string")
-            return s
-        return Name(val)
-    raise ValueError("unexpected %s %r at %d" % (kind, val, t.pos))
-
-
-def _table(t: _Tokens, close: str) -> LuaTable:
-    out = LuaTable()
-    while True:
-        if t.peek() == ("sym", close):
-            t.next()
-            return out
-        kind, val = t.peek()
-        if kind == "name":
-            t.next()
-            if t.peek() == ("sym", "="):
-                t.next()
-                out.fields[val] = _value(t)
-            else:
-                out.items.append(_after_name(t, val))
-        else:
-            out.items.append(_value(t))
-        sep = t.next()
-        if sep == ("sym", close):
-            return out
-        if sep not in (("sym", ","), ("sym", ";")):
-            raise ValueError("expected , or %s, got %r" % (close, sep))
-
-
-def _after_name(t: _Tokens, name: str):
-    """A bare name already consumed as an item: L["x"], or a plain name."""
-    if name == "L" and t.peek() == ("sym", "["):
-        t.next()
-        k, s = t.next()
-        if k != "str" or t.next() != ("sym", "]"):
-            raise ValueError("L[ must hold one string")
-        return s
-    if name in ("true", "false"):
-        return name == "true"
-    if name == "nil":
-        return None
-    return Name(name)
-
-
-def _read_at(text: str, marker: str, opener: str = "{"):
-    """The literal opened by the first `opener` after `marker`; SystemExit when `marker` is absent."""
-    at = text.find(marker)
-    if at < 0:
-        raise SystemExit("seed parse: %r not found; the file's shape changed, so update the reader." % marker)
-    start = text.index(opener, at + len(marker))
-    return read_lua(text, start)[0]
-
-
-# ---------------------------------------------------------------------------
-# The seed files
-# ---------------------------------------------------------------------------
-
-def slug(name: str) -> str:
-    """defaults/Trainers_Forever.lua's slug(): the record id when a row names none."""
-    return re.sub(r"[^A-Za-z0-9]+", "_", name.lower()).strip("_")
-
-
-# The add{} fields the trainer reader resolves, and how each value may be written: `{ r[N] }`,
-# `r[N]`, `c.<field>` (city()'s head table), or a literal (a string, a number, a `{ ... }` table).
-_ADD_FIELDS = ("name", "faction", "city", "subzone", "mapName", "mapID", "teaches", "npcID", "x", "y")
-_ADD_FIELD = re.compile(r"\b(%s)\s*=\s*(?:\{\s*r\[(\d+)\]\s*\}|r\[(\d+)\]|c\.(\w+)|(\{[^{}]*\}|\"(?:[^\"\\\\]|\\\\.)*\"|-?\d+(?:\.\d+)?))"
-                        % "|".join(_ADD_FIELDS))
-
-
-def _close_brace(text: str, start: int) -> int:
-    """The index just past the `}` that closes the `{` at `text[start]` (strings and comments skipped)."""
-    depth, i = 0, start
-    while i < len(text):
-        ch = text[i]
-        if ch in "\"'":
-            j = i + 1
-            while text[j] != ch:
-                j += 2 if text[j] == "\\" else 1
-            i = j
-        elif text.startswith("--", i):
-            i = text.find("\n", i)
-            if i < 0:
-                break
-        elif ch == "{":
-            depth += 1
-        elif ch == "}":
-            depth -= 1
-            if depth == 0:
-                return i + 1
-        i += 1
-    raise SystemExit("seed parse: an unclosed add{ at %d; update read_trainers." % start)
-
-
-def _add_spec(body: str) -> dict:
-    """`{field: (how, value)}` out of one add{ ... } body: ("wrap", N), ("row", N), ("head", name) or
-    ("lit", value)."""
-    spec = {}
-    for m in _ADD_FIELD.finditer(body):
-        field, wrap, row, head, lit = m.groups()
-        if wrap:
-            spec[field] = ("wrap", int(wrap))
-        elif row:
-            spec[field] = ("row", int(row))
-        elif head:
-            spec[field] = ("head", head)
-        else:
-            spec[field] = ("lit", read_lua("{" + lit + "}", 0)[0].items[0])
-    return spec
-
-
-def _plain(value):
-    return list(value.items) if isinstance(value, LuaTable) else value
-
-
-def _record(spec: dict, row: list, head=None) -> dict:
-    out = {"subzone": None, "npcID": None, "x": None, "y": None}
-    for field, (how, val) in spec.items():
-        if how == "wrap":
-            out[field] = [row[val - 1]]
-        elif how == "row":
-            out[field] = _plain(row[val - 1]) if val <= len(row) else None
-        elif how == "head":
-            out[field] = head.fields.get(val) if head is not None else None
-        else:
-            out[field] = _plain(val)
-    missing = [f for f in ("name", "faction", "city", "mapName", "mapID", "teaches") if out.get(f) is None]
-    if missing:
-        raise SystemExit("seed parse: a trainer record without %s (%r); update read_trainers."
-                         % (", ".join(missing), out.get("name")))
-    return out
-
-
-def _add_in(text: str, at: int, stop: int) -> dict:
-    """The field spec of the first add{ between `at` and `stop`."""
-    m = re.compile(r"\badd\s*\{").search(text, at, stop)
-    if not m:
-        raise SystemExit("seed parse: a trainer block with no add{ (at %d); update read_trainers." % at)
-    brace = m.end() - 1
-    return _add_spec(text[brace:_close_brace(text, brace)])
-
-
-def read_trainers(text: str) -> list[dict]:
-    """Every trainer record, in file order: each `city()` call, each `for _, r in ipairs({...}) do
-    add{...} end` loop, and each standalone `add{...}`. Field positions are read from the add{} the
-    rows feed (its `r[N]` references), so a reordered or widened row shape needs no reader change."""
-    out: list[dict] = []
-    fn = re.search(r"^local function city\(", text, re.M)
-    city_spec = _add_in(text, fn.end(), text.index("\nend", fn.end())) if fn else None
-    blocks = []
-    for m in re.finditer(r"^city\(", text, re.M):
-        blocks.append((m.start(), "city", m))
-    for m in re.finditer(r"^for _, r in ipairs\(", text, re.M):
-        blocks.append((m.start(), "loop", m))
-    for m in re.finditer(r"^add\s*\{", text, re.M):
-        blocks.append((m.start(), "add", m))
-    for _at, kind, m in sorted(blocks, key=lambda b: b[0]):
-        if kind == "city":
-            if city_spec is None:
-                raise SystemExit("seed parse: city() rows but no `local function city`; update read_trainers.")
-            call, _end = read_lua(text, m.end() - 1)
-            head, rows = call.items[0], call.items[1]
-            out += [_record(city_spec, r.items, head) for r in rows.items]
-        elif kind == "loop":
-            rows, end = read_lua(text, m.end())
-            stop = re.compile(r"^end\b", re.M).search(text, end)
-            spec = _add_in(text, end, stop.start() if stop else len(text))
-            out += [_record(spec, r.items) for r in rows.items]
-        else:
-            rec, _end = read_lua(text, m.end() - 1)
-            out.append(_record({k: ("lit", v) for k, v in rec.fields.items() if k in _ADD_FIELDS}, []))
-    seen: dict[str, str] = {}
-    for rec in out:
-        rec["id"] = slug(rec["name"])
-        if rec["id"] in seen:
-            raise SystemExit("seed parse: two trainers share the id %r." % rec["id"])
-        seen[rec["id"]] = rec["name"]
-    return out
-
-
-_LEARN_DEF = re.compile(r"^local (\w+) = \{ kind = ", re.M)
-
-
-def read_learn(text: str) -> list[dict]:
-    """Every `learn` table of defaults/Trainers_Forever.lua (`local X = { kind = "book"|"quest", ... }`,
-    GitHub issue #4): `{id: book.<itemID>|quest.<questID>, kind, ident, name, skill, minSkill,
-    minLevel, cost}`, in file order."""
-    out = []
-    for m in _LEARN_DEF.finditer(text):
-        tab = read_lua(text, text.index("{", m.start()))[0].fields
-        kind = tab.get("kind")
-        if kind not in ("book", "quest"):
-            raise SystemExit("seed parse: learn table %s has kind %r; update read_learn." % (m.group(1), kind))
-        ident = tab.get("itemID" if kind == "book" else "questID")
-        name = tab.get("item" if kind == "book" else "quest")
-        if not isinstance(ident, int) or not name:
-            raise SystemExit("seed parse: learn table %s names no id or name; update read_learn." % m.group(1))
-        out.append({"id": "%s.%d" % (kind, ident), "kind": kind, "ident": ident, "name": name,
-                    "skill": tab.get("skill"), "minSkill": tab.get("minSkill"), "minLevel": tab.get("minLevel"),
-                    "cost": tab.get("cost")})
-    return out
-
-
-def read_gathering(text: str) -> list[dict]:
-    """Every node row of defaults/Gathering_Forever.lua: `{id: <list>.<slug>, list, name, need}`."""
-    tab = _read_at(text, "NS.Gathering_Forever =")
-    out = []
-    for lst in sorted(tab.fields):
-        for row in tab.fields[lst].items:
-            out.append({"id": "%s.%s" % (lst, slug(row.fields["name"])), "list": lst,
-                        "name": row.fields["name"], "need": row.fields.get("need")})
-    return out
-
-
-def read_fishing(text: str) -> list[dict]:
-    zones = _read_at(text, "zones =")
-    return [{"zone": z.items[0], "id": z.items[1], "level": z.items[2]} for z in zones.items]
-
-
-def read_catalog(text: str) -> dict:
-    """`{keys: {key: {name, kind, openSpell, aliases}}, skillLineIDs, aliasIDs, openSpellIDs,
-    iconSpellIDs}` out of defaults/SkillCatalog_Forever.lua."""
-    keys: dict[str, dict] = {}
-    body_at = text.index("NS.SkillCatalog = {")
-    body_end = text.index("\n}\n", body_at)
-    body = text[body_at:body_end]
-    for m in re.finditer(r"^\s+(\w+)\s*=\s*(craft|gather|weapon)\(", body, re.M):
-        args, _end = read_lua(body, m.end() - 1)
-        a = args.items
-        name = a[0]
-        if m.group(2) == "craft":
-            open_spell = a[3] if len(a) > 3 else name
-        elif m.group(2) == "gather":
-            open_spell = a[3] if len(a) > 3 else None
-        else:
-            open_spell = None
-        keys[m.group(1)] = {"name": name, "kind": m.group(2), "openSpell": open_spell, "aliases": []}
-    for m in re.finditer(r"^\s+(\w+)\s*=\s*\{\s*category =", body, re.M):
-        tab, _end = read_lua(body, body.index("{", m.start()))
-        aliases = tab.fields.get("aliases")
-        keys[m.group(1)] = {"name": tab.fields["name"], "kind": tab.fields["kind"], "openSpell": None,
-                            "aliases": list(aliases.items) if aliases else []}
-
-    def ids(marker: str) -> dict:
-        return {k: v for k, v in _read_at(text, marker).fields.items()}
-
-    return {"keys": keys, "skillLineIDs": ids("local SKILL_LINE_IDS ="),
-            "aliasIDs": list(_read_at(text, "NS.SkillCatalog.riding.aliasIDs =").items),
-            "openSpellIDs": ids("local OPEN_SPELL_IDS ="), "iconSpellIDs": ids("local ICON_SPELL_IDS =")}
-
-
-def read_seeds(defaults: Path = DEFAULTS) -> dict:
-    def text(name: str) -> str:
-        return (defaults / name).read_bytes().decode("utf-8").replace("\r\n", "\n")
-
-    trainers = text("Trainers_Forever.lua")
-    seeds = {"trainers": read_trainers(trainers), "learn": read_learn(trainers),
-             "fishing": read_fishing(text("Fishing_Forever.lua")),
-             "catalog": read_catalog(text("SkillCatalog_Forever.lua")),
-             "gathering": read_gathering(text("Gathering_Forever.lua"))}
-    return seeds
-
-
 def check_seed_floor(seeds: dict) -> list[str]:
     """What the seed parse should have found and did not (the parser's own coverage gate)."""
     missing = []
@@ -543,123 +194,6 @@ def check_seed_floor(seeds: dict) -> list[str]:
         if got < floor:
             missing.append("%s: %d rows read, at least %d expected" % (key, got, floor))
     return missing
-
-
-# ---------------------------------------------------------------------------
-# The build's tables
-# ---------------------------------------------------------------------------
-
-def http_get(url: str, accept: str = "text/csv"):
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": accept})
-    try:
-        return urllib.request.urlopen(req, timeout=300)
-    except urllib.error.HTTPError as err:   # 403: the User-Agent; 400: the table is not on the build
-        raise SystemExit("HTTP %s fetching %s: %s" % (err.code, url, err.reason))
-    except urllib.error.URLError as err:
-        raise SystemExit("Could not reach %s: %s (a run that is not --replay needs the network)" % (url, err.reason))
-
-
-def live_build(product: str) -> dict:
-    """The newest live (non-background-download) build the builds API lists for `product`:
-    `{version, created_at}`."""
-    data = json.load(http_get(BUILDS_URL, accept="application/json"))
-    builds = [b for b in data.get(product) or [] if not b.get("is_bgdl")]   # a background download is not live
-    if not builds:
-        raise SystemExit("The builds API lists no %r builds; pass --build." % product)
-    return {"version": builds[0]["version"], "created_at": builds[0].get("created_at", "")}
-
-
-def fetch_table(table: str, build: str, cache_dir: Path) -> Path:
-    """One table's CSV in the per-build cache, streamed to a .part file renamed on completion."""
-    path = cache_dir / build / ("%s.csv" % table)
-    if path.exists():
-        return path
-    path.parent.mkdir(parents=True, exist_ok=True)
-    part = path.with_suffix(".csv.part")
-    log("  fetching %s ..." % (TABLE_URL % (table, build)))
-    with http_get(TABLE_URL % (table, build)) as resp, part.open("wb") as out:
-        shutil.copyfileobj(resp, out, CHUNK)
-    part.replace(path)
-    return path
-
-
-def iter_rows(path: Path):
-    """The rows of a `.csv` or `.csv.gz`, streamed, as dicts keyed by header name."""
-    if path.suffix == ".gz":
-        handle = io.TextIOWrapper(gzip.open(path, "rb"), encoding="utf-8", newline="")
-    else:
-        handle = path.open("r", encoding="utf-8", newline="")
-    with handle:
-        yield from csv.DictReader(handle)
-
-
-class DB:
-    """The facts the checks read, out of the tables `{name: path}`."""
-
-    def __init__(self, tables: dict[str, Path]):
-        self.uimap = {int(r["ID"]): {"name": r["Name_lang"], "type": int(r["Type"]), "parent": int(r["ParentUiMapID"])}
-                      for r in iter_rows(tables["UiMap"])}
-        self.ui_areas: dict[int, set] = defaultdict(set)
-        self.ui_maps: dict[int, set] = defaultdict(set)
-        for r in iter_rows(tables["UiMapAssignment"]):
-            ui = int(r["UiMapID"])
-            if int(r["AreaID"]):
-                self.ui_areas[ui].add(int(r["AreaID"]))
-            self.ui_maps[ui].add(int(r["MapID"]))
-        self.maps = {int(r["ID"]): r["MapName_lang"] for r in iter_rows(tables["Map"])}
-        self.areas = {int(r["ID"]): {"name": r["AreaName_lang"], "parent": int(r["ParentAreaID"])}
-                      for r in iter_rows(tables["AreaTable"])}
-        self.children: dict[int, set] = defaultdict(set)
-        for aid, a in self.areas.items():
-            self.children[a["parent"]].add(aid)
-        self.wmo: dict[str, set] = defaultdict(set)
-        for r in iter_rows(tables["WMOAreaTable"]):
-            self.wmo[r["AreaName_lang"]].add(int(r["AreaTableID"]))
-        self.area_by_name: dict[str, set] = defaultdict(set)
-        for aid, a in self.areas.items():
-            self.area_by_name[a["name"]].add(aid)
-        self.skills = {int(r["ID"]): {"name": r["DisplayName_lang"], "category": r["CategoryID"],
-                                      "parent": int(r["ParentSkillLineID"] or 0), "flags": int(r["Flags"] or 0)}
-                       for r in iter_rows(tables["SkillLine"])}
-        self.spells = {int(r["ID"]): r["Name_lang"] for r in iter_rows(tables["SpellName"])}
-        self.creatures = {r["Name_lang"] for r in iter_rows(tables["Creature"])}
-        self.items = {int(r["ID"]): {"name": r["Display_lang"], "buy": int(r["BuyPrice"] or 0),
-                                     "level": int(r["RequiredLevel"] or 0), "skill": int(r["RequiredSkill"] or 0),
-                                     "rank": int(r["RequiredSkillRank"] or 0)}
-                      for r in iter_rows(tables["ItemSparse"])}
-        self._raw = tables
-
-    def sentinels(self) -> list[str]:
-        facts = {"UiMap": lambda i: self.uimap.get(i, {}).get("name"),
-                 "AreaTable": lambda i: self.areas.get(i, {}).get("name"),
-                 "Map": lambda i: self.maps.get(i),
-                 "SkillLine": lambda i: self.skills.get(i, {}).get("name"),
-                 "SpellName": lambda i: self.spells.get(i),
-                 "ItemSparse": lambda i: self.items.get(i, {}).get("name")}
-        missing = ["%s %s is %r, expected %r" % (t, i, facts[t](int(i)), want)
-                   for t, i, _col, want in SENTINELS if facts[t](int(i)) != want]
-        if not self.wmo.get("The Great Forge"):
-            missing.append("WMOAreaTable has no 'The Great Forge'")
-        return missing
-
-    def zone_areas(self, ui_map: int) -> set:
-        """Every AreaTable id under the UiMap's assigned areas (the areas and all their children)."""
-        todo, seen = list(self.ui_areas.get(ui_map, ())), set()
-        while todo:
-            aid = todo.pop()
-            if aid in seen:
-                continue
-            seen.add(aid)
-            todo.extend(self.children.get(aid, ()))
-        return seen
-
-    def place_status(self, name: str, ui_map: int) -> str:
-        """`ok`, `elsewhere` (the name exists under another zone) or `unknown`."""
-        under = self.zone_areas(ui_map)
-        ids = self.area_by_name.get(name, set()) | self.wmo.get(name, set())
-        if ids & under:
-            return "ok"
-        return "elsewhere" if ids else "unknown"
 
 
 # ---------------------------------------------------------------------------
@@ -747,6 +281,30 @@ def catalog_flags(db: DB, cat: dict) -> list[dict]:
     return out
 
 
+def spec_flags(db: DB, specs: list[dict], catalog_keys) -> list[dict]:
+    """GitHub issue #12: each specialization's profession against the catalog and its passive against
+    SpellName (spell-unknown / spell-name, list `specs`), and each of its NPCs' map, as a trainer's
+    (map-unknown / map-name / map-instance, list `specNpcs`)."""
+    out = []
+    for sp in specs:
+        if sp["profession"] not in catalog_keys:
+            out.append(_flag("skill", "specs", sp["id"], sp["name"], "%r is not a SkillCatalog key" % sp["profession"]))
+        name = db.spells.get(sp["spellID"])
+        if name is None:
+            out.append(_flag("spell-unknown", "specs", sp["id"], sp["name"], "spell %s is no SpellName row" % sp["spellID"]))
+        elif name != sp["spell"]:
+            out.append(_flag("spell-name", "specs", sp["id"], sp["name"], "spell %d is %r" % (sp["spellID"], name)))
+        for n in sp["npcs"]:
+            out += map_flags(db, "specNpcs", n["id"], n["name"], n["mapID"], n["mapName"])
+    return out
+
+
+def spec_rows(specs: list[dict]) -> tuple[list, list]:
+    """`(npcs, quests)`: every specialization NPC and every quest that teaches one, for the ForeverDB checks."""
+    npcs = [n for sp in specs for n in sp["npcs"]]
+    return npcs, [n["quest"] for n in npcs if n["quest"]]
+
+
 def fishing_candidates(db: DB, zones: list[dict]) -> list[dict]:
     shipped = {z["id"] for z in zones}
     out = []
@@ -780,7 +338,8 @@ def catalog_candidates(db: DB, cat: dict) -> list[dict]:
 LEARN_FIELDS = ("cost", "minLevel", "skill", "minSkill")
 
 
-def _learn_compare(lst_kind: str, row: dict, evidence: dict, skill_ids: dict, kinds: dict) -> tuple[list, dict]:
+def _learn_compare(lst_kind: str, row: dict, evidence: dict, skill_ids: dict, kinds: dict,
+                   lst: str = "learn") -> tuple[list, dict]:
     """`(flags, fields)`: each of evidence's fields against the shipped row's; `skill` compares the
     catalog key's skill-line id with the evidence's top-level line."""
     flags, fields = [], {}
@@ -790,7 +349,7 @@ def _learn_compare(lst_kind: str, row: dict, evidence: dict, skill_ids: dict, ki
         fields[field] = "ok" if ok else "mismatch"
         if not ok:
             kind = kinds["skill" if field in ("skill", "minSkill") else field]
-            flags.append(_flag(kind, "learn", row["id"], row["name"], "%s: shipped %s; %s says %s" % (
+            flags.append(_flag(kind, lst, row["id"], row["name"], "%s: shipped %s; %s says %s" % (
                 field, "skill line %s (%s)" % (shipped, row["skill"]) if field == "skill" else
                 ("none" if shipped is None else shipped), lst_kind, "none" if value is None else value)))
     return flags, fields
@@ -916,7 +475,8 @@ class ForeverDB:
         return out, "spw"
 
 
-def fdb_trainer_flags(fdb: ForeverDB, trainers: list[dict], skill_ids: dict) -> tuple[list, dict]:
+def fdb_trainer_flags(fdb: ForeverDB, trainers: list[dict], skill_ids: dict,
+                      lst: str = "trainers") -> tuple[list, dict]:
     """`(flags, verdicts)` for each trainer: its npcID against npc (found, missing, name-mismatch),
     its side against nfac, its point against the NPC's spots on the shipped map (ok, position-off,
     no-spot), and its `teaches` against spf's ProfessionTrainers and WeaponMasters."""
@@ -928,11 +488,11 @@ def fdb_trainer_flags(fdb: ForeverDB, trainers: list[dict], skill_ids: dict) -> 
         row = fdb.npc.get(str(nid)) if nid is not None else None
         if not isinstance(row, list) or not row:
             v["npc"] = "missing"
-            flags.append(_flag("fdb-npc", "trainers", t["id"], t["name"], "npcID %s is no ForeverDB npc row" % nid))
+            flags.append(_flag("fdb-npc", lst, t["id"], t["name"], "npcID %s is no ForeverDB npc row" % nid))
             continue
         if row[0] != t["name"]:
             v["npc"] = "name-mismatch"
-            flags.append(_flag("fdb-name", "trainers", t["id"], t["name"], "ForeverDB npc %d is named %r" % (nid, row[0])))
+            flags.append(_flag("fdb-name", lst, t["id"], t["name"], "ForeverDB npc %d is named %r" % (nid, row[0])))
         else:
             v["npc"] = "found"
         side = fdb.nfac.get(str(nid))
@@ -940,7 +500,7 @@ def fdb_trainer_flags(fdb: ForeverDB, trainers: list[dict], skill_ids: dict) -> 
             v["side"] = "unknown"
         elif side != SIDES.get(t["faction"]):
             v["side"] = "mismatch"
-            flags.append(_flag("fdb-side", "trainers", t["id"], t["name"], "shipped %s; ForeverDB nfac says %r"
+            flags.append(_flag("fdb-side", lst, t["id"], t["name"], "shipped %s; ForeverDB nfac says %r"
                                % (t["faction"], side)))
         else:
             v["side"] = "ok"
@@ -948,14 +508,14 @@ def fdb_trainer_flags(fdb: ForeverDB, trainers: list[dict], skill_ids: dict) -> 
             pts, src = fdb.spots(nid, t["mapID"])
             if not pts:
                 v["spot"] = "no-spot"
-                flags.append(_flag("fdb-spot", "trainers", t["id"], t["name"], "ForeverDB has no spot of npc %d on UiMap %d"
+                flags.append(_flag("fdb-spot", lst, t["id"], t["name"], "ForeverDB has no spot of npc %d on UiMap %d"
                                    % (nid, t["mapID"])))
             else:
                 best = min(pts, key=lambda p: math.hypot(p[0] - t["x"], p[1] - t["y"]))
                 dist = round(math.hypot(best[0] - t["x"], best[1] - t["y"]), 2)
                 v["spot"], v["dist"], v["spotSource"] = ("ok" if dist <= SPOT_TOLERANCE else "position-off"), dist, src
                 if dist > SPOT_TOLERANCE:
-                    flags.append(_flag("fdb-spot", "trainers", t["id"], t["name"],
+                    flags.append(_flag("fdb-spot", lst, t["id"], t["name"],
                                        "shipped %.1f, %.1f; nearest ForeverDB spot (%s, %d) %.1f, %.1f is %.1f map-%% away"
                                        % (t["x"], t["y"], src, len(pts), best[0], best[1], dist)))
         teach = {skill_ids[k] for k in t["teaches"] if k in skill_ids}
@@ -964,13 +524,13 @@ def fdb_trainer_flags(fdb: ForeverDB, trainers: list[dict], skill_ids: dict) -> 
         if isinstance(prof, int):
             v["role"] = "ok" if prof in teach else "mismatch"
             if prof not in teach:
-                flags.append(_flag("fdb-role", "trainers", t["id"], t["name"], "spf ProfessionTrainers says skill line %d; "
+                flags.append(_flag("fdb-role", lst, t["id"], t["name"], "spf ProfessionTrainers says skill line %d; "
                                    "the record teaches %s" % (prof, sorted(teach))))
         elif isinstance(weap, list):
             want = {w for w in weap if isinstance(w, int)}
             v["role"] = "ok" if want == teach else "mismatch"
             if want != teach:
-                flags.append(_flag("fdb-role", "trainers", t["id"], t["name"], "spf WeaponMasters lacks %s and adds %s"
+                flags.append(_flag("fdb-role", lst, t["id"], t["name"], "spf WeaponMasters lacks %s and adds %s"
                                    % (sorted(teach - want), sorted(want - teach))))
         else:
             v["role"] = "absent"
@@ -988,7 +548,7 @@ def fdb_gathering_flags(fdb: ForeverDB, nodes: list[dict]) -> tuple[list, dict]:
     return flags, verdicts
 
 
-def fdb_learn_flags(fdb: ForeverDB, learn: list[dict], skill_ids: dict) -> tuple[list, dict]:
+def fdb_learn_flags(fdb: ForeverDB, learn: list[dict], skill_ids: dict, lst: str = "learn") -> tuple[list, dict]:
     """`(flags, verdicts)` for each learn quest: its title against ForeverDB's quest row, its
     minLevel against the row's, its skill and minSkill against qx's requiredSkill. A quest costs
     nothing, so it carries no price to compare."""
@@ -1001,14 +561,14 @@ def fdb_learn_flags(fdb: ForeverDB, learn: list[dict], skill_ids: dict) -> tuple
         if not isinstance(q, list) or not q or q[0] != row["name"]:
             verdicts[row["id"]] = {"status": "missing" if not isinstance(q, list) or not q else "name-mismatch",
                                    "source": "foreverdb@%s" % fdb.tag}
-            flags.append(_flag("fdb-quest", "learn", row["id"], row["name"], "quest %d is no ForeverDB quest row" % row["ident"]
+            flags.append(_flag("fdb-quest", lst, row["id"], row["name"], "quest %d is no ForeverDB quest row" % row["ident"]
                                if verdicts[row["id"]]["status"] == "missing" else "ForeverDB quest %d is titled %r"
                                % (row["ident"], q[0])))
             continue
         line, rank = _qx_skill(fdb.qx.get(str(row["ident"])))
         min_level = q[2] if len(q) > 2 and isinstance(q[2], int) and q[2] > 0 else None
         evidence = {"minLevel": min_level, "skill": line, "minSkill": rank}
-        f, fields = _learn_compare("ForeverDB quest %d" % row["ident"], row, evidence, skill_ids, kinds)
+        f, fields = _learn_compare("ForeverDB quest %d" % row["ident"], row, evidence, skill_ids, kinds, lst)
         flags += f
         verdicts[row["id"]] = {"status": "found", "source": "foreverdb@%s" % fdb.tag, "evidence": evidence,
                                "fields": fields}
@@ -1026,22 +586,26 @@ def derive_doc(db: DB, seeds: dict, flavor: str, build: str, created: str, date:
     candidates = fishing_candidates(db, seeds["fishing"]) + catalog_candidates(db, cat)
     matched = sorted(t["name"] for t in seeds["trainers"] if t["name"] in db.creatures)
     lflags, lverdicts = learn_flags(db, seeds["learn"], cat["skillLineIDs"], build)
-    flags += lflags
+    flags += lflags + spec_flags(db, seeds["specs"], cat["keys"])
     evidence = None
     if fdb is not None:
         tflags, tverdicts = fdb_trainer_flags(fdb, seeds["trainers"], cat["skillLineIDs"])
         gflags, gverdicts = fdb_gathering_flags(fdb, seeds["gathering"])
         qflags, qverdicts = fdb_learn_flags(fdb, seeds["learn"], cat["skillLineIDs"])
+        npcs, quests = spec_rows(seeds["specs"])
+        nflags, nverdicts = fdb_trainer_flags(fdb, npcs, cat["skillLineIDs"], "specNpcs")
+        sflags, sverdicts = fdb_learn_flags(fdb, quests, cat["skillLineIDs"], "specQuests")
         lverdicts.update(qverdicts)
-        flags += tflags + gflags + qflags
-        evidence = dict(fdb.summary(), verdicts={"trainers": tverdicts, "gathering": gverdicts})
+        flags += tflags + gflags + qflags + nflags + sflags
+        evidence = dict(fdb.summary(), verdicts={"trainers": tverdicts, "gathering": gverdicts,
+                                                 "specNpcs": nverdicts, "specQuests": sverdicts})
     doc = {
         "flavor": flavor, "product": FLAVORS[flavor], "build": build, "buildCreated": created, "date": date,
         "tool": "tools/seeds/seeds.py derive",
         "shipped": {"trainers": len(seeds["trainers"]), "fishing": len(seeds["fishing"]),
                     "catalog": len(cat["skillLineIDs"]), "alias": len(cat["aliasIDs"]),
                     "openSpell": len(cat["openSpellIDs"]), "iconSpell": len(cat["iconSpellIDs"]),
-                    "learn": len(seeds["learn"])},
+                    "learn": len(seeds["learn"]), "specs": len(seeds["specs"])},
         "creature": {"tableRows": len(db.creatures), "trainersMatched": matched,
                      "note": "the client's Creature table holds companions and mounts, not trainers: report only"},
         "candidates": candidates, "flags": flags,

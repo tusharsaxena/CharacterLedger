@@ -245,7 +245,7 @@ the checks below that cover each item:
   style Classic: today's lines and mini bars, and the row menu over them is whole too. An existing
   profile from before this build opens on Classic.
 - **SM-DISP-40** (round 6, R6-9) In a broker display add the second feed, Character Ledger Stats: it reads
-  `Stats`. Hover it: its tooltip lists the stat blocks (Base & Combat, Spell & Regen, Defense &
+  `Stats`. Hover it: its tooltip lists the stat blocks (Base and Combat, Spell and Regen, Defense and
   Resists, Utility) in the chosen Tooltip style, and the Character Ledger feed's tooltip lists skills
   only. Right-click Ranged Crit (in the window or the stats tooltip) > Pin to the broker feed: the
   feed reads `Ranged Crit 9.1%` (your value) at once; log on an alt: its feed reads `Stats`; pin again
@@ -287,7 +287,7 @@ the checks below that cover each item:
   arrow and set it again: the map pin with the game's own arrow. Trainers and Waypoints > Waypoint
   method offers Map pin and Chat only, no TomTom entry. A profile that had TomTom first or Map pin
   stored reads Map pin after the upgrade.
-- **SM-DISP-48** (round 7, R7-3) Expand Stats · Base & Combat in the main window, a detached frame, a
+- **SM-DISP-48** (round 7, R7-3) Expand Stats · Base and Combat in the main window, a detached frame, a
   merged window and the Character Ledger Stats feed's tooltip (both styles): no `vs highest primary` (or
   any other muted text) beside any block title; the header holds the chevron, the title and its marks
   only. Hover a stat row: its tooltip still has the `Scale: vs ...` line.
@@ -389,8 +389,8 @@ the checks below that cover each item:
   it lies on the ground at once; switch back: Raised. `/cl test`: the sample arrow draws in the chosen
   look.
 - **SM-DISP-59** (round 9: the Rows page's tabs) Open Settings > Rows: a tab strip reads Primary,
-  Secondary, Weapons, (Other, when a catalog skill is uncategorized,) Base & Combat, Spell & Regen,
-  Defense & Resists and Utility, each hovered tab naming its block in full. The first tab shows only
+  Secondary, Weapons, (Other, when a catalog skill is uncategorized,) Base and Combat, Spell and Regen,
+  Defense and Resists and Utility, each hovered tab naming its block in full. The first tab shows only
   the primary professions; switching tabs and clicking eyes is quick, with no hitch. Hide Axes on the
   Weapons tab: the window drops it at once and its eye dims; the heading's eye shows it again.
 - **SM-DISP-60** (round 9, R9-1/R9-3: the arrow's text) Set a weapon master's waypoint: the arrow
@@ -551,8 +551,8 @@ In each check, the tooltip's words are what they were before this change.
 - **SM-JRN-3** (FB-33) Log in a second character, then back: Alts shows both as columns, this
   character first, each name on two lines inside its column (the given name over the surname, in
   the class color); hovering a name shows its level, race, class, realm, faction and when it was
-  last seen. The sub-tabs are the main window's blocks: Primary, Secondary, Weapons, Other, Base &
-  Combat, Spell & Regen, Defense & Resists, Utility, all on one line; each lists every row its block
+  last seen. The sub-tabs are the main window's blocks: Primary, Secondary, Weapons, Other, Base and
+  Combat, Spell and Regen, Defense and Resists, Utility, all on one line; each lists every row its block
   does, a mini bar per value and a dash where a character has none (every stat of a character not
   logged in since this update is a dash until it logs in). Right-click the other character's name,
   confirm, and it is gone.
@@ -1358,9 +1358,9 @@ none is passed until you say so.
   Currencies windows do the same with their headers; the Professions, Skills and Character Stats windows still
   collapse and expand their blocks ("Collapse all blocks").
   Result:
-- **SM-REV-6** (new, SMW-REV) `/cl stats`: the Character Ledger · Character Stats window's four blocks read Base &
-  Combat, Spell & Regen, Defense & Resists and Utility, with no "Stats ·" in front; so do the Character Stats
-  feed's tooltip sections in both styles. Detach one: the detached frame reads "Stats · Base & Combat" as before.
+- **SM-REV-6** (new, SMW-REV) `/cl stats`: the Character Ledger · Character Stats window's four blocks read Base and
+  Combat, Spell and Regen, Defense and Resists and Utility, with no "Stats ·" in front; so do the Character Stats
+  feed's tooltip sections in both styles. Detach one: the detached frame reads "Stats · Base and Combat" as before.
   Result:
 
 ## Owner feedback round 5 (R5-SM, 2026-11-26)
@@ -1492,7 +1492,7 @@ none is passed until you say so.
   character's trainer (their faction's), with no Bonuses section, no This session or ETA lines and no
   "Click: ... · Shift-click: link · Right-click: menu" hint. Leave it: the tooltip goes. Hover a cell reading "-" (the
   old "Unlearned", now a muted dash) and a dash where the class cannot train it: no tooltip. Weapons: "Cap at their
-  level" with that character's level. Secondary and Other the same as Primary. Base & Combat, Spell & Regen, Defense &
+  level" with that character's level. Secondary and Other the same as Primary. Base and Combat, Spell and Regen, Defense and
   Resists, Utility: the stat's name and value with its bar, no hint. Currencies: Amount and, for a capped one, Cap with
   its bar. Reputations: Standing, Progress and the bar in the standing's color, no This session line. Your current
   character's column shows the same kind of tooltip from its snapshot. Each tooltip stands beside the Journal.
@@ -1515,8 +1515,8 @@ none is passed until you say so.
   trainer popup's Riding cost reads 100g. Result: PASS (owner-waived 2026-11-27: "i dont have a way to smoke test, so just assume it passes")
 - **SM-10-4** (new) Open the Fishing helper (hover Fishing) in **Stormwind, Ironforge, Darnassus, Orgrimmar, Thunder Bluff
   or Undercity**: the zone needs **75** skill to land every cast (was 25). Result: PASS (owner-waived 2026-11-27: "i dont have a way to smoke test, so just assume it passes")
-- **SM-10-5** (new) Character Stats, Defense & Resists: each resistance equals the number the character sheet shows for it
-  (with a resistance item or buff on, so it is not 0). Base & Combat: Melee and Ranged Hit, and Spell & Regen's Spell Hit,
+- **SM-10-5** (new) Character Stats, Defense and Resists: each resistance equals the number the character sheet shows for it
+  (with a resistance item or buff on, so it is not 0). Base and Combat: Melee and Ranged Hit, and Spell and Regen's Spell Hit,
   match the sheet's hit tooltips; Spell Hit's "vs raid boss" marker sits at **17%**. Result: PASS (owner-waived 2026-11-27: "i dont have a way to smoke test, so just assume it passes")
 
 ## Audit and review fixes (AR, 2026-11-28)
@@ -1850,3 +1850,175 @@ statistics, and it shows the states it used to leave out. These rows are new.
   border heading. Set the style back to Main window: that note goes, the hidden rows return, and the Size
   heading holds its own note (SM-SR-2).
   Result: pass (owner-marked 2026-12-10)
+
+## LibKa0s v1.132.0 re-vendor (RV-CL, 2026-12-13)
+
+- **SM-RV132-1** (LibKa0s#138, the real-name check) `/cl test`, then open the Professions, Skills and Character
+  Stats windows, `/cl journal` and hover the LDB launcher: no window, tooltip or chat line shows your character's
+  name or realm; the summary line names the sample character. `/cl test` off, start the fishing trip (`/cl sim
+  start fishingTrip`) and let it play to the end: the same, nowhere your own name.
+  Result:
+- **SM-RV132-2** (LibKa0s#135 SR-SF-4, options-ui-§21) The Character Stats window's block headers, the Rows page's
+  sub-tabs (Bars > Rows), the Journal's stat chips and both LDB tooltip styles read Base and Combat, Spell and
+  Regen, Defense and Resists, never "&". Detach a stat block: its frame reads "Stats · Base and Combat". Rows you
+  hid under the old names stay hidden after the update.
+  Result:
+- **SM-RV132-3** (LibKa0s v1.132.0, Perf minor 19) `/cl perf`, start a capture, wait a few seconds, finish it: the
+  report's context opens with a `client:    WoW Forever (<interface>)` line, and its `who:` line reads your whole
+  two-word name with the realm's ruleset in brackets.
+  Result:
+
+## Seed tool peel (CL-21, 2026-12-13)
+
+- **SM-CL21-1** (GitHub issue #21, dev tool, no client) The next `/dev-copilot:validate-seeds CharacterLedger forever`
+  run goes through end to end on the split tool (`tools/seeds/seeds.py`, with `lua_read.py` and `source.py` beside
+  it): `status`, a fresh `derive` that fetches the new build's tables, `check`, `report`, `apply` and `evidence`
+  all run with no import error, and every file under `tools/seeds/` stays at or under 1500 lines. (Checked offline
+  on 2026-12-13: the seed tests pass, `status` answers, and a `--replay` derive plus `evidence` over
+  `2026-11-29-forever` give byte-identical output before and after the split.)
+  Result:
+
+## Profession specializations (CL-12, GitHub issue #12, 2026-12-14)
+
+- **SM-SPEC-1** (Engineering) On a character with Engineering 200+ and no specialization, hover the Engineering
+  row: a "Specialization" line reads "available: Gnomish or Goblin" (below level 30, "at level 30: Gnomish or
+  Goblin"). Click the row for the trainer window: after the rank groups, "Gnomish Engineering" and "Goblin
+  Engineering" headings list Tinkmaster Overspark (Alliance) or Oglethorpe Obnoticus (Horde) with "Quest: Show Your
+  Work (requires level 30 and Engineering 200)", and Nixx Sprocketspring (Gadgetzan) with the same quest, then
+  Vazario Linkgrease and Melbin Powderfuse reading "Trains Goblin Engineering". Set waypoint on each: the pin stands
+  on the NPC. Does each NPC stand there, and does Vazario Linkgrease (Ratchet) train Goblin recipes?
+  Result:
+- **SM-SPEC-2** (detection) Finish "Show Your Work" (or use a character that already holds a school): hover the
+  Engineering row, the line reads "Specialization | Gnomish Engineering" (or Goblin) with no "(set by hand)",
+  and `/cl spec` says "(from your spellbook)". This is the check that Forever's spellbook reports spell 20219 or
+  20222: if it reads nothing, note it here, then `/cl spec gnomish` and the line shows "(set by hand)".
+  Result:
+- **SM-SPEC-3** (Leatherworking) Leatherworking 225+, level 40+, no specialization: the row's line reads
+  "available: Dragonscale, Elemental or Tribal", and the trainer window lists the faction's three masters (Alliance:
+  Peter Galen, Azshara; Sarah Tanner, Searing Gorge; Caryssia Moonhunter, Feralas. Horde: Thorkaf Dragoneye, Badlands;
+  Brumn Winterhoof, Arathi Highlands; Se'Jib, Stranglethorn Vale), each with its quest. Spot-check one pin and one
+  quest's level and skill requirement in the quest log.
+  Result:
+- **SM-SPEC-4** (Blacksmithing) Blacksmithing 200+, level 40+: "available: Armor or Weapon", and the window lists
+  Grumnus Steelshaper and Ironus Coldsteel (Ironforge) or Okothos Ironrager and Borgosh Corebender (Orgrimmar). On a
+  Weaponsmith at 250+: the tooltip reads "Weaponsmith" and "available: Axe, Hammer or Sword", and the window lists
+  "Weaponsmith (yours)" then Kilram, Lilith the Lithe and Seril Scourgebane in Everlook (Winterspring) with their
+  quests. An Armorsmith sees no masters. Does Forever's Blacksmithing quest come from the classic quest (5283/5284,
+  5301/5302) or from Forever's own re-issues (82662, 85712, 85713)?
+  Result:
+- **SM-SPEC-5** (Journal) Log out a character with a specialization, log in another, open the Journal's Alts tab:
+  that character's profession cell reads like "230/300 · Gnomish" (a Weaponsmith with a master, "· Sword"), and
+  hovering the cell names the specialization; a character with none shows no suffix, and never the logged-in
+  character's.
+  Result:
+- **SM-SPEC-6** (unlearning) At the specialization's master, is there any way to unlearn or switch it short of
+  unlearning the profession? The data says no (vanilla's rule).
+  Result:
+- **SM-SPEC-7** (`/cl spec`) `/cl spec` lists your specializations and the ids; `/cl spec goblin` on a character
+  whose spellbook names Gnomish refuses ("already shows your Engineering specialization"); on one with none it sets
+  Goblin by hand; `/cl spec clear engineering` clears it; `/cl spec nonsense` lists the valid ids. In test mode
+  (`/cl test`) setting is refused.
+  Result:
+- **SM-SPEC-8** (Norzsh, Durotar) Talk to Norzsh (40.5, 68.1): what does he train? QuestieDB titles him Weaponsmith,
+  the newest evidence tag Junior Mining Trainer (with Kagil and Zor'la beside him as Junior Skinning and Herbalism
+  trainers). The data keeps him as a Journeyman Blacksmithing trainer and does not relabel him until this is known.
+  Result: passed (owner, 2026-12-14)
+
+## Stat and weapon-skill explanations (CL-20, GitHub issue #20, 2026-12-14)
+
+- **SM-CL20-1** (primary stats) Out of combat, open the Character Stats window beside the stock character panel and
+  hover Strength, Agility, Stamina, Intellect and Spirit: under the numbers a "What it means" section lists, with no
+  "~", the attack power, crit, ranged attack power, armor and dodge from Agility, the health from Stamina, the mana
+  and spell crit from Intellect, and Spirit's health and mana regen per 5 s. Each number equals the stock panel's
+  stat tooltip for your class (a warrior's or rogue's Intellect shows no mana; a warrior, paladin or shaman's
+  Strength adds shield block value). Probe P15 records any number that differs.
+  Result:
+- **SM-CL20-2** (combat stats) Hover Attack Power, Ranged Attack Power, Melee Hit, Spell Hit, Armor, Defense and a
+  resistance: AP reads its damage per second (AP / 14) and the per-hit amount at your weapon's speed; Melee Hit
+  reads your miss chance against a same-level target and a +3 boss (with a "~" dual-wield line while dual
+  wielding); Armor reads the damage cut against a same-level attacker and a +3 boss, matching the stock Armor
+  tooltip; Defense reads a mob's and a boss's miss and crit chance on you (and crushing blows against a boss), and
+  "No crits from a +3 boss at 440" at level 60.
+  Result:
+- **SM-CL20-3** (weapon skills) Hover a weapon row below its cap (for example Swords 290/300) in the Skills window:
+  the tooltip lists, for a same-level target and a +3 boss, your miss, dual-wield miss (one-handed weapons only),
+  dodge, parry, glancing blows and crit change, each marked "~", then "At 300 against the boss". A bow or gun
+  shows no parry, glancing or dual-wield line. A weapon at its cap has no "At ..." line. The footer explains the
+  "~".
+  Result:
+- **SM-CL20-4** (the switch, test mode, alts) Layout > Character Stats > Window ends with Explain stats and weapon
+  skills, on. Untick it: the stat and weapon tooltips lose the "What it means" section and keep everything else;
+  tick it again. `/cl test`: the sample's stat tooltips still explain, with "The client's own readings show
+  outside test and sim modes." and no number from your own character. In the Journal's Alts tab, a weapon cell's tooltip
+  uses that character's level.
+  Result:
+- **SM-CL20-5** (combat and secrets) Enter combat and hover a stat row: no Lua error; a line whose reading the
+  client keeps secret is left out or shows its "~" estimate, never a wrong number. Leave combat: the lines return.
+  Result:
+
+## LibKa0s v1.133.0 re-vendor (RV133-CL, 2026-12-14)
+
+- **SM-RV133-1** (LibKa0s#139, DebugLogWindow minor 6) `/cl debug` opens the debug console: its title bar reads,
+  left to right, Copy, Clear, a minimize mark (-), settings and close, and the minimize mark draws its art, not a
+  blank square. Click it: the console folds to its title bar (log, scrollbar, footer and grip hidden) and the mark
+  turns to expand (+); the title bar stays where it was. Click again: the console comes back at its height. Close
+  and reopen it in the same session: it keeps the fold; after a `/reload` it opens expanded.
+  Result:
+
+## The minimize mark (MIN-CL, WowAddonStandards v2.132.0, 2026-12-14)
+
+- **SM-MIN-1** (the family windows) Open the Professions window: its title bar reads, left to right, lock,
+  journal, Expand / Collapse all, a minimize mark (-), settings and close. Hover the mark: "Minimize window". Click
+  it: the window folds to its title bar, which stays exactly where it was; the summary line, the rows, the footer
+  and the resize grip are gone, and the mark turns to expand (+), "Expand window". Click it again: the window comes
+  back at its Window height with its rows. Do the same on the Skills, Character Stats, Currencies, Reputations and
+  Statistics windows.
+  Result:
+- **SM-MIN-2** (the state is the profile's) Fold the Skills window, `/reload`: it opens folded where you left it.
+  Expand it, `/reload`: expanded. Fold it, switch to another profile (Settings > Profiles): the window follows
+  that profile (expanded on a profile that never folded it); switch back: folded again.
+  Result:
+- **SM-MIN-3** (geometry kept) Drag the Professions window somewhere, resize it with its grip, then fold and expand it a
+  few times and `/reload` once while folded: it expands at the size and place you gave it, and Layout >
+  Professions > Window's Window width and Window height are unchanged.
+  Result:
+- **SM-MIN-4** (combat) With the Professions window open, start a fight and click its minimize mark: nothing folds and
+  one chat line reads "Can't minimize or expand this window in combat." Leave combat and click again: it folds.
+  While folded, hover where a profession row was: no click target is left there, in or out of combat.
+  Result:
+- **SM-MIN-5** (test mode) `/cl test`, then fold the Professions window: the amber strip goes and the title reads
+  "Professions - Test mode". Expand it: the strip is back and the title plain. The same with `/cl sim` running:
+  "Simulation" in the title while folded.
+  Result:
+- **SM-MIN-6** (the Journal) `/cl journal`: its title bar reads lock, minimize, settings, close. Fold it: only the
+  title bar is left, where it stood. Expand it: the tabs and the log come back at the saved size. Resize it, fold
+  it, `/reload`: it opens folded, and expands to the size you gave it. In combat it folds and expands.
+  Result:
+- **SM-MIN-7** (a detached block, ruling D1 B) Detach the Weapon Skills block: its title band reads restore (when
+  rows are hidden), filter, sort, dock, then the minimize mark and settings; the old chevron is gone. Click the
+  mark: the block collapses to its band (as the chevron did) and the mark shows expand; click again to open it.
+  A detached sub-category (Reputations > Alliance) does the same.
+  Result:
+- **SM-MIN-8** (a merged window, ruling D1 B) Merge two detached blocks: the band reads Dock all, the minimize mark,
+  settings. Click the mark: every section collapses to its sub-header and the mark shows expand; click again: all
+  open. Collapse the sections one by one from their own chevrons: once the last one closes, the band's mark shows
+  expand.
+  Result:
+- **SM-MIN-9** (a folded drag, CL-M6REV) Fold the Professions window and the Journal, drag each into the lower half of
+  the screen and `/reload`: each opens folded with its title bar exactly where you dropped it, and expanding it
+  grows it downward from there. Repeat in the upper half.
+  Result:
+
+## The title bar can no longer be hidden (TB-CL, owner ruling D3, 2026-12-14)
+
+- **SM-TB-1** (the row is gone) Open Settings > Layout > Detached windows: the Window subsection lists Window scale,
+  Window opacity and Detached block strata, with no Title band row.
+  Result:
+- **SM-TB-2** (a stored Never or On hover) On a profile that had Title band set to Never or On hover before this
+  build, `/reload`: every detached window and merged window shows its title band, its title and its marks, with
+  the pointer away from it too, and drags by the band. After a logout the SavedVariables hold no
+  `titleBand` key under `layout.detached`.
+  Result:
+- **SM-TB-3** (test mode) `/cl test` with a block detached: the amber strip sits right under the window's band and the
+  rows start under the strip.
+  Result:

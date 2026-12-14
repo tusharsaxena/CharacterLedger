@@ -94,13 +94,11 @@ end
 
 --- `ids` detached (and nothing merged) while `fn(layout)` runs; every block docked again after.
 local function withDetached(ids, fn)
-    local layout, style = NS.db.profile.layout, NS.db.profile.layout.detached
-    local band = style.titleBand
+    local layout = NS.db.profile.layout
     for _, id in ipairs(ids) do layout.blocks[id].docked = false end
     layout.groups = {}
     D.Refresh()
     local ok, err = pcall(fn, layout)
-    style.titleBand = band
     layout.groups = {}
     for _, id in ipairs(ids) do layout.blocks[id].docked, layout.blocks[id].point = true, false end
     stopAll()
@@ -141,19 +139,18 @@ test("testsim TS-2: a merged window shows the test strip under its band", functi
 end)
 
 -- red under: the strip docked on the skin's band (NS.Skin.Band), or the body not moved by its offset
-test("testsim TS-2: with Title band Never the strip stays and the rows start under it", function()
+test("testsim TS-2: the strip sits under the band and the rows start under both", function()
     stopAll()
     withDetached({ "primary" }, function()
-        NS.SetByPath("layout.detached.titleBand", "never")
         NS.ToggleTestMode()
         local f = D.Frame("primary")
         f.strip:__setGeom(0, Widgets.TEST_STRIP.HEIGHT)
-        assertFalse(f.title:IsShown(), "the band's title is hidden")
-        assertTrue(f.strip:IsShown(), "the strip is not hidden with the band")
+        assertTrue(f.title:IsShown(), "the band's title shows (TB-CL: always)")
+        assertTrue(f.strip:IsShown(), "the strip shows")
         local pts = pointsDuring(f.body, function() D.Render("primary") end)
-        assertEqual(pts.TOPLEFT and pts.TOPLEFT.y, -(D.GRIP_H + Widgets.TEST_STRIP.HEIGHT),
-            "the rows start under the drag strip and the strip")
-        NS.SetByPath("layout.detached.titleBand", "always")
+        assertEqual(pts.TOPLEFT and pts.TOPLEFT.y, -(D.TitleHeight(f) + Widgets.TEST_STRIP.HEIGHT),
+            "the rows start under the band and the strip")
+        NS.ToggleTestMode()
     end)
 end)
 

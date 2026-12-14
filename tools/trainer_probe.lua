@@ -6,7 +6,8 @@
 --       [--date YYYY-MM-DD] [--run <suffix>] [--write-provenance]
 --
 -- It loads defaults/Trainers_Forever.lua headless (an NS table, the way the addon's loader hands
--- one over) and checks every record against QuestieDB's Forever NPC table (name, side, role, place,
+-- one over), and defaults/Specializations_Forever.lua's NPCs (GitHub issue #12, reported apart in
+-- specializations.md), and checks every record against QuestieDB's Forever NPC table (name, side, role, place,
 -- duplicates: tools/trainer_probe/checks.lua). The optional sources are cross-checks
 -- (tools/trainer_probe/era.lua): the CMaNGOS 1.12 dump read by ItemTree's method, pfQuest's Era
 -- spawns projected into Forever's frame, and a Method.gg names list. It writes
@@ -62,6 +63,30 @@ function Probe.Records(repo)
     local fn = assert(loadfile((repo or ".") .. "/defaults/Trainers_Forever.lua"))
     fn("CharacterLedger", NS)
     return NS.Trainers_Forever
+end
+
+--- GitHub issue #12: the specialization NPCs (defaults/Specializations_Forever.lua) as trainer-shaped records, so
+--- the same checks run over them: { id = "<spec>.<slug>", name, npcID, faction, city, subzone, mapName, mapID,
+--- x, y, teaches = { <profession> }, hold, spec }, professions sorted, each spec's NPCs in the file's order. No
+--- rank list: a specialization trainer's rank is not what the record claims.
+function Probe.SpecRecords(repo)
+    local NS = { L = setmetatable({}, { __index = function(_, k) return k end }), DataMeta = {} }
+    local fn = assert(loadfile((repo or ".") .. "/defaults/Specializations_Forever.lua"))
+    fn("CharacterLedger", NS)
+    local keys, out = {}, {}
+    for key in pairs(NS.Specializations_Forever) do keys[#keys + 1] = key end
+    table.sort(keys)
+    for _, key in ipairs(keys) do
+        for _, spec in ipairs(NS.Specializations_Forever[key]) do
+            for _, n in ipairs(spec.npcs) do
+                local slug = n.name:lower():gsub("[^%w]+", "_"):gsub("^_+", ""):gsub("_+$", "")
+                out[#out + 1] = { id = spec.id .. "." .. slug, name = n.name, npcID = n.npcID, faction = n.faction,
+                                  city = n.city, subzone = n.subzone, mapName = n.mapName, mapID = n.mapID, x = n.x,
+                                  y = n.y, teaches = { key }, hold = n.hold, spec = spec.id }
+            end
+        end
+    end
+    return out
 end
 
 local function changedMap(db, spawn)
@@ -249,12 +274,20 @@ local function write(run, opts)
     IO.writeCRLF(run.reportDir .. "/report.json", R.JSON(json))
     IO.writeCRLF(run.reportDir .. "/suggested-patch.tsv", R.Patch(run))
     if opts.provenance then IO.writeCRLF("defaults/TrainerProvenance_Forever.lua", R.Provenance(run)) end
+    -- GitHub issue #12: the specialization NPCs' checks beside it (never in the provenance file: their
+    -- `verified` stays the owner's smoke-pass state).
+    if run.specs then
+        run.specs.label = run.label .. " (specializations)"
+        IO.writeCRLF(run.reportDir .. "/specializations.md", R.Markdown(run.specs))
+    end
 end
 
 function Probe.Main(argv)
     local opts = Probe.Args(argv)
     local src = readSources(opts)
     local run = Probe.Run(Probe.Records("."), src, opts)
+    run.specs = Probe.Run(Probe.SpecRecords("."), src, opts)
+    run.specs.foreverOnly = {}
     write(run, opts)
     print(("%d records, %d confirmed; report in %s"):format(#run.results, run.confirmed, run.reportDir))
 end

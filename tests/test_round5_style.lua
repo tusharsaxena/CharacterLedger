@@ -45,7 +45,7 @@ end
 
 test("round5 detached style: every row is on the Layout page's Detached windows tab, the strata row moved there", function()
     local want = {
-        "layout.detached.scale", "layout.detached.alpha", "layout.detached.titleBand", "layout.detachedStrata",
+        "layout.detached.scale", "layout.detached.alpha", "layout.detachedStrata",
         "layout.detached.bgColor", "layout.detached.useClassColorBg", "layout.detached.bgFromSkin",
         "layout.detached.border", "layout.detached.borderStyle", "layout.detached.borderSize",
         "layout.detached.borderColor", "layout.detached.useClassColorBorder", "layout.detached.borderFromSkin",
@@ -59,6 +59,7 @@ test("round5 detached style: every row is on the Layout page's Detached windows 
         assertEqual(row.group, NS.L["Detached windows"], path .. " is on the Detached windows tab")
         assertTrue(row.onChange ~= nil, path .. " restyles on a write")
     end
+    assertTrue(byPath["layout.detached.titleBand"] == nil, "no Title band row: the band always shows (TB-CL, ruling D3)")
     -- The settings rework of 2026-12-09: each window's rows are the Window subsection of its own tab.
     assertEqual(byPath["windows.professions.strata"].group, NS.L["Professions"], "each family window's own strata stays on its window's tab (SMW-04)")
     assertEqual(byPath["windows.professions.strata"].subgroup, NS.L["Window"], "under its Window subsection")
@@ -67,7 +68,7 @@ end)
 test("round5 detached style: the companions start on the skin, in the composer and in the defaults", function()
     local P = NS.defaults.profile.layout.detached
     assertTrue(P.bgFromSkin == true and P.borderFromSkin == true, "both companions default on (skinning-§6)")
-    assertEqual(P.titleBand, "always", "the title band shows by default")
+    assertTrue(P.titleBand == nil, "no titleBand default: the band always shows (TB-CL)")
     assertEqual(P.scale, 1, "no scale by default")
     assertEqual(P.alpha, 1, "opaque by default")
 end)
@@ -129,42 +130,22 @@ test("round5 detached style: the border is the skin's, the window's own, or none
     end)
 end)
 
-test("round5 detached style: Title band Never hides the band and keeps a drag strip", function()
+-- TB-CL (owner ruling D3, standalone-windows v2.132.0): the title band is never player-hideable.
+-- red under: Title band's On hover / Never modes (a stored "never" hid the band, "hover" polled the pointer)
+test("TB-CL detached: the band and its marks always show, whatever a stale titleBand holds", function()
     withStyled(function(f)
-        assertTrue(f.title:IsShown() and f.dock:IsShown(), "the band's title and marks show by default")
-        set("layout.detached.titleBand", "never")
-        assertFalse(f.title:IsShown(), "no title")
-        assertFalse(f.dock:IsShown() or f.collapse:IsShown() or f.sort:IsShown() or f.restore:IsShown(), "no marks")
-        assertTrue(D.ShellOpts(f).noTopBar == true, "no band fill")
-        assertEqual(bodyTop(f), -D.GRIP_H, "the body starts below the drag strip")
-        assertTrue(f:GetScript("OnDragStart") ~= nil, "the window still drags")
-        set("layout.detached.titleBand", "always")
-        assertTrue(f.title:IsShown() and f.dock:IsShown(), "the band back")
-        assertFalse(D.ShellOpts(f).noTopBar == true, "its fill back")
-    end)
-end)
-
-test("round5 detached style: Title band On hover shows the band while the pointer is over the window", function()
-    withStyled(function(f)
-        local over = false
-        rawset(f, "IsMouseOver", function() return over end)
-        set("layout.detached.titleBand", "hover")
-        local poll = f:GetScript("OnUpdate")
-        assertTrue(poll ~= nil, "the window polls the pointer")
-        assertFalse(f.title:IsShown() or f.dock:IsShown(), "hidden with the pointer away")
-        assertTrue(D.ShellOpts(f).noTopBar == true, "no band fill")
-        assertEqual(bodyTop(f), -D.TitleHeight(f), "the body stays below the band, so nothing jumps")
-        over = true
-        poll(f, 1)
-        assertTrue(f.title:IsShown() and f.dock:IsShown() and f.collapse:IsShown(), "shown with the pointer over")
-        assertFalse(D.ShellOpts(f).noTopBar == true, "with its fill")
-        assertTrue(f:GetScript("OnDragStart") ~= nil, "and the window drags by it")
-        over = false
-        poll(f, 1)
-        assertFalse(f.title:IsShown(), "hidden again when the pointer leaves")
-        rawset(f, "IsMouseOver", nil)
-        set("layout.detached.titleBand", "always")
-        assertTrue(f:GetScript("OnUpdate") == nil, "Always polls nothing")
+        for _, stale in ipairs({ "never", "hover", "always" }) do
+            NS.db.profile.layout.detached.titleBand = stale
+            D.ApplyStyle(f)
+            assertTrue(f.title:IsShown() and f.dock:IsShown() and f.sort:IsShown() and f.minimize:IsShown()
+                and f.settingsButton:IsShown(), stale .. ": the title and the marks show")
+            assertFalse(D.ShellOpts(f).noTopBar == true, stale .. ": with the band's fill")
+            assertEqual(bodyTop(f), -D.TitleHeight(f), stale .. ": the body starts below the band")
+            assertTrue(f:GetScript("OnUpdate") == nil, stale .. ": nothing polls the pointer")
+        end
+        NS.db.profile.layout.detached.titleBand = nil
+        assertTrue(D.GRIP_H == nil and D.HOVER_POLL == nil and D.TITLE_BANDS == nil, "the hidden-band paths are gone")
+        assertEqual(D.TopHeight(f), D.TitleHeight(f), "the top area is the band's height")
     end)
 end)
 

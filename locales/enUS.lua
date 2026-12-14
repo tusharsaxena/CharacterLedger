@@ -64,9 +64,9 @@ L["Skill-ups \194\183 %s"] = true
 L["Average: %.1f a day over %s"] = true
 L["1 day"] = true
 L["%d days"] = true
-L["Base & Combat"] = true
-L["Spell & Regen"] = true
-L["Defense & Resists"] = true
+L["Base and Combat"] = true
+L["Spell and Regen"] = true
+L["Defense and Resists"] = true
 L["Realm: %s"] = true
 L["Last seen: %s"] = true
 L["Right-click to forget this character."] = true
@@ -81,6 +81,7 @@ L["List available commands"] = true
 L["Open the settings panel"] = true
 L["Choose a skin: open the skin picker"] = true
 L["Show or hide the Journal: the skill-up log and your alts"] = true
+L["List your profession specializations \226\128\148 `/cl spec <id>` sets one by hand"] = true
 L["Lock every window in place"] = true
 L["Unlock every window so it can be dragged"] = true
 L["Turn test mode on or off \226\128\148 `/cl test empty` shows the empty views"] = true
@@ -316,9 +317,9 @@ L["Primary Professions"] = true
 L["Secondary Professions"] = true   -- R6-SM-01: the group's own label (the client's header still reads "Secondary Skills")
 L["Weapon Skills"] = true
 L["Other skills"] = true
-L["Stats \194\183 Base & Combat"] = true
-L["Stats \194\183 Spell & Regen"] = true
-L["Stats \194\183 Defense & Resists"] = true
+L["Stats \194\183 Base and Combat"] = true
+L["Stats \194\183 Spell and Regen"] = true
+L["Stats \194\183 Defense and Resists"] = true
 L["Stats \194\183 Utility"] = true
 L["Detach this block into its own frame"] = true
 L["Dock this block in the main window"] = true
@@ -792,11 +793,6 @@ L["Window scale"] = true
 L["Scale of every detached window. Multiplies each block's own Block scale, on its window's tab of this page."] = true
 L["Window opacity"] = true
 L["Opacity of every detached window, its rows and title band included."] = true
-L["Title band"] = true
-L["When a detached window shows its title band and its marks: always, only while the pointer is over the window, or never. With Never, a thin strip at the top stays the drag area; dock and collapse the block from its window's tab of this page."] = true
-L["Always"] = true
-L["On hover"] = true
-L["Never"] = true
 L["The fill behind a detached window's rows. Not read while Use the skin's background is on."] = true
 L["Use the skin's background"] = true
 L["Fill every detached window as the skin fills its windows. Background color is not read while this is on."] = true
@@ -811,7 +807,11 @@ L["Dock in the main window"] = true
 L["Dock all in the main window"] = true
 L["Split this section from the group"] = true
 L["Dock every section in the main window"] = true
-L["Collapse or expand every section"] = true
+
+-- The stock minimize mark and its fold (MIN-CL: modules/Chrome.lua, modules/WindowFold.lua)
+L["Minimize window"] = true
+L["Expand window"] = true
+L["Can't minimize or expand this window in combat."] = true
 
 -- The Weapon Skills block's filter mark (round 5, R5-10: modules/Blocks.lua)
 L["All"] = true
@@ -963,6 +963,28 @@ L["Currencies, reputations and statistics"] = true
 L["Rank and currency caps"] = true
 L["Sound"] = true
 L["Map pin and chat"] = true
+
+-- Profession specializations (modules/Specs.lua, GitHub issue #12): the row tooltip, the trainer popup and
+-- `/cl spec`. The specialization, quest and NPC names are enUS data, as the trainers' are.
+L["Specialization"] = true
+L["(set by hand)"] = true
+L["%s or %s"] = true
+L["available: %s"] = true
+L["at level %d: %s"] = true
+L["Trains %s"] = true
+L["Needs level %d."] = true
+L["%s (yours)"] = true
+L["Unknown specialization '%s'. Try: %s"] = true
+L["Not while test mode or a simulation runs."] = true
+L["No character record yet; try again after login finishes."] = true
+L["Your spellbook already shows your %s specialization; nothing to set."] = true
+L["Specialization set by hand: %s."] = true
+L["No hand-set specialization matches '%s'."] = true
+L["Cleared %d hand-set specialization(s)."] = true
+L["%s (set by hand)"] = true
+L["%s (from your spellbook)"] = true
+L["No specialization recorded."] = true
+L["Set one: /cl spec <id> (%s); clear: /cl spec clear <profession|id|all>."] = true
 
 -- The metatable answers the key itself; `true` above only documents the key. Replace each `true`
 -- with the key so a lookup never answers a boolean.

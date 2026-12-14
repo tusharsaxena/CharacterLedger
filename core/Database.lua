@@ -3,7 +3,7 @@ local addonName, NS = ...
 -- The defaults tree is defaults/Profile.lua's NS.defaults, read at InitDB time.
 
 -- The runner's target: the highest step's `to`.
-NS.SCHEMA_VERSION = 20
+NS.SCHEMA_VERSION = 22
 
 --- 1 -> 2 (feedback round 1, FB-3): one Rows show for skill and stat rows. A stored
 --- `stats.display` moves to `bars.rowDisplay` and the old key goes. Only a value other than the
@@ -280,6 +280,36 @@ local function journalHeightSplit(_, profile)
     if type(mini) == "number" and mini ~= D.miniHeight then bars.journalHeight = mini end
 end
 
+--- 20 -> 21 (GitHub issue #12): each character's record gains `specs` (modules/Specs.lua), a new optional field:
+--- absent = unknown, so nothing is copied. A stored `specs` that is not a table goes, and inside one every entry
+--- that names no specialization of defaults/Specializations_Forever.lua or whose value is neither "spell" nor
+--- "manual" goes; an emptied one goes. Character records live in the global scope, so it walks `global.characters`.
+local function specsCleaned(sv)
+    local g = type(sv) == "table" and sv.global
+    local chars = type(g) == "table" and g.characters
+    for _, rec in pairs(type(chars) == "table" and chars or {}) do
+        local specs = type(rec) == "table" and rec.specs or nil
+        if specs ~= nil and type(specs) ~= "table" then
+            rec.specs = nil
+        elseif specs then
+            for id, how in pairs(specs) do
+                if not (NS.Specs.Get(id) and (how == "spell" or how == "manual")) then specs[id] = nil end
+            end
+            if next(specs) == nil then rec.specs = nil end
+        end
+    end
+end
+
+--- 21 -> 22 (TB-CL; WowAddonStandards v2.132.0, standalone-windows: a window's title bar is never
+--- player-hideable, owner ruling D3 of 2026-12-14): Layout > Detached windows' Title band is retired and every
+--- detached and merged window always shows its band. A stored `layout.detached.titleBand` ("hover" or "never",
+--- or "always") goes, whatever it holds: the band is shown.
+local function titleBandRetired(_, profile)
+    local layout = type(profile) == "table" and rawget(profile, "layout")
+    local detached = type(layout) == "table" and rawget(layout, "detached")
+    if type(detached) == "table" then detached.titleBand = nil end
+end
+
 -- Each step is idempotent against a fresh default profile. A profile-scoped step sets
 -- `perProfile = true` and runs for every stored profile. A step is handed (sv, profile, from): `from`
 -- is the stamp the run started at (0 on a fresh install).
@@ -304,6 +334,8 @@ local STEPS = {
     { to = 18, run = subsNormalized, perProfile = true },
     { to = 19, run = logRowsKept },
     { to = 20, run = journalHeightSplit, perProfile = true },
+    { to = 21, run = specsCleaned },
+    { to = 22, run = titleBandRetired, perProfile = true },
 }
 
 function NS:InitDB()

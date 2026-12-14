@@ -157,11 +157,11 @@ local function from19(profiles, fn)
     if not ok then error(err, 0) end
 end
 
-test("surface looks (f): the schema version is 20 and a run stamps it", function()
-    -- red under: NS.SCHEMA_VERSION left at 19 (no journalHeightSplit step).
-    assertEqual(NS.SCHEMA_VERSION, 20)
+test("surface looks (f): the schema version is at least 20 and a run stamps it", function()
+    -- red under: NS.SCHEMA_VERSION left at 19 (no journalHeightSplit step). GitHub issue #12 added step 21.
+    assertTrue(NS.SCHEMA_VERSION >= 20, "step 20 is in the ladder")
     from19({ ["SL-Fresh"] = {} }, function(p)
-        assertEqual(NS.db.global.schemaVersion, 20, "the stamp is 20")
+        assertEqual(NS.db.global.schemaVersion, NS.SCHEMA_VERSION, "the runner reaches the newest step")
         assertTrue(p["SL-Fresh"].bars == nil, "a fresh profile passes through")
     end)
 end)

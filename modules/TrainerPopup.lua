@@ -35,6 +35,10 @@ local _, NS = ...
 -- world positions (NS.Compat.PlayerWorldPos / MapWorldPos, the map API, guarded) and compared only
 -- inside one instance (continent); none when unknown. The cards sort nearest first, the unmeasured
 -- after in the data's order, and re-measure once a second (P.TICK, an AceTimer) while shown.
+--
+-- GitHub issue #12: a learned Engineering, Leatherworking or Blacksmithing popup lists its specializations after
+-- its ranks, one titled group each (NS.Specs.PopupGroups): the quest giver's card with its quest, the school's
+-- trainers, the player's own spec alone once held, and a note while a gate still bars it.
 
 NS.TrainerPopup = {}
 local P = NS.TrainerPopup
@@ -245,7 +249,7 @@ local function fillCard(c, t, key, i, maxLines, width)
     c.cost:SetText(cost and NS.Rows.Money(cost) or "")
     c.where:SetText(whereText(t))
     c.dist:SetText(distText(t))
-    c.alsoText = NS.Trainers.WithLearn(t, teachesText(t, key))
+    c.alsoText = NS.Specs.WithRole(t, NS.Trainers.WithLearn(t, teachesText(t, key)))   -- #12: a school's trainer
     c.also:SetMaxLines(maxLines)
     c.also:SetText(c.alsoText)
     -- The card's rest height carries one "Also teaches" line; a wrapped one adds the rest.
@@ -632,21 +636,32 @@ local function nextOf(key)
     return nil, not learned and ladder and ladder[1].cap or nil
 end
 
+-- GitHub issue #12: a learned profession's specialization groups after its rank groups (NS.Specs.PopupGroups:
+-- each spec's quest givers and trainers, titled with its name).
+local function withSpecs(groups, key, faction)
+    local e = skillEntry(key)
+    if not (e and e.learned ~= false) then return groups end
+    local groupsOf = NS.Specs.PopupGroups(key, e, faction ~= "" and faction or nil,
+        NS.Preview.Character().level)   -- the sample's level in test mode, as its entry is the sample's
+    for _, g in ipairs(groupsOf) do groups[#groups + 1] = g end
+    return groups
+end
+
 local function resolve(key)
     local name, faction = skillName(key), type(UnitFactionGroup) == "function" and UnitFactionGroup("player") or ""
     local nr, nextCap = nextOf(key)
     local title = nr and L["Train: %s (%s)"]:format(name, nr.rankName) or L["Learn: %s"]:format(name)
     if ladderOf(key) and P.ShowAll() then
-        return allGroups(key, name), title,
+        return withSpecs(allGroups(key, name), key, faction), title,
             L["Every trainer for your faction (%s) who teaches %s, the highest rank first:"]:format(faction, name), nextCap
     end
     if nr then
         local intro = nr.higher
             and L["Trainers for your faction (%s) who train %s to %s (%d) or higher:"]
             or L["Trainers for your faction (%s) who train %s to %s (%d):"]
-        return rankGroupsOf(nr, name), title, intro:format(faction, name, nr.rankName, nr.cap), nextCap
+        return withSpecs(rankGroupsOf(nr, name), key, faction), title, intro:format(faction, name, nr.rankName, nr.cap), nextCap
     end
-    return { { base = NS.Trainers:For(key) } }, title,
+    return withSpecs({ { base = NS.Trainers:For(key) } }, key, faction), title,
         L["Trainers for your faction (%s) who teach %s:"]:format(faction, name), nextCap
 end
 

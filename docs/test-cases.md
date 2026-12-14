@@ -251,7 +251,7 @@ Total.
 - source ranks: a capital's titled craft trainer trains one rank below its title (Wowhead: Fimble Finespindle)
 - source ranks: every profession's every rank has a teacher for each faction
 
-### test_trainer_probe.lua (18)
+### test_trainer_probe.lua (19)
 
 - trainer probe: a misspelled name finds no NPC and names the near miss
 - trainer probe: a record's npcID must carry its name
@@ -271,6 +271,22 @@ Total.
 - trainer probe: an Artisan title trains to 225 and a Master title to 300 (round 2)
 - trainer probe: a Junior title trains Apprentice and a plain craft title Journeyman (round 2)
 - trainer probe: a held record is never confirmed, and its reason is the hold
+- trainer probe: the specialization NPCs load as trainer-shaped records, the same checks run (#12)
+
+### test_specs.lua (12)
+
+- specs data: three professions, unique ids, every spell checked, every NPC placed
+- specs: SpellKnown is nil without C_SpellBook or on an error, else the client's answer
+- specs: a detected spec wins, a hand-set one stays while its group detects none, no API keeps the store
+- specs: a snapshot records the specializations, and LEARNED_SPELL_IN_SKILL_LINE asks for one
+- specs: schemaVersion 21 cleans each record's specs and keeps the rest
+- specs tooltip: the gate hint, the level it needs, the held spec, the master's hint after Weaponsmith
+- specs tooltip: an alt's cell reads that character's specs, never the player's
+- specs tooltip: in test mode the gate hint reads the sample's level, never the player's (CL-REV)
+- specs relabel: Melbin Powderfuse reads as a Goblin Engineering trainer; Norzsh is untouched
+- specs popup: at the gate each school's quest giver and trainers list under its name
+- specs popup: a held spec lists alone and says so; a Weaponsmith sees the masters
+- specs verb: set one by hand, refuse over the spellbook, clear by profession
 
 ### test_helpers.lua (8)
 
@@ -467,7 +483,7 @@ Total.
 - round5 test mode: ending it takes the toasts down and puts the windows back as they were
 - round5 test mode: combat ends it and its toasts with it; nothing live is written
 
-### test_round5_style.lua (9)
+### test_round5_style.lua (8)
 
 - round5 detached style: every row is on the Layout page's Detached windows tab, the strata row moved there
 - round5 detached style: the companions start on the skin, in the composer and in the defaults
@@ -475,11 +491,10 @@ Total.
 - round5 detached style: Window opacity reaches the open window
 - round5 detached style: the background follows the skin until its companion is off, then the swatch
 - round5 detached style: the border is the skin's, the window's own, or none
-- round5 detached style: Title band Never hides the band and keeps a drag strip
-- round5 detached style: Title band On hover shows the band while the pointer is over the window
+- TB-CL detached: the band and its marks always show, whatever a stale titleBand holds
 - round5 detached style: a skin switch keeps the style
 
-### test_round5_groups.lua (31)
+### test_round5_groups.lua (30)
 
 - round5 groups model: two lone windows merged on a side make a group, left and right as columns
 - round5 groups model: top and bottom stack into the target's column
@@ -508,8 +523,7 @@ Total.
 - round5 groups: a section dragged onto a window's top raises the new group by that section
 - round5 groups: two merges dropped in one combat both happen when it ends
 - round5 groups style: the merged window's background and border follow the Detached windows tab
-- round5 groups style: Title band Never hides the merged band and keeps a drag strip
-- round5 groups style: Title band On hover shows the merged band while the pointer is over it
+- TB-CL merged: the band and its marks always show, whatever a stale titleBand holds
 - round5 groups: schemaVersion 6 normalizes a stored layout.groups and drops a malformed one
 - round5 groups: the diagnostics' layout section names each group and each block's
 
@@ -636,7 +650,7 @@ Total.
 - surface looks (a): every surface is linked by default, in the defaults and on the live profile
 - surface looks (a): no surface table holds a size or markersTooltip
 - surface looks (a): the Journal's own bar height defaults to miniHeight's
-- surface looks (f): the schema version is 20 and a run stamps it
+- surface looks (f): the schema version is at least 20 and a run stamps it
 - surface looks (f): a stored miniHeight choice is copied to journalHeight, a default one is not
 - surface looks (f): a stored journalHeight choice wins; one equal to the default is no choice
 - surface looks (f): the step is idempotent and reaches non-active profiles
@@ -719,7 +733,7 @@ Total.
 - af tomtom: Compat.TomTom answers the real addon only, by name
 - round7 icon border: Use the row's color is off on a new profile, so the skin's icon border draws
 - round7 icon border: schemaVersion 12 keeps the row's color on every profile stored before
-- round7 header meta: no block header carries a line beside its title, Base & Combat included
+- round7 header meta: no block header carries a line beside its title, Base and Combat included
 - round7 titles: each feed's tooltip reads its window's title (SMW-05), Character Ledger · Professions ...
 - round7 titles: the panel's title never overlaps its gains text, centered while it fits
 - round7 scroll bar: an always-shown bar is drawn disabled while nothing scrolls, enabled once it does
@@ -1186,10 +1200,13 @@ Total.
 - preview: no hand-kept copy of the sample people (LibKa0s#104)
 - preview: a library-absent load draws a nameless sample character and no alts
 
-### test_sample_names.lua (2)
+### test_sample_names.lua (5)
 
 - sample names: the matcher finds a planted name and passes an identifier
 - sample names: no Sample*/Mock* name literal outside tests/, libs/ and the frozen docs
+- lk138: live, the summary line names the player, so the check sees this addon's reads
+- lk138: test mode's windows, journal and LDB tooltip never draw the player's real name
+- lk138: a sim session's every step never draws the player's real name
 
 ### test_sim.lua (12)
 
@@ -1240,10 +1257,10 @@ Total.
 
 ### test_header_buttons.lua (9)
 
-- AD-86 main window: lock, journal, expand / collapse all, settings, close on HeaderButtons
+- AD-86 main window: lock, journal, expand / collapse all, minimize, settings, close on HeaderButtons
 - AD-86 main window: the settings mark opens the settings through the launcher's opener
 - AD-86 main window: the expand / collapse all mark's tooltip follows what a click does
-- AD-86 journal: lock, settings, close on HeaderButtons, and settings opens the settings
+- AD-86 journal: lock, minimize, settings, close on HeaderButtons, and settings opens the settings
 - FB-SM-03 trainer popup: a companion, the close alone on HeaderButtons
 - AD-86 detached and merged bands: a settings mark in the corner, opening the settings
 - AD-86 detached and merged bands: the skin's header places settings in the corner, the marks inward at the pitch
@@ -1262,6 +1279,27 @@ Total.
 - HB-CL bands: a skin switch keeps the badge and repaints it in the new skin's tokens
 - HB-CL bands: with no LibKa0s (a real library-absent load) the band is this addon's own marks
 
+### test_minimize.lua (18)
+
+- min characterization: an expanded family window shows its body, its footer and, unlocked, its grip
+- min characterization: showing, rendering and hiding a family window writes no size or position
+- min characterization: an expanded Journal shows its tabs and panel and, unlocked, its grip; no size is written
+- min characterization: a detached block's collapse control folds the block to its band and back
+- min characterization: a merged window's Collapse all folds every section, then opens them all
+- min: every family window carries the stock minimize mark, inward of settings, folded off on a new profile
+- min: a family window folds to its title bar and back; the state is the profile's, the geometry untouched
+- min: a fold pins the window by its top-left where it stands, so the title bar never moves
+- min: a folded window dragged saves its drop point by its top-left, so the next show keeps its title bar
+- min: a folded family window comes back folded, and a profile's expanded state expands it
+- min: a family window hosts secure overlays, so a fold or an expand is refused in combat with one line
+- min: a fold disarms the overlays of the rows it hides, and a folded window offers none
+- min: folded in test mode, a family window shows no strip and its title says the mode
+- min: the Journal folds to its title bar and back, in combat too, never writing its size
+- min: a detached block's and a merged window's fold is their own behind the stock mark (ruling D1, B)
+- min degraded: without LibKa0s the windows build a minimize mark of this addon's own that folds them
+- TB-CL: schemaVersion 22 drops a stored Title band, whatever it holds
+- TB-CL: no Title band row, default or locale string is left
+
 ### test_tooltips.lua (11)
 
 - tooltips: a main window row opens beside the window (PlaceBeside), never at ANCHOR_RIGHT
@@ -1275,6 +1313,23 @@ Total.
 - tooltips: on the fake screen a row's tooltip opens left of the window when the right does not fit
 - tooltips: without the library a mark's tooltip attaches centered above it, never at a game anchor
 - tooltips: the addon's own Lua names no game tooltip anchor but ANCHOR_NONE (no cursor, no corner offset)
+
+### test_statmeaning.lua (14)
+
+- statmeaning: the miss and dodge model meets the client's own tables at the weapon cap
+- statmeaning: a +3 boss at 300 skill: 40% glancing at 65% damage, 14% parry, 1.8% less crit
+- statmeaning: defense follows the client's GetEnemyChanceToMiss, crit and crushing; 440 is boss crit immunity
+- statmeaning: resistance is the client's ExpectedSpellResistance, capped at 75%
+- statmeaning: Agility on a Hunter draws the client's conversions with this character's numbers
+- statmeaning: an absent or secret reader drops its line or falls back to a marked estimate, never the secret
+- statmeaning: Stamina, Intellect and armor read the client; a warrior's Intellect gives no mana
+- statmeaning: hit draws the client's miss table less hit; spell miss never under 1% and that is marked
+- statmeaning: a weapon skill below cap shows both targets and the cap; kinds pick their lines
+- statmeaning: an alt's weapon lines use its level; test mode asks no client reader
+- statmeaning: test mode's avoidance never reads the player's defense; an alt and test mode memo apart (CL-REV)
+- statmeaning: the row tooltip carries the lines; Explain stats and weapon skills switches them, on by default
+- statmeaning: every stat the catalog defines has an explanation and a sourced data row
+- statmeaning: a hover inside the same second answers the memo
 
 ### test_no_foreverdb.lua (7)
 
@@ -1431,7 +1486,7 @@ Total.
 - testsim TS-6: the step panel is pinned, with no close mark (preview-mode, the simulator's marker)
 - testsim TS-2: a detached window shows the test strip under its top area, one marker at a time
 - testsim TS-2: a merged window shows the test strip under its band
-- testsim TS-2: with Title band Never the strip stays and the rows start under it
+- testsim TS-2: the strip sits under the band and the rows start under both
 - testsim TS-2: a session shows the sim strip on a detached and a merged window, and the stop clears it
 - testsim TS-3: the Journal shows the sim strip while a session runs, the tabs under it
 - testsim TS-4: the Main window style tooltip shows the sim strip, which takes no mouse
@@ -1634,7 +1689,8 @@ Total.
 | test_probe_sections.lua | 11 |
 | test_skilldata.lua | 28 |
 | test_trainers.lua | 38 |
-| test_trainer_probe.lua | 18 |
+| test_trainer_probe.lua | 19 |
+| test_specs.lua | 12 |
 | test_helpers.lua | 8 |
 | test_bonuses.lua | 18 |
 | test_statdata.lua | 17 |
@@ -1650,8 +1706,8 @@ Total.
 | test_round2_icons.lua | 10 |
 | test_round3.lua | 10 |
 | test_round5.lua | 11 |
-| test_round5_style.lua | 9 |
-| test_round5_groups.lua | 31 |
+| test_round5_style.lua | 8 |
+| test_round5_groups.lua | 30 |
 | test_round5_snap.lua | 20 |
 | test_round5_followups.lua | 27 |
 | test_round6.lua | 53 |
@@ -1689,14 +1745,16 @@ Total.
 | test_preview_trees.lua | 6 |
 | test_polish.lua | 12 |
 | test_preview.lua | 9 |
-| test_sample_names.lua | 2 |
+| test_sample_names.lua | 5 |
 | test_sim.lua | 12 |
 | test_sim_start_panel.lua | 5 |
 | test_dropdown_selected.lua | 3 |
 | test_window_chrome.lua | 15 |
 | test_header_buttons.lua | 9 |
 | test_hb_bands.lua | 9 |
+| test_minimize.lua | 18 |
 | test_tooltips.lua | 11 |
+| test_statmeaning.lua | 14 |
 | test_no_foreverdb.lua | 7 |
 | test_skin_defaults.lua | 8 |
 | test_seams.lua | 5 |
@@ -1725,4 +1783,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1275** |
+| **Total** | **1321** |

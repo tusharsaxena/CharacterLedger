@@ -592,6 +592,8 @@ local function plainList(frame, spec, hb)
         hb.settings = C.IconButton(frame, "settings", "S", plainSettings(spec), spec.settingsTip)
         list[#list + 1] = { key = "settings", btn = hb.settings }
     end
+    hb.minimize = C.PlainMinimize(frame, spec.minimize)
+    if hb.minimize then list[#list + 1] = { key = "minimize", btn = hb.minimize } end
     local extras = spec.extras or {}
     for i = #extras, 1, -1 do
         local x = extras[i]
@@ -610,6 +612,35 @@ local function plainList(frame, spec, hb)
         list[#list + 1] = { key = x.key, btn = b }
     end
     return list
+end
+
+-- The minimize mark's two faces with no Widgets library (MIN-CL): the `minimise` art and the minimize
+-- tip while expanded, the `expand` art and the expand tip while folded, as the library's mark draws them.
+local function setMinimized(b, on)
+    local down = on and true or false
+    b.__minimized = down
+    C.SetIcon(b, down and "expand" or "minimise", down and "+" or "-")
+    C.SetTip(b, down and b.__minWords.expand or b.__minWords.minimize)
+end
+
+--- The stock minimize mark with no Widgets library (MIN-CL; the library's `spec.minimize`, WidgetsHeader
+--- minor 5): `m = { fold, get, onClick, tip, expandTip }`. A click runs `onClick`, else toggles `fold`; the
+--- first face reads the fold, else `get()`. Answers the mark (`SetMinimized`, `GetMinimized`), or nil.
+function C.PlainMinimize(frame, m)
+    if type(m) ~= "table" then return nil end
+    local fold = type(m.fold) == "table" and m.fold or nil
+    local b = C.IconButton(frame, "minimise", "-", function(btn, button)
+        if type(m.onClick) == "function" then return m.onClick(btn, button) end
+        if fold then fold:Toggle() end
+    end)
+    b.__minWords = { minimize = m.tip or NS.L["Minimize window"], expand = m.expandTip or NS.L["Expand window"] }
+    b.SetMinimized = setMinimized
+    b.GetMinimized = function(self) return self.__minimized == true end
+    local down
+    if fold then down = fold:IsFolded() elseif type(m.get) == "function" then down = m.get() end
+    setMinimized(b, down)
+    if fold then fold:Attach(b) end
+    return b
 end
 
 --- The same strip with no Widgets library: this module's marks, placed from the same corner at the
@@ -639,6 +670,9 @@ end
 ---   extras = { { key, icon, glyph, tip, onClick }, ... },   left to right, inward of settings;
 ---                                  a state mark (HB-CL) adds `texCoord` (C.Crop), `turned`, `badge`
 ---                                  and `shown` (WidgetsHeader 3)
+---   minimize = { fold | get, onClick, tip, expandTip },   the stock minimize mark inward of settings
+---                                  (WidgetsHeader minor 5, MIN-CL): a Fold it toggles, or a host's own
+---                                  fold (`get`, `onClick`; ruling D1, B); with no library C.PlainMinimize
 ---   onLayout = fn(hb),             after each re-lay of the library strip (a mark shown or hidden)
 ---   level = n,                     each mark's frame level over the window's (LAYERS.LEVEL.CHROME)
 ---   point, y                       the corner the marks stand in before the skin's Header places
@@ -651,8 +685,12 @@ function C.TitleMarks(frame, spec)
         makeClose = NS.MakeCloseButton, close = spec.close, settings = spec.settings,
         settingsOptOut = spec.settingsOptOut, hideOnSettings = spec.hideOnSettings,
         settingsTip = spec.settingsTip, extras = spec.extras, companion = spec.companion,
-        onLayout = spec.onLayout,
+        onLayout = spec.onLayout, minimize = spec.minimize,
     }
+    local m = spec.minimize
+    if type(m) == "table" then   -- the mark's words through this addon's locale
+        m.tip, m.expandTip = m.tip or NS.L["Minimize window"], m.expandTip or NS.L["Expand window"]
+    end
     local hb
     if C.LibraryMarks() then hb = NS.Widgets.HeaderButtons(frame, full) else hb = plainMarks(frame, full) end
     if spec.settingsTip then C.SetTip(hb.settings, spec.settingsTip) end
@@ -667,6 +705,7 @@ function C.TitleMarks(frame, spec)
         local level = frame:GetFrameLevel() + spec.level
         for _, b in pairs(hb.extras) do b:SetFrameLevel(level) end   -- a hidden extra has no `right` entry
         if hb.settings then hb.settings:SetFrameLevel(level) end
+        if hb.minimize then hb.minimize:SetFrameLevel(level) end
         if hb.close then hb.close:SetFrameLevel(level) end
     end
     return hb

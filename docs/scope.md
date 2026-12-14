@@ -34,8 +34,9 @@ reputation crossing into Revered and two currency gains, the second to its cap.
   list opens its collapsed headers for the read and closes them again, never while that tab shows.
 - **Recipe browsing or a tradeskill-window replacement.** Character Ledger opens the stock window.
 - **Armor proficiencies, languages and class spell-school lines.** Not selected for v1.
-- **Guessing.** A bonus it cannot attribute shows as "Other"; a trainer no offline source confirms
-  (the trainer probe, GitHub issue #3) and the thresholds stay marked unverified until checked in game. A stat the client API cannot give is left out, never faked.
+- **Guessing.** A bonus it cannot attribute shows as "Other"; a trainer record no offline source confirms
+  (the trainer probe, GitHub issue #3) keeps that in its data for the probe and the suites, and the popup
+  shows no unverified mark (the owner, 2026-11-25). A stat the client API cannot give is left out, never faked.
 - **Polling.** Skills update on `SKILL_LINES_CHANGED` / `CHAT_MSG_SKILL`, stats on throttled unit
   events, reputations on `UPDATE_FACTION`, currencies on `CURRENCY_DISPLAY_UPDATE`, and the Statistics on
   `CRITERIA_UPDATE`, registered only while they show or one is pinned, with a one-shot 1 s debounce; the only tickers run while something visible needs them (expiry timers, the speed read, the

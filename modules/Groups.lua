@@ -15,8 +15,8 @@ local addonName, NS = ...
 -- savePoint, and the normalization that drops a member no longer detached).
 --
 -- The merged window: one title band whose title joins the sections' short names
--- (NS.BlockDefs[id].short) with " · ", truncated to the band; its marks Collapse all (the chevron)
--- and Dock all (the attach mark, external-link turned 180, as on a detached window). Each section
+-- (NS.BlockDefs[id].short) with " · ", truncated to the band, always shown (TB-CL); its marks the stock
+-- minimize mark over Collapse all (MIN-CL, ruling D1 B) and Dock all (the attach mark, external-link turned 180, as on a detached window). Each section
 -- has a sub-header: its chevron, title, sort mark (the block's sort cycle) and split mark
 -- (fullscreen-enter: pop the section out as its own window, placed beside the group). A right-click
 -- on a sub-header or the band opens the menu: Split from the group, Unmerge all, Dock in the main
@@ -497,6 +497,14 @@ end
 --- Dock every section of group `gid` in the main window (the Dock all mark and menu row).
 function G.DockAll(gid) return NS.Blocks:DockAll(G.Members(gid)) end
 
+--- Whether every section of group `gid` is collapsed (its minimize mark then shows Expand window).
+function G.AllCollapsed(gid)
+    for _, id in ipairs(G.Members(gid)) do
+        if not NS.Blocks.Settings(id).collapsed then return false end
+    end
+    return true
+end
+
 --- Collapse every section of group `gid`, or expand them all when every one is collapsed already.
 function G.CollapseAll(gid)
     local ids = G.Members(gid)
@@ -672,16 +680,19 @@ local function buildBand(f)
     f.band:SetScript("OnDragStart", function() onDragStart(f) end)
     f.band:SetScript("OnDragStop", function() onDragStop(f) end)
     f.band:SetFrameLevel(f:GetFrameLevel() + LAYERS.LEVEL.CONTENT)
-    -- The settings mark in the corner and, inward of it, Collapse all and the attach mark
-    -- (external-link turned 180 degrees, a detached window's dock mark), both HeaderButtons extras
-    -- at rest in `icon.tint` (owner feedback round 8, R8-3; smoke round 1's ruling 4; HB-CL).
+    -- The settings mark in the corner, inward of it the stock minimize mark over Collapse all (MIN-CL, ruling
+    -- D1 B: folded while every section is collapsed; `f.collapseAll` names it as before), then the attach mark
+    -- (external-link turned 180 degrees, a detached window's dock mark), a HeaderButtons extra at rest in
+    -- `icon.tint` (owner feedback round 8, R8-3; smoke round 1's ruling 4; HB-CL).
     local mark = NS.Detached.BandMark
     NS.Detached.BandMarks(f, {
-        mark("collapseAll", "chevron-down", "v", function() G.CollapseAll(f.gid) end,
-            L["Collapse or expand every section"]),
         mark("dockAll", "external-link", "-", function() G.DockAll(f.gid) end,
             L["Dock every section in the main window"], true),
+    }, {
+        get = function() return f.gid ~= nil and G.AllCollapsed(f.gid) end,
+        onClick = function() G.CollapseAll(f.gid) end,
     })
+    f.collapseAll = f.minimize
 end
 
 -- ---------------------------------------------------------------------------------------------
@@ -756,9 +767,7 @@ local function build()
     NS.Skin.Shell(f)
     buildBand(f)
     f.ownScale = 1
-    f.bandParts = { f.title, f.settingsButton, f.dockAll, f.collapseAll }
-    -- The mode strips (TS-2): docked under the band's click target, which spans the top area in every
-    -- Title band mode and is never hidden, so the strip stays while the band's title and marks hide.
+    -- The mode strips (TS-2): docked under the band's click target, which spans the band's height.
     NS.Chrome.ModeStrips(f, f.band)
     makeResizable(f)
     return f
@@ -830,8 +839,7 @@ local function drawBand(f, gid, g, ncols, width)
     f.title:SetText(G.Title(gid))
     -- Truncated to the band: the marks' room off the right (two marks and the pad).
     f.title:SetWidth(math.max(40, ncols * width - 16 - 2 * (NS.Chrome.SIZE or 18) - 3 * NS.Detached.PAD))
-    local any = anyExpanded(g)
-    NS.Chrome.SetIcon(f.collapseAll, any and "chevron-down" or "chevron-right", any and "v" or ">")
+    NS.Detached.PaintFold(f.minimize, not anyExpanded(g))   -- the stock mark's face (MIN-CL, ruling D1 B)
 end
 
 -- Every column of group `g` laid, `width` wide, and the hosts past the last hidden. Answers the tallest.

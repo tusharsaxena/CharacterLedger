@@ -132,7 +132,7 @@ test("rows show: the broker tooltip's skill and stat lines honor it", function()
     local want = { both = { bars = 1, value = true }, bar = { bars = 1, value = false },
                    text = { bars = 0, value = true } }
     -- One section at a time, so the bar count is that line's: Secondary (Fishing) on the skills feed,
-    -- then Base & Combat on the stats feed (round 6, R6-9).
+    -- then Base and Combat on the stats feed (round 6, R6-9).
     local sections = NS.db.profile.broker.tooltip.sections
     local all, saved = {}, {}
     for _, fid in ipairs({ "professions", "skills", "stats" }) do   -- SMW-05: each feed's own sections

@@ -9,7 +9,9 @@ local _, NS = ...
 --   <family> x 6      Window (its size, summary strip, columns and strata, SMW-04), then one subsection
 --                     per block, headed by the block's short name (the Rows page's tab words; a tree
 --                     family's one block is "Block"); Professions adds Gathering hints and Skills adds
---                     Show unlearned skills to its Window (both skills.*, moved off the retired Skills page)
+--                     Show unlearned skills to its Window (both skills.*, moved off the retired Skills page);
+--                     Character Stats ends its Window with Explain stats and weapon skills
+--                     (tooltips.row.explain, GitHub issue #20)
 --   Detached windows  the detached windows' shared style (round 5)
 --
 -- Rows are declared in strip order, each subgroup contiguous: a tab's order is its group's first row.
@@ -115,11 +117,6 @@ add(NS.Live({
     detached({ path = "layout.detached.alpha", type = "number", default = PD.alpha, min = 0, max = 1, step = 0.05,
                label = L["Window opacity"], commitOn = "change",
                desc = L["Opacity of every detached window, its rows and title band included."] }),
-    detached({ path = "layout.detached.titleBand", type = "string", default = PD.titleBand,
-               label = L["Title band"],
-               desc = L["When a detached window shows its title band and its marks: always, only while the pointer is over the window, or never. With Never, a thin strip at the top stays the drag area; dock and collapse the block from its window's tab of this page."],
-               values = { { value = "always", text = L["Always"] }, { value = "hover", text = L["On hover"] },
-                          { value = "never", text = L["Never"] } } }),
     detached({ path = "layout.detachedStrata", type = "string", default = P.detachedStrata,
                values = strataValues, label = L["Detached block strata"],
                desc = strataDesc(L["The layer every detached block's frame draws in."]) }),
@@ -257,11 +254,18 @@ end
 
 -- The skill rows' switches (design §6.6), moved here off the retired Skills page with their paths:
 -- Show unlearned skills decides which rows the Skills window lists (modules/BlockProviders.lua), and
--- the gathering hints act on the Professions window's gathering rows (modules/RowTooltip.lua).
+-- the gathering hints act on the Professions window's gathering rows (modules/RowTooltip.lua). GitHub
+-- issue #20: the stat and weapon-skill explanations in the row tooltip (modules/StatMeaning.lua) end the
+-- Character Stats window's Window; the weapon rows they also explain are the Skills window's.
 local SKILL_SWITCHES = {
     skills = { sub = WINDOW, rows = {
         { path = "skills.showUnlearned", default = PS.showUnlearned, label = L["Show unlearned skills"],
           desc = L["List the weapon skills and Riding your class can learn but has not, dimmed, with their trainer."] },
+    } },
+    stats = { sub = WINDOW, rows = {
+        { path = "tooltips.row.explain", default = NS.defaults.profile.tooltips.row.explain,
+          label = L["Explain stats and weapon skills"],
+          desc = L["Under a stat's or weapon skill's numbers in its tooltip: what the value does in game, with this character's numbers (attack power from Agility, the chance to miss a boss, the damage armor cuts). A value marked ~ is an estimate from a published formula."] },
     } },
     professions = { sub = L["Gathering hints"], rows = {
         { path = "skills.helperTooltip", default = PS.helperTooltip, label = L["Gathering and fishing hints"],
@@ -284,9 +288,10 @@ for _, id in ipairs(NS.BLOCKS) do rows[#rows + 1] = orderRow(id) end
 for _, fid in ipairs(NS.FAMILY_ORDER) do
     local tab = NS.Families[fid].short
     for _, r in ipairs(windowRows(fid)) do rows[#rows + 1] = r end
-    if fid == "skills" then addSwitches(fid, tab) end   -- Show unlearned skills ends its Window
+    local inWindow = SKILL_SWITCHES[fid] and SKILL_SWITCHES[fid].sub == WINDOW
+    if inWindow then addSwitches(fid, tab) end   -- Show unlearned skills, Explain stats: the end of its Window
     for _, id in ipairs(NS.Families[fid].blocks) do addBlock(id, tab) end
-    if fid ~= "skills" then addSwitches(fid, tab) end   -- Gathering hints closes the Professions tab
+    if not inWindow then addSwitches(fid, tab) end   -- Gathering hints closes the Professions tab
 end
 for _, r in ipairs(detachedRows) do rows[#rows + 1] = r end
 NS.RegisterSchemaRows(rows)

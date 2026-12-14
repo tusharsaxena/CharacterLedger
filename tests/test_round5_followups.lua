@@ -564,7 +564,7 @@ test("round5 rows: the groups follow the window's block order, skills by categor
     assertEqual(lw.icon, NS.Rows.Icon("skill", "leatherworking"))
     local base
     for _, g in ipairs(groups) do if g.id == "stats_base" then base = g end end
-    assertTrue(base ~= nil and #base.rows > 0, "the Base & Combat stats")
+    assertTrue(base ~= nil and #base.rows > 0, "the Base and Combat stats")
     assertEqual(base.rows[1].windowPath, "stats.hidden." .. base.rows[1].key)
     assertEqual(base.rows[1].tipPath, "broker.tooltip.hiddenStats." .. base.rows[1].key)
     local total = 0
