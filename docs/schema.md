@@ -19,7 +19,7 @@ it rename the global `SkillMasterDB` to `CharacterLedgerDB` (and `SkillMasterPer
 ```
 CharacterLedgerDB
   global
-    schemaVersion = 0            -- default 0; the runner raises it to NS.SCHEMA_VERSION (21)
+    schemaVersion = 0            -- default 0; the runner raises it to NS.SCHEMA_VERSION (22)
     minimap = { hide = false }   -- LibDBIcon's own table (launcher-§3); LibDBIcon adds minimapPos
     characters = {}              -- the alt snapshots (modules/Alts.lua), keyed "<realm>-<name>" from
                                  -- AceDB 40's db.keys: "<ruleset>-<First Surname>" (forever-quirks-§4);
@@ -92,8 +92,8 @@ CharacterLedgerDB
         scale = 1, alpha = 1,    -- scale multiplies blocks.<id>.scale
         bgColor, useClassColorBg = false, bgFromSkin = true,
         border = true, borderStyle = "Solid", borderSize = 1, borderColor, useClassColorBorder = false,
-        borderFromSkin = true,
-        titleBand = "always",    -- "always" | "hover" | "never"
+        borderFromSkin = true,   -- titleBand ("always" | "hover" | "never") is retired: the band always
+                                 -- shows (TB-CL, owner ruling D3); schemaVersion 22 drops a stored one
       },
       blocks.<id> = { shown = true, docked = true, order = n, collapsed = false, scale = 1, width = 280, locked = false,
                       -- collapsed: false for every block (round 6, R6-8: Spell and Defense were true)
@@ -458,6 +458,11 @@ Detached windows style through `NS.Detached.ApplyStyle`.
 | 17 → 18 | `subsNormalized`, per profile | detached sub-categories (R5-SM-09), `layout.subs`, a new key defaulting to `{}`: nothing carries over; a stored `layout.subs` that is not a table goes, a stored one is normalized (an id that is no tree header's and a row that is no table go; a kept row is detached, its point a table or false, its width clamped) |
 | 18 → 19 | `logRowsKept`, every character | a Log row per reputation or currency change (R5-SM-10), with `oldReaction` and `newReaction` when a standing moved (new optional fields): every stored row of every character's `char.<key>.log` is kept, a merged session row from before as it was; a change row with no name names its key, and an amount stored as text reads back as a number |
 | 19 → 20 | `journalHeightSplit`, per profile | the Journal's Alts bars get their own height (GitHub issue #1), `bars.journalHeight`, whose default is `bars.miniHeight`'s; `miniHeight` stays the LDB tooltip's. A copy, not a move: a stored `miniHeight` other than its default is copied to `journalHeight`, unless a `journalHeight` other than its default is already stored (the guard compares to the default, never to presence, so a stored default is no choice); both literals are read from the defaults tree; a fresh profile passes through |
+| 20 → 21 | `specsCleaned`, global | each character's record gains `specs` (GitHub issue #12), a new optional field: nothing is copied; a stored `specs` that is not a table goes, and inside one every entry that names no specialization of `defaults/Specializations_Forever.lua` or whose value is neither `"spell"` nor `"manual"` goes; an emptied one goes |
+| 21 → 22 | `titleBandRetired`, per profile | a window's title bar is never player-hideable (TB-CL, owner ruling D3; standalone-windows v2.132.0): Layout > Detached windows' Title band is retired, so a stored `layout.detached.titleBand` (`"always"`, `"hover"` or `"never"`) goes, whatever it holds, and every detached and merged window shows its band |
+
+No step for the minimize mark's folded state (MIN-CL): `windows.<family>.minimized` and `journal.minimized` are
+new keys defaulting to `false`, so an existing profile opens every window expanded.
 
 No step for the waypoint arrow's keys (round 6, R6-11): `waypoints.arrow`, `waypoints.arrowScale` and
 `waypoints.arrowFrame` are new keys and nothing stored reshapes, so the defaults answer on every

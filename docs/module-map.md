@@ -152,9 +152,8 @@ detached block's window and a merged window build both strips through `NS.Chrome
 (test and sim, `dock = "title"`) and show the one in force through `NS.Chrome.PaintModeStrips(frame)`,
 which answers the body's shift. The Journal docks them under its title bar. A detached window docks them
 under a holder (`frame.stripBar`, laid by `NS.Detached.PlaceStrips` over the top `NS.Detached.TopHeight`
-px: the band's height, or the drag strip's with Title band set to Never). A merged window docks them under
-its band's click target (`frame.band`, the same height). In both, the strip never rides the band that Title
-band hides. The LDB tooltip's Main window style builds a sim strip beside its test strip, and neither takes
+px: the band's height). A merged window docks them under its band's click target (`frame.band`, the same
+height). The band always shows (TB-CL). The LDB tooltip's Main window style builds a sim strip beside its test strip, and neither takes
 a click. The Classic tooltip prints the sim strip's words while a session runs (`NS.Broker.AddTestModeLine`).
 The sample waypoint arrow, the HUD display test mode fills, carries the library's test strip
 (`LibKa0s-WaypointArrow-1.0`'s `sampleStrip`, minor 4, LibKa0s v1.130.0: `dock = "hud"`, on the top edge
@@ -243,9 +242,10 @@ Detached windows. `NS.Detached.ApplyStyle(frame)` paints it on each render: the 
 own `ownScale` times the tab's), the opacity, the background (the skin's `S.Shell` fill while
 `bgFromSkin` is on, else the swatch on a BACKGROUND 2 fill of the frame's own, over the skin's
 gradient and art and under the band), the border (the skin's edge while `borderFromSkin` is on,
-`S.Shell` `noBorder` otherwise, the frame's own edges through `NS.Chrome.PaintBorder`) and the title
-band (`noTopBar` and the frame's `bandParts` hidden for Never; for On hover a 0.1 s `OnUpdate` poll of
-`IsMouseOver` toggles both). `S.Shell` is re-called only when its opts change, and the skin's own
+`S.Shell` `noBorder` otherwise, the frame's own edges through `NS.Chrome.PaintBorder`). The title band
+and its marks always show: Title band's On hover and Never are retired (TB-CL, owner ruling D3,
+standalone-windows v2.132.0: a window's title bar is never player-hideable), and schemaVersion 22 drops a
+stored `layout.detached.titleBand`. `S.Shell` is re-called only when its opts change, and the skin's own
 repaint replays the recorded ones. A merged group's frame takes the same call.
 
 The drags that merge and split (round 5, R5-6b) are `modules/GroupsSnap.lua` (`NS.GroupsSnap`),

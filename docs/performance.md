@@ -58,8 +58,6 @@ armed only while its surface is up or its gesture lasts, and taken down with it:
 - the speed read (`modules/StatData.lua`, `S.SPEED_TICK` 0.5 s) while a stat display showing speed is visible;
 - the trainer popup's distance ticker (`modules/TrainerPopup.lua`, `P.TICK` 1 s) while the popup is open;
 - the waypoint arrow (LibKa0s-WaypointArrow-1.0's OnUpdate, throttled to 0.03 s) while it is shown;
-- the title band's hover check (`modules/Detached.lua`, an OnUpdate gated to `D.HOVER_POLL` 0.1 s) while
-  a window's Title band is On hover;
 - a row's action-mark hover watch (`modules/Rows.lua`, `watchAct`, per frame) while the pointer is on a
   row whose mark is shown;
 - the merge driver (`modules/GroupsSnap.lua`, `S.THROTTLE` 0.05 s) while a window or section drag is on;

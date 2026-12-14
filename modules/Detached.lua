@@ -10,14 +10,14 @@ local _, NS = ...
 -- cap are shown. An equipment change redraws it.
 --
 -- Test mode's and the simulator's strips (TS-2, docs/test-sim/2026-12-09/): NS.Chrome.ModeStrips docks both
--- under `frame.stripBar`, a holder D.PlaceStrips lays over the top area, so they never ride a band that Title
--- band hides; the body moves down by the strip shown.
+-- under `frame.stripBar`, a holder D.PlaceStrips lays over the band's height; the body moves down by the strip
+-- shown. The title band always shows (TB-CL, owner ruling D3: "I never want the title bar to be hidden").
 --
 -- NS.Detached.Refresh(anchor) / .RefreshValues() / .StandDown() / .Frame(id) / .Rows(id) / .Render(id)
 -- NS.Detached.Ids(): the blocks and the detached sub-categories (R5-SM-09, modules/SubBlocks.lua)
 -- NS.Detached.Entries(id) -> the entries a detached frame draws, and how many the header's filter
 --   took out (NS.Blocks.FilterOf, round 5, R5-10); .StorePoint(id, p) (a split's landing)
--- NS.Detached.ApplyStyle(f) / .Style() / .TopHeight(f) -> the shared Detached windows style (R5-7)
+-- NS.Detached.ApplyStyle(f) / .Style() / .TopHeight(f) -> the shared Detached windows style (R5-7), the band's height
 -- NS.Detached.BandMarks(f, extras, minimize) -> hb: a band's strip, settings, the stock minimize mark over the
 --   window's own fold (MIN-CL, ruling D1 B) and its marks (HeaderButtons, HB-CL)
 -- NS.Detached.PaintFold(mark, folded): turn the minimize mark's face, only on a change
@@ -273,21 +273,17 @@ end
 -- ---------------------------------------------------------------------------------------------
 -- The shared style (round 5, R5-7): Layout > Detached windows, one look for every detached window,
 -- profile.layout.detached. D.ApplyStyle(f) takes any window frame shaped as a block's is: `f.ownScale`
--- (its own scale, multiplied by the tab's), `f.bandParts` (the title and the marks the title band
--- shows and hides) and an optional `f.onBand(f, shown)` for a mark whose showing is its own (the
--- restore mark). A merged group's frame calls it too.
+-- (its own scale, multiplied by the tab's). A merged group's frame calls it too.
 --
 --   background  the skin's window fill while bgFromSkin is on (S.Shell), else the swatch through its
 --               class companion on a fill of the frame's own, over the skin's and under the band
 --   border      off: none; borderFromSkin on: the skin's window edge (S.Shell); off: the style,
 --               thickness and swatch on edges of the frame's own, over its rows
---   title band  always; hover: the band, its fill and its marks hidden until the pointer is over the
---               window (polled, so a pointer on a row or a mark still counts), the body kept below the
---               band so nothing jumps; never: no band, and a GRIP_H strip at the top stays the drag area
+--
+-- The title band always shows with its marks (TB-CL; WowAddonStandards v2.132.0, standalone-windows, *The
+-- minimize mark*: a window's title bar is never player-hideable, owner ruling D3). Title band's On hover and
+-- Never are retired; schemaVersion 22 drops a stored `layout.detached.titleBand`.
 -- ---------------------------------------------------------------------------------------------
-D.GRIP_H = 6           -- the drag strip a window keeps with Title band Never
-D.HOVER_POLL = 0.1     -- s between two hover checks while Title band is On hover
-D.TITLE_BANDS = { always = true, hover = true, never = true }
 
 --- The style a detached window draws with: profile.layout.detached (AceDB answers a missing key
 --- from its default), the defaults before the database. Each reader below falls back on its own.
@@ -315,10 +311,6 @@ local function ownBorder(st)
              borderSize = tonumber(st.borderSize) or 1 }
 end
 
-local function titleBand(st)
-    return D.TITLE_BANDS[st.titleBand] and st.titleBand or "always"
-end
-
 --- The opts the window's S.Shell was last painted with (the suites read them).
 function D.ShellOpts(f) return f and f.__shellOpts end
 
@@ -344,32 +336,8 @@ local function ensureLayers(f)
     f.styleEdge.edges = NS.Chrome.MakeEdges(f.styleEdge, "OVERLAY")
 end
 
-local function bandShown(f, shown)
-    for _, part in ipairs(f.bandParts or {}) do part:SetShown(shown) end
-    if f.onBand then f.onBand(f, shown) end
-end
-
--- The band as the pointer has it: shown while over the window, hidden otherwise.
-local function hover(f)
-    local over = f.IsMouseOver ~= nil and f:IsMouseOver() == true
-    if over == f.__bandShown then return end
-    f.__bandShown = over
-    bandShown(f, over)
-    paintShell(f, f.__noBorder, not over)
-end
-
-local function onHoverUpdate(f, elapsed)
-    f.__hoverT = (f.__hoverT or 0) + (elapsed or 0)
-    if f.__hoverT < D.HOVER_POLL then return end
-    f.__hoverT = 0
-    hover(f)
-end
-
---- The height the window's title band takes at the top, by the style's Title band.
-function D.TopHeight(f)
-    if titleBand(D.Style()) == "never" then return D.GRIP_H end
-    return D.TitleHeight(f)
-end
+--- The height the window's title band takes at the top (the band always shows, TB-CL).
+function D.TopHeight(f) return D.TitleHeight(f) end
 
 --- Paint window `f` in the shared style: scale, opacity, background, border and title band.
 function D.ApplyStyle(f)
@@ -389,18 +357,7 @@ function D.ApplyStyle(f)
     NS.Chrome.PaintBorder(f.styleEdge, own or { border = nil, borderStyle = "Solid", borderSize = 1 })
     -- The skin's edge only while the border is shown and follows it; the window's own edge otherwise.
     f.__noBorder = st.border == false or own ~= nil
-    local mode = titleBand(st)
-    f.__titleBand = mode
-    if mode == "hover" then
-        f:SetScript("OnUpdate", onHoverUpdate)
-        f.__bandShown = nil
-        hover(f)
-    else
-        f:SetScript("OnUpdate", nil)
-        f.__bandShown = mode == "always"
-        bandShown(f, f.__bandShown)
-        paintShell(f, f.__noBorder, mode ~= "always")
-    end
+    paintShell(f, f.__noBorder, false)   -- the band always shows (TB-CL)
 end
 
 local function placeBody(f, top)
@@ -493,13 +450,7 @@ local function build(id)
     NS.Skin.Shell(f)
     buildBand(f)
     f.note = D.NewNote(f.body)
-    f.bandParts = { f.title, f.settingsButton, f.dock, f.minimize, f.sort }
-    if f.filter then f.bandParts[#f.bandParts + 1] = f.filter end
-    f.onBand = function(self, shown)
-        if shown then NS.Blocks.PaintRestore(self.restore, self.id) else NS.Chrome.SetMarkShown(self.restore, false) end
-    end
-    -- The mode strips (TS-2): docked under a holder laid over the top area at each render, never on the band,
-    -- which Title band hides (On hover, Never) while the rows still draw.
+    -- The mode strips (TS-2): docked under a holder laid over the band's height at each render.
     f.stripBar = CreateFrame("Frame", nil, f)
     f.stripBar:EnableMouse(false)
     NS.Chrome.ModeStrips(f, f.stripBar)
@@ -508,8 +459,8 @@ local function build(id)
     return f
 end
 
---- The holder the mode strips dock under, over the window's top `top` px: the band's height, or the drag
---- strip's with Title band Never (D.TopHeight). Answers how far the body moves down for the strip shown.
+--- The holder the mode strips dock under, over the window's top `top` px: the band's height (D.TopHeight).
+--- Answers how far the body moves down for the strip shown.
 function D.PlaceStrips(f, top)
     local bar = f.stripBar
     if not bar then return 0 end
@@ -532,6 +483,7 @@ function D.Render(id)
     D.PaintFold(f.minimize, collapsed)   -- the stock mark's face (MIN-CL, ruling D1 B)
     NS.Blocks.PaintSort(f.sort, id)
     if f.filter then NS.Blocks.PaintFilter(f.filter, id) end
+    NS.Blocks.PaintRestore(f.restore, id)   -- shown while the block hides rows
     f.ownScale = settings(id).scale or 1
     D.ApplyStyle(f)
     local y = 0

@@ -2004,3 +2004,17 @@ statistics, and it shows the states it used to leave out. These rows are new.
   open. Collapse the sections one by one from their own chevrons: once the last one closes, the band's mark shows
   expand.
   Result:
+
+## The title bar can no longer be hidden (TB-CL, owner ruling D3, 2026-12-14)
+
+- **SM-TB-1** (the row is gone) Open Settings > Layout > Detached windows: the Window subsection lists Window scale,
+  Window opacity and Detached block strata, with no Title band row.
+  Result:
+- **SM-TB-2** (a stored Never or On hover) On a profile that had Title band set to Never or On hover before this
+  build, `/reload`: every detached window and merged window shows its title band, its title and its marks, with
+  the pointer away from it too, and drags by the band. After a logout the SavedVariables hold no
+  `titleBand` key under `layout.detached`.
+  Result:
+- **SM-TB-3** (test mode) `/cl test` with a block detached: the amber strip sits right under the window's band and the
+  rows start under the strip.
+  Result:

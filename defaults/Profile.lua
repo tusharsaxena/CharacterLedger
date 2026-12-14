@@ -39,8 +39,8 @@ NS.defaults = {
             -- (modules/Detached.lua D.ApplyStyle). scale multiplies each block's own; alpha is the
             -- whole window's; the background and the border take the class color while their class
             -- companions are on, else follow the skin while their skin companions are on
-            -- (skinning-§6), else the swatches (options-ui-§17, class first; FB-SM-02); titleBand is
-            -- "always", "hover" (shown while the pointer is over the window) or "never".
+            -- (skinning-§6), else the swatches (options-ui-§17, class first; FB-SM-02). The title band
+            -- always shows: titleBand is retired (TB-CL, owner ruling D3; schemaVersion 22 drops it).
             detached = {
                 scale               = 1,
                 alpha               = 1,
@@ -53,7 +53,6 @@ NS.defaults = {
                 borderColor         = { 0.24, 0.22, 0.20, 1 },
                 useClassColorBorder = false,
                 borderFromSkin      = true,
-                titleBand           = "always",
             },
             -- Merged detached windows (round 5, R5-6; modules/Groups.lua, their one owner; named
             -- non-setting state, no row sets it): [gid] = { point = {...} | false, columns = { { id,

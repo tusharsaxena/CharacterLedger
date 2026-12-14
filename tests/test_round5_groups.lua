@@ -639,35 +639,17 @@ test("round5 groups style: the merged window's background and border follow the 
     end)
 end)
 
-test("round5 groups style: Title band Never hides the merged band and keeps a drag strip", function()
+-- red under: Title band's On hover / Never modes on a merged window
+test("TB-CL merged: the band and its marks always show, whatever a stale titleBand holds", function()
     withStyledGroup(function(f, gid)
-        assertTrue(f.title:IsShown() and f.dockAll:IsShown() and f.collapseAll:IsShown(), "the band shows by default")
-        set("layout.detached.titleBand", "never")
-        assertFalse(f.title:IsShown() or f.dockAll:IsShown() or f.collapseAll:IsShown(), "no title, no marks")
-        local y, h = groupBodyTop(f, gid)
-        assertEqual(y, -D.GRIP_H, "the body starts below the drag strip")
-        assertEqual(h, D.GRIP_H, "the band's drag target is the strip")
-        set("layout.detached.titleBand", "always")
-        assertTrue(f.title:IsShown() and f.dockAll:IsShown(), "the band back")
-    end)
-end)
-
-test("round5 groups style: Title band On hover shows the merged band while the pointer is over it", function()
-    withStyledGroup(function(f, gid)
-        local over = false
-        rawset(f, "IsMouseOver", function() return over end)
-        set("layout.detached.titleBand", "hover")
-        local poll = f:GetScript("OnUpdate")
-        assertTrue(poll ~= nil, "the merged window polls the pointer")
-        assertFalse(f.title:IsShown() or f.dockAll:IsShown(), "hidden with the pointer away")
-        assertEqual(groupBodyTop(f, gid), -D.TitleHeight(f), "the body stays below the band")
-        over = true
-        poll(f, 1)
-        assertTrue(f.title:IsShown() and f.dockAll:IsShown() and f.collapseAll:IsShown(), "shown with the pointer over")
-        over = false
-        poll(f, 1)
-        assertFalse(f.title:IsShown(), "hidden again when it leaves")
-        rawset(f, "IsMouseOver", nil)
+        for _, stale in ipairs({ "never", "hover" }) do
+            NS.db.profile.layout.detached.titleBand = stale
+            NS.Detached.ApplyStyle(f)
+            assertTrue(f.title:IsShown() and f.dockAll:IsShown() and f.collapseAll:IsShown(), stale .. ": the band shows")
+            assertEqual(groupBodyTop(f, gid), -D.TitleHeight(f), stale .. ": the body starts below the band")
+            assertTrue(f:GetScript("OnUpdate") == nil, stale .. ": nothing polls the pointer")
+        end
+        NS.db.profile.layout.detached.titleBand = nil
     end)
 end)
 

@@ -171,9 +171,7 @@ test("AD-86 detached and merged bands: a settings mark in the corner, opening th
             assertTrue(hb.close == nil, what .. ": no close is added")
             assertTrue(hb.settings ~= nil and hb.settings == f.settingsButton, what .. ": the settings mark")
             assertEqual(hb.offsets.settings, -Widgets.HEADER.PAD, what .. ": in the corner")
-            local inParts = false
-            for _, p in ipairs(f.bandParts) do if p == f.settingsButton then inParts = true end end
-            assertTrue(inParts, what .. ": shown and hidden with the band")
+            assertTrue(f.bandParts == nil, what .. ": no part list: the band always shows (TB-CL)")
             assertEqual(countOpens(function() click(f.settingsButton) end), 1, what .. ": opens the settings")
         end
     end)

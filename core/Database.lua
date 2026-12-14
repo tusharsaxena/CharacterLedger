@@ -3,7 +3,7 @@ local addonName, NS = ...
 -- The defaults tree is defaults/Profile.lua's NS.defaults, read at InitDB time.
 
 -- The runner's target: the highest step's `to`.
-NS.SCHEMA_VERSION = 21
+NS.SCHEMA_VERSION = 22
 
 --- 1 -> 2 (feedback round 1, FB-3): one Rows show for skill and stat rows. A stored
 --- `stats.display` moves to `bars.rowDisplay` and the old key goes. Only a value other than the
@@ -300,6 +300,16 @@ local function specsCleaned(sv)
     end
 end
 
+--- 21 -> 22 (TB-CL; WowAddonStandards v2.132.0, standalone-windows: a window's title bar is never
+--- player-hideable, owner ruling D3 of 2026-12-14): Layout > Detached windows' Title band is retired and every
+--- detached and merged window always shows its band. A stored `layout.detached.titleBand` ("hover" or "never",
+--- or "always") goes, whatever it holds: the band is shown.
+local function titleBandRetired(_, profile)
+    local layout = type(profile) == "table" and rawget(profile, "layout")
+    local detached = type(layout) == "table" and rawget(layout, "detached")
+    if type(detached) == "table" then detached.titleBand = nil end
+end
+
 -- Each step is idempotent against a fresh default profile. A profile-scoped step sets
 -- `perProfile = true` and runs for every stored profile. A step is handed (sv, profile, from): `from`
 -- is the stamp the run started at (0 on a fresh install).
@@ -325,6 +335,7 @@ local STEPS = {
     { to = 19, run = logRowsKept },
     { to = 20, run = journalHeightSplit, perProfile = true },
     { to = 21, run = specsCleaned },
+    { to = 22, run = titleBandRetired, perProfile = true },
 }
 
 function NS:InitDB()

@@ -330,3 +330,40 @@ test("min degraded: without LibKa0s the windows build a minimize mark of this ad
     assertFalse(NS2.Windows.Get("professions").IsFolded(), "expanded")
     NS2.MainWindow.Hide()
 end)
+
+-- ── TB-CL (owner ruling D3): the title bar can no longer be hidden ──────────────────────────
+
+-- red under: no schemaVersion 22 step (a stored "never" or "hover" left in the profile)
+test("TB-CL: schemaVersion 22 drops a stored Title band, whatever it holds", function()
+    local sv = rawget(_G, "CharacterLedgerDB")
+    sv.profiles = sv.profiles or {}
+    sv.profiles["TB-Never"] = { layout = { detached = { titleBand = "never", scale = 1.5 } } }
+    sv.profiles["TB-Hover"] = { layout = { detached = { titleBand = "hover" } } }
+    sv.profiles["TB-Always"] = { layout = { detached = { titleBand = "always" } } }
+    sv.profiles["TB-None"] = { layout = { detached = 7 } }
+    local saved = NS.db.global.schemaVersion
+    NS.db.global.schemaVersion = 21
+    NS:RunMigrations()
+    assertEqual(NS.SCHEMA_VERSION, 22, "the ladder ends at 22")
+    assertEqual(NS.db.global.schemaVersion, 22, "the runner reaches step 22")
+    assertTrue(sv.profiles["TB-Never"].layout.detached.titleBand == nil, "never goes: the band shows")
+    assertEqual(sv.profiles["TB-Never"].layout.detached.scale, 1.5, "the rest of the style stays")
+    assertTrue(sv.profiles["TB-Hover"].layout.detached.titleBand == nil, "hover goes")
+    assertTrue(sv.profiles["TB-Always"].layout.detached.titleBand == nil, "always goes too")
+    assertEqual(sv.profiles["TB-None"].layout.detached, 7, "a malformed store is left alone, no error")
+    assertTrue(NS.db.profile.layout.detached.titleBand == nil, "the live profile reads no Title band")
+    NS.db.global.schemaVersion = 21
+    NS:RunMigrations()   -- idempotent
+    assertTrue(sv.profiles["TB-Never"].layout.detached.titleBand == nil, "a second run changes nothing")
+    for _, k in ipairs({ "TB-Never", "TB-Hover", "TB-Always", "TB-None" }) do sv.profiles[k] = nil end
+    NS.db.global.schemaVersion = saved
+end)
+
+-- red under: the Title band row, its default or its strings still shipped
+test("TB-CL: no Title band row, default or locale string is left", function()
+    for _, row in ipairs(NS.Schema) do
+        assertTrue(row.path ~= "layout.detached.titleBand", "no Title band row")
+    end
+    assertTrue(NS.defaults.profile.layout.detached.titleBand == nil, "no default")
+    assertTrue(rawget(NS.L, "Title band") == nil and rawget(NS.L, "On hover") == nil, "its strings are gone")
+end)

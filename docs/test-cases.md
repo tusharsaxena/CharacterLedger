@@ -483,7 +483,7 @@ Total.
 - round5 test mode: ending it takes the toasts down and puts the windows back as they were
 - round5 test mode: combat ends it and its toasts with it; nothing live is written
 
-### test_round5_style.lua (9)
+### test_round5_style.lua (8)
 
 - round5 detached style: every row is on the Layout page's Detached windows tab, the strata row moved there
 - round5 detached style: the companions start on the skin, in the composer and in the defaults
@@ -491,11 +491,10 @@ Total.
 - round5 detached style: Window opacity reaches the open window
 - round5 detached style: the background follows the skin until its companion is off, then the swatch
 - round5 detached style: the border is the skin's, the window's own, or none
-- round5 detached style: Title band Never hides the band and keeps a drag strip
-- round5 detached style: Title band On hover shows the band while the pointer is over the window
+- TB-CL detached: the band and its marks always show, whatever a stale titleBand holds
 - round5 detached style: a skin switch keeps the style
 
-### test_round5_groups.lua (31)
+### test_round5_groups.lua (30)
 
 - round5 groups model: two lone windows merged on a side make a group, left and right as columns
 - round5 groups model: top and bottom stack into the target's column
@@ -524,8 +523,7 @@ Total.
 - round5 groups: a section dragged onto a window's top raises the new group by that section
 - round5 groups: two merges dropped in one combat both happen when it ends
 - round5 groups style: the merged window's background and border follow the Detached windows tab
-- round5 groups style: Title band Never hides the merged band and keeps a drag strip
-- round5 groups style: Title band On hover shows the merged band while the pointer is over it
+- TB-CL merged: the band and its marks always show, whatever a stale titleBand holds
 - round5 groups: schemaVersion 6 normalizes a stored layout.groups and drops a malformed one
 - round5 groups: the diagnostics' layout section names each group and each block's
 
@@ -1281,7 +1279,7 @@ Total.
 - HB-CL bands: a skin switch keeps the badge and repaints it in the new skin's tokens
 - HB-CL bands: with no LibKa0s (a real library-absent load) the band is this addon's own marks
 
-### test_minimize.lua (15)
+### test_minimize.lua (17)
 
 - min characterization: an expanded family window shows its body, its footer and, unlocked, its grip
 - min characterization: showing, rendering and hiding a family window writes no size or position
@@ -1298,6 +1296,8 @@ Total.
 - min: the Journal folds to its title bar and back, in combat too, never writing its size
 - min: a detached block's and a merged window's fold is their own behind the stock mark (ruling D1, B)
 - min degraded: without LibKa0s the windows build a minimize mark of this addon's own that folds them
+- TB-CL: schemaVersion 22 drops a stored Title band, whatever it holds
+- TB-CL: no Title band row, default or locale string is left
 
 ### test_tooltips.lua (11)
 
@@ -1485,7 +1485,7 @@ Total.
 - testsim TS-6: the step panel is pinned, with no close mark (preview-mode, the simulator's marker)
 - testsim TS-2: a detached window shows the test strip under its top area, one marker at a time
 - testsim TS-2: a merged window shows the test strip under its band
-- testsim TS-2: with Title band Never the strip stays and the rows start under it
+- testsim TS-2: the strip sits under the band and the rows start under both
 - testsim TS-2: a session shows the sim strip on a detached and a merged window, and the stop clears it
 - testsim TS-3: the Journal shows the sim strip while a session runs, the tabs under it
 - testsim TS-4: the Main window style tooltip shows the sim strip, which takes no mouse
@@ -1705,8 +1705,8 @@ Total.
 | test_round2_icons.lua | 10 |
 | test_round3.lua | 10 |
 | test_round5.lua | 11 |
-| test_round5_style.lua | 9 |
-| test_round5_groups.lua | 31 |
+| test_round5_style.lua | 8 |
+| test_round5_groups.lua | 30 |
 | test_round5_snap.lua | 20 |
 | test_round5_followups.lua | 27 |
 | test_round6.lua | 53 |
@@ -1751,7 +1751,7 @@ Total.
 | test_window_chrome.lua | 15 |
 | test_header_buttons.lua | 9 |
 | test_hb_bands.lua | 9 |
-| test_minimize.lua | 15 |
+| test_minimize.lua | 17 |
 | test_tooltips.lua | 11 |
 | test_statmeaning.lua | 14 |
 | test_no_foreverdb.lua | 7 |

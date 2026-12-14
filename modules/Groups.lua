@@ -15,8 +15,8 @@ local addonName, NS = ...
 -- savePoint, and the normalization that drops a member no longer detached).
 --
 -- The merged window: one title band whose title joins the sections' short names
--- (NS.BlockDefs[id].short) with " · ", truncated to the band; its marks Collapse all (the chevron)
--- and Dock all (the attach mark, external-link turned 180, as on a detached window). Each section
+-- (NS.BlockDefs[id].short) with " · ", truncated to the band, always shown (TB-CL); its marks the stock
+-- minimize mark over Collapse all (MIN-CL, ruling D1 B) and Dock all (the attach mark, external-link turned 180, as on a detached window). Each section
 -- has a sub-header: its chevron, title, sort mark (the block's sort cycle) and split mark
 -- (fullscreen-enter: pop the section out as its own window, placed beside the group). A right-click
 -- on a sub-header or the band opens the menu: Split from the group, Unmerge all, Dock in the main
@@ -767,9 +767,7 @@ local function build()
     NS.Skin.Shell(f)
     buildBand(f)
     f.ownScale = 1
-    f.bandParts = { f.title, f.settingsButton, f.dockAll, f.minimize }
-    -- The mode strips (TS-2): docked under the band's click target, which spans the top area in every
-    -- Title band mode and is never hidden, so the strip stays while the band's title and marks hide.
+    -- The mode strips (TS-2): docked under the band's click target, which spans the band's height.
     NS.Chrome.ModeStrips(f, f.band)
     makeResizable(f)
     return f
