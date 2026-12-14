@@ -1964,3 +1964,43 @@ statistics, and it shows the states it used to leave out. These rows are new.
   turns to expand (+); the title bar stays where it was. Click again: the console comes back at its height. Close
   and reopen it in the same session: it keeps the fold; after a `/reload` it opens expanded.
   Result:
+
+## The minimize mark (MIN-CL, WowAddonStandards v2.132.0, 2026-12-14)
+
+- **SM-MIN-1** (the family windows) Open the Professions window: its title bar reads, left to right, lock,
+  journal, Expand / Collapse all, a minimize mark (-), settings and close. Hover the mark: "Minimize window". Click
+  it: the window folds to its title bar, which stays exactly where it was; the summary line, the rows, the footer
+  and the resize grip are gone, and the mark turns to expand (+), "Expand window". Click it again: the window comes
+  back at its Window height with its rows. Do the same on the Skills, Character Stats, Currencies, Reputations and
+  Statistics windows.
+  Result:
+- **SM-MIN-2** (the state is the profile's) Fold the Skills window, `/reload`: it opens folded where you left it.
+  Expand it, `/reload`: expanded. Fold it, switch to another profile (Settings > Profiles): the window follows
+  that profile (expanded on a profile that never folded it); switch back: folded again.
+  Result:
+- **SM-MIN-3** (geometry kept) Drag the Professions window somewhere, resize it with its grip, then fold and expand it a
+  few times and `/reload` once while folded: it expands at the size and place you gave it, and Layout >
+  Professions > Window's Window width and Window height are unchanged.
+  Result:
+- **SM-MIN-4** (combat) With the Professions window open, start a fight and click its minimize mark: nothing folds and
+  one chat line reads "Can't minimize or expand this window in combat." Leave combat and click again: it folds.
+  While folded, hover where a profession row was: no click target is left there, in or out of combat.
+  Result:
+- **SM-MIN-5** (test mode) `/cl test`, then fold the Professions window: the amber strip goes and the title reads
+  "Professions - Test mode". Expand it: the strip is back and the title plain. The same with `/cl sim` running:
+  "Simulation" in the title while folded.
+  Result:
+- **SM-MIN-6** (the Journal) `/cl journal`: its title bar reads lock, minimize, settings, close. Fold it: only the
+  title bar is left, where it stood. Expand it: the tabs and the log come back at the saved size. Resize it, fold
+  it, `/reload`: it opens folded, and expands to the size you gave it. In combat it folds and expands.
+  Result:
+- **SM-MIN-7** (a detached block, ruling D1 B) Detach the Weapon Skills block: its title band reads restore (when
+  rows are hidden), filter, sort, dock, then the minimize mark and settings; the old chevron is gone. Click the
+  mark: the block collapses to its band (as the chevron did) and the mark shows expand; click again to open it.
+  A detached sub-category (Reputations > Alliance) does the same.
+  Result:
+- **SM-MIN-8** (a merged window, ruling D1 B) Merge two detached blocks: the band reads Dock all, the minimize mark,
+  settings. Click the mark: every section collapses to its sub-header and the mark shows expand; click again: all
+  open. Collapse the sections one by one from their own chevrons: once the last one closes, the band's mark shows
+  expand.
+  Result:

@@ -7,5 +7,10 @@ return {
     -- console's minimize mark from LibKa0s v1.133.0, and the windows' from MIN-CL). The library's
     -- spelling, not ours.
     ["CLAUDE.md"] = { minimis = true },
+    -- The same catalog key, drawn by the minimize mark with no Widgets library (NS.Chrome.PlainMinimize, MIN-CL).
+    ["modules/Chrome.lua"] = { minimis = true },
+    -- The suites that read the stock mark's face by its catalog key (MIN-CL).
+    ["tests/test_hb_bands.lua"] = { minimis = true },
+    ["tests/test_minimize.lua"] = { minimis = true },
   },
 }

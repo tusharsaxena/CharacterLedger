@@ -812,7 +812,11 @@ L["Dock in the main window"] = true
 L["Dock all in the main window"] = true
 L["Split this section from the group"] = true
 L["Dock every section in the main window"] = true
-L["Collapse or expand every section"] = true
+
+-- The stock minimize mark and its fold (MIN-CL: modules/Chrome.lua, modules/WindowFold.lua)
+L["Minimize window"] = true
+L["Expand window"] = true
+L["Can't minimize or expand this window in combat."] = true
 
 -- The Weapon Skills block's filter mark (round 5, R5-10: modules/Blocks.lua)
 L["All"] = true

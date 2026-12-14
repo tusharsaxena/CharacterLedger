@@ -15,12 +15,12 @@ NS.defaults = {
         -- `window.point` and `layout.width/maxHeight/fitHeight/columns/summary/strata` to `professions`.
         -- The summary strip (level, session skill-ups, next rank) is on for the two skill windows only.
         windows = {
-            professions = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1, summary = true, strata = "MEDIUM" },
-            skills      = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1, summary = true, strata = "MEDIUM" },
-            stats       = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1, summary = false, strata = "MEDIUM" },
-            currencies  = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1, summary = false, strata = "MEDIUM" },
-            reputations = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1, summary = false, strata = "MEDIUM" },
-            statistics  = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1, summary = false, strata = "MEDIUM" },
+            professions = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1, summary = true, strata = "MEDIUM", minimized = false },
+            skills      = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1, summary = true, strata = "MEDIUM", minimized = false },
+            stats       = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1, summary = false, strata = "MEDIUM", minimized = false },
+            currencies  = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1, summary = false, strata = "MEDIUM", minimized = false },
+            reputations = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1, summary = false, strata = "MEDIUM", minimized = false },
+            statistics  = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1, summary = false, strata = "MEDIUM", minimized = false },
         },
         -- T3.2 the main window's body and the blocks (modules/Blocks.lua). `blocks[id].point` is
         -- named non-setting state (the detached frames' drag writes it); every other key has a row
@@ -198,7 +198,7 @@ NS.defaults = {
         -- The Journal window: its drop point and size ({ w, h }, from its resize grip; the same rule:
         -- written by modules/Journal.lua alone), the log's length per character, the Log tab's
         -- range (FB-32) and the Alts sub-tab on open (a block id, NS.BLOCKS; FB-33).
-        journal = { point = false, size = false, keep = 500, range = "all", filter = "primary" },   -- range: All time (round 4)
+        journal = { point = false, size = false, minimized = false, keep = 500, range = "all", filter = "primary" },   -- range: All time (round 4)
         -- Owner feedback round 4 (rows on Bars > <tooltip> > Size since 2026-12-09): each tooltip's own
         -- bar width and font size. Its
         -- bar and row heights stay at bars.tooltipHeight / tooltipRowHeight (the main window's) and

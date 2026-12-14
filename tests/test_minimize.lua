@@ -116,3 +116,217 @@ test("min characterization: a merged window's Collapse all folds every section, 
         assertFalse(b.primary.collapsed == true or b.other.collapsed == true, "every section open again")
     end)
 end)
+
+-- ── the fold (MIN-CL) ────────────────────────────────────────────────────────────────────────
+
+--- `fn` with `frame`'s SetHeight recorded (`frame.__h`), and GetLeft/GetTop answering a place on screen.
+local function spyFrame(frame, fn)
+    rawset(frame, "SetHeight", function(self, v) rawset(self, "__h", v) end)
+    rawset(frame, "GetLeft", function() return 300 end)
+    rawset(frame, "GetTop", function() return 700 end)
+    local ok, err = pcall(fn)
+    for _, k in ipairs({ "SetHeight", "GetLeft", "GetTop", "__h" }) do rawset(frame, k, nil) end
+    if not ok then error(err, 0) end
+end
+
+local function folded(fid) return NS.db.profile.windows[fid].minimized == true end
+
+local function expandAll()
+    for _, fid in ipairs(NS.FAMILY_ORDER) do
+        local W = NS.Windows.Get(fid)
+        if W.IsFolded() then W.Fold().fold:Set(false) end
+        NS.db.profile.windows[fid].minimized = false
+    end
+end
+
+test("min: every family window carries the stock minimize mark, inward of settings, folded off on a new profile", function()
+    for _, fid in ipairs(NS.FAMILY_ORDER) do
+        assertEqual(NS.defaults.profile.windows[fid].minimized, false, fid .. ": the default, expanded")
+        withWindow(fid, function(W, f)
+            local hb = f.headerButtons
+            assertTrue(hb.minimize ~= nil and hb.minimize == f.minimizeButton, fid .. ": the stock mark")
+            assertEqual(table.concat(hb.order, ","), "lock,journal,toggleAll,minimize,settings,close", fid .. ": its place")
+            assertFalse(W.IsFolded(), fid .. ": expanded")
+            assertEqual(hb.minimize:GetArt(), "minimise", fid .. ": the minimize face")
+            assertEqual(hb.minimize.__tip, NS.L["Minimize window"], fid .. ": its words")
+        end)
+    end
+end)
+
+test("min: a family window folds to its title bar and back; the state is the profile's, the geometry untouched", function()
+    local before = copy(NS.db.profile.windows)
+    withWindow("professions", function(W, f)
+        spyFrame(f, function()
+            click(f.minimizeButton)
+            assertTrue(W.IsFolded() and folded("professions"), "folded, and stored")
+            assertFalse(f.scroll:IsShown(), "the body hides")
+            assertFalse(f.legend:IsShown(), "the footer hides")
+            assertFalse(f.resizeGrip:IsShown(), "the grip hides")
+            assertTrue(f:IsShown(), "the window stays")
+            assertEqual(f.__h, NS.WindowFold.HeaderHeight(f), "the title bar's height")
+            assertEqual(f.minimizeButton:GetArt(), "expand", "the expand face")
+            assertEqual(f.minimizeButton.__tip, NS.L["Expand window"], "its words")
+            click(f.minimizeButton)
+            assertFalse(W.IsFolded() or folded("professions"), "expanded, and stored")
+            assertTrue(f.scroll:IsShown() and f.legend:IsShown() and f.resizeGrip:IsShown(), "body, footer and grip back")
+            assertEqual(f.__h, math.max(120, NS.db.profile.windows.professions.maxHeight), "its Window height back")
+        end)
+    end)
+    expandAll()
+    assertTrue(same(before, NS.db.profile.windows), "no size or position written by a fold and an expand")
+end)
+
+test("min: a fold pins the window by its top-left where it stands, so the title bar never moves", function()
+    withWindow("skills", function(_, f)
+        local points = {}
+        rawset(f, "SetPoint", function(_, ...) points[#points + 1] = { ... } end)
+        spyFrame(f, function() click(f.minimizeButton) end)
+        rawset(f, "SetPoint", nil)
+        local pin = points[#points]
+        assertTrue(pin and pin[1] == "TOPLEFT" and pin[3] == "BOTTOMLEFT" and pin[4] == 300 and pin[5] == 700,
+            "pinned TOPLEFT where it stood")
+        assertTrue(NS.db.profile.windows.skills.point == false, "and no drop point saved")
+    end)
+    expandAll()
+end)
+
+test("min: a folded family window comes back folded, and a profile's expanded state expands it", function()
+    withWindow("stats", function(W, f)
+        NS.db.profile.windows.stats.minimized = true   -- as a /reload or a profile switch finds it
+        W.ApplySettings()
+        assertTrue(W.IsFolded(), "laid out folded from the profile")
+        assertFalse(f.scroll:IsShown(), "its body hidden")
+        NS.db.profile.windows.stats.minimized = false
+        W.ApplySettings()
+        assertFalse(W.IsFolded(), "laid out expanded")
+        assertTrue(f.scroll:IsShown(), "its body back")
+    end)
+    expandAll()
+end)
+
+test("min: a family window hosts secure overlays, so a fold or an expand is refused in combat with one line", function()
+    withWindow("professions", function(W, f)
+        local saved, n = M.InCombatLockdown, #M.__printed()
+        M.InCombatLockdown = function() return true end
+        local ok, err = pcall(function()
+            click(f.minimizeButton)
+            assertFalse(W.IsFolded() or folded("professions"), "nothing changes")
+            assertTrue(f.scroll:IsShown(), "the body stays")
+            local lines = M.__printed()
+            assertEqual(#lines, n + 1, "one line")
+            assertTrue(tostring(lines[#lines]):find(NS.L["Can't minimize or expand this window in combat."], 1, true) ~= nil,
+                "naming the refusal")
+        end)
+        M.InCombatLockdown = saved
+        if not ok then error(err, 0) end
+        click(f.minimizeButton)
+        assertTrue(W.IsFolded(), "out of combat: it folds")
+    end)
+    expandAll()
+end)
+
+test("min: a fold disarms the overlays of the rows it hides, and a folded window offers none", function()
+    withWindow("professions", function(W, f)
+        local SO, syncs = NS.SecureOverlay, 0
+        local real = SO.Sync
+        SO.Sync = function(...) syncs = syncs + 1 return real(...) end
+        local ok, err = pcall(function()
+            click(f.minimizeButton)
+            assertTrue(syncs >= 1, "the overlays synced on the fold")
+            local shown = false
+            for _, w in ipairs(NS.Windows.Shown()) do if w == W then shown = true end end
+            assertTrue(shown and W.IsFolded(), "shown, folded: SecureOverlay's scan skips it (W.IsFolded)")
+        end)
+        SO.Sync = real
+        if not ok then error(err, 0) end
+    end)
+    expandAll()
+end)
+
+test("min: folded in test mode, a family window shows no strip and its title says the mode", function()
+    if not NS.IsTestMode() then NS.ToggleTestMode() end
+    M.__fireTimers()
+    local ok, err = pcall(withWindow, "professions", function(_, f)
+        click(f.minimizeButton)
+        assertFalse(f.strip:IsShown(), "no strip")
+        assertTrue(f.title:GetText():find(NS.L["Test mode"], 1, true) ~= nil, "the title names test mode")
+        click(f.minimizeButton)
+        assertTrue(f.strip:IsShown(), "expanded: the strip back")
+        assertEqual(f.title:GetText(), NS.Families.professions.title, "and the plain title")
+    end)
+    if NS.IsTestMode() then NS.ToggleTestMode() end
+    M.__fireTimers()
+    expandAll()
+    if not ok then error(err, 0) end
+end)
+
+test("min: the Journal folds to its title bar and back, in combat too, never writing its size", function()
+    NS.db.profile.journal.size = { w = 900, h = 500 }
+    local before = copy(NS.db.profile.journal)
+    J.Show()
+    local f = J.Frame()
+    assertEqual(table.concat(f.headerButtons.order, ","), "lock,minimize,settings,close", "the stock mark, inward of settings")
+    local saved = M.InCombatLockdown
+    M.InCombatLockdown = function() return true end   -- no secure child: it folds in combat
+    local ok, err = pcall(spyFrame, f, function()
+        click(f.minimizeButton)
+        assertTrue(J.IsFolded() and NS.db.profile.journal.minimized == true, "folded, and stored")
+        assertFalse(f.logPanel:IsShown() or f.tabs.log:IsShown(), "the tabs and the panel hide")
+        assertFalse(f.resizeGrip:IsShown(), "the grip hides")
+        assertEqual(f.__h, NS.WindowFold.HeaderHeight(f), "the title bar's height")
+        J.ApplyGeometry()   -- a profile switch while folded keeps it folded
+        assertEqual(f.__h, NS.WindowFold.HeaderHeight(f), "still the title bar's height")
+        click(f.minimizeButton)
+        assertFalse(J.IsFolded(), "expanded")
+        assertTrue(f.logPanel:IsShown() and f.resizeGrip:IsShown(), "panel and grip back")
+        assertEqual(f.__h, 500, "its saved height back")
+    end)
+    M.InCombatLockdown = saved
+    J.Hide()
+    NS.db.profile.journal.minimized = false
+    local after = copy(NS.db.profile.journal)
+    NS.db.profile.journal.size = false
+    if not ok then error(err, 0) end
+    assertTrue(same(before, after), "the stored point and size as they were")
+end)
+
+test("min: a detached block's and a merged window's fold is their own behind the stock mark (ruling D1, B)", function()
+    withBands(function(band, merged, gid)
+        assertTrue(band.minimize == band.headerButtons.minimize and band.collapse == band.minimize, "the band's stock mark")
+        click(band.minimize)
+        M.__fireTimers()
+        assertTrue(NS.db.profile.layout.blocks.weapon.collapsed == true, "the block's own collapse")
+        assertEqual(band.minimize:GetArt(), "expand", "the expand face")
+        assertEqual(band.minimize.__tip, NS.L["Expand window"], "its words")
+        click(band.minimize)
+        M.__fireTimers()
+        assertEqual(band.minimize:GetArt(), "minimise", "the minimize face")
+        assertTrue(merged.minimize == merged.headerButtons.minimize and merged.collapseAll == merged.minimize,
+            "the merged band's stock mark")
+        click(merged.minimize)
+        M.__fireTimers()
+        assertTrue(G.AllCollapsed(gid), "Collapse all, its own fold")
+        assertEqual(merged.minimize:GetArt(), "expand", "the expand face")
+    end)
+end)
+
+local loadDegraded = dofile("tests/degraded_env.lua")
+
+test("min degraded: without LibKa0s the windows build a minimize mark of this addon's own that folds them", function()
+    local NS2 = loadDegraded()
+    NS2.addon:OnInitialize()
+    NS2.addon:OnEnable()
+    NS2.MainWindow.Show()
+    local f = NS2.MainWindow.Frame()
+    local b = f.headerButtons.minimize
+    assertTrue(b ~= nil and b == f.minimizeButton, "the mark")
+    assertFalse(b:GetMinimized(), "expanded")
+    b:GetScript("OnClick")(b, "LeftButton")
+    assertTrue(NS2.Windows.Get("professions").IsFolded() and NS2.db.profile.windows.professions.minimized == true,
+        "folded, and stored")
+    assertFalse(f.scroll:IsShown(), "the body hides")
+    assertTrue(b:GetMinimized() and b.tip == NS2.L["Expand window"], "the expand face and words")
+    b:GetScript("OnClick")(b, "LeftButton")
+    assertFalse(NS2.Windows.Get("professions").IsFolded(), "expanded")
+    NS2.MainWindow.Hide()
+end)

@@ -311,7 +311,8 @@ test("round6 header marks: the window header, a detached band, a merged band and
         layout.blocks.weapon.docked = false
         D.Refresh()
         local f = D.Frame("weapon")
-        for _, k in ipairs({ "dock", "collapse", "sort", "filter", "restore" }) do
+        -- The band's collapse is the stock minimize mark since MIN-CL (ruling D1 B), the library's own face.
+        for _, k in ipairs({ "dock", "sort", "filter", "restore" }) do
             n = n + checkMark("band " .. k, f[k])
         end
         -- A merged window's band and its sections' sub-headers.
@@ -319,12 +320,12 @@ test("round6 header marks: the window header, a detached band, a merged band and
         D.Refresh()
         local gid = G.Merge("weapon", "secondary", "bottom")
         local g = G.Frame(gid)
-        for _, k in ipairs({ "dockAll", "collapseAll" }) do n = n + checkMark("merged band " .. k, g[k]) end
+        for _, k in ipairs({ "dockAll" }) do n = n + checkMark("merged band " .. k, g[k]) end
         local sh = G.Section(gid, "weapon").header
         for _, k in ipairs({ "chevron", "filter", "sort", "split" }) do
             n = n + checkMark("sub-header " .. k, sh[k])
         end
-        assertTrue(n >= 16, "every surface's marks checked, " .. n)
+        assertTrue(n >= 14, "every surface's marks checked, " .. n)
     end)
     NS.db.profile.skills.hidden.daggers = nil
     layout.groups = {}

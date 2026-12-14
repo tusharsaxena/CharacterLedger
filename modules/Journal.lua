@@ -18,7 +18,9 @@ local addonName, NS = ...
 -- is on it shows the main window's test-mode strip, docked by the library directly under its title
 -- bar (Widgets' `dock = "title"`, AD-88-SM), the tabs and the body moved down by the strip's
 -- BodyOffset (owner feedback round 6, R6-2; J.Render syncs it). The Alts tab's hint line rides a
--- window footer along the bottom edge (NS.Chrome.Footer, the library's Footer; AD-89-SM).
+-- window footer along the bottom edge (NS.Chrome.Footer, the library's Footer; AD-89-SM). The title bar's
+-- stock minimize mark folds it to its title bar through one NS.WindowFold (MIN-CL): `journal.minimized`, this
+-- module its one writer; no secure child, so it folds in combat; folded, a saved size is never written.
 
 NS.Journal = {}
 local J = NS.Journal
@@ -91,6 +93,7 @@ local DASH = "\226\128\148"
 local DAY = 86400
 
 local frame   -- built on first show
+local fold    -- the minimize mark's fold (MIN-CL, NS.WindowFold), built with the frame
 local state = { tab = "log", filter = "primary", logOffset = 0, altOffset = 0, colOffset = 0,
                 logRows = J.LOG_ROWS, altRows = J.ALT_ROWS, altCols = 5 }
 
@@ -1139,13 +1142,14 @@ local function buildChrome()
     local hb = NS.Chrome.TitleMarks(frame, {
         close = function() J.Hide() end,
         settingsTip = L["Open the settings panel"],
-        level = LAYERS.LEVEL.CHROME,
+        level = LAYERS.LEVEL.CHROME, minimize = fold:Mark(),
         extras = {
             { key = "lock", icon = "lock", glyph = "L", tip = L["Lock or unlock every window"],
               onClick = function() NS.SetByPath("locked", not NS.GetSetting("locked")) end },
         },
     })
     frame.close, frame.settingsButton, frame.lockButton = hb.close, hb.settings, hb.extras.lock
+    frame.minimizeButton = hb.minimize
     NS.Skin.Header(frame, { right = hb.right, gap = select(2, NS.Chrome.HeaderPitch()) })
 end
 
@@ -1251,6 +1255,7 @@ function J.ApplySize()
     local sw, sh = screenMax()
     if sw then w, h = max(min(w, sw), WIDTH), max(min(h, sh), HEIGHT) end
     frame:SetSize(w, h)
+    if fold and fold:Laid() then fold.expanded = h; frame:SetHeight(NS.WindowFold.HeaderHeight(frame)) end
     J.Relayout(w, h)
 end
 
@@ -1288,6 +1293,12 @@ local function build()
     -- The range picker's menu is the library's one shared popup, parented to UIParent: closed with
     -- the window, whatever closed it (Escape, the close control, a slash command).
     frame:SetScript("OnHide", function() if NS.Widgets and NS.Widgets.CloseMenu then NS.Widgets.CloseMenu() end end)
+    fold = NS.WindowFold.New(frame, {
+        get = function() return NS.db.profile.journal.minimized == true end,
+        set = function(down) NS.db.profile.journal.minimized = down end,
+        fallbackHeight = function() local s = NS.db.profile.journal.size return type(s) == "table" and s.h or HEIGHT end,
+        render = function() J.Relayout() J.Render() end,
+    })
     buildChrome()
     buildTabs()
     frame.logPanel = buildLog()
@@ -1297,10 +1308,14 @@ local function build()
         grip = true,   -- its right side clears the resize grip's corner
     })
     frame.altsFooter:Hide()
+    for _, part in ipairs({ frame.tabs.log, frame.tabs.alts, frame.rule, frame.logPanel, frame.altsPanel, frame.altsFooter }) do
+        fold.body[#fold.body + 1] = part   -- what a fold hides; J.Render shows the selected tab's again
+    end
     UISpecialFrames[#UISpecialFrames + 1] = J.FRAME_NAME   -- Escape closes it
     frame:Hide()
     applyPoint()
     makeResizable()
+    fold.spec.grip = frame.resizeGrip
     J.ApplySize()
     return frame
 end
@@ -1310,11 +1325,13 @@ end
 --- Show the strip of the mode in force (without the widgets library, the title says it), and move
 --- the tabs and the body when it comes or goes or the title band's bottom moves (a skin switch).
 local function syncStrip()
-    if not frame.strip then
+    if not frame.strip or fold:Laid() then   -- folded: no strip, the title says the mode (MIN-CL)
+        for _, s in ipairs({ frame.strip or false, frame.simStrip or false }) do if s then s:Hide() end end
         local title = L["Character Ledger \194\183 Journal"]
         local word = NS.IsTestMode() and L["Test mode"] or (NS.IsSimRunning and NS.IsSimRunning() and L["Simulation"])
         frame.title:SetText(word and L["%s - %s"]:format(title, word) or title)
     else
+        frame.title:SetText(L["Character Ledger \194\183 Journal"])
         NS.Chrome.PaintModeStrips(frame)
     end
     if frame.placedShift == shift() then return end
@@ -1326,6 +1343,7 @@ end
 function J.Render()
     if not frame then return end
     syncStrip()
+    if fold:Laid() then return end   -- folded: the title bar alone
     frame.logPanel:SetShown(state.tab == "log")
     frame.altsPanel:SetShown(state.tab == "alts")
     frame.altsFooter:SetShown(state.tab == "alts")
@@ -1420,6 +1438,7 @@ function J.Show()
         if J.FILTERS[pick] then state.filter, state.altOffset = pick, 0 end
     end
     f:Show()
+    fold:Sync()   -- the profile's folded state (MIN-CL)
     J.ApplyLock()
     J.Render()
     return true
@@ -1438,18 +1457,25 @@ function J.StandDown() J.Hide() end
 
 function J.ResetPosition()
     if NS.db then NS.db.profile.journal.point = false end
-    if frame then applyPoint() end
+    if frame then fold:Place(applyPoint) end
 end
+
+--- Whether the Journal is folded to its title bar (MIN-CL), and its fold controller.
+function J.IsFolded() return fold ~= nil and fold:Laid() end
+function J.Fold() return fold end
 
 --- Re-apply the active profile's drop point and size (a profile switch, copy or reset): the
 --- default place and size where the profile stores none.
 function J.ApplyGeometry()
     if not frame then return end
-    applyPoint()
+    fold:Sync()
     local s = NS.db and NS.db.profile.journal and NS.db.profile.journal.size
-    if type(s) == "table" then return J.ApplySize() end
-    frame:SetSize(WIDTH, HEIGHT)
-    J.Relayout(WIDTH, HEIGHT)
+    if type(s) == "table" then J.ApplySize() else
+        frame:SetSize(WIDTH, HEIGHT)
+        if fold:Laid() then fold.expanded = HEIGHT; frame:SetHeight(NS.WindowFold.HeaderHeight(frame)) end
+        J.Relayout(WIDTH, HEIGHT)
+    end
+    fold:Place(applyPoint)
 end
 
 -- A skill pass (after its SKILL_UPs, so the log is current) and a look change repaint it; so do a reputation and a

@@ -98,21 +98,18 @@ test("HB-CL bands draw: the dock marks turned, the chevrons per state, every mar
         for _, k in ipairs({ "dock", "collapse", "sort", "filter" }) do
             assertEqual(tintOf(band[k].icon), color("icon.tint"), "band " .. k .. ": at rest in icon.tint")
         end
-        assertEqual(band.collapse.icon:GetTexture(), NS.Icon("chevron-down"), "expanded: the down chevron")
-        assertTrue(cropped(band.collapse.icon, "chevron-down"), "cropped to its ink")
+        -- The collapse is the stock minimize mark since MIN-CL (ruling D1 B): the library's two faces.
+        assertEqual(band.collapse.icon:GetTexture(), NS.Icon("minimise"), "expanded: the minimize face")
         B:ToggleCollapsed("weapon")
         M.__fireTimers()
-        assertEqual(band.collapse.icon:GetTexture(), NS.Icon("chevron-right"), "collapsed: the right chevron")
-        assertTrue(cropped(band.collapse.icon, "chevron-right"), "cropped to its ink")
-        assertTrue(near(longSide(band.collapse.icon), C.INK_SIZE), "at the marks' size")
+        assertEqual(band.collapse.icon:GetTexture(), NS.Icon("expand"), "collapsed: the expand face")
         assertEqual(tintOf(band.collapse.icon), color("icon.tint"), "in the same color")
         B:ToggleCollapsed("weapon")
         M.__fireTimers()
-        assertEqual(merged.collapseAll.icon:GetTexture(), NS.Icon("chevron-down"), "a section open: collapse all")
+        assertEqual(merged.collapseAll.icon:GetTexture(), NS.Icon("minimise"), "a section open: the minimize face")
         G.CollapseAll(merged.gid)
         M.__fireTimers()
-        assertEqual(merged.collapseAll.icon:GetTexture(), NS.Icon("chevron-right"), "every section closed: expand all")
-        assertTrue(cropped(merged.collapseAll.icon, "chevron-right"), "cropped to its ink")
+        assertEqual(merged.collapseAll.icon:GetTexture(), NS.Icon("expand"), "every section closed: the expand face")
         assertEqual(band.sort.icon:GetTexture(), NS.Icon(B.SORT_ICON[B.SortOf("weapon")]), "the sort mark per order")
         assertTrue(band.sort.tip ~= nil and band.sort.tip:find("Sorted:", 1, true) == 1, "its words name the order")
     end)
@@ -206,15 +203,16 @@ test("HB-CL bands: every band mark is a HeaderButtons extra, left to right, the 
     assertTrue((Widgets.MODULES.WidgetsHeader or 0) >= 3, "the vendored WidgetsHeader carries the state")
     withBands(function(band, merged)
         local hb = band.headerButtons
-        assertEqual(join(hb.order), "restore,filter,sort,collapse,dock,settings", "the detached band's strip")
-        for _, k in ipairs({ "restore", "filter", "sort", "collapse", "dock" }) do
+        assertEqual(join(hb.order), "restore,filter,sort,dock,minimize,settings", "the detached band's strip")
+        assertTrue(hb.minimize ~= nil and hb.minimize == band.collapse, "the collapse is the stock minimize mark (MIN-CL)")
+        for _, k in ipairs({ "restore", "filter", "sort", "dock" }) do
             assertTrue(hb.extras[k] ~= nil and hb.extras[k] == band[k], k .. ": the strip's extra, kept by its name")
             assertEqual(type(rawget(band[k], "SetBadge")), "function", k .. ": a library mark (badge, crop, shown)")
             assertTrue(band[k]:GetFrameLevel() > band:GetFrameLevel(), k .. ": over the window, at the chrome level")
         end
         local mh = merged.headerButtons
-        assertEqual(join(mh.order), "collapseAll,dockAll,settings", "the merged band's strip")
-        assertTrue(mh.extras.dockAll == merged.dockAll and mh.extras.collapseAll == merged.collapseAll, "kept by name")
+        assertEqual(join(mh.order), "dockAll,minimize,settings", "the merged band's strip")
+        assertTrue(mh.extras.dockAll == merged.dockAll and mh.minimize == merged.collapseAll, "kept by name")
         assertEqual(band.dock:GetArt(), "external-link", "the dock mark's art")
         assertEqual(merged.dockAll:GetArt(), "external-link", "the dock all mark's art")
         -- negative-only: red if Detached exports PlaceInward again (the host placing marks the strip owns);
@@ -234,7 +232,8 @@ test("HB-CL bands: the hidden restore mark takes no slot; a hidden row shows it 
         -- red if the hidden mark keeps a slot; paired with the settings/dock/filter offsets just below.
         assertTrue(hb.offsets.restore == nil, "and it takes no slot")
         assertEqual(hb.offsets.settings, want[1], "settings in the corner")
-        assertEqual(hb.offsets.dock, want[2], "dock next")
+        assertEqual(hb.offsets.minimize, want[2], "the minimize mark next")
+        assertEqual(hb.offsets.dock, want[3], "then dock")
         assertEqual(hb.offsets.filter, want[5], "the filter the strip's last shown mark")
         local headers, saved = 0, NS.Skin.Header
         NS.Skin.Header = function(f, spec)
@@ -275,13 +274,13 @@ test("HB-CL bands: the filter badge, the chevron and the dock crop are the mark'
         assertTrue(band.filter:GetBadge() == nil, "back on All")
         B:ToggleCollapsed("weapon")
         M.__fireTimers()
-        assertEqual(band.collapse:GetArt(), "chevron-right", "collapsed: SetArt swaps the chevron")
+        assertEqual(band.collapse:GetArt(), "expand", "collapsed: the minimize mark turns to expand")
         B:ToggleCollapsed("weapon")
         M.__fireTimers()
-        assertEqual(band.collapse:GetArt(), "chevron-down", "expanded again")
+        assertEqual(band.collapse:GetArt(), "minimise", "expanded again")
         G.CollapseAll(merged.gid)
         M.__fireTimers()
-        assertEqual(merged.collapseAll:GetArt(), "chevron-right", "every section closed")
+        assertEqual(merged.collapseAll:GetArt(), "expand", "every section closed")
         assertTrue(cropped(band.dock.icon, "external-link", true), "the dock crop reversed through texCoord")
     end)
 end)

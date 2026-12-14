@@ -27,8 +27,9 @@ local function eachLeaf(t, prefix, fn)
 end
 
 -- Named non-setting state (docs/schema.md, Writers): geometry only a drag writes, never a row (the
--- detached frames' and the Journal's drop point, and the Journal's size from its resize grip).
-local NOT_SETTINGS = { point = true, size = true }
+-- detached frames' and the Journal's drop point, and the Journal's size from its resize grip), and a
+-- window's folded state, which only its minimize mark writes (MIN-CL).
+local NOT_SETTINGS = { point = true, size = true, minimized = true }
 
 local function leafName(path) return path:match("([^%.]+)$") end
 

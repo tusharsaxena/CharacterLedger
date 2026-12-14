@@ -68,7 +68,9 @@ CharacterLedgerDB
     locked  = false              -- Lock frame (and hide the main window's resize grip); /cl lock, /cl unlock, the window's and the Journal's lock marks
     windows = {                  -- the six family windows (SMW-04, modules/Window.lua; Layout > <window> > Window)
       professions = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1,
-                      summary = true, strata = "MEDIUM" },   -- point: drop point, written only by modules/Window.lua
+                      summary = true, strata = "MEDIUM", minimized = false },   -- point: drop point, written only by modules/Window.lua
+                                 -- minimized: folded to its title bar (MIN-CL, the minimize mark), written only by modules/Window.lua;
+                                 -- no row, and an existing profile starts expanded
       skills = { ... summary = true }, stats, currencies, reputations, statistics = { ... summary = false },
     }                            -- schemaVersion 14 moved window.point and layout.width/maxHeight/fitHeight/
                                  -- columns/summary/strata to windows.professions; a window never dragged
@@ -222,13 +224,14 @@ CharacterLedgerDB
                                      -- nodes[family][nodeKey] a tree header's; never the window's.
                                      -- `openFrom` (round 7) is retired: schemaVersion 16
     }
-    journal = { point = false, size = false, keep = 500, range = "all", filter = "primary" }
+    journal = { point = false, size = false, minimized = false, keep = 500, range = "all", filter = "primary" }
                                  -- range: session | 1d | 3d | 7d | 30d | all (the Log tab, FB-32;
                                  -- all time by default, round 4);
                                  -- filter: an NS.BLOCKS id (the Alts sub-tab on open, FB-33; a stored
                                  -- "professions" / "weapons" reads as primary / weapon)
                                  -- point and size ({ w, h }, the resize grip): drag state, written
-                                 -- only by modules/Journal.lua; keep and filter: the Journal page
+                                 -- only by modules/Journal.lua; minimized: folded to its title bar
+                                 -- (MIN-CL), written only by modules/Journal.lua, no row; keep and filter: the Journal page
     waypoints = { method = "auto", announce = true,    -- method: "auto" (the map pin, else chat) | "chat";
                                                        -- schemaVersion 11 folded a stored "tomtom"
                                                        -- or "native" into "auto" (R7-7, no TomTom)
@@ -308,9 +311,10 @@ Every row goes through `NS.SetByPath` (`settings/Schema.lua`), and so does the B
 settings…* (GitHub issue #1): it writes the target tab's copy rows (`surfaces.<s>.bars.*`,
 `surfaces.<s>.icons.*`) from the source tab's own values, deep-copied, in one bulk run. The named non-setting state and its
 writers: `profile.windows.<family>.point`, owned by `modules/Window.lua` (each window's `savePoint` on drag
-stop, `W.ResetPosition`); `profile.journal.point` and `profile.journal.size`, owned by
-`modules/Journal.lua` (`savePoint` on drag stop and `J.ResetPosition`; `saveSize` on the resize
-grip's release); `global.characters`, owned by `modules/Alts.lua` (`Snapshot`, `Forget`), whose `specs` field `modules/Specs.lua`
+stop, `W.ResetPosition`) and `profile.windows.<family>.minimized`, also owned by `modules/Window.lua` (its fold's
+`set`, the title bar's minimize mark; MIN-CL); `profile.journal.point`, `profile.journal.size` and
+`profile.journal.minimized`, owned by `modules/Journal.lua` (`savePoint` on drag stop and `J.ResetPosition`;
+`saveSize` on the resize grip's release; the fold's `set`, the minimize mark); `global.characters`, owned by `modules/Alts.lua` (`Snapshot`, `Forget`), whose `specs` field `modules/Specs.lua`
 also writes (`SetManual`, `Clear`: `/cl spec`, GitHub issue #12);
 `char.log`, owned by `modules/SessionLog.lua` (`Add`, `Clear`); `profile.alerts.point`, owned by
 `modules/Alerts.lua` (the toast's `setPosition`); `profile.layout.blocks.<id>.point`, owned by

@@ -1259,10 +1259,10 @@ Total.
 
 ### test_header_buttons.lua (9)
 
-- AD-86 main window: lock, journal, expand / collapse all, settings, close on HeaderButtons
+- AD-86 main window: lock, journal, expand / collapse all, minimize, settings, close on HeaderButtons
 - AD-86 main window: the settings mark opens the settings through the launcher's opener
 - AD-86 main window: the expand / collapse all mark's tooltip follows what a click does
-- AD-86 journal: lock, settings, close on HeaderButtons, and settings opens the settings
+- AD-86 journal: lock, minimize, settings, close on HeaderButtons, and settings opens the settings
 - FB-SM-03 trainer popup: a companion, the close alone on HeaderButtons
 - AD-86 detached and merged bands: a settings mark in the corner, opening the settings
 - AD-86 detached and merged bands: the skin's header places settings in the corner, the marks inward at the pitch
@@ -1281,13 +1281,23 @@ Total.
 - HB-CL bands: a skin switch keeps the badge and repaints it in the new skin's tokens
 - HB-CL bands: with no LibKa0s (a real library-absent load) the band is this addon's own marks
 
-### test_minimize.lua (5)
+### test_minimize.lua (15)
 
 - min characterization: an expanded family window shows its body, its footer and, unlocked, its grip
 - min characterization: showing, rendering and hiding a family window writes no size or position
 - min characterization: an expanded Journal shows its tabs and panel and, unlocked, its grip; no size is written
 - min characterization: a detached block's collapse control folds the block to its band and back
 - min characterization: a merged window's Collapse all folds every section, then opens them all
+- min: every family window carries the stock minimize mark, inward of settings, folded off on a new profile
+- min: a family window folds to its title bar and back; the state is the profile's, the geometry untouched
+- min: a fold pins the window by its top-left where it stands, so the title bar never moves
+- min: a folded family window comes back folded, and a profile's expanded state expands it
+- min: a family window hosts secure overlays, so a fold or an expand is refused in combat with one line
+- min: a fold disarms the overlays of the rows it hides, and a folded window offers none
+- min: folded in test mode, a family window shows no strip and its title says the mode
+- min: the Journal folds to its title bar and back, in combat too, never writing its size
+- min: a detached block's and a merged window's fold is their own behind the stock mark (ruling D1, B)
+- min degraded: without LibKa0s the windows build a minimize mark of this addon's own that folds them
 
 ### test_tooltips.lua (11)
 
@@ -1741,7 +1751,7 @@ Total.
 | test_window_chrome.lua | 15 |
 | test_header_buttons.lua | 9 |
 | test_hb_bands.lua | 9 |
-| test_minimize.lua | 5 |
+| test_minimize.lua | 15 |
 | test_tooltips.lua | 11 |
 | test_statmeaning.lua | 14 |
 | test_no_foreverdb.lua | 7 |
@@ -1772,4 +1782,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1310** |
+| **Total** | **1320** |

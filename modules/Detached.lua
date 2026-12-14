@@ -18,7 +18,9 @@ local _, NS = ...
 -- NS.Detached.Entries(id) -> the entries a detached frame draws, and how many the header's filter
 --   took out (NS.Blocks.FilterOf, round 5, R5-10); .StorePoint(id, p) (a split's landing)
 -- NS.Detached.ApplyStyle(f) / .Style() / .TopHeight(f) -> the shared Detached windows style (R5-7)
--- NS.Detached.BandMarks(f, extras) -> hb: a band's strip, settings and its marks (HeaderButtons, HB-CL)
+-- NS.Detached.BandMarks(f, extras, minimize) -> hb: a band's strip, settings, the stock minimize mark over the
+--   window's own fold (MIN-CL, ruling D1 B) and its marks (HeaderButtons, HB-CL)
+-- NS.Detached.PaintFold(mark, folded): turn the minimize mark's face, only on a change
 -- NS.Detached.BandMark(key, icon, glyph, onClick, tip, turned) -> extra: one band mark, cropped to its ink
 -- NS.Detached.Width(id) / .WidestOf(ids) / .ApplyLock(): the block's width and its grip (FB-SM-04)
 -- NS.Detached.SnapWidth(w): a width on the Blocks row's step grid inside its range (a merged window's grip too)
@@ -193,8 +195,11 @@ end
 --- the filter's filled badge is the mark's own (`SetBadge`) and the restore mark's showing is its shown
 --- flag (`SetShownState`), so a hidden mark takes no slot. The skin's Header places the strip on its
 --- band, `f.title` clear of it, and again after each re-lay (`onLayout`). The marks are set on `f` by
---- key. Without the Widgets library the strip is this addon's marks (NS.Chrome.TitleMarks).
-function D.BandMarks(f, extras)
+--- key. `minimize` (MIN-CL; standalone-windows, *The minimize mark*, ruling D1 B) is the stock minimize mark's
+--- spec over the window's own fold: `get` and `onClick`, the mark and its two faces the library's, the fold
+--- (a block's collapse, a merged window's Collapse all) the window's own; set on `f.minimize`. Without the
+--- Widgets library the strip is this addon's marks (NS.Chrome.TitleMarks).
+function D.BandMarks(f, extras, minimize)
     local pad, gap = NS.Chrome.HeaderPitch()
     -- Where the title stands with no skin; the skin's Header anchors it again on its band.
     f.title:ClearAllPoints()
@@ -204,12 +209,19 @@ function D.BandMarks(f, extras)
     end
     local hb = NS.Chrome.TitleMarks(f, {
         close = false, settingsTip = NS.L["Open the settings panel"],
-        level = LAYERS.LEVEL.CHROME, y = -2, extras = extras, onLayout = header,
+        level = LAYERS.LEVEL.CHROME, y = -2, extras = extras, onLayout = header, minimize = minimize,
     })
-    f.settingsButton = hb.settings
+    f.settingsButton, f.minimize = hb.settings, hb.minimize
     for _, x in ipairs(extras) do f[x.key] = hb.extras[x.key] end
     header(hb)
     return hb
+end
+
+--- Turn the minimize mark's face to `folded`, only when it moved (the mark repaints in the skin's rest tint on
+--- each turn, so a render that changed nothing leaves it as drawn).
+function D.PaintFold(mark, folded)
+    folded = folded and true or false
+    if mark and mark.SetMinimized and mark:GetMinimized() ~= folded then mark:SetMinimized(folded) end
 end
 
 --- One band mark as a HeaderButtons extra: `icon` cropped to its ink box (turned with `turned`).
@@ -224,8 +236,9 @@ local function buildBand(f)
     NS.Skin.Text(f.title, "heading")
     local mark = D.BandMark
     -- Left to right: restore (owner feedback round 4; built hidden, shown while rows are hidden),
-    -- filter (every block since round 7, R7-1), sort (owner feedback round 3), collapse, and the
-    -- attach mark, the header's detach mark (external-link) turned 180 degrees (FB-15). Every mark
+    -- filter (every block since round 7, R7-1), sort (owner feedback round 3), the attach mark, the
+    -- header's detach mark (external-link) turned 180 degrees (FB-15), then the stock minimize mark over
+    -- the block's own collapse (MIN-CL, ruling D1 B; `f.collapse` names it as before). Every mark
     -- rests in `icon.tint` and lights in `text.link` (smoke round 1's ruling 4); the filter's badge
     -- is that same rest color (round 8, R8-2/R8-3).
     local extras = {}
@@ -236,10 +249,13 @@ local function buildBand(f)
         extras[#extras + 1] = mark("filter", NS.Blocks.FILTER_ICON, "Y", function(b) NS.Blocks.FilterMenu(f.id, b) end)
     end
     extras[#extras + 1] = mark("sort", "list", "=", function(b) NS.Blocks.SortMenu(f.id, b) end)
-    extras[#extras + 1] = mark("collapse", "chevron-down", "v", function() NS.Blocks:ToggleCollapsed(f.id) end)
     extras[#extras + 1] = mark("dock", "external-link", "-", function() NS.Blocks:Dock(f.id) end,
         NS.L["Dock this block in the main window"], true)
-    D.BandMarks(f, extras)
+    D.BandMarks(f, extras, {
+        get = function() return settings(f.id).collapsed == true end,
+        onClick = function() NS.Blocks:ToggleCollapsed(f.id) end,
+    })
+    f.collapse = f.minimize
     if f.filter then f.filter.baseToken = NS.Chrome.REST end
 end
 
@@ -477,7 +493,7 @@ local function build(id)
     NS.Skin.Shell(f)
     buildBand(f)
     f.note = D.NewNote(f.body)
-    f.bandParts = { f.title, f.settingsButton, f.dock, f.collapse, f.sort }
+    f.bandParts = { f.title, f.settingsButton, f.dock, f.minimize, f.sort }
     if f.filter then f.bandParts[#f.bandParts + 1] = f.filter end
     f.onBand = function(self, shown)
         if shown then NS.Blocks.PaintRestore(self.restore, self.id) else NS.Chrome.SetMarkShown(self.restore, false) end
@@ -513,9 +529,7 @@ function D.Render(id)
     NS.Rows.ReleaseAll(f.rowPool)
     local collapsed = settings(id).collapsed
     f.title:SetText(NS.BlockDefs[id].title)   -- a sub-category's name can arrive after its window (R5-SM-09)
-    NS.Chrome.SetIcon(f.collapse, collapsed and "chevron-right" or "chevron-down",
-        collapsed and ">" or "v")
-    NS.Chrome.SetTip(f.collapse, nil)   -- the chevron says it (R5-SM-01: no hint tooltip on a fold)
+    D.PaintFold(f.minimize, collapsed)   -- the stock mark's face (MIN-CL, ruling D1 B)
     NS.Blocks.PaintSort(f.sort, id)
     if f.filter then NS.Blocks.PaintFilter(f.filter, id) end
     f.ownScale = settings(id).scale or 1

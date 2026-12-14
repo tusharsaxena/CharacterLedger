@@ -168,6 +168,9 @@ modules\Waypoints.lua
 # at FILE SCOPE (the # Modules -> # Settings order guarantees it); reads NS.Compat, NS.Trainers and
 # NS.Rows at CALL time.
 modules\WaypointArrow.lua
+# Conventional: NS.WindowFold, the minimize mark's fold (MIN-CL); reads NS.Widgets, NS.Chrome and NS.L at
+# CALL time.
+modules\WindowFold.lua
 # LOAD-BEARING: NS.Windows, the six family windows (SMW-04), built at FILE SCOPE from NS.Families
 # (defaults\Families.lua) and NS.Perf (core\PerfSetup.lua); read by modules\MainWindow.lua at FILE SCOPE.
 modules\Window.lua

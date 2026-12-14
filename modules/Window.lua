@@ -9,7 +9,10 @@ local addonName, NS = ...
 -- standalone-windows, *The footer*), the test and sim strips docked under the title bar (Widgets'
 -- `dock = "title"`, preview-mode's *Where the strip sits*), the drag-only position, the corner resize grip
 -- (AF-SM-RESIZE: NS.Chrome.MakeResizable, its size written to the window's Width and Height on the
--- release, hidden and refused while Locked) and its one toggle handler.
+-- release, hidden and refused while Locked) and its one toggle handler. The title bar's stock minimize
+-- mark folds the window to its title bar through one NS.WindowFold (MIN-CL; standalone-windows, *The
+-- minimize mark*): the folded state is `windows.<family>.minimized`, this module its one writer, and the
+-- window hosts the crafting rows' secure overlays, so a fold or an expand is refused in combat.
 --
 -- Each instance keeps its own frame, pools, headers and layout signature; its settings are
 -- profile.windows.<family> (defaults/Profile.lua), its rows on Layout > <its tab> > Window. The Professions window
@@ -111,6 +114,8 @@ function Windows.New(fid)
     local lastSig        -- the row set the current layout was built for
 
     local sizing = false   -- the grip is being dragged: only the cheap pass lays the body out
+    local fold             -- the minimize mark's fold (MIN-CL, NS.WindowFold), built with the frame
+    local fitH             -- the height the last full layout gave the window expanded
 
     local function winSettings() return Windows.Settings(fid) end
     local function blockGap()
@@ -300,6 +305,7 @@ function Windows.New(fid)
             close = function() W.Hide() end,
             settingsTip = L["Open the settings panel"],
             level = LAYERS.LEVEL.CHROME,
+            minimize = fold:Mark(),   -- inward of settings (MIN-CL)
             extras = {
                 { key = "lock", icon = "lock", glyph = "L", onClick = toggleLock, tip = L["Lock or unlock every window"] },
                 { key = "journal", icon = "document", glyph = "J", onClick = openJournal, tip = L["Open the journal"] },
@@ -309,6 +315,7 @@ function Windows.New(fid)
         frame.close, frame.settingsButton = hb.close, hb.settings
         frame.lockButton, frame.journalButton = hb.extras.lock, hb.extras.journal
         frame.toggleAllButton = hb.extras.toggleAll
+        frame.minimizeButton = hb.minimize
         NS.Skin.Header(frame, { title = frame.title, align = "CENTER", right = hb.right, gap = select(2, NS.Chrome.HeaderPitch()) })
         if not frame.title:GetPoint(1) then frame.title:SetPoint("TOP", frame, "TOP", 0, -7) end
     end
@@ -416,11 +423,29 @@ function Windows.New(fid)
         headerPool, rowPool = NS.Blocks.NewHeaderPool(), NS.Rows.NewPool()
     end
 
+    -- The fold (MIN-CL): its state is `windows.<fid>.minimized` (this module its one writer, docs/schema.md);
+    -- the crafting rows' secure overlays make it a secure window, refused in combat. Expanding re-lays the body.
+    local function buildFold()
+        fold = NS.WindowFold.New(frame, {
+            secure = true,
+            get = function() return winSettings().minimized == true end,
+            set = function(down) NS.db.profile.windows[fid].minimized = down end,
+            gripShown = function() return not NS.GetSetting("locked") end,
+            expandedHeight = function()   -- Window height, or with Shrink to fit the last layout's
+                local maxH = max(MIN_H, tonumber(winSettings().maxHeight) or 560)
+                return (winSettings().fitHeight and fitH) or maxH
+            end,
+            expand = function() lastSig = nil end,
+            render = function() W.Render() end,
+        })
+    end
+
     local function buildChrome()
         frame.title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         frame.title:SetText(fam.title)
         NS.Skin.Shell(frame)
         NS.Skin.Text(frame.title, "title")
+        buildFold()
         buildTitleControls()
         frame.titleBar = NS.Chrome.TitleBar(frame)
 
@@ -447,6 +472,10 @@ function Windows.New(fid)
         buildSummary()
         buildBody()
         buildLegend()
+        for _, part in ipairs({ frame.scroll, frame.legend, frame.summaryIcon, frame.summaryName, frame.summary,
+                                frame.summaryGains, frame.summaryAlert, frame.summaryRule }) do
+            fold.body[#fold.body + 1] = part   -- what a fold hides; an expand re-lays each
+        end
     end
 
     local function onHide()
@@ -518,11 +547,13 @@ function Windows.New(fid)
 
         buildChrome()
         makeResizable()
+        fold.spec.grip = frame.resizeGrip
 
         frame.empty = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         frame.empty:SetPoint("CENTER", frame, "CENTER", 0, 0)
         frame.empty:SetText(Windows.EmptyText(fid))
         NS.Skin.Text(frame.empty, "muted")
+        fold.body[#fold.body + 1] = frame.empty
 
         -- Escape closes it, as every standalone window does.
         UISpecialFrames[#UISpecialFrames + 1] = W.FRAME_NAME
@@ -709,14 +740,17 @@ function Windows.New(fid)
         -- The window keeps Window height unless Shrink to fit is on: a block collapsing or expanding
         -- never resizes it (owner feedback round 3).
         local h = winSettings().fitHeight and math.min(top + y + footerH() + 4, maxH) or maxH
-        frame:SetHeight(math.max(MIN_H, h))
+        fitH = math.max(MIN_H, h)
+        frame:SetHeight(fitH)
     end
 
+    -- Folded, no strip shows and the title says the mode (preview-mode, *A minimized window keeps a marker*).
     local function renderTitle(test, sim)
-        if frame.strip then frame.strip:SetShown(test) end
-        if frame.simStrip then frame.simStrip:SetShown(sim and not test) end
-        local word = (test and not frame.strip and L["Test mode"])
-            or (sim and not frame.simStrip and L["Simulation"]) or nil
+        local folded = fold:Laid()
+        if frame.strip then frame.strip:SetShown(test and not folded) end
+        if frame.simStrip then frame.simStrip:SetShown(sim and not test and not folded) end
+        local word = (test and (folded or not frame.strip) and L["Test mode"])
+            or (sim and (folded or not frame.simStrip) and L["Simulation"]) or nil
         frame.title:SetText(word and L["%s - %s"]:format(fam.title, word) or fam.title)
     end
 
@@ -751,6 +785,14 @@ function Windows.New(fid)
         local outer = t0 and NS.Blocks.SetRenderBucket("windowRender")
         local test, sim = NS.IsTestMode(), NS.IsSimRunning and NS.IsSimRunning() or false
         renderTitle(test, sim)
+        if fold:Laid() then   -- folded: the title bar alone, the body laid again on the expand
+            lastSig = nil
+            if t0 then
+                NS.Blocks.SetRenderBucket(outer)
+                Perf.Note("windowRender", debugprofilestop() - t0)
+            end
+            return
+        end
         local skills, _, models = NS.Blocks.Data()
         local blocks, sig, laid = plan(models)
         sig = sig .. "|" .. markerSig(test, sim)
@@ -814,15 +856,22 @@ function Windows.New(fid)
         frame:SetAlpha(NS.GetSetting("alpha") or 1)
         local locked = NS.GetSetting("locked")
         frame:SetMovable(not locked)
-        -- Locked holds the window: no drag, and no grip (AF-SM-RESIZE; canResize refuses it too).
-        if frame.resizeGrip then frame.resizeGrip:SetShown(not locked) end
+        -- Locked holds the window: no drag, and no grip (AF-SM-RESIZE; canResize refuses it too); nor folded.
+        if frame.resizeGrip then frame.resizeGrip:SetShown(not locked and not fold:Laid()) end
         NS.Chrome.SetIcon(frame.lockButton, locked and "lock" or "unlock", locked and "L" or "U")
-        applyPoint()
+        fold:Sync()            -- a profile switch brings its own folded state
+        fold:Place(applyPoint)   -- folded, the title bar stays where the saved point puts it expanded
         if NS.SecureOverlay then NS.SecureOverlay:Sync() end
     end
 
     --- The window frame, or nil before the first show (the suites and the skin-switch test read it).
     function W.Frame() return frame end
+
+    --- Whether the window is folded to its title bar (MIN-CL): laid out folded, not only stored so.
+    function W.IsFolded() return fold ~= nil and fold:Laid() end
+
+    --- The window's fold controller (NS.WindowFold), or nil before the first show.
+    function W.Fold() return fold end
 
     function W.IsShown() return frame ~= nil and frame:IsShown() == true end
 
@@ -879,6 +928,7 @@ function Windows.New(fid)
         local id = dockedBlockOf(key)
         if id and NS.Blocks.Settings(id).collapsed then NS.Blocks:SetCollapsed(id, false) end
         if not (W.IsShown() or W.Show()) then return false end
+        if fold:Laid() then fold.fold:Set(false) end   -- a folded window opens to show the row
         W.Render()
         local row = rowFor(key)
         if not row then return false end
