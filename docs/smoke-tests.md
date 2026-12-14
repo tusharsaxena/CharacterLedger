@@ -2069,7 +2069,7 @@ client. These rows are new.
 
 ## Row tooltips, option A (CL-TIP, 2026-12-15)
 
-- **SM-TIP-1** (a weapon skill) Hover Bows (or any weapon below its cap) in the Skills window: the first line is
+- **SM-ROWTIP-1** (a weapon skill) Hover Bows (or any weapon below its cap) in the Skills window: the first line is
   "Bows" with "253 / 255" on the right, then a muted "Weapon skill", then the bar. "Bonuses | none" is one muted
   line (with a bonus source: a Bonuses heading and its rows). After a divider: "This session | +3 · 2 per hour" and
   "To 255 | about 26 min" while you are skilling, "Your cap (Lv 51) | 255" and "Below cap | 2 · fine" in its color.
@@ -2078,26 +2078,26 @@ client. These rows are new.
   below 0%; "At 255, you miss" sits indented under the boss. At the foot, after a divider, "Before hit from gear and
   talents." and the "~ estimate ..." note, muted, one per line.
   Result:
-- **SM-TIP-2** (a profession) Hover Fishing and a primary profession: the name with its numbers right ("107 +25 /
+- **SM-ROWTIP-2** (a profession) Hover Fishing and a primary profession: the name with its numbers right ("107 +25 /
   150 · effective 132" with a lure on), "Secondary skill" or "Primary skill" muted under it, the bar, then the
   bonus, session, next rank and trainer lines; no "What it means".
   Result:
-- **SM-TIP-3** (Ranged Crit) Hover Ranged Crit: "Ranged Crit | 18.5%", a muted "Bar scale: 30% is full" under it, the
+- **SM-ROWTIP-3** (Ranged Crit) Hover Ranged Crit: "Ranged Crit | 18.5%", a muted "Bar scale: 30% is full" under it, the
   bar, then "What it means": "Same-level target", "+3 boss, at weapon cap" (marked "~") and "A crit deals"; the
   "~ estimate ..." note at the foot.
   Result:
-- **SM-TIP-4** (Agility) Hover Agility: "Agility | 242", a muted "Bar scale: 242 is full, your highest primary stat"
+- **SM-ROWTIP-4** (Agility) Hover Agility: "Agility | 242", a muted "Bar scale: 242 is full, your highest primary stat"
   (whatever your highest primary stat is), the bar, then "What it gives you": "Crit chance | +5.5%" with an indented
   muted "1% crit per | 43.7 Agility" under it, then Attack power, Ranged attack power, Armor and Dodge, each without
   "from Agility". Hover Armor, Defense, a resistance and Run Speed: each names what its full bar stands for (the top
   threshold, the skill cap at your level, the resist cap at your level, 200%).
   Result:
-- **SM-TIP-5** (an alt's tooltip) In the Journal's Alts tab, hover another character's weapon cell and a stat cell:
+- **SM-ROWTIP-5** (an alt's tooltip) In the Journal's Alts tab, hover another character's weapon cell and a stat cell:
   the weapon's tooltip reads "Their cap (Lv N)" and its target groups at that character's level with "Crit chance
   lost" rows (no crit of theirs is known), and no hint lines; the stat's explanation uses that character's level and
   none of your own character's numbers.
   Result:
-- **SM-TIP-6** (the click hints) Hover a skill row, a stat row and an unlearned row (Full row, then Layout's Open a
+- **SM-ROWTIP-6** (the click hints) Hover a skill row, a stat row and an unlearned row (Full row, then Layout's Open a
   row from set to Go icon only): after a divider the hints read one per line, the key muted left and what it does
   right: "Click | Skills tab" (or "Arrow | ..." under Go icon only), "Shift-click | link in chat", "Right-click |
   menu"; the unlearned row has no Shift-click line. No hint wraps mid-word, and every row tooltip opens at least as
