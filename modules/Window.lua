@@ -202,6 +202,9 @@ function Windows.New(fid)
     end
 
     local function savePoint()
+        -- Folded (MIN-CL), the client's anchor after a drag is the folded frame's nearest corner, which
+        -- fold:Place would read at the expanded height: saved by the top-left, it holds for either height.
+        if fold and fold:Laid() then NS.Chrome.PinTopLeft(frame) end
         local point, _, relPoint, x, y = frame:GetPoint(1)
         if type(point) ~= "string" then return end
         -- The window's drag-only geometry: this module is its one writer (docs/schema.md, Writers).

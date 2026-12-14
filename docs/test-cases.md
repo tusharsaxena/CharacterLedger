@@ -1279,7 +1279,7 @@ Total.
 - HB-CL bands: a skin switch keeps the badge and repaints it in the new skin's tokens
 - HB-CL bands: with no LibKa0s (a real library-absent load) the band is this addon's own marks
 
-### test_minimize.lua (17)
+### test_minimize.lua (18)
 
 - min characterization: an expanded family window shows its body, its footer and, unlocked, its grip
 - min characterization: showing, rendering and hiding a family window writes no size or position
@@ -1289,6 +1289,7 @@ Total.
 - min: every family window carries the stock minimize mark, inward of settings, folded off on a new profile
 - min: a family window folds to its title bar and back; the state is the profile's, the geometry untouched
 - min: a fold pins the window by its top-left where it stands, so the title bar never moves
+- min: a folded window dragged saves its drop point by its top-left, so the next show keeps its title bar
 - min: a folded family window comes back folded, and a profile's expanded state expands it
 - min: a family window hosts secure overlays, so a fold or an expand is refused in combat with one line
 - min: a fold disarms the overlays of the rows it hides, and a folded window offers none
@@ -1751,7 +1752,7 @@ Total.
 | test_window_chrome.lua | 15 |
 | test_header_buttons.lua | 9 |
 | test_hb_bands.lua | 9 |
-| test_minimize.lua | 17 |
+| test_minimize.lua | 18 |
 | test_tooltips.lua | 11 |
 | test_statmeaning.lua | 14 |
 | test_no_foreverdb.lua | 7 |
@@ -1782,4 +1783,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1320** |
+| **Total** | **1321** |

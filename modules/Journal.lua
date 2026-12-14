@@ -225,6 +225,9 @@ J.MakeScrollBar = makeScrollBar   -- the suites read it
 -- ── geometry ─────────────────────────────────────────────────────────────────────────────────
 
 local function savePoint()
+    -- Folded (MIN-CL), saved by the top-left: the client's anchor after a drag is the folded frame's nearest
+    -- corner, which fold:Place and a /reload would read at the expanded height.
+    if fold and fold:Laid() then NS.Chrome.PinTopLeft(frame) end
     local point, _, relPoint, x, y = frame:GetPoint(1)
     if type(point) ~= "string" then return end
     -- The Journal's drag-only geometry: this module is its one writer (docs/schema.md, Writers).

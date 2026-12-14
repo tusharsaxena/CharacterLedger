@@ -190,6 +190,42 @@ test("min: a fold pins the window by its top-left where it stands, so the title 
     expandAll()
 end)
 
+-- red under: a folded drag saving the client's own anchor (the folded frame's BOTTOMLEFT), which fold:Place
+-- then reads at the expanded height, so the title bar jumps up by the body's height on the next show (CL-M6REV)
+test("min: a folded window dragged saves its drop point by its top-left, so the next show keeps its title bar", function()
+    local function dragFolded(f)
+        local point   -- the frame's one anchor, as the client keeps it
+        rawset(f, "ClearAllPoints", function() point = nil end)
+        rawset(f, "SetPoint", function(_, ...) point = { ... } end)
+        rawset(f, "GetPoint", function() if point then return unpack(point) end end)
+        local ok, err = pcall(spyFrame, f, function()
+            click(f.minimizeButton)
+            -- the client re-anchors a dragged frame by the corner nearest it: the folded frame's bottom-left
+            point = { "BOTTOMLEFT", M.UIParent, "BOTTOMLEFT", 300, 670 }
+            f:GetScript("OnDragStop")(f)
+        end)
+        for _, k in ipairs({ "ClearAllPoints", "SetPoint", "GetPoint" }) do rawset(f, k, nil) end
+        if not ok then error(err, 0) end
+    end
+    withWindow("currencies", function(_, f)
+        dragFolded(f)
+        local p = NS.db.profile.windows.currencies.point
+        assertTrue(type(p) == "table" and p.point == "TOPLEFT" and p.relPoint == "BOTTOMLEFT" and p.x == 300 and p.y == 700,
+            "the family window's point, by its top-left")
+    end)
+    expandAll()
+    NS.db.profile.windows.currencies.point = false
+    J.Show()
+    local f = J.Frame()
+    dragFolded(f)
+    local p = NS.db.profile.journal.point
+    assertTrue(type(p) == "table" and p.point == "TOPLEFT" and p.relPoint == "BOTTOMLEFT" and p.x == 300 and p.y == 700,
+        "the Journal's point, by its top-left")
+    J.Fold().fold:Set(false)
+    J.Hide()
+    NS.db.profile.journal.point, NS.db.profile.journal.minimized = false, false
+end)
+
 test("min: a folded family window comes back folded, and a profile's expanded state expands it", function()
     withWindow("stats", function(W, f)
         NS.db.profile.windows.stats.minimized = true   -- as a /reload or a profile switch finds it

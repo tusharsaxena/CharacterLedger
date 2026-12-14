@@ -2004,6 +2004,10 @@ statistics, and it shows the states it used to leave out. These rows are new.
   open. Collapse the sections one by one from their own chevrons: once the last one closes, the band's mark shows
   expand.
   Result:
+- **SM-MIN-9** (a folded drag, CL-M6REV) Fold the Professions window and the Journal, drag each into the lower half of
+  the screen and `/reload`: each opens folded with its title bar exactly where you dropped it, and expanding it
+  grows it downward from there. Repeat in the upper half.
+  Result:
 
 ## The title bar can no longer be hidden (TB-CL, owner ruling D3, 2026-12-14)
 
