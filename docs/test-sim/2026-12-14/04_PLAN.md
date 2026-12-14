@@ -37,6 +37,17 @@ holds Weaponsmith and Master Hammersmith, the Warrior none; D4 the Warrior carri
 188/205; D5 TS-5 makes a stat row's explanation live in a session (sample stats are TS-9, deferred); D6 TS-1
 takes both halves; D7 the IDs.
 
+## Found while executing
+
+- **TS-3: test mode off kept the held state.** `P.Apply(false)` left `held` at the last word, so after `/cl test
+  empty` (or `specs`) and `/cl test` off, the simulator's world (`NS.SimHost.NewWorld`, built from the same
+  fixture readers) played that state rather than the sample. TS-3 puts the state back to `sample` on off, with its
+  own case ("testsim 12-14 TS-3: test mode off puts the held state back"), since the new word would otherwise put
+  Leatherworking 225 into the world.
+- **Side finding, left alone:** one run of the suite failed "preview trees: the simulator's world is read through
+  the seam" at "the session log's line" (expected 21172, got nil); three reruns at the same tree passed. A timing
+  flake in the session log's `Since(nil)` read, not touched here.
+
 ## Left for later
 
 | ID | Why |
@@ -50,8 +61,8 @@ takes both halves; D7 the IDs.
 |---|---|---|---|
 | TS-1 | A session draws no live specialization | done | 12b0546 |
 | TS-2 | The Paladin alt holds a school and its master | done | b0a917e |
-| TS-3 | `/cl test specs` | pending | |
-| TS-4 | The Warrior alt's weapon skills | done | the `TS-4: ` commit |
+| TS-3 | `/cl test specs` | done | the `TS-3: ` commit |
+| TS-4 | The Warrior alt's weapon skills | done | ea7aca3 |
 | TS-5 | A stat row's explanation is live in a session | pending | |
 | TS-6 | The fold's markers pinned | pending | |
 | TS-7 | The secret path on the kit's simulator | pending | |

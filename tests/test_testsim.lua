@@ -721,3 +721,78 @@ test("testsim 12-14 TS-4: the sample Warrior's weapons explain at its level 41, 
         assertTrue(text:find("At 205 against the boss", 1, true) ~= nil, "below its cap: the At line: " .. text)
     end)
 end)
+
+--- The trainer popup for `key` as an Alliance character: its titled groups { title, note } and its card names.
+local function popupFor(key)
+    local TP, saved = NS.TrainerPopup, M.UnitFactionGroup
+    M.UnitFactionGroup = function() return "Alliance", "Alliance" end
+    local ok, err = pcall(TP.Show, key)
+    local groups, names = {}, {}
+    if ok then
+        for _, g in ipairs(TP.Groups()) do if g.title then groups[#groups + 1] = g end end
+        for _, c in ipairs(TP.Cards()) do names[c.trainer.name] = true end
+    end
+    TP.Hide()
+    M.UnitFactionGroup = saved
+    if not ok then error(err, 0) end
+    return groups, names
+end
+
+-- red under: P.STATES without specs (modules/Preview.lua): the word is refused and the state stays "sample"
+test("testsim 12-14 TS-3: /cl test specs holds Leatherworking at Expert 225/225, at the gate under its level", function()
+    stopAll()
+    local ok, err = pcall(function()
+        NS.Slash:OnSlash("test specs")
+        assertTrue(NS.IsTestMode(), "test mode is on")
+        assertEqual(NS.Preview.State(), "specs", "in the specs state")
+        local e = NS.Preview.Skill("leatherworking")
+        assertEqual(("%d/%d"):format(e.rank, e.max), "225/225", "Leatherworking at Expert's cap")
+        assertEqual(NS.Preview.Character().level, 22, "the same level-22 character")
+        local text = tipText(NS.RowTooltip.Lines(e, "skill", "none"))
+        assertTrue(text:find("Specialization | at level 40: Dragonscale, Elemental or Tribal", 1, true) ~= nil, text)
+        local groups, names = popupFor("leatherworking")
+        local titles = {}
+        for i, g in ipairs(groups) do
+            titles[i] = g.title
+            assertEqual(g.note, "Needs level 40.", g.title .. "'s note")
+        end
+        assertEqual(table.concat(titles, ","), "Dragonscale Leatherworking,Elemental Leatherworking,Tribal Leatherworking")
+        for _, n in ipairs({ "Peter Galen", "Sarah Tanner", "Caryssia Moonhunter" }) do
+            assertTrue(names[n] == true, "the quest giver's card: " .. n)
+        end
+        local top = 0
+        for _, r in ipairs(NS.Preview.Log():Entries()) do
+            if r.key == "leatherworking" and r.new > top then top = r.new end
+        end
+        assertEqual(top, 225, "the Log's Leatherworking rows end at 225")
+        NS.Slash:OnSlash("test sample")
+        assertEqual(NS.Preview.State(), "sample", "the sample word switches back")
+        assertEqual(NS.Preview.Skill("leatherworking").rank, 146, "146/150 again")
+        assertEqual(#popupFor("leatherworking"), 0, "and no specialization group far from the gate")
+    end)
+    stopAll()
+    if not ok then error(err, 0) end
+end)
+
+-- red under: the usage line naming `empty` alone
+test("testsim 12-14 TS-3: an unknown test word names all three words", function()
+    stopAll()
+    NS.Slash:OnSlash("test bogus")
+    local line = tostring(M.__printed()[#M.__printed()])
+    for _, w in ipairs({ "sample", "empty", "specs" }) do
+        assertTrue(line:find("`/cl test " .. w .. "`", 1, true) ~= nil, "it names " .. w .. ": " .. line)
+    end
+    assertTrue(not NS.IsTestMode(), "nothing turned on")
+end)
+
+-- red under: P.Apply(false) keeping the held state, so a simulation's world is built from the specs sample
+test("testsim 12-14 TS-3: test mode off puts the held state back, so a simulation plays the plain sample", function()
+    stopAll()
+    NS.Slash:OnSlash("test specs")
+    NS.Slash:OnSlash("test")
+    assertTrue(not NS.IsTestMode(), "test mode is off")
+    local rank
+    for _, r in ipairs(H.NewWorld().lines) do if r.name == "Leatherworking" then rank = r.rank end end
+    assertEqual(rank, 146, "the world's Leatherworking is the sample's")
+    stopAll()
+end)

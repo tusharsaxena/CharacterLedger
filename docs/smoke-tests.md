@@ -2040,6 +2040,12 @@ client. These rows are new.
   The Warrior's Blacksmithing cell reads "218/225" with no suffix, its tooltip "Specialization | available: Armor
   or Weapon".
   Result:
+- **SM-TS-13** (TS-3, Forever) `/cl test specs`: the Leatherworking row reads 225/225 and its tooltip
+  "Specialization | at level 40: Dragonscale, Elemental or Tribal". Click the row's trainer mark: the popup lists
+  Dragonscale, Elemental and Tribal Leatherworking, each with its quest giver's card (Peter Galen, Sarah Tanner,
+  Caryssia Moonhunter) and "Needs level 40.". The Journal's Log shows Leatherworking rising to 225. `/cl test
+  sample` puts 146/150 back; `/cl test bogus` prints a line naming `sample`, `empty` and `specs`.
+  Result:
 - **SM-TS-14** (TS-4, Forever) `/cl test`, the Journal's Alts tab, Weapons: the Warrior's Swords cell reads
   "205/205" and Maces "188/205". Hover Swords: "Against a Lv 41 target (defense 205)" and no "At 205 against the
   boss" line. Hover Maces: "At 205 against the boss" is there.

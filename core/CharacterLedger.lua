@@ -40,13 +40,14 @@ local function hideTestSurfaces()
     if opened.journal then NS.Journal.Hide() end
 end
 
--- A held state word (TS-16): `/cl test empty` turns test mode on in that state, or switches a running one to it.
+-- A held state word (TS-16): `/cl test empty` turns test mode on in that state, or switches a running one to it;
+-- `/cl test specs` (TS-3 of docs/test-sim/2026-12-14/) and `/cl test sample` the same.
 -- Answers true when the word is dealt with here (a running test mode switched, or an unknown word refused
 -- with nothing changed), false when the toggle goes on: no word, or a known word with test mode still off.
 local function holdState(state)
     if state == nil then return false end
     if not (NS.Preview and NS.Preview.STATES[state]) then
-        NS.Print(NS.L["Test mode takes no word but `empty`: `/cl test` shows the sample, `/cl test empty` the empty views."])
+        NS.Print(NS.L["Test mode takes `sample`, `empty` or `specs`: `/cl test sample` shows the sample, `/cl test empty` the empty views, `/cl test specs` a profession at a specialization's gate."])
         return true
     end
     if not NS.IsTestMode() then return false end   -- not on yet: the toggle turns it on in this state
