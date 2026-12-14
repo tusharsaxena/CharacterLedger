@@ -1,0 +1,6 @@
+M6 review (RV133-CL, MIN-CL x2, TB-CL) by independent reviewer, 2026-12-14. Verdict: PASS after one fix.
+Vendor: libs/LibKa0s and tests/_kit byte-equal to LibKa0s archive v1.133.0, minus the declared icon prune (29 names) and sounds (declared none).
+Rulings: D1 B met (detached bands + merged windows use stock mark faces over their own collapse; sub-header chevrons kept); D3 met (Title band row/default/strings/hover+never paths removed, schemaVersion 22 drops stored titleBand per profile, tested); D7 carve-outs (arrow, toasts, trainer popup) respected; family windows secure, Journal non-secure.
+Finding fixed (CL-M6REV 0c1cf24): a window dragged while folded saved the client's re-anchored folded point; fold:Place / reload read it at the expanded height, so the title bar jumped up by the body height. savePoint now pins top-left when folded; red-then-green test; smoke SM-MIN-9.
+Open (not fixed): a profile switch during combat leaves a secure family window in its old fold state until the next ApplySettings (Apply is refused silently, no regen re-sync); Detached paintShell's noTopBar argument is now always false (dead parameter).
+Gate (Forever only): 1321 passed / 0 failed / 1 skipped; luacheck 0/0 in 229 files; seeds 40; eol pass; max file modules/Journal.lua 1493 lines.
