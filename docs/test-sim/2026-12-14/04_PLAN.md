@@ -49,9 +49,9 @@ takes both halves; D7 the IDs.
 | ID | Fix | Status | Commit |
 |---|---|---|---|
 | TS-1 | A session draws no live specialization | done | 12b0546 |
-| TS-2 | The Paladin alt holds a school and its master | done | the `TS-2: ` commit |
+| TS-2 | The Paladin alt holds a school and its master | done | b0a917e |
 | TS-3 | `/cl test specs` | pending | |
-| TS-4 | The Warrior alt's weapon skills | pending | |
+| TS-4 | The Warrior alt's weapon skills | done | the `TS-4: ` commit |
 | TS-5 | A stat row's explanation is live in a session | pending | |
 | TS-6 | The fold's markers pinned | pending | |
 | TS-7 | The secret path on the kit's simulator | pending | |

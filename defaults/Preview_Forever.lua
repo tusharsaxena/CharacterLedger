@@ -194,8 +194,10 @@ NS.Preview_Forever = {
         { sample = 5, level = 41,   -- row 5, the Warrior
           race = "Human", class = "WARRIOR", className = "Warrior",
           faction = "Alliance", updatedAgo = 86400 * 2,
+          -- Swords at the level-41 cap (205) and Maces below it: an alt's weapon explanations at its own level, the
+          -- at-cap state with no "At N against the boss" line (GitHub issue #20, TS-4 of docs/test-sim/2026-12-14/).
           skills = { blacksmithing = { 218, 225 }, mining = { 212, 225 }, cooking = { 201, 225 },
-                     fishing = { 150, 225 } } },
+                     fishing = { 150, 225 }, swords = { 205, 205 }, maces = { 188, 205 } } },
         { sample = 3, level = 17,   -- row 3, the Mage
           race = "Gnome", class = "MAGE", className = "Mage",
           faction = "Alliance", updatedAgo = 86400 * 5,

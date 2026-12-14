@@ -2040,3 +2040,7 @@ client. These rows are new.
   The Warrior's Blacksmithing cell reads "218/225" with no suffix, its tooltip "Specialization | available: Armor
   or Weapon".
   Result:
+- **SM-TS-14** (TS-4, Forever) `/cl test`, the Journal's Alts tab, Weapons: the Warrior's Swords cell reads
+  "205/205" and Maces "188/205". Hover Swords: "Against a Lv 41 target (defense 205)" and no "At 205 against the
+  boss" line. Hover Maces: "At 205 against the boss" is there.
+  Result:

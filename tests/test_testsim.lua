@@ -671,7 +671,7 @@ local function sampleAlt(classFile)
     return nil
 end
 
---- The open Journal Alts tab's cell for alt `a` on row `key` (the filter `filter` selected), and its tooltip text.
+--- The open Journal Alts tab's cell text for alt `a` on row `key` (the filter `filter` selected), and its tooltip text.
 local function altCell(a, key, filter)
     local J = NS.Journal
     J.Show()
@@ -679,7 +679,11 @@ local function altCell(a, key, filter)
     J.SelectFilter(filter)
     local p, col, row = J.Frame().altsPanel, nil, nil
     for c, item in ipairs(p.list) do if item.key == a.key then col = c end end
-    for _, r in ipairs(p.pool.active) do if r.key == key then row = r end end
+    for _ = 1, 40 do   -- a row past the visible ones: the wheel scrolls to it, as a player would
+        for _, r in ipairs(p.pool.active) do if r.key == key then row = r end end
+        if row then break end
+        p:GetScript("OnMouseWheel")(p, -1)
+    end
     local cell = row and col and row.cells[col]
     local tip = cell and cell.tip
     local text = tip and tipText(NS.RowTooltip.Lines(tip.entry, tip.kind, "none", tip.alt)) or ""
@@ -701,5 +705,19 @@ test("testsim 12-14 TS-2: the sample Paladin holds Weaponsmith and Master Hammer
         value, text = altCell(war, "blacksmithing", "primary")
         assertEqual(value, "218/225", "the Warrior's cell carries no suffix")
         assertTrue(text:find("Specialization | available: Armor or Weapon", 1, true) ~= nil, text)
+    end)
+end)
+
+-- red under: the Warrior's weapon skills removed from the fixture (defaults/Preview_Forever.lua)
+test("testsim 12-14 TS-4: the sample Warrior's weapons explain at its level 41, one at its cap and one below", function()
+    withTest(function()
+        local war = sampleAlt("WARRIOR")
+        local value, text = altCell(war, "swords", "weapon")
+        assertEqual(value, "205/205", "Swords at the level-41 cap")
+        assertTrue(text:find("Against a Lv 41 target (defense 205)", 1, true) ~= nil, "the alt's level: " .. text)
+        assertTrue(text:find("against the boss", 1, true) == nil, "at its cap: no At line: " .. text)
+        value, text = altCell(war, "maces", "weapon")
+        assertEqual(value, "188/205", "Maces below the cap")
+        assertTrue(text:find("At 205 against the boss", 1, true) ~= nil, "below its cap: the At line: " .. text)
     end)
 end)
