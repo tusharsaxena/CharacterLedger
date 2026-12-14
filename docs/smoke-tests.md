@@ -1922,7 +1922,7 @@ statistics, and it shows the states it used to leave out. These rows are new.
 - **SM-SPEC-8** (Norzsh, Durotar) Talk to Norzsh (40.5, 68.1): what does he train? QuestieDB titles him Weaponsmith,
   the newest evidence tag Junior Mining Trainer (with Kagil and Zor'la beside him as Junior Skinning and Herbalism
   trainers). The data keeps him as a Journeyman Blacksmithing trainer and does not relabel him until this is known.
-  Result:
+  Result: passed (owner, 2026-12-14)
 
 ## Stat and weapon-skill explanations (CL-20, GitHub issue #20, 2026-12-14)
 
