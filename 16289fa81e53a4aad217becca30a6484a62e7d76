@@ -1,0 +1,8 @@
+TS-REV (independent review, 2026-12-15): PASS, no defects, no fix commits.
+Gate (Forever, the one roster client): lua tests/run.lua 1331 passed / 0 failed / 1 skipped (1332); ka0s-bounded luacheck 0/0 in 229 files; tools/seeds pytest 40 passed.
+- Render path: TS-2/TS-4 fixture fields reach the Journal Alts cells and tooltips via buildAlts (record.specs copied); TS-3 specs state flows through fixture() into SkillLines/Log/rows; nothing via bus or SavedVariables.
+- Fidelity: S.Mine stands aside in a session and the world answers SpellKnown false (TS-1); stat rows in a session explain at the live level, skill rows stay the world's (TS-5).
+- Markers: TS-6 cases pin strip/title on a folded family window, the folded Journal and collapsed detached/merged windows, in test mode and in a session.
+- Red-without-data confirmed by mutation in a scratch copy: removing the alt specs/weapons fails TS-2+TS-4; dropping the S.Mine sim guard fails TS-1; disabling the TS-5 branch fails TS-5.
+- Deterministic static data; no new sample names; spec ids and weapon keys exist in the Forever catalogs; Forever-only addon so no client gate is needed.
+- Smoke SM-TS-11..16 Results blank; docs counts (1331, per-file 21/15/35) match the run; no edits under libs/ or tests/_kit/; eol and layoutcap tests green.
