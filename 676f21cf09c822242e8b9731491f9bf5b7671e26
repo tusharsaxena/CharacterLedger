@@ -1,0 +1,1 @@
+LEAD-CHECK (CL-TIP, 2026-12-15): Forever gate 1338 passed 0 failed, luacheck 0/0 in 229 files, libs/LibKa0s + tests/_kit equal v1.133.0, inventory 1338 = badge; smoke IDs renamed to SM-ROWTIP to clear a collision. The test/sim review note is on 16289fa; CL-TIP had no separate agent review.
