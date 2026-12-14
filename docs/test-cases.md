@@ -422,9 +422,10 @@ Total.
 - bar sizes: Use the skin's border is off by default, so a skin's real style never beats Show border off
 - tooltips: the row tooltip's bar takes Bars > Main window tooltip > Bar width (px); the LDB tooltip widens for its own
 
-### test_tooltip_fonts.lua (8)
+### test_tooltip_fonts.lua (9)
 
 - tooltip fonts: the row tooltip draws every line at its Font size, the title 2 px larger, and widens for its bar
+- tooltip fonts CL-TIP: the row tooltip opens at least 310 px wide, or its Bar width's room when that is wider
 - tooltip fonts: the row tooltip's hide gives the next owner its own fonts, no least width and no bar
 - tooltip fonts: a SetOwner over the shown row tooltip clears it: fonts, width and bar go back
 - tooltip fonts: the LDB tooltip's Classic style draws its lines at its own Font size and least width
@@ -1317,7 +1318,7 @@ Total.
 - tooltips: without the library a mark's tooltip attaches centered above it, never at a game anchor
 - tooltips: the addon's own Lua names no game tooltip anchor but ANCHOR_NONE (no cursor, no corner offset)
 
-### test_statmeaning.lua (15)
+### test_statmeaning.lua (21)
 
 - statmeaning: the miss and dodge model meets the client's own tables at the weapon cap
 - statmeaning: a +3 boss at 300 skill: 40% glancing at 65% damage, 14% parry, 1.8% less crit
@@ -1334,6 +1335,12 @@ Total.
 - statmeaning: every stat the catalog defines has an explanation and a sourced data row
 - statmeaning: a hover inside the same second answers the memo
 - statmeaning TS-5: in a session a stat row explains at your real level with your readers; a weapon row at the world's
+- statmeaning CL-TIP: the owner's Bows tooltip reads as option A lays it out
+- statmeaning CL-TIP: a weapon's crit chance is never drawn below 0%
+- statmeaning CL-TIP: the owner's Ranged Crit and Agility tooltips read as option A lays them out
+- statmeaning CL-TIP: the bar-scale note says what a full bar stands for, per reference kind
+- statmeaning CL-TIP: the click hints are double lines, key left; a trainer row has no Shift-click
+- statmeaning CL-TIP: an alt's stat explains at its level, asking none of the player's readers
 
 ### test_no_foreverdb.lua (7)
 
@@ -1711,7 +1718,7 @@ Total.
 | test_trainers_tabs.lua | 2 |
 | test_detached_width.lua | 7 |
 | test_bars_sizes.lua | 7 |
-| test_tooltip_fonts.lua | 8 |
+| test_tooltip_fonts.lua | 9 |
 | test_round2_layout.lua | 7 |
 | test_round2_icons.lua | 10 |
 | test_round3.lua | 10 |
@@ -1764,7 +1771,7 @@ Total.
 | test_hb_bands.lua | 9 |
 | test_minimize.lua | 21 |
 | test_tooltips.lua | 11 |
-| test_statmeaning.lua | 15 |
+| test_statmeaning.lua | 21 |
 | test_no_foreverdb.lua | 7 |
 | test_skin_defaults.lua | 8 |
 | test_seams.lua | 5 |
@@ -1793,4 +1800,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1331** |
+| **Total** | **1338** |

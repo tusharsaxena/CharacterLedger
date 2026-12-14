@@ -21,7 +21,7 @@ files into one mocked environment, runs `OnInitialize`, and declares every suite
 under `tests/` and the kit's (`test_eol`, `test_prose`, `test_layout_cap`, `test_diagnostics_contract`,
 `test_lizard_sighted`, `test_skin_values`, `test_skin_switch`, `test_client_globals`, and since kit
 revision 68 `test_toc_paths`: every `core/`, `modules/` or `settings/` path a TOC comment names exists) by
-directory. As measured on 2026-12-15 the suite runs 1331 passed, 0 failed, 1 skipped (1332), the
+directory. As measured on 2026-12-15 the suite runs 1338 passed, 0 failed, 1 skipped (1339), the
 [test-cases.md](test-cases.md) Total.
 `tests/wow_mock.lua` is a thin extender over the kit's base mock. Three suites are named by the
 rules that mandate them: `test_surface_parity` (testing-§8, every degradation stub against a real
@@ -39,6 +39,9 @@ was missing, `/cl test empty` and the trip's new steps. Its `testsim 12-14` case
 Paladin's specializations and the Warrior's weapon skills in the Journal's Alts cells, and `/cl test specs`.
 `test_statmeaning`'s TS-5 case pins a stat row's live explanation in a session, its secret case runs on the kit's
 secret simulator (TS-7), and `test_minimize`'s TS-6 cases pin the fold's markers in a session and on every band.
+`test_statmeaning`'s CL-TIP cases pin the row tooltip's option A layout (the owner's Bows, Ranged Crit and Agility
+tooltips line by line, the bar-scale wording per reference kind, a crit chance never under 0%, the click hints and
+an alt's stat), and `test_tooltip_fonts` its 310 px least width.
 
 `test_flow_report` loads the addon a second time, on mocks of its own whose `geterrorhandler` records,
 and opens every tab of every settings page: from LibKa0s v1.130.0 (OptionsFlow minor 4) the flow reports a

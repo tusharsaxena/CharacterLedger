@@ -290,7 +290,8 @@ the checks below that cover each item:
 - **SM-DISP-48** (round 7, R7-3) Expand Stats · Base and Combat in the main window, a detached frame, a
   merged window and the Character Ledger Stats feed's tooltip (both styles): no `vs highest primary` (or
   any other muted text) beside any block title; the header holds the chevron, the title and its marks
-  only. Hover a stat row: its tooltip still has the `Scale: vs ...` line.
+  only. Hover a stat row: its tooltip has the muted `Bar scale: ...` line under its name (amended for CL-TIP,
+  2026-12-15).
 - **SM-DISP-49** (round 7, R7-5) Hover the Character Ledger feed, then the Character Ledger Stats feed, in each
   Tooltip style: the titles read `Character Ledger · Professions and Skills` and `Character Ledger · Stats`
   (a middle dot). The broker display still shows both feeds where you had placed them (their names
@@ -1488,11 +1489,11 @@ none is passed until you say so.
   Result:
 - **SM-R6-4** (new, R6-SM-04) Log in an alt or two first, then `/cl journal`, Alts tab. Primary: hover another
   character's learned profession (Leatherworking 155/225): the tooltip is the Professions window's for that row, its
-  name and Primary, the rank and max, the bar, the next rank ("Artisan at 225 · Lv 35" or similar) and that
-  character's trainer (their faction's), with no Bonuses section, no This session or ETA lines and no
-  "Click: ... · Shift-click: link · Right-click: menu" hint. Leave it: the tooltip goes. Hover a cell reading "-" (the
-  old "Unlearned", now a muted dash) and a dash where the class cannot train it: no tooltip. Weapons: "Cap at their
-  level" with that character's level. Secondary and Other the same as Primary. Base and Combat, Spell and Regen, Defense and
+  name with the rank and max on its right and "Primary skill" muted under it, the bar, the next rank ("Artisan at
+  225 · Lv 35" or similar) and that character's trainer (their faction's), with no Bonuses line, no This session or
+  "To ..." lines and no Click, Shift-click or Right-click hint lines. Leave it: the tooltip goes. Hover a cell
+  reading "-" (the old "Unlearned", now a muted dash) and a dash where the class cannot train it: no tooltip.
+  Weapons: "Their cap (Lv N)" with that character's level (amended for CL-TIP, 2026-12-15). Secondary and Other the same as Primary. Base and Combat, Spell and Regen, Defense and
   Resists, Utility: the stat's name and value with its bar, no hint. Currencies: Amount and, for a capped one, Cap with
   its bar. Reputations: Standing, Progress and the bar in the standing's color, no This session line. Your current
   character's column shows the same kind of tooltip from its snapshot. Each tooltip stands beside the Journal.
@@ -1927,30 +1928,33 @@ statistics, and it shows the states it used to leave out. These rows are new.
 ## Stat and weapon-skill explanations (CL-20, GitHub issue #20, 2026-12-14)
 
 - **SM-CL20-1** (primary stats) Out of combat, open the Character Stats window beside the stock character panel and
-  hover Strength, Agility, Stamina, Intellect and Spirit: under the numbers a "What it means" section lists, with no
-  "~", the attack power, crit, ranged attack power, armor and dodge from Agility, the health from Stamina, the mana
-  and spell crit from Intellect, and Spirit's health and mana regen per 5 s. Each number equals the stock panel's
+  hover Strength, Agility, Stamina, Intellect and Spirit: under the numbers a "What it gives you" section lists, with
+  no "~", Agility's crit chance (its "1% crit per | N Agility" rate on an indented line under it), attack power,
+  ranged attack power, armor and dodge, the health from Stamina, the mana and spell crit from Intellect, and
+  Spirit's health and mana regen per 5 s (amended for CL-TIP, 2026-12-15). Each number equals the stock panel's
   stat tooltip for your class (a warrior's or rogue's Intellect shows no mana; a warrior, paladin or shaman's
   Strength adds shield block value). Probe P15 records any number that differs.
   Result:
 - **SM-CL20-2** (combat stats) Hover Attack Power, Ranged Attack Power, Melee Hit, Spell Hit, Armor, Defense and a
   resistance: AP reads its damage per second (AP / 14) and the per-hit amount at your weapon's speed; Melee Hit
-  reads your miss chance against a same-level target and a +3 boss (with a "~" dual-wield line while dual
-  wielding); Armor reads the damage cut against a same-level attacker and a +3 boss, matching the stock Armor
-  tooltip; Defense reads a mob's and a boss's miss and crit chance on you (and crushing blows against a boss), and
-  "No crits from a +3 boss at 440" at level 60.
+  reads, under "You miss", a same-level target and a +3 boss (with a "~" dual-wield line while dual wielding); Armor
+  reads, under "Physical damage cut", a same-level attacker and a +3 boss, matching the stock Armor tooltip; Defense
+  reads, under "Same-level mob" and "+3 boss", how often each misses and crits you (and crushing blows against a
+  boss), then "No crits from a +3 boss at 440" at level 60 (amended for CL-TIP, 2026-12-15).
   Result:
 - **SM-CL20-3** (weapon skills) Hover a weapon row below its cap (for example Swords 290/300) in the Skills window:
-  the tooltip lists, for a same-level target and a +3 boss, your miss, dual-wield miss (one-handed weapons only),
-  dodge, parry, glancing blows and crit change, each marked "~", then "At 300 against the boss". A bow or gun
-  shows no parry, glancing or dual-wield line. A weapon at its cap has no "At ..." line. The footer explains the
-  "~".
+  the tooltip lists, under "Lv 60 target · defense 300" and "Lv 63 boss · defense 315", indented, your miss,
+  dual-wield miss (one-handed weapons only), dodge, parry, glancing blows and your crit chance (never below 0%),
+  each marked "~", then under the boss "At 300, you miss" and "At 300, glancing hits deal". A bow or gun shows no
+  parry, glancing or dual-wield line. A weapon at its cap has no "At ..." line. A note at the foot explains the
+  "~" (amended for CL-TIP, 2026-12-15).
   Result:
 - **SM-CL20-4** (the switch, test mode, alts) Layout > Character Stats > Window ends with Explain stats and weapon
   skills, on. Untick it: the stat and weapon tooltips lose the "What it means" section and keep everything else;
   tick it again. `/cl test`: the sample's stat tooltips still explain, with "The client's own readings show
   outside test and sim modes." and no number from your own character. In the Journal's Alts tab, a weapon cell's tooltip
-  uses that character's level.
+  uses that character's level (amended for CL-TIP, 2026-12-15: the heading reads "What it gives you" on a primary
+  stat, and the test-mode note sits at the tooltip's foot).
   Result:
 - **SM-CL20-5** (combat and secrets) Enter combat and hover a stat row: no Lua error; a line whose reading the
   client keeps secret is left out or shows its "~" estimate, never a wrong number. Leave combat: the lines return.
@@ -2047,17 +2051,55 @@ client. These rows are new.
   sample` puts 146/150 back; `/cl test bogus` prints a line naming `sample`, `empty` and `specs`.
   Result:
 - **SM-TS-14** (TS-4, Forever) `/cl test`, the Journal's Alts tab, Weapons: the Warrior's Swords cell reads
-  "205/205" and Maces "188/205". Hover Swords: "Against a Lv 41 target (defense 205)" and no "At 205 against the
-  boss" line. Hover Maces: "At 205 against the boss" is there.
+  "205/205" and Maces "188/205". Hover Swords: "Lv 41 target · defense 205" and no "At 205, you miss" line. Hover
+  Maces: "At 205, you miss" is there (amended for CL-TIP, 2026-12-15).
   Result:
 - **SM-TS-15** (TS-5, Forever) On a character above level 22, start the fishing trip and hover the Defense stat in
   the Character Stats window: "No crits from a +3 boss at" reads your own level's number (440 at level 60), not
   250, and no line says the readings show outside test and sim modes. Hover the Guns skill row: it still reads
-  "Against a Lv 22 target (defense 110)" and ends with that line.
+  "Lv 22 target · defense 110", and its foot notes that the readings show outside test and sim modes (amended for
+  CL-TIP, 2026-12-15).
   Result:
 - **SM-TS-16** (TS-6, Forever) Detach a block and merge two others. `/cl test`: fold the Journal by its minimize
   mark (no strip, its title ends "- Test mode"); collapse the detached block by its mark and fold every section of
   the merged window: each keeps its amber strip under its band. Expand all, `/cl test` off, start the fishing trip
   and repeat: the folded Journal's title ends "- Simulation", a folded family window's "<Family> - Simulation",
   and the collapsed detached and merged windows keep their cyan strip.
+  Result:
+
+## Row tooltips, option A (CL-TIP, 2026-12-15)
+
+- **SM-TIP-1** (a weapon skill) Hover Bows (or any weapon below its cap) in the Skills window: the first line is
+  "Bows" with "253 / 255" on the right, then a muted "Weapon skill", then the bar. "Bonuses | none" is one muted
+  line (with a bonus source: a Bonuses heading and its rows). After a divider: "This session | +3 · 2 per hour" and
+  "To 255 | about 26 min" while you are skilling, "Your cap (Lv 51) | 255" and "Below cap | 2 · fine" in its color.
+  After a divider, "What it means", then "Lv 51 target · defense 255" and "Lv 54 boss · defense 270", muted, each
+  with its rows indented and the values right-aligned; "Your crit chance" is your own crit for that target, never
+  below 0%; "At 255, you miss" sits indented under the boss. At the foot, after a divider, "Before hit from gear and
+  talents." and the "~ estimate ..." note, muted, one per line.
+  Result:
+- **SM-TIP-2** (a profession) Hover Fishing and a primary profession: the name with its numbers right ("107 +25 /
+  150 · effective 132" with a lure on), "Secondary skill" or "Primary skill" muted under it, the bar, then the
+  bonus, session, next rank and trainer lines; no "What it means".
+  Result:
+- **SM-TIP-3** (Ranged Crit) Hover Ranged Crit: "Ranged Crit | 18.5%", a muted "Bar scale: 30% is full" under it, the
+  bar, then "What it means": "Same-level target", "+3 boss, at weapon cap" (marked "~") and "A crit deals"; the
+  "~ estimate ..." note at the foot.
+  Result:
+- **SM-TIP-4** (Agility) Hover Agility: "Agility | 242", a muted "Bar scale: 242 is full, your highest primary stat"
+  (whatever your highest primary stat is), the bar, then "What it gives you": "Crit chance | +5.5%" with an indented
+  muted "1% crit per | 43.7 Agility" under it, then Attack power, Ranged attack power, Armor and Dodge, each without
+  "from Agility". Hover Armor, Defense, a resistance and Run Speed: each names what its full bar stands for (the top
+  threshold, the skill cap at your level, the resist cap at your level, 200%).
+  Result:
+- **SM-TIP-5** (an alt's tooltip) In the Journal's Alts tab, hover another character's weapon cell and a stat cell:
+  the weapon's tooltip reads "Their cap (Lv N)" and its target groups at that character's level with "Crit chance
+  lost" rows (no crit of theirs is known), and no hint lines; the stat's explanation uses that character's level and
+  none of your own character's numbers.
+  Result:
+- **SM-TIP-6** (the click hints) Hover a skill row, a stat row and an unlearned row (Full row, then Layout's Open a
+  row from set to Go icon only): after a divider the hints read one per line, the key muted left and what it does
+  right: "Click | Skills tab" (or "Arrow | ..." under Go icon only), "Shift-click | link in chat", "Right-click |
+  menu"; the unlearned row has no Shift-click line. No hint wraps mid-word, and every row tooltip opens at least as
+  wide as these (about 310 px, wider with a wider Bar width).
   Result:
