@@ -2150,3 +2150,19 @@ client. These rows are new.
   menu"; the unlearned row has no Shift-click line. No hint wraps mid-word, and every row tooltip opens at least as
   wide as these (about 310 px, wider with a wider Bar width).
   Result:
+
+## Owner feedback round 8 (R8-CL, 2026-12-15)
+
+- **SM-R8CL-1** (R8-CL1, the title bounded) Drag each family window's grip (Professions, Skills, Character Stats,
+  Currencies, Reputations, Statistics) to its narrowest: the title moves to the left edge and ends in "..." short of
+  the lock mark; it never runs under a mark and never wraps to a second line. Drag it wide again: the title is centered
+  once it clears the marks, both while dragging and after the release.
+  Result:
+- **SM-R8CL-2** (R8-CL1, a skin switch) With a family window at its narrowest, switch the skin (General > Skin) and
+  back: the title stays on the left, bounded by the marks, in each skin; widen the window and it is centered again.
+  Result:
+- **SM-R8CL-3** (R8-CL1, the folded mode word) `/cl test`, then fold a narrow family window with its minimize mark:
+  the title reads from the left and the amber "Test mode" word follows the title's text after a small gap, clear
+  of the marks (a long title is cut short with "..." to leave room for the word). Widen it: title and word sit
+  centered together. Expand it: the word goes and the strip is back. `/cl test` again to end test mode.
+  Result:

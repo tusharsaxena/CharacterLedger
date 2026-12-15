@@ -1256,7 +1256,7 @@ Total.
 - chrome degraded: with no widgets library a footer is a bare frame of FOOTER.HEIGHT with its left line
 - chrome degraded: the main window and the Journal open without LibKa0s, their footers bare
 
-### test_header_buttons.lua (9)
+### test_header_buttons.lua (14)
 
 - AD-86 main window: lock, journal, expand / collapse all, minimize, settings, close on HeaderButtons
 - AD-86 main window: the settings mark opens the settings through the launcher's opener
@@ -1267,6 +1267,11 @@ Total.
 - AD-86 detached and merged bands: the skin's header places settings in the corner, the marks inward at the pitch
 - AD-86 degraded: without LibKa0s the main window and the Journal still build the strip, settings opening the panel
 - FB-SM-03 degraded: without LibKa0s a companion's marks carry no settings
+- R8-CL1: a narrow family window lays its title from the left, one line, bounded by the leftmost mark
+- R8-CL1: a wide family window keeps its title centered
+- R8-CL1: a window resized narrow by the grip relays its title as it goes, and wide again centers it
+- R8-CL1: a skin switch keeps a narrow window's title bounded (Header's replay drops the extra point)
+- R8-CL1: folded in test mode, a bounded title is sized to its text so the mode word follows it
 
 ### test_hb_bands.lua (9)
 
@@ -1784,7 +1789,7 @@ Total.
 | test_sim_start_panel.lua | 5 |
 | test_dropdown_selected.lua | 3 |
 | test_window_chrome.lua | 15 |
-| test_header_buttons.lua | 9 |
+| test_header_buttons.lua | 14 |
 | test_hb_bands.lua | 9 |
 | test_minimize.lua | 22 |
 | test_fade.lua | 13 |
@@ -1818,4 +1823,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1352** |
+| **Total** | **1357** |
