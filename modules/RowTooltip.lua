@@ -8,13 +8,26 @@ local _, NS = ...
 -- under its header; GameTooltip is never re-skinned (Skin's Tooltip is for library tooltips).
 --
 -- The layout is option A of the 2026-12-15 tooltip mockup (CL-TIP): the name with its numbers on the right and a
--- muted kind line under it (a stat: its bar scale), the bar; muted labels with body values; "What it means" (a
--- primary stat: "What it gives you") after a divider, a target group's rows indented under its muted sub-heading;
+-- muted kind line under it (a stat: its bar scale), the bar; the rows (their roles below); "What it means" (a
+-- primary stat: "What it gives you") after a divider, a target group's rows indented under its sub-heading;
 -- the footnotes after a divider at the foot; then the click hints, one per line, the key left and what it does
 -- right. Every row tooltip opens at least RT.MIN_WIDTH wide (or the bar's room), so each wraps alike.
 --
--- NS.RowTooltip.Lines(entry, kind, openFrom[, alt]) -> { { left, right, tone, rightTone } | { bar = true } |
---   { divider = true } }, pure; tones: body, muted, heading, accent, temp, perm, good, warn, bad.
+-- Roles (R8-CL2, the owner's round-8 ruling): every row tooltip draws option A's roles. The name in the title
+-- color two sizes up with its value in the value color; the kind line muted, one size down; a row's label in the
+-- body color, its value in the value color (a meaning value keeps good, warn or bad; a bonus its own); a section
+-- heading in the title color one size up; a target group's sub-heading in the info color; an indented row's label
+-- subtle and its value body, its "~" and trailing qualifier muted; the notes in the footer color and the click
+-- hints (the key in the emphasis color, the action muted) one size down; each divider a hairline rule. A skill's
+-- tooltip is option B: option A's colors, each section heading on a tinted band, a weapon's "What it means" as a
+-- two-column table (the same-level target and the +3 boss, NS.StatMeaning.WeaponTable), its notes on one line and
+-- its click hints on one line.
+--
+-- NS.RowTooltip.Lines(entry, kind, openFrom[, alt]) -> { { left, right, tone, rightTone, size?, est?, tail?,
+--   section?, cols?, colTone?, hints? } | { bar = true } | { divider = true } }, pure; tones: body, value, muted,
+--   subtle, title, heading, info, footer, emphasis, accent, temp, perm, good, warn, bad (RT.TONES their tokens);
+--   size: the font size's step from the body (RT.SIZES); `cols` a table row's two value columns; `hints` a
+--   one-line hint's { key, action } pairs.
 -- NS.RowTooltip.Show(row), .ShowEntry(owner, entry, kind, opts), .Hide(row), .Bar()
 --
 -- `alt` (R6-SM-04, the Journal's Alts cells): { level, faction, race, specs } of another character, whose entry is its
@@ -40,8 +53,23 @@ RT.INDENT = INDENT
 RT.MIN_WIDTH = 310
 
 local function line(out, left, right, tone, rightTone)
-    out[#out + 1] = { left = left, right = right, tone = tone or "body", rightTone = rightTone or tone or "body" }
+    local l = { left = left, right = right, tone = tone or "body", rightTone = rightTone or tone or "body" }
+    out[#out + 1] = l
+    return l
 end
+
+--- A row (R8-CL2, option A): a body label and its value in the value color, or `rightTone` (a meaning color).
+local function kv(out, left, right, rightTone) return line(out, left, right, "body", rightTone or "value") end
+
+--- A section heading: the title color one size up; option B draws it on a tinted band.
+local function heading(out, text)
+    local l = line(out, text, nil, "heading")
+    l.size, l.section = 1, true
+    return l
+end
+
+-- The size steps (R8-CL2): the name two up, a heading one up, the kind line, notes and hints one down.
+RT.SIZES = { title = 2, heading = 1, small = -1 }
 
 -- ---------------------------------------------------------------------------------------------
 -- Skill lines
@@ -52,8 +80,8 @@ local function header(out, e)
     local mod = tonumber(e.modifier) or 0
     local text = NS.Widgets.BarText(e.rank, mod, e.max)
     if mod ~= 0 then text = text .. DOT .. L["effective %d"]:format(e.rank + mod) end
-    line(out, e.name, text, "heading", "body")
-    line(out, KIND_WORD[e.category] or L["Other skill"], nil, "muted")
+    line(out, e.name, text, "title", "value").size = RT.SIZES.title
+    line(out, KIND_WORD[e.category] or L["Other skill"], nil, "muted").size = RT.SIZES.small
     out[#out + 1] = { bar = true }
 end
 
@@ -61,10 +89,10 @@ local function bonusLines(out, e)
     local b = NS.Bonuses and NS.Bonuses:Breakdown(e.key)
     local sources = b and b.sources or {}
     if #sources == 0 then
-        line(out, L["Bonuses"], L["none"], "muted")
+        kv(out, L["Bonuses"], L["none"], "muted")
         return
     end
-    line(out, L["Bonuses"], nil, "heading")
+    heading(out, L["Bonuses"])
     for _, s in ipairs(sources) do
         local amount = ("%+d"):format(s.amount or 0)
         if s.kind == "temp" and s.expires then
@@ -94,11 +122,11 @@ local function sessionLines(out, e)
     local gains = log:GainsFor(e.key)
     if gains > 0 then
         local rate = math.floor(log:Rate(math.huge, nil, e.key) + 0.5)
-        line(out, L["This session"], L["+%d \194\183 %d per hour"]:format(gains, rate), "muted", "body")
+        kv(out, L["This session"], L["+%d \194\183 %d per hour"]:format(gains, rate))
     end
     local eta = log:ETA(e.key)
     if type(eta) == "number" then
-        line(out, L["To %d"]:format(e.max), RT.AboutETA(eta), "muted", "body")
+        kv(out, L["To %d"]:format(e.max), RT.AboutETA(eta))
     end
 end
 
@@ -113,8 +141,8 @@ local function rankLines(out, e, alt)
     local nr = NS.Trainers and (alt and NS.Trainers:NextRank(e.key, e.rank, e.max, alt.level, alt.faction, alt.race)
         or NS.Trainers:NextRank(e.key, e.rank, e.max))
     if not nr then return end
-    line(out, L["Next rank"], L["%s at %d \194\183 Lv %d"]:format(nr.rankName, e.max, nr.minLevel), "muted", "body")
-    if nr.trainers[1] then line(out, L["Trainer"], trainerText(nr.trainers[1]), "muted", "body") end
+    kv(out, L["Next rank"], L["%s at %d \194\183 Lv %d"]:format(nr.rankName, e.max, nr.minLevel))
+    if nr.trainers[1] then kv(out, L["Trainer"], trainerText(nr.trainers[1])) end
 end
 
 -- GitHub issue #12: the character's specializations, else the hint at the gate (NS.Specs.TooltipLines); another
@@ -132,35 +160,43 @@ end
 local function weaponLines(out, e, alt)
     local level = tonumber(alt and alt.level or NS.Preview.Character().level) or 0
     local cap = NS.SkillHelpers.WeaponCap(level)
-    line(out, (alt and L["Their cap (Lv %d)"] or L["Your cap (Lv %d)"]):format(level), tostring(cap), "muted", "body")
+    kv(out, (alt and L["Their cap (Lv %d)"] or L["Your cap (Lv %d)"]):format(level), tostring(cap))
     local gap = cap - e.rank   -- the base rank's distance, as the weapon-gap alert measures it
     local tone, word = "good", L["fine"]
     if gap >= 25 then tone, word = "bad", L["far below"] elseif gap > 10 then tone, word = "warn", L["low"] end
-    line(out, L["Below cap"], ("%d" .. DOT .. "%s"):format(math.max(gap, 0), word), "muted", tone)
+    kv(out, L["Below cap"], ("%d" .. DOT .. "%s"):format(math.max(gap, 0), word), tone)
 end
 
 -- GitHub issue #20: what the value does in game, with this character's numbers (NS.StatMeaning), under the
 -- numbers while Bars > Main window tooltip > Explain stats and weapon skills is on. Its rows come in copies (the
 -- memo's tables stay as they are): an indented one starts INDENT in, and a footnote goes to `notes`, which
 -- footer draws at the tooltip's foot (CL-TIP).
-local function meaningLines(out, notes, e, kind, alt)
-    local lines = NS.StatMeaning and NS.StatMeaning.Lines(e, kind, alt) or {}
+-- Option B (R8-CL2): a learned weapon skill's explanation is NS.StatMeaning.WeaponTable's two-column table.
+local function meaningLines(out, notes, e, kind, alt, b)
+    local SM = NS.StatMeaning
+    local lines = SM and (b and e.category == "weapon" and SM.WeaponTable(e, alt) or SM.Lines(e, kind, alt)) or {}
     if #lines == 0 then return end
     out[#out + 1] = { divider = true }
     for _, l in ipairs(lines) do
         if l.note then
             notes[#notes + 1] = l.left
         else
-            line(out, l.indent and (INDENT .. l.left) or l.left, l.right, l.tone, l.rightTone)
+            local c = line(out, l.indent and (INDENT .. l.left) or l.left, l.right, l.tone, l.rightTone)
+            c.size, c.est, c.tail, c.section, c.cols, c.colTone = l.size, l.est, l.tail, l.section, l.cols, l.colTone
         end
     end
 end
 
---- The footnotes, after a divider: muted, one per line, wrapping.
-local function footer(out, notes)
+--- The footnotes, after a divider: in the footer color one size down, one per line, wrapping; option B's (`merged`)
+--- on one line.
+local function footer(out, notes, merged)
     if #notes == 0 then return end
     out[#out + 1] = { divider = true }
-    for _, n in ipairs(notes) do line(out, n, nil, "muted") end
+    if merged then
+        line(out, table.concat(notes, " "), nil, "footer").size = RT.SIZES.small
+        return
+    end
+    for _, n in ipairs(notes) do line(out, n, nil, "footer").size = RT.SIZES.small end
 end
 
 --- The rank that next raises the skinnable level: every 5 from 100, every 10 below.
@@ -187,8 +223,8 @@ local function nodeLines(out, e)
     local n = NS.SkillHelpers.Nodes(e.key, e.rank)
     if not n then return end
     local best = n.gatherable[#n.gatherable]
-    if best then line(out, L["Can gather"], best.name, "muted", "body") end
-    if n.next then line(out, L["Next"], L["%s at %d"]:format(n.next.name, n.next.need), "muted", "body") end
+    if best then kv(out, L["Can gather"], best.name) end
+    if n.next then kv(out, L["Next"], L["%s at %d"]:format(n.next.name, n.next.need)) end
 end
 HELPERS.mining, HELPERS.herbalism = nodeLines, nodeLines
 
@@ -198,8 +234,8 @@ function HELPERS.fishing(out, e)
     local zone = type(GetZoneText) == "function" and GetZoneText() or ""
     local mod = tonumber(e.modifier) or 0
     local ok = e.rank + mod >= need
-    line(out, L["Fishing in %s needs ~%d (you: %d +%d)"]:format(zone, need, e.rank, mod),
-        ok and L["no fish escape"] or L["fish will escape"], "body", ok and "good" or "warn")
+    kv(out, L["Fishing in %s needs ~%d (you: %d +%d)"]:format(zone, need, e.rank, mod),
+        ok and L["no fish escape"] or L["fish will escape"], ok and "good" or "warn")
 end
 
 -- The click hints, one per line, the key left and what it does right (CL-TIP), as Open a row from says (round 8,
@@ -211,13 +247,37 @@ local ACTION = {
 }
 local NO_LINK = { trainer = true }
 
-local function hint(out, kind, e, openFrom)
-    if openFrom == "none" then return end   -- a row nothing opens from (the LDB tooltip's, SMW-07)
+--- Draw `pairs` ({ key, action } each) after a divider: one double line each (option A: the key in the emphasis
+--- color, the action muted, one size down), or option B's one line (`oneLine`), "Click Skills tab · ...".
+local function hintLines(out, list, oneLine)
+    if #list == 0 then return end
     out[#out + 1] = { divider = true }
+    if oneLine then
+        local words = {}
+        for i, h in ipairs(list) do words[i] = h[1] .. " " .. h[2] end
+        local l = line(out, table.concat(words, DOT), nil, "muted")
+        l.size, l.hints = RT.SIZES.small, list
+        return
+    end
+    for _, h in ipairs(list) do line(out, h[1], h[2], "emphasis", "muted").size = RT.SIZES.small end
+end
+
+local function hint(out, kind, e, openFrom, oneLine)
+    if openFrom == "none" then return end   -- a row nothing opens from (the LDB tooltip's, SMW-07)
     local target = NS.Interact.Target({ kind = kind, entry = e })
-    if ACTION[target] then line(out, openFrom == "icon" and L["Arrow"] or L["Click"], ACTION[target], "muted") end
-    if not NO_LINK[target] then line(out, L["Shift-click"], L["link in chat"], "muted") end
-    line(out, L["Right-click"], L["menu"], "muted")
+    local list = {}
+    if ACTION[target] then list[#list + 1] = { openFrom == "icon" and L["Arrow"] or L["Click"], ACTION[target] } end
+    if not NO_LINK[target] then list[#list + 1] = { L["Shift-click"], L["link in chat"] } end
+    list[#list + 1] = { L["Right-click"], L["menu"] }
+    hintLines(out, list, oneLine)
+end
+
+-- A tree family's row (SMW-08..10, R8-CL2): a header folds on a click; a leaf links on a shift-click and opens the
+-- row menu on a right-click.
+local function treeHint(out, e, openFrom)
+    if openFrom == "none" then return end
+    if e.header then return hintLines(out, { { L["Click"], L["collapse or expand"] } }) end
+    hintLines(out, { { L["Shift-click"], L["link in chat"] }, { L["Right-click"], L["menu"] } })
 end
 
 -- The helpers that read the player's own world (the zone's fishing need): never for another character.
@@ -226,10 +286,10 @@ local LIVE_HELPERS = { fishing = true }
 local function skillLines(e, openFrom, alt)
     local out, notes = {}, {}
     if e.learned == false then
-        line(out, e.name, nil, "heading")
-        line(out, KIND_WORD[e.category] or L["Other skill"], nil, "muted")
+        line(out, e.name, nil, "title").size = RT.SIZES.title
+        line(out, KIND_WORD[e.category] or L["Other skill"], nil, "muted").size = RT.SIZES.small
         line(out, NS.Rows.UnlearnedText(e), nil, "muted")
-        hint(out, "skill", e, openFrom)
+        hint(out, "skill", e, openFrom, true)
         return out
     end
     header(out, e)
@@ -239,10 +299,11 @@ local function skillLines(e, openFrom, alt)
     rankLines(out, e, alt)
     specLines(out, e, alt)
     if e.category == "weapon" or e.key == "defense" then weaponLines(out, e, alt) end
-    meaningLines(out, notes, e, "skill", alt)
+    meaningLines(out, notes, e, "skill", alt, true)
     if HELPERS[e.key] and helpersOn() and not (alt and LIVE_HELPERS[e.key]) then HELPERS[e.key](out, e) end
-    footer(out, notes)
-    hint(out, "skill", e, openFrom)
+    footer(out, notes, true)
+    hint(out, "skill", e, openFrom, true)
+    out.styleB = true   -- option B: its section headings on a band (R8-CL2)
     return out
 end
 
@@ -277,9 +338,9 @@ end
 local function statLines(e, openFrom, alt)
     local out, notes = {}, {}
     local pct = tostring(e.display or ""):find("%%") and "%" or ""
-    line(out, e.label, e.display, "heading", "body")
+    line(out, e.label, e.display, "title", "value").size = RT.SIZES.title
     local scale = RT.ScaleText(e, pct)
-    if scale then line(out, scale, nil, "muted") end
+    if scale then line(out, scale, nil, "muted").size = RT.SIZES.small end
     out[#out + 1] = { bar = true }
     -- The threshold lines follow Bars > Main window > Marks > Thresholds in the row tooltip, as its bar does (R6-4).
     for _, m in ipairs(Bar.ShowMarkers("tooltip", "rowTooltip") and e.markers or {}) do
@@ -295,8 +356,12 @@ end
 --- row's Open a row from, NS.Rows.OpenFrom) words the click hint; `alt` another character's (header): its
 --- explanation is at that character's level, with no reading of the player's own client.
 function RT.Lines(e, kind, openFrom, alt)
-    local tree = NS.Tree.Kind(kind)   -- a tree family's row (SMW-08..10): its kind's own lines
-    if tree then return tree.lines(e, alt) end
+    local tree = NS.Tree.Kind(kind)   -- a tree family's row (SMW-08..10): its kind's own lines, then its hints
+    if tree then
+        local out = tree.lines(e, alt)
+        treeHint(out, e, openFrom)
+        return out
+    end
     if kind == "stat" then return statLines(e, openFrom, alt) end
     return skillLines(e, openFrom, alt)
 end
@@ -307,17 +372,48 @@ end
 
 -- A line's tone and its token. Lines on the stock GameTooltip read the gtip family, drawn for its
 -- dark backing (the owner's U-7, skinning-§7); the good, warn and bad tones are meaning colors and
--- keep their semantic tokens.
+-- keep their semantic tokens, and a group's sub-heading is the info color (R8-CL2).
 local TONES = {
-    body = "gtip.body", muted = "gtip.muted", heading = "gtip.title", accent = "gtip.title",
+    body = "gtip.body", value = "gtip.value", muted = "gtip.muted", subtle = "gtip.subtle",
+    title = "gtip.title", heading = "gtip.title", accent = "gtip.title", info = "sem.info",
+    footer = "gtip.footer", emphasis = "gtip.emphasis",
     good = "sem.good", warn = "sem.warn", bad = "sem.bad",
 }
 RT.TONES = TONES
+
+-- The rules' and the bands' tokens (R8-CL2): a divider is a hairline in the tooltip's line color, option B's
+-- section heading sits on the block header's band.
+RT.RULE_TOKEN, RT.BAND_TOKEN = "gtip.line", "cl.headerBg"
+RT.RULE_INSET = 8      -- a rule's inset from each edge of the tooltip (as LibKa0s-TooltipBlock's separator)
+RT.COL_W = 72          -- option B's table: the same-level column's right edge, this far in from the boss column's
+RT.TABLE_WIDTH = 360   -- the least width a tooltip with option B's table opens at
 
 local function toneColor(tone)
     if tone == "temp" then return Bar.PlayerColor("bonusTemp", "cl.bonusTemp", "rowTooltip") end
     if tone == "perm" then return Bar.PlayerColor("bonusPerm", "cl.bonusPerm", "rowTooltip") end
     return NS.SkinColor(TONES[tone] or "gtip.body") or NS.SkinColor("cl.barText")
+end
+
+--- `text` in `tone`'s color as an inline escape: the line's own color comes back after it.
+local function colored(tone, text)
+    local c = toneColor(tone)
+    return ("|cff%02x%02x%02x%s|r"):format(c[1] * 255, c[2] * 255, c[3] * 255, text)
+end
+
+--- A value as drawn (R8-CL2): an estimate's "~" and a trailing qualifier muted.
+local function valueText(l, v)
+    if type(v) ~= "string" then return v end
+    local tail = l.tail
+    if tail and #v > #tail and v:sub(-#tail) == tail then v = v:sub(1, #v - #tail) .. colored("muted", tail) end
+    if l.est and v:sub(1, 1) == "~" then v = colored("muted", "~") .. v:sub(2) end
+    return v
+end
+
+--- Option B's one-line hints: each key in the emphasis color, its action and the dots in the line's own (muted).
+local function hintText(l)
+    local words = {}
+    for i, h in ipairs(l.hints) do words[i] = colored("emphasis", h[1]) .. " " .. h[2] end
+    return table.concat(words, DOT)
 end
 
 local tipBar
@@ -338,9 +434,23 @@ end
 --- not only with the tooltip: SetOwner on a shown GameTooltip clears it (OnTooltipCleared) without
 --- hiding it, and a bar hidden by OnHide alone stayed on screen over whatever the tooltip showed next,
 --- the broker feed's rows among them (feedback round 2, FB-9). NS.Chrome.MarkTip runs it on either.
+-- The rules, bands and table columns hung on GameTooltip's lines (R8-CL2), the host's own regions, reused: hung
+-- through LibKa0s-TooltipBlock's Hang, so the tooltip's clear marks them stale and the library's sweep hides them;
+-- hideBar hides them at once too.
+local decor = { rule = { used = 0 }, band = { used = 0 }, col = { used = 0 } }
+RT.__decor = decor
+
+local function hideDecor()
+    for _, pool in pairs(decor) do
+        for i = 1, #pool do pool[i]:Hide() end
+        pool.used = 0
+    end
+end
+
 local function hideBar()
     if tipBar then tipBar:Hide() end
     if sizedLine then sizedLine:SetHeight(0) sizedLine = nil end
+    hideDecor()
 end
 
 local function ensureBar()
@@ -349,12 +459,89 @@ local function ensureBar()
     return tipBar
 end
 
-local function addLine(l)
-    local c, r = toneColor(l.tone), toneColor(l.rightTone)
-    if l.right then
-        GameTooltip:AddDoubleLine(l.left, l.right, c[1], c[2], c[3], r[1], r[2], r[3])
+-- `plainCols`: no block to hang the same-level column on, so both columns go on the right side.
+local function addLine(l, plainCols)
+    local c, r = toneColor(l.tone), toneColor(l.cols and l.colTone or l.rightTone)
+    local right = l.right
+    if l.cols then
+        right = valueText(l, l.cols[2])
+        if plainCols then right = valueText(l, l.cols[1]) .. "    " .. right end
     else
-        GameTooltip:AddLine(l.left, c[1], c[2], c[3], true)
+        right = valueText(l, right)
+    end
+    local left = l.hints and hintText(l) or l.left
+    if right then
+        GameTooltip:AddDoubleLine(left, right, c[1], c[2], c[3], r[1], r[2], r[3])
+    else
+        GameTooltip:AddLine(left, c[1], c[2], c[3], true)
+    end
+end
+
+local function plainNumber(v)
+    if (type(issecretvalue) == "function" and issecretvalue(v)) or type(v) ~= "number" or v ~= v then return nil end
+    return v
+end
+
+--- The next region of `pool`, made on first need by `make()`; nil when the tooltip makes no region of its own (a
+--- plain stand-in answering itself).
+local function take(pool, make)
+    local r = pool[pool.used + 1]
+    if not r then
+        r = make()
+        if type(r) ~= "table" or r == GameTooltip then return nil end
+        pool[pool.used + 1] = r
+    end
+    pool.used = pool.used + 1
+    return r
+end
+
+local function onePixel()
+    local core = LibStub and LibStub("LibKa0s-Core-1.0", true)
+    local fn = core and (core.PixelSize or core.__PixelSize)
+    local px = type(fn) == "function" and plainNumber(fn(GameTooltip, 1)) or nil
+    return (px and px > 0) and px or 1
+end
+
+local function paint(tex, token)
+    local c = NS.SkinColor(token)
+    if c then tex:SetColorTexture(c[1], c[2], c[3], c[4] or 1) end
+end
+
+--- Hang the decorations `marks` asks for ({ n, rule | band | col = line }) on the shown tooltip, `width` wide at
+--- least: a divider's hairline, option B's heading band, the table's same-level column. Without the block, none.
+local function decorate(marks, width)
+    local b = NS.Chrome.TipBlock()
+    if not (b and #marks > 0) then return end
+    local tip = GameTooltip
+    local w = plainNumber(tip:GetWidth())
+    if not (w and w > 0) then w = width end
+    local TB = LibStub and LibStub("LibKa0s-TooltipBlock-1.0", true)
+    for _, m in ipairs(marks) do
+        if m.rule then
+            local t = take(decor.rule, function() return tip:CreateTexture(nil, "BORDER") end)
+            if not t then return end
+            t:SetSize(math.max(1, w - 2 * RT.RULE_INSET), onePixel())
+            paint(t, RT.RULE_TOKEN)
+            if not b:Hang(tip, m.n, t, { point = "LEFT", x = RT.RULE_INSET - 10 }) then t:Hide() end
+        elseif m.band then
+            local t = take(decor.band, function() return tip:CreateTexture(nil, "BORDER") end)
+            if not t then return end
+            local fs = TB and TB.LeftLine(tip, m.n)
+            local h = fs and plainNumber(fs:GetStringHeight()) or 0
+            t:SetSize(math.max(1, w - 8), (h > 0 and h or 12) + 4)
+            paint(t, RT.BAND_TOKEN)
+            if not b:Hang(tip, m.n, t, { point = "LEFT", x = -6 }) then t:Hide() end
+        elseif m.col then
+            local fs = take(decor.col, function() return tip:CreateFontString(nil, "ARTWORK") end)
+            if not fs then return end
+            local right = TB and TB.RightLine(tip, m.n)
+            if right and right.GetFontObject and right:GetFontObject() then fs:SetFontObject(right:GetFontObject()) end
+            fs:SetJustifyH("RIGHT")
+            fs:SetText(valueText(m.col, m.col.cols[1]))
+            local c = toneColor(m.col.colTone)
+            fs:SetTextColor(c[1], c[2], c[3])
+            if not b:Hang(tip, m.n, fs, { point = "RIGHT", side = "right", x = -RT.COL_W }) then fs:Hide() end
+        end
     end
 end
 
@@ -407,17 +594,25 @@ function RT.ShowEntry(owner, entry, kind, opts)
     GameTooltip:SetOwner(owner, "ANCHOR_NONE")
     local n = 0
     local barAt
-    for _, l in ipairs(RT.Lines(entry, kind, opts.openFrom, opts.alt)) do
+    local lines = RT.Lines(entry, kind, opts.openFrom, opts.alt)
+    local steps, marks, hasCols = {}, {}, false
+    local plainCols = NS.Chrome.TipBlock() == nil
+    for _, l in ipairs(lines) do
+        n = n + 1
+        steps[n] = l.size or 0
         if l.bar then
             GameTooltip:AddLine(" ")
-            n = n + 1
             barAt = n
         elseif l.divider then
             GameTooltip:AddLine(" ")
-            n = n + 1
+            marks[#marks + 1] = { n = n, rule = true }
         else
-            addLine(l)
-            n = n + 1
+            addLine(l, plainCols)
+            if l.section and lines.styleB then marks[#marks + 1] = { n = n, band = true } end
+            if l.cols then
+                hasCols = true
+                if not plainCols then marks[#marks + 1] = { n = n, col = l } end
+            end
         end
     end
     if barAt then sizeBarLine(barAt) end
@@ -426,12 +621,15 @@ function RT.ShowEntry(owner, entry, kind, opts)
     -- when it clears or hides (LibKa0s-TooltipBlock's block, through NS.Chrome).
     local t = tipSettings()
     NS.Chrome.MarkTip(GameTooltip, hideBar)
-    NS.Chrome.TooltipFontSize(GameTooltip, t.fontSize, "row")
-    -- The least width (CL-TIP): RT.MIN_WIDTH, or the bar's room when that is wider, so every row tooltip wraps alike.
-    NS.Chrome.TipWidth(GameTooltip, math.max(RT.MIN_WIDTH, barAt and (tonumber(t.barWidth) or 200) + 20 or 0))
+    NS.Chrome.TooltipFontSize(GameTooltip, t.fontSize, "row", steps)
+    -- The least width (CL-TIP): RT.MIN_WIDTH, or the bar's room when that is wider, so every row tooltip wraps alike;
+    -- option B's table its own (R8-CL2).
+    local minW = math.max(RT.MIN_WIDTH, barAt and (tonumber(t.barWidth) or 200) + 20 or 0, hasCols and RT.TABLE_WIDTH or 0)
+    NS.Chrome.TipWidth(GameTooltip, minW)
     GameTooltip:Show()
     NS.Chrome.PlaceBeside(GameTooltip, owner, opts.group)
     if barAt then placeBar(entry, kind, barAt) end
+    decorate(marks, minW)
 end
 
 function RT.Hide(row)

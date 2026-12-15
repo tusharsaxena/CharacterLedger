@@ -642,7 +642,9 @@ end
 
 local function tipText(lines)
     local out = {}
-    for _, l in ipairs(lines) do out[#out + 1] = (l.left or "") .. " | " .. (l.right or "") end
+    for _, l in ipairs(lines) do   -- option B's table rows (R8-CL2) with both columns
+        out[#out + 1] = (l.left or "") .. " | " .. (l.cols and (l.cols[1] .. " | " .. l.cols[2]) or l.right or "")
+    end
     return table.concat(out, "\n")
 end
 
@@ -716,11 +718,13 @@ test("testsim 12-14 TS-4: the sample Warrior's weapons explain at its level 41, 
         local war = sampleAlt("WARRIOR")
         local value, text = altCell(war, "swords", "weapon")
         assertEqual(value, "205/205", "Swords at the level-41 cap")
-        assertTrue(text:find("Lv 41 target \194\183 defense 205", 1, true) ~= nil, "the alt's level: " .. text)
-        assertTrue(text:find("At 205,", 1, true) == nil, "at its cap: no At line: " .. text)
+        -- R8-CL2: option B's table: the same-level target and the +3 boss
+        assertTrue(text:find(" | Lv 41 | Lv 44 boss", 1, true) ~= nil and text:find("target defense | 205 | 220", 1, true) ~= nil,
+            "the alt's level: " .. text)
+        assertTrue(text:find("At 205 skill", 1, true) == nil, "at its cap: no At line: " .. text)
         value, text = altCell(war, "maces", "weapon")
         assertEqual(value, "188/205", "Maces below the cap")
-        assertTrue(text:find("At 205, you miss", 1, true) ~= nil, "below its cap: the At line: " .. text)
+        assertTrue(text:find("At 205 skill: boss miss", 1, true) ~= nil, "below its cap: the At line: " .. text)
     end)
 end)
 

@@ -422,9 +422,9 @@ Total.
 - bar sizes: Use the skin's border is off by default, so a skin's real style never beats Show border off
 - tooltips: the row tooltip's bar takes Bars > Main window tooltip > Bar width (px); the LDB tooltip widens for its own
 
-### test_tooltip_fonts.lua (9)
+### test_tooltip_fonts.lua (11)
 
-- tooltip fonts: the row tooltip draws every line at its Font size, the title 2 px larger, and widens for its bar
+- tooltip fonts: the row tooltip draws every line at its Font size and its role's step, and widens for its bar
 - tooltip fonts CL-TIP: the row tooltip opens at least 310 px wide, or its Bar width's room when that is wider
 - tooltip fonts: the row tooltip's hide gives the next owner its own fonts, no least width and no bar
 - tooltip fonts: a SetOwner over the shown row tooltip clears it: fonts, width and bar go back
@@ -433,6 +433,8 @@ Total.
 - tooltip fonts: the LDB tooltip's Classic style gives the next owner no least width
 - tooltip fonts: the two tooltips size in their own fonts (one font object per tooltip and side)
 - tooltip fonts: Chrome's font size guards (no tooltip, no name, not a number)
+- tooltip fonts R8-CL2: dividers draw a hairline, a skill's heading a band, its table's first column hung
+- tooltip fonts R8-CL2: a stat's tooltip draws its rules and no band
 
 ### test_round2_layout.lua (7)
 
@@ -1345,7 +1347,7 @@ Total.
 - tooltips: without the library a mark's tooltip attaches centered above it, never at a game anchor
 - tooltips: the addon's own Lua names no game tooltip anchor but ANCHOR_NONE (no cursor, no corner offset)
 
-### test_statmeaning.lua (21)
+### test_statmeaning.lua (25)
 
 - statmeaning: the miss and dodge model meets the client's own tables at the weapon cap
 - statmeaning: a +3 boss at 300 skill: 40% glancing at 65% damage, 14% parry, 1.8% less crit
@@ -1362,12 +1364,16 @@ Total.
 - statmeaning: every stat the catalog defines has an explanation and a sourced data row
 - statmeaning: a hover inside the same second answers the memo
 - statmeaning TS-5: in a session a stat row explains at your real level with your readers; a weapon row at the world's
-- statmeaning CL-TIP: the owner's Bows tooltip reads as option A lays it out
+- statmeaning R8-CL2: the owner's Bows tooltip reads as option B lays it out
 - statmeaning CL-TIP: a weapon's crit chance is never drawn below 0%
 - statmeaning CL-TIP: the owner's Ranged Crit and Agility tooltips read as option A lays them out
 - statmeaning CL-TIP: the bar-scale note says what a full bar stands for, per reference kind
-- statmeaning CL-TIP: the click hints are double lines, key left; a trainer row has no Shift-click
+- statmeaning R8-CL2: a skill's click hints are one line, a trainer row's with no Shift-click
 - statmeaning CL-TIP: an alt's stat explains at its level, asking none of the player's readers
+- statmeaning R8-CL2: option A's roles, each line kind in its token and size
+- statmeaning R8-CL2: a weapon skill's option B table, the owner's Daggers at level 15
+- statmeaning R8-CL2: only a skill's tooltip is option B; a stat's keeps option A
+- statmeaning R8-CL2: a tree row's click hints, after a divider: a header folds, a leaf links and has a menu
 
 ### test_no_foreverdb.lua (7)
 
@@ -1745,7 +1751,7 @@ Total.
 | test_trainers_tabs.lua | 2 |
 | test_detached_width.lua | 7 |
 | test_bars_sizes.lua | 7 |
-| test_tooltip_fonts.lua | 9 |
+| test_tooltip_fonts.lua | 11 |
 | test_round2_layout.lua | 7 |
 | test_round2_icons.lua | 10 |
 | test_round3.lua | 10 |
@@ -1799,7 +1805,7 @@ Total.
 | test_minimize.lua | 22 |
 | test_fade.lua | 13 |
 | test_tooltips.lua | 11 |
-| test_statmeaning.lua | 21 |
+| test_statmeaning.lua | 25 |
 | test_no_foreverdb.lua | 7 |
 | test_skin_defaults.lua | 8 |
 | test_seams.lua | 5 |
@@ -1828,4 +1834,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1362** |
+| **Total** | **1368** |

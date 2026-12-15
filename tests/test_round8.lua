@@ -528,8 +528,9 @@ test("round8 open a row from: the row tooltip's click hint says the mode", funct
         end
         return table.concat(out, "; ")
     end
-    assertEqual(hintOf(e, "skill", "row"), "Click | open the profession; Shift-click | link in chat; Right-click | menu")
-    assertEqual(hintOf(e, "skill", "icon"), "Arrow | open the profession; Shift-click | link in chat; Right-click | menu")
+    -- R8-CL2: a skill's tooltip (option B) has its hints on one line, "key action" each, a dot between.
+    assertEqual(hintOf(e, "skill", "row"), "Click open the profession \194\183 Shift-click link in chat \194\183 Right-click menu | nil")
+    assertEqual(hintOf(e, "skill", "icon"), "Arrow open the profession \194\183 Shift-click link in chat \194\183 Right-click menu | nil")
     assertEqual(hintOf(stat, "stat", "row"), "Click | character panel; Shift-click | link in chat; Right-click | menu")
     assertEqual(hintOf(stat, "stat", "icon"), "Arrow | character panel; Shift-click | link in chat; Right-click | menu")
     for _, mode in ipairs({ "row", "icon" }) do

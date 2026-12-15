@@ -424,10 +424,10 @@ function SD.ValueText(e)
 end
 
 local function lines(e)
-    local out = { { left = e.name, tone = "heading" } }
+    local out = { { left = e.name, tone = "title", size = 2 } }   -- R8-CL2: the name, two sizes up
     if e.header then return out end
-    out[#out + 1] = { left = L["Value"], right = SD.ValueText(e), tone = "muted", rightTone = "body" }
-    if e.category then out[#out + 1] = { left = L["Category"], right = e.category, tone = "muted", rightTone = "body" } end
+    out[#out + 1] = { left = L["Value"], right = SD.ValueText(e), tone = "body", rightTone = "value" }
+    if e.category then out[#out + 1] = { left = L["Category"], right = e.category, tone = "body", rightTone = "value" } end
     return out
 end
 

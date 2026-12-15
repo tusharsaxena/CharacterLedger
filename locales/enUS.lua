@@ -381,6 +381,7 @@ L["Skills tab"] = true
 L["trainers and waypoint"] = true
 L["character panel"] = true
 L["link in chat"] = true
+L["collapse or expand"] = true   -- R8-CL2: a tree header's click hint
 L["menu"] = true
 L["Bar scale: %s is full"] = true
 L["Bar scale: %s is full, your highest primary stat"] = true

@@ -390,7 +390,7 @@ end
 --- style's sections fold too) and answers its chevron's row ({ line, fold }); the Pinned header folds nothing.
 local function addTitle(tip, title, foldId)
     local mark = foldId and chevronMark(B.TipFolded(foldId)) or ""
-    tip:AddLine(mark .. B.Colored("list.header.text", title))
+    tip:AddLine(mark .. B.Colored("gtip.title", title))   -- a section heading's role (R8-CL2, option A)
     local n = tip:NumLines()
     local h = NS.BarStyle.TooltipRowHeight("mini") + B.HEADER_PAD
     sizeRow(tip, n, h)
@@ -570,6 +570,18 @@ function B.FooterText()
     return L["Click label: toggle window \194\183 Right-click label: options \194\183 Click a header to fold"]
 end
 
+--- The footer as the Classic style draws it (R8-CL2, option A's click hints): each "<key>: <action>" part's key in
+--- the emphasis color, the rest muted; a part with no key all muted.
+function B.FooterHints()
+    local parts = {}
+    for part in (B.FooterText() .. " \194\183 "):gmatch("(.-) \194\183 ") do
+        local key, action = part:match("^(.-): (.+)$")
+        parts[#parts + 1] = key and (B.Colored("gtip.emphasis", key) .. B.Colored("gtip.muted", ": " .. action))
+            or B.Colored("gtip.muted", part)
+    end
+    return table.concat(parts, B.Colored("gtip.muted", " \194\183 "))
+end
+
 --- The blocks the Main window style draws for the feed showing now, in the window's block order
 --- (NS.Blocks.Ordered): each of its shown sections' block.
 function B.ShownBlocks()
@@ -611,7 +623,7 @@ function B.FillTooltip(tip, which)
     end
     fillSections(tip, rows)
     fitBars(tip)
-    tip:AddLine(B.Colored("gtip.footer", B.FooterText()))
+    tip:AddLine(B.FooterHints())
     return rows
 end
 

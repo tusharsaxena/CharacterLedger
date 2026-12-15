@@ -310,10 +310,10 @@ end
 -- The standing, the progress (an exalted standing has none) and the bar, for a faction with a bar.
 local function barLines(out, e)
     if not e.hasBar then return end
-    out[#out + 1] = { left = L["Standing"], right = e.standing or "", tone = "muted", rightTone = "body" }
+    out[#out + 1] = { left = L["Standing"], right = e.standing or "", tone = "body", rightTone = "value" }
     if not e.exalted then
         out[#out + 1] = { left = L["Progress"], right = ("%s / %s"):format(NS.Tree.Number(e.value),
-            NS.Tree.Number(e.max)), tone = "muted", rightTone = "body" }
+            NS.Tree.Number(e.max)), tone = "body", rightTone = "value" }
     end
     out[#out + 1] = { bar = true }
 end
@@ -325,7 +325,7 @@ local function sessionGain(e, alt)
 end
 
 local function lines(e, alt)
-    local out = { { left = e.name, tone = "heading" } }
+    local out = { { left = e.name, tone = "title", size = 2 } }   -- R8-CL2: the name, two sizes up
     barLines(out, e)
     if e.atWar then out[#out + 1] = { left = L["At war"], tone = "bad" } end
     if type(e.description) == "string" and e.description ~= "" then
@@ -334,7 +334,7 @@ local function lines(e, alt)
     local g = sessionGain(e, alt)
     if g ~= 0 then
         out[#out + 1] = { left = L["This session"], right = (g > 0 and "+" or "") .. NS.Tree.Number(g),
-                          tone = "muted", rightTone = g > 0 and "good" or "bad" }
+                          tone = "body", rightTone = g > 0 and "good" or "bad" }
     end
     return out
 end

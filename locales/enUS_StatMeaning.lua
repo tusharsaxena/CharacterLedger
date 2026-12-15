@@ -82,6 +82,13 @@ L["What it gives you"] = true
 L["What it means"] = true
 L["~ estimate from a published vanilla formula, not yet measured on WoW Forever."] = true
 L["The client's own readings show outside test and sim modes."] = true
+-- R8-CL2 (owner feedback round 8): option B's comparison table for a weapon skill (NS.StatMeaning.WeaponTable).
+L["Lv %d boss"] = true
+L["target defense"] = true
+L["their damage"] = true
+L["Crit chance change"] = true
+L["At %d skill: boss miss %s, glancing hits deal %s"] = true
+L["At %d skill: boss miss %s"] = true
 
 -- `true` only documents the key: replace each with the key so a lookup never answers a boolean.
 for k, v in pairs(L) do if v == true then rawset(L, k, k) end end

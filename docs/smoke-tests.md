@@ -2181,3 +2181,32 @@ client. These rows are new.
   and chat says `Waypoint set (TomTom): ...`. Disable TomTom and `/reload`: Set waypoint is the map pin with Character
   Ledger's arrow, and chat says `Map pin set: ...`.
   Result:
+- **SM-R8CL-7** (R8-CL2, option A on a stat) Hover Agility and Armor in the Character Stats window: the name in the
+  tooltip's gold title color, a size larger than the rest, its value white; "Bar scale: ..." muted and a size smaller;
+  "What it gives you" / "What it means" gold, a size larger; each row's label in the body color with a white value;
+  Armor's "Physical damage cut" sub-heading sky blue, the rows under it indented with a dimmer label, each "~" muted;
+  the footnote in the footer color, a size smaller; each divider a thin line across the tooltip, not a blank gap; the
+  click hints one per line, the key (Click, Shift-click, Right-click) yellow and the action muted, a size smaller.
+  Result:
+- **SM-R8CL-8** (R8-CL2, option B on a weapon) Hover a weapon skill below its cap (Daggers, or any): "Bonuses" (with
+  a bonus) and "What it means" each sit on a tinted band across the tooltip; under it a table: a sky-blue header row
+  "Lv N" and "Lv N+3 boss" over two value columns, a muted "target defense" row, then You miss, White hits miss
+  (dual wielding, one-hand weapons), It dodges, It parries, Glancing white hits with a muted indented "their damage"
+  row, and Your crit chance (or Crit chance lost); the two columns line up down the table and never overlap a label.
+  Then one green line "At <cap> skill: boss miss ~X%, glancing hits deal ~Y%" (none at the cap). The footnotes are one
+  wrapped line; the hints one line, "Click Skills tab · Shift-click link in chat · Right-click menu", keys yellow.
+  Result:
+- **SM-R8CL-9** (R8-CL2, option B elsewhere) Hover a ranged weapon (Bows): the table has no dual-wield, parry or
+  glancing rows and the green line names only the miss. Hover a profession and Defense: their headings on a band,
+  the notes and hints each on one line, no table. Hover an unlearned skill: its hint line names the trainers.
+  Result:
+- **SM-R8CL-10** (R8-CL2, tree rows) Hover a currency, a reputation and a statistic: the name gold and larger, each
+  row's label body and value white, then a divider and the hints "Shift-click | link in chat" and "Right-click | menu";
+  a header row's tooltip says "Click | collapse or expand". In the broker panel's rows no hints show.
+  Result:
+- **SM-R8CL-11** (R8-CL2, the LDB tooltip's Classic style) Broker > Tooltip style Classic, hover a feed: the section
+  headers' titles gold on their band; the footer's "Click label" and "Right-click label" yellow, the rest muted.
+  Result:
+- **SM-R8CL-12** (R8-CL2, the next owner) After each of the tooltips above, hover a bag item and a unit: no rule,
+  band or column value is left on the game's tooltip, and its lines are their usual size.
+  Result:
