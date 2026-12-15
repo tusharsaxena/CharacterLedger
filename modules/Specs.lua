@@ -161,10 +161,12 @@ local function currentRecord()
     return type(chars) == "table" and chars[key] or nil, key
 end
 
---- The player's own specs now: the live detection over the stored record (S.Merge); nil in test mode, whose
---- sample character is not the player.
+--- The player's own specs now: the live detection over the stored record (S.Merge); nil in test mode and while a
+--- simulation runs, whose sample character is not the player (TS-1 of docs/test-sim/2026-12-14/: the stored
+--- record is the player's, never the world's).
 function S.Mine()
     if NS.Preview and NS.Preview.IsOn and NS.Preview.IsOn() then return nil end
+    if NS.Sim and NS.Sim:IsActive() then return nil end
     local rec = currentRecord()
     return S.Merge(S.Detect(), rec and rec.specs)
 end

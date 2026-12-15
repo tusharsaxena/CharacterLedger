@@ -11,9 +11,13 @@ local _, NS = ...
 -- than drawn wrong. In test mode and in a simulation the client's readings belong to the player, not
 -- the sample character, so no reader is asked and only the formulas draw.
 --
--- M.Lines(entry, kind[, alt]) -> { { left, right, tone, rightTone } }, empty when the setting is off or
---   the row has nothing to explain. kind: "stat" or "skill" (a weapon line, or Defense).
--- An estimate's value leads with "~" and draws muted; a footer line names what "~" means.
+-- M.Lines(entry, kind[, alt]) -> { { left, right, tone, rightTone, indent?, note? } }, empty when the setting is
+--   off or the row has nothing to explain. kind: "stat" or "skill" (a weapon line, or Defense). The first line is
+--   the heading ("What it means", "What it gives you" for a primary stat); a muted line with no right is a
+--   sub-heading (a target group) or a description; `indent` marks a row under a sub-heading or a rate under its
+--   row; `note` a footnote the row tooltip moves to its foot (CL-TIP, option A of the 2026-12-15 tooltip mockup).
+-- An estimate's value leads with "~" (U+2248 is not in every font a skin can pick, CL-TIP); a note names what "~"
+-- means. A chance is never drawn below 0%.
 
 NS.StatMeaning = {}
 local M = NS.StatMeaning
@@ -143,14 +147,32 @@ local function int(v) return ("%d"):format(floor(v + 0.5)) end
 local function plus(v) return ("+%d"):format(floor(v + 0.5)) end
 local function signed(v) return ("%+.1f%%"):format(v) end
 
---- One explanation line. An estimate's value leads with "~" and draws muted.
+--- One explanation row: a muted label, a body value; under an open group (M.group) indented. An estimate's
+--- value leads with "~".
 local function add(out, left, right, est)
     out.lines[#out.lines + 1] = { left = left, right = est and (EST .. right) or right, tone = "muted",
-                                  rightTone = est and "muted" or "body" }
+                                  rightTone = "body", indent = out.indent or nil }
     if est then out.est = true end
 end
 
-local function note(out, text) out.lines[#out.lines + 1] = { left = text, tone = "muted" } end
+--- A rate under the row before it, on its own indented muted line ("1% crit per | 43.7 Agility").
+local function rate(out, left, right)
+    out.lines[#out.lines + 1] = { left = left, right = right, tone = "muted", rightTone = "muted", indent = true }
+end
+
+--- A muted sub-heading ("Lv 51 target · defense 255"); the rows after it indent until the next group or ungroup.
+local function group(out, title)
+    out.lines[#out.lines + 1] = { left = title, tone = "muted" }
+    out.indent = true
+end
+
+local function ungroup(out) out.indent = nil end
+
+--- A footnote: the row tooltip draws it at its foot, after a divider.
+local function note(out, text) out.lines[#out.lines + 1] = { left = text, tone = "muted", note = true } end
+
+--- A description that stays where it is (what a stat does, in words).
+local function say(out, text) out.lines[#out.lines + 1] = { left = text, tone = "muted" } end
 
 local function api(ctx, name, ...)
     if not ctx.live then return nil end
@@ -165,10 +187,11 @@ function STAT.strength(out, e, ctx)
         ap, est = e.value * (D.STRENGTH_AP[ctx.class or ""] or 1), true
     end
     if ap > 0 then
-        add(out, L["Attack power from Strength"], L["%s (%.1f damage per second)"]:format(plus(ap), ap / C.AP_PER_DPS), est)
+        add(out, L["Attack power"], plus(ap), est)
+        rate(out, L["As damage per second"], ("%.1f"):format(ap / C.AP_PER_DPS))
     end
     if D.SHIELD_CLASSES[ctx.class or ""] then
-        add(out, L["Shield block value from Strength"], plus(floor(e.value / C.BLOCK_PER_STRENGTH)))
+        add(out, L["Shield block value"], plus(floor(e.value / C.BLOCK_PER_STRENGTH)))
     end
 end
 
@@ -176,15 +199,16 @@ function STAT.agility(out, e, ctx)
     local v = e.value
     local crit = number(api(ctx, "GetCritChanceFromStat", 2, v))
     if crit and crit > 0 then
-        add(out, L["Crit chance from Agility"], L["%s (1%% per %.1f)"]:format(signed(crit * 100), v / (crit * 100)))
+        add(out, L["Crit chance"], signed(crit * 100))
+        rate(out, L["1% crit per"], L["%.1f Agility"]:format(v / (crit * 100)))
     end
     local ap = number(api(ctx, "GetAttackPowerForStat", 2, v))
-    if ap and ap > 0 then add(out, L["Attack power from Agility"], plus(ap)) end
+    if ap and ap > 0 then add(out, L["Attack power"], plus(ap)) end
     local rap = number(api(ctx, "GetRangedAttackPowerForStat", 2, v))
-    if rap and rap > 0 then add(out, L["Ranged attack power from Agility"], plus(rap)) end
-    add(out, L["Armor from Agility"], plus(v * C.ARMOR_PER_AGILITY))
+    if rap and rap > 0 then add(out, L["Ranged attack power"], plus(rap)) end
+    add(out, L["Armor"], plus(v * C.ARMOR_PER_AGILITY))
     local dodge = number(api(ctx, "GetDodgeChanceFromAttribute"))
-    if dodge and dodge > 0 then add(out, L["Dodge from Agility"], signed(dodge * 100)) end
+    if dodge and dodge > 0 then add(out, L["Dodge"], signed(dodge * 100)) end
 end
 
 --- The first 20 points of a stat give 1 each, the rest `per` each (the client's STAMINA_BREAK, INTELLECT_BREAK).
@@ -192,30 +216,31 @@ local function broken(v, per) return min(C.STAT_BREAK, v) + (max(C.STAT_BREAK, v
 
 function STAT.stamina(out, e, ctx)
     local per = number(api(ctx, "UnitHPPerStamina", "player"))
-    add(out, L["Health from Stamina"], plus(broken(e.value, per or C.HEALTH_PER_STAMINA)), not per)
+    add(out, L["Health"], plus(broken(e.value, per or C.HEALTH_PER_STAMINA)), not per)
 end
 
 function STAT.intellect(out, e, ctx)
     if not D.NO_MANA[ctx.class or ""] then
-        add(out, L["Mana from Intellect"], plus(broken(e.value, C.MANA_PER_INTELLECT)))
+        add(out, L["Mana"], plus(broken(e.value, C.MANA_PER_INTELLECT)))
     end
     local crit = number(api(ctx, "GetSpellCritChanceFromStat", 4, e.value))
     if crit and crit > 0 then
-        add(out, L["Spell crit from Intellect"], L["%s (1%% per %.1f)"]:format(signed(crit * 100), e.value / (crit * 100)))
+        add(out, L["Spell crit"], signed(crit * 100))
+        rate(out, L["1% spell crit per"], L["%.1f Intellect"]:format(e.value / (crit * 100)))
     elseif #out.lines == 0 then
-        note(out, L["Raises your spell crit chance."])
+        say(out, L["Raises your spell crit chance."])
     end
 end
 
 local function per5(v) return L["%.1f per 5 s"]:format(v * 5) end
 
 function STAT.spirit(out, _, ctx)
-    note(out, D.NO_MANA[ctx.class or ""] and L["Raises your health regeneration out of combat."]
+    say(out, D.NO_MANA[ctx.class or ""] and L["Raises your health regeneration out of combat."]
         or L["Raises your health and mana regeneration out of combat."])
     local hp = number(api(ctx, "GetHealthRegenFromSpirit"))
-    if hp then add(out, L["Health regen from Spirit"], per5(hp * C.SPIRIT_STANDING)) end
+    if hp then add(out, L["Health regen"], per5(hp * C.SPIRIT_STANDING)) end
     local mana = not D.NO_MANA[ctx.class or ""] and number(api(ctx, "GetManaRegenFromSpirit"))
-    if mana then add(out, L["Mana regen from Spirit"], per5(mana)) end
+    if mana then add(out, L["Mana regen"], per5(mana)) end
     local hpAll = number(api(ctx, "GetHealthRegen"))
     if hpAll then add(out, L["Health regen in all"], per5(hpAll)) end
     if hp then note(out, L["Health regen from Spirit is shown standing; sitting is faster."]) end
@@ -236,19 +261,21 @@ function STAT.rangedAttackPower(out, e, ctx)
 end
 
 function STAT.meleeCrit(out, e)
-    add(out, L["Against a same-level target"], pct(e.value))
-    add(out, L["Against a +3 boss, at your weapon cap"],
+    add(out, L["Same-level target"], pct(e.value))
+    add(out, L["+3 boss, at weapon cap"],
         pct(max(0, e.value - 3 * C.SKILL_PER_LEVEL * C.PER_DEFENSE_POINT - C.BOSS_CRIT_SUPPRESS)), true)
     add(out, L["A crit deals"], ("%d%%"):format(C.MELEE_CRIT_DAMAGE), true)
 end
 STAT.rangedCrit = STAT.meleeCrit
 
 local function hitLines(out, e, dualWield)
-    add(out, L["You miss a same-level target"], pct(missAfter(C.MELEE_MISS, 0, e.value)))
-    add(out, L["You miss a +3 boss"], pct(missAfter(C.MELEE_MISS, 3, e.value)))
+    group(out, L["You miss"])
+    add(out, L["Same-level target"], pct(missAfter(C.MELEE_MISS, 0, e.value)))
+    add(out, L["+3 boss"], pct(missAfter(C.MELEE_MISS, 3, e.value)))
     if dualWield then
-        add(out, L["White hits miss a +3 boss, dual wielding"], pct(max(0, C.MELEE_MISS[3] + C.DUAL_WIELD_MISS - e.value)), true)
+        add(out, L["+3 boss, white hits dual wielding"], pct(max(0, C.MELEE_MISS[3] + C.DUAL_WIELD_MISS - e.value)), true)
     end
+    ungroup(out)
     note(out, L["At your weapon cap; a lower weapon skill misses more (the weapon's tooltip)."])
 end
 
@@ -258,19 +285,23 @@ function STAT.rangedHit(out, e) hitLines(out, e, false) end
 function STAT.spellHit(out, e)
     local same, f1 = missAfter(C.SPELL_MISS, 0, e.value, C.SPELL_MISS_FLOOR)
     local boss, f2 = missAfter(C.SPELL_MISS, 3, e.value, C.SPELL_MISS_FLOOR)
-    add(out, L["Your spells miss a same-level target"], pct(same), f1)
-    add(out, L["Your spells miss a +3 boss"], pct(boss), f2)
+    group(out, L["Your spells miss"])
+    add(out, L["Same-level target"], pct(same), f1)
+    add(out, L["+3 boss"], pct(boss), f2)
+    ungroup(out)
 end
 
-local function castLines(out, e, verb)
+local function castLines(out, e, title)
     local v = max(0, e.value)
+    group(out, title)
     for _, cast in ipairs({ C.SPELL_FULL_CAST, 2.5, 1.5 }) do
-        add(out, verb:format(cast), plus(v * min(cast, C.SPELL_FULL_CAST) / C.SPELL_FULL_CAST), true)
+        add(out, L["%.1f s cast"]:format(cast), plus(v * min(cast, C.SPELL_FULL_CAST) / C.SPELL_FULL_CAST), true)
     end
+    ungroup(out)
 end
 
-function STAT.spellDamage(out, e) castLines(out, e, L["A %.1f s cast gains"]) end
-function STAT.spellHealing(out, e) castLines(out, e, L["A %.1f s heal gains"]) end
+function STAT.spellDamage(out, e) castLines(out, e, L["Each cast gains"]) end
+function STAT.spellHealing(out, e) castLines(out, e, L["Each heal gains"]) end
 
 function STAT.spellCrit(out, e)
     add(out, L["A spell crit deals"], ("%d%%"):format(C.SPELL_CRIT_DAMAGE), true)
@@ -290,18 +321,22 @@ function STAT.armor(out, e, ctx)
     if not armor then return end
     local same, e1 = armorCut(armor, ctx.level, ctx.live)
     local boss, e2 = armorCut(armor, ctx.level + 3, ctx.live)
-    add(out, L["Physical damage cut, same-level attacker"], pct(same), e1)
-    add(out, L["Physical damage cut, +3 boss"], pct(boss), e2)
+    group(out, L["Physical damage cut"])
+    add(out, L["Same-level attacker"], pct(same), e1)
+    add(out, L["+3 boss"], pct(boss), e2)
+    ungroup(out)
 end
 
 --- The defense lines: what a same-level mob and a +3 boss do against `defense` (the client's model).
 local function defenseLines(out, defense, level)
     for _, o in ipairs({ 0, 3 }) do
         local d = M.Defense(defense, level, o)
-        local who = o == 0 and L["Same-level mob"] or L["+3 boss"]
-        add(out, who, L["misses %s \194\183 crits %s"]:format(pct(d.missed), pct(d.crit)))
-        if d.crushing > 0 then add(out, L["%s crushing blows"]:format(who), pct(d.crushing)) end
+        group(out, o == 0 and L["Same-level mob"] or L["+3 boss"])
+        add(out, L["Misses you"], pct(d.missed))
+        add(out, L["Crits you"], pct(d.crit))
+        if d.crushing > 0 then add(out, L["Crushing blows"], pct(d.crushing)) end
     end
+    ungroup(out)
     add(out, L["No crits from a +3 boss at"], int(M.CritImmune(level)))
 end
 
@@ -315,9 +350,9 @@ local function playerDefense(ctx)
 end
 
 local function avoidance(out, e, ctx)
-    add(out, L["Against a same-level mob"], pct(e.value))
+    add(out, L["Same-level mob"], pct(e.value))
     local boss = C.SKILL_PER_LEVEL * (ctx.level + 3) - playerDefense(ctx)
-    add(out, L["Against a +3 boss"], pct(max(0, e.value - max(0, boss) * C.PER_DEFENSE_POINT)), true)
+    add(out, L["+3 boss"], pct(max(0, e.value - max(0, boss) * C.PER_DEFENSE_POINT)), true)
 end
 
 function STAT.dodge(out, e, ctx)
@@ -339,8 +374,10 @@ function STAT.block(out, e, ctx)
 end
 
 local function resist(out, e, ctx)
-    add(out, L["Average cut, same-level caster"], ("%d%%"):format(floor(M.Resist(e.value, ctx.level))))
-    add(out, L["Average cut, +3 boss"], ("%d%%"):format(floor(M.Resist(e.value, ctx.level + 3))))
+    group(out, L["Average cut"])
+    add(out, L["Same-level caster"], ("%d%%"):format(floor(M.Resist(e.value, ctx.level))))
+    add(out, L["+3 boss"], ("%d%%"):format(floor(M.Resist(e.value, ctx.level + 3))))
+    ungroup(out)
 end
 STAT.fireResist, STAT.natureResist, STAT.frostResist, STAT.shadowResist, STAT.arcaneResist =
     resist, resist, resist, resist, resist
@@ -351,18 +388,37 @@ end
 STAT.speed, STAT.runSpeed, STAT.swimSpeed = speed, speed, speed
 
 function STAT.durability(out)
-    note(out, L["At 0% an item breaks and gives nothing until repaired."])
+    say(out, L["At 0% an item breaks and gives nothing until repaired."])
     add(out, L["Each death costs every item"], ("%d%%"):format(C.DEATH_DURABILITY), true)
 end
 
 -- ── weapon skills ─────────────────────────────────────────────────────────────────────────────────
 
-local function weaponTable(out, key, skill, level, offset)
+--- A crit chance against a target: the character's own `crit` plus the target's `delta` (M.Attack's crit), never
+--- under 0% (CL-TIP: a skill under the target's defense printed "-0.1%" as a chance).
+function M.CritChance(crit, delta) return clamp((tonumber(crit) or 0) + (tonumber(delta) or 0)) end
+
+--- The character's own crit chance for a weapon `key` (its ranged or melee stat): only the player's, while `live`.
+local function ownCrit(ctx, key)
+    local d = ctx.live and NS.StatData and NS.StatData.Get
+        and NS.StatData:Get(D.WEAPON.RANGED[key] and "rangedCrit" or "meleeCrit")
+    return d and number(d.value) or nil
+end
+
+--- The crit row: the chance itself when the character's crit is known, else how much the target takes off (or
+--- adds), as a size, never a negative chance.
+local function critLine(out, a, crit)
+    if crit then return add(out, L["Your crit chance"], pct(M.CritChance(crit, a.crit)), true) end
+    if a.crit > 0 then return add(out, L["Crit chance gained"], pct(a.crit), true) end
+    add(out, L["Crit chance lost"], pct(-a.crit), true)
+end
+
+local function weaponTable(out, key, skill, level, offset, crit)
     local a = M.Attack(skill, level, offset)
     local W = D.WEAPON
     local ranged = W.RANGED[key]
-    out.lines[#out.lines + 1] = { left = offset == 0 and L["Against a Lv %d target (defense %d)"]:format(a.targetLevel, a.defense)
-        or L["Against a Lv %d boss (defense %d)"]:format(a.targetLevel, a.defense), tone = "body" }
+    group(out, offset == 0 and L["Lv %d target \194\183 defense %d"]:format(a.targetLevel, a.defense)
+        or L["Lv %d boss \194\183 defense %d"]:format(a.targetLevel, a.defense))
     add(out, L["You miss"], pct(a.miss), true)
     if W.ONE_HAND[key] then add(out, L["White hits miss, dual wielding"], pct(a.dualWield), true) end
     add(out, L["It dodges"], pct(a.dodge), true)
@@ -370,20 +426,23 @@ local function weaponTable(out, key, skill, level, offset)
         add(out, L["It parries (from the front)"], pct(a.parry), true)
         add(out, L["Glancing white hits"], L["%s at %d%% damage"]:format(pct(a.glance), floor(a.glanceDamage + 0.5)), true)
     end
-    add(out, L["Your crit chance"], signed(a.crit), true)
+    critLine(out, a, crit)
 end
 
 local function weaponLines(out, e, ctx)
     local skill = (tonumber(e.rank) or 0) + (tonumber(e.modifier) or 0)
-    weaponTable(out, e.key, skill, ctx.level, 0)
-    weaponTable(out, e.key, skill, ctx.level, 3)
+    local crit = ownCrit(ctx, e.key)
+    weaponTable(out, e.key, skill, ctx.level, 0, crit)
+    weaponTable(out, e.key, skill, ctx.level, 3, crit)
     local cap = C.SKILL_PER_LEVEL * ctx.level
-    if skill < cap then
+    if skill < cap then   -- under the boss's group: what the cap would make of it
         local a = M.Attack(cap, ctx.level, 3)
-        add(out, L["At %d against the boss"]:format(cap), D.WEAPON.RANGED[e.key]
-            and L["miss %s"]:format(pct(a.miss))
-            or L["miss %s \194\183 glancing at %d%% damage"]:format(pct(a.miss), floor(a.glanceDamage + 0.5)), true)
+        add(out, L["At %d, you miss"]:format(cap), pct(a.miss), true)
+        if not D.WEAPON.RANGED[e.key] then
+            add(out, L["At %d, glancing hits deal"]:format(cap), ("%d%%"):format(floor(a.glanceDamage + 0.5)), true)
+        end
     end
+    ungroup(out)
     note(out, L["Before hit from gear and talents."])
 end
 
@@ -397,8 +456,15 @@ function M.On()
 end
 
 --- Whose numbers the lines use: `alt` (another character's level), else the displays' character.
---- `live` says the client's readings are the player's: not in test mode, not in a simulation.
-function M.Context(alt)
+--- `live` says the client's readings are the player's: not in test mode, not in a simulation. In a session a
+--- `kind` "stat" row is the player's own reading (the world answers only the speed; the stat readers are globals,
+--- modules/StatData.lua), so it is explained live: the player's real level and class through NS.SimSeam:Live, and
+--- the client readers (TS-5 of docs/test-sim/2026-12-14/). A weapon or Defense skill row is the world's.
+function M.Context(alt, kind)
+    if not alt and kind == "stat" and NS.Sim and NS.Sim:IsActive() and not NS.Preview.IsOn() then
+        local c = NS.SimSeam:Live(NS.Preview.Character)
+        return { level = max(1, tonumber(c.level) or 1), class = c.classFile, live = true }
+    end
     local c = NS.Preview.Character()
     local sample = NS.Preview.IsOn() or (NS.IsSimMode and NS.IsSimMode()) or false
     return { level = max(1, tonumber(alt and alt.level or c.level) or 1), class = not alt and c.classFile or nil,
@@ -414,6 +480,9 @@ local function signature(e, kind, ctx)
         tostring(e.modifier), ctx.level, tostring(ctx.class), tostring(ctx.live), tostring(ctx.alt ~= nil) }, "|")
 end
 
+-- The primary stats: their heading reads "What it gives you".
+local PRIMARY = { strength = true, agility = true, stamina = true, intellect = true, spirit = true }
+
 local function build(e, kind, ctx)
     local out = { lines = {} }
     if kind == "stat" then
@@ -428,8 +497,9 @@ local function build(e, kind, ctx)
         return {}
     end
     if #out.lines == 0 then return {} end
-    table.insert(out.lines, 1, { left = L["What it means"], tone = "heading" })
-    if out.est then note(out, L["~ estimate: a published vanilla formula, not yet measured on WoW Forever."]) end
+    table.insert(out.lines, 1, { left = kind == "stat" and PRIMARY[e.key] and L["What it gives you"] or L["What it means"],
+                                 tone = "heading" })
+    if out.est then note(out, L["~ estimate from a published vanilla formula, not yet measured on WoW Forever."]) end
     if not ctx.live and not ctx.alt then note(out, L["The client's own readings show outside test and sim modes."]) end
     return out.lines
 end
@@ -437,7 +507,7 @@ end
 --- The explanation lines for a stat or skill entry; empty while the setting is off.
 function M.Lines(e, kind, alt)
     if not (e and M.On()) then return {} end
-    local ctx = M.Context(alt)
+    local ctx = M.Context(alt, kind)
     ctx.alt = alt
     local now = floor(type(GetTime) == "function" and GetTime() or 0)
     if memo.at ~= now then memo.at, memo.lines = now, {} end

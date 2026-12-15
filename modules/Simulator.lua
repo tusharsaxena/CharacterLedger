@@ -11,7 +11,8 @@ local addonName, NS = ...
 -- reputation gain that crosses into Revered and a currency gain to its cap (TS-17).
 --
 -- The world answers through the seam (core/SimSetup.lua): the skill list, the player's level, class
--- and race, the weapon enchant, the main hand's tooltip and the speed, each an NS.Compat member.
+-- and race, the weapon enchant, the main hand's tooltip, the speed and a known spell (no specialization's
+-- passive, TS-1 of docs/test-sim/2026-12-14/), each an NS.Compat member.
 -- Nothing a simulation does is saved (H4): the session log writes into the session's own list
 -- (NS.SessionLog:Override), alt snapshots stand aside while a session runs, and the stop puts the
 -- skills model, the alerts' and the broker's session state back as they were.
@@ -183,6 +184,13 @@ local PROVIDERS = {
         if not w then return fallback(unit) end
         return 0, w.run, w.run, w.swim
     end,
+    -- A specialization's passive (GitHub issue #12): the level-22 sample holds none (every gate asks level 30 or
+    -- 40), so no read in a session reaches the player's spellbook (TS-1 of docs/test-sim/2026-12-14/).
+    SpellKnown = function(fallback, spellID)
+        local w = world()
+        if not w then return fallback(spellID) end
+        return false
+    end,
 }
 
 for key, fn in pairs(TREE_PROVIDERS) do
@@ -233,7 +241,10 @@ local function skillUp(key) return { kind = "skillUp", skill = key } end
 --- Three event-driven features have no step, for cost (docs/test-sim/2026-12-09/04_PLAN.md D3, preview-mode's
 --- coverage rule): E4, a weapon falling behind a raised cap (its gap toast), needs a level step that also moves
 --- every weapon's max, and test mode already draws that toast; E8, a skill being trained, needs a new step kind
---- and a new learned line; E12, a statistic changing, is read only while its Statistics category is open.
+--- and a new learned line; E12, a statistic changing, is read only while its Statistics category is open. E16, a
+--- specialization learned (LEARNED_SPELL_IN_SKILL_LINE, GitHub issue #12), cannot draw: the world is the level-22
+--- sample, under every specialization's level gate (30 or 40), and a session's snapshot writes nothing (H4);
+--- `/cl test specs` draws the gate instead (docs/test-sim/2026-12-14/).
 function H.Timeline()
     return {
         skillUp("fishing"),

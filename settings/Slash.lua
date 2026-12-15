@@ -53,8 +53,9 @@ NS.COMMANDS = {
                                                                   function(rest) NS.Specs.RunVerb(rest) end},
     {"lock",        L["Lock every window in place"],              function() setAndEcho("locked", true) end},
     {"unlock",      L["Unlock every window so it can be dragged"], function() setAndEcho("locked", false) end},
-    -- `/cl test empty` holds test mode in its empty state (TS-16): every window's, the Journal's and the feeds' empty view.
-    {"test",        L["Turn test mode on or off \226\128\148 `/cl test empty` shows the empty views"],
+    -- `/cl test empty` holds test mode in its empty state (TS-16): every window's, the Journal's and the feeds' empty view;
+    -- `/cl test specs` Leatherworking at a specialization's gate (TS-3 of docs/test-sim/2026-12-14/).
+    {"test",        L["Turn test mode on or off \226\128\148 `/cl test empty` shows the empty views, `/cl test specs` a specialization's gate"],
                                                                   function(rest)
         local word = type(rest) == "string" and rest:match("^%s*(%S+)") or nil
         NS.ToggleTestMode(word and word:lower() or nil)

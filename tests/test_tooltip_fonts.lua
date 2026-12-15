@@ -161,8 +161,27 @@ test("tooltip fonts: the row tooltip draws every line at its Font size, the titl
             assertEqual(drawnSize(fs["Right" .. k]), 16, "line " .. k .. "'s right side at the size")
         end
         assertEqual(drawnSize(fs["Left" .. (n + 1)]), 12, "a line past the tooltip's own is left alone")
-        assertEqual(M.GameTooltip.minWidth, NS.defaults.profile.tooltips.row.barWidth + 20,
-            "room for Tooltips > Bar width")
+        -- CL-TIP: the least width is RT.MIN_WIDTH (310) when the bar's room (200 + 20) is narrower
+        assertEqual(M.GameTooltip.minWidth, math.max(NS.RowTooltip.MIN_WIDTH,
+            NS.defaults.profile.tooltips.row.barWidth + 20), "the least width, room for Tooltips > Bar width")
+    end)
+end)
+
+-- red under: RT.ShowEntry widening only for the bar (a 220 px tooltip that wraps its notes apart from the next),
+-- or the 310 px floor winning over a wider Bar width (the bar would overhang the tooltip)
+test("tooltip fonts CL-TIP: the row tooltip opens at least 310 px wide, or its Bar width's room when that is wider", function()
+    withRowTip(12, function()
+        NS.RowTooltip.Show(windowRow("leatherworking"))
+        assertEqual(M.GameTooltip.minWidth, 310, "the floor")
+        M.GameTooltip:Hide()
+        set("tooltips.row.barWidth", 400)
+        local ok, err = pcall(function()
+            NS.RowTooltip.Show(windowRow("leatherworking"))
+            assertEqual(M.GameTooltip.minWidth, 420, "the bar's room")
+        end)
+        M.GameTooltip:Hide()
+        set("tooltips.row.barWidth", NS.defaults.profile.tooltips.row.barWidth)
+        if not ok then error(err, 0) end
     end)
 end)
 

@@ -20,20 +20,24 @@ local _, NS = ...
 --
 -- The held state (TS-16 of docs/test-sim/2026-12-09/): `/cl test empty` builds the same character with nothing
 -- recorded (no skill lines, stats, standings, currencies, statistics, Log rows, alts or pins) through the same
--- pipelines, so every surface draws its own empty view. P.State() names the state shown: "sample" or "empty".
+-- pipelines, so every surface draws its own empty view. `/cl test specs` (TS-3 of docs/test-sim/2026-12-14/) draws
+-- the same level-22 sample with Leatherworking at Expert, 225/225: at its specializations' skill gate and under their
+-- level 40, so the row tooltip's "at level 40" hint and the trainer popup's spec groups, each "Needs level 40.",
+-- draw; the Log's Leatherworking rows are rebased to end at 225. P.State() names the state shown: "sample",
+-- "empty" or "specs". Test mode off puts the held state back to "sample", so a simulation always plays the sample.
 
 NS.Preview = {}
 local P = NS.Preview
 local L = NS.L
 
 local data   -- the built sample, or nil while test mode is off
-local held = "sample"   -- the state test mode shows: "sample", or "empty" (`/cl test empty`)
+local held = "sample"   -- the state test mode shows: "sample", "empty" or "specs" (`/cl test <state>`)
 
-P.STATES = { sample = true, empty = true }
+P.STATES = { sample = true, empty = true, specs = true }
 
 function P.IsOn() return data ~= nil end
 
---- The state test mode shows ("sample" or "empty"), or nil while it is off.
+--- The state test mode shows ("sample", "empty" or "specs"), or nil while it is off.
 function P.State() return data and held or nil end
 
 -- The sample character with nothing recorded: the empty state's fixture.
@@ -44,7 +48,45 @@ local function emptyFixture()
     return fx
 end
 
-local function fixture() return held == "empty" and emptyFixture() or NS.Preview_Forever end
+-- The specs state's skill, at its specializations' gate: Expert's cap, 225/225 (TS-3).
+local SPECS_SKILL, SPECS_RANK, SPECS_MAX = "Leatherworking", 225, 225
+
+local function copyOf(t)
+    local out = {}
+    for k, v in pairs(t) do out[k] = v end
+    return out
+end
+
+-- The sample with SPECS_SKILL at SPECS_RANK / SPECS_MAX, its Log rows shifted by the same amount (the newest ends
+-- at SPECS_RANK); every other field is the sample's own.
+local function specsFixture()
+    local base = NS.Preview_Forever
+    local fx, shift = copyOf(base), 0
+    fx.lines = {}
+    for i, l in ipairs(base.lines) do
+        if l[1] == SPECS_SKILL then
+            shift = SPECS_RANK - l[2]
+            l = { SPECS_SKILL, SPECS_RANK, SPECS_MAX, modifier = l.modifier }
+        end
+        fx.lines[i] = l
+    end
+    fx.log = {}
+    for i, e in ipairs(base.log) do
+        if e.skill == SPECS_SKILL then
+            e = copyOf(e)
+            e.old, e.new = e.old + shift, e.new + shift
+        end
+        fx.log[i] = e
+    end
+    return fx
+end
+
+local VARIANTS = { empty = emptyFixture, specs = specsFixture }
+
+local function fixture()
+    local variant = VARIANTS[held]
+    return variant and variant() or NS.Preview_Forever
+end
 
 -- ── the sample people (LibKa0s#87) ───────────────────────────────────────────────────────────
 
@@ -219,6 +261,12 @@ local function ownRecord(c, skills, now, stats, trees)
              reps = NS.Alts.RepsOf(trees.reputations), currencies = NS.Alts.CurrenciesOf(trees.currencies) }
 end
 
+-- A shallow copy of `t` (nil stays nil): a record never hands out the fixture's own table.
+local function copyMap(t)
+    if type(t) ~= "table" then return nil end
+    return copyOf(t)
+end
+
 local function buildAlts(c, skills, now, stats, trees)
     if fixture().empty then return NS.Alts.View({}) end   -- no character recorded, this one neither
     local list = { { key = c.realm .. "-" .. c.name, record = ownRecord(c, skills, now, stats, trees),
@@ -231,7 +279,8 @@ local function buildAlts(c, skills, now, stats, trees)
             for key, v in pairs(a.skills) do s[key] = catalogSkill(key, v[1], v[2]) end
             others[#others + 1] = { key = a.realm .. "-" .. a.name, isCurrent = false,
                 record = { name = a.name, class = a.class, className = L[a.className], race = L[a.race],
-                           level = a.level, faction = a.faction, updated = now - (a.updatedAgo or 0), skills = s } }
+                           level = a.level, faction = a.faction, updated = now - (a.updatedAgo or 0), skills = s,
+                           specs = copyMap(a.specs) } }   -- its specializations (TS-2 of docs/test-sim/2026-12-14/)
         end
     end
     table.sort(others, function(x, y) return x.record.name < y.record.name end)
@@ -330,7 +379,7 @@ local function repaint()
     if NS.Journal then NS.Journal.Refresh() end
 end
 
---- Turn the sample on (built afresh, in `state`: "sample" by default, or "empty") or off (every source
+--- Turn the sample on (built afresh, in `state`: "sample" by default, "empty" or "specs") or off (every source
 --- cleared), then repaint every surface. NS.ToggleTestMode, combat and the stand-down call this; nothing
 --- else does.
 function P.Apply(on, state)
@@ -340,7 +389,7 @@ function P.Apply(on, state)
         NS.Blocks.source, NS.Bonuses.source, NS.Broker.source = blocksSource, P.Breakdown, brokerSource
     else
         if data == nil then return end
-        data = nil
+        data, held = nil, "sample"   -- a simulation's world is always the sample (NS.SimHost.NewWorld)
         NS.Blocks.source, NS.Bonuses.source, NS.Broker.source = nil, nil, nil
     end
     NS.Debug("Test", "preview data %s", on and "on" or "off")

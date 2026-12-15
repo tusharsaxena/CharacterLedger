@@ -2,7 +2,9 @@
 -- one fix of its 03_FIX_LIST.md by ID, with the change that turns it red. Test mode's lifetime (preview-mode:
 -- ended by its own switch, by combat or by Reset all settings), the step panel pinned while a session runs,
 -- the markers on every window and HUD display that draws sample or simulated data, the sample's Forever
--- content and the trip's steps.
+-- content and the trip's steps. The `testsim 12-14` cases at the end pin the 2026-12-14 re-look
+-- (docs/test-sim/2026-12-14/) of the 2026-12-13 batch: no live specialization in a session (TS-1), the sample alts'
+-- specializations and weapon skills (TS-2, TS-4) and the held state word `/cl test specs` (TS-3).
 local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
@@ -622,4 +624,177 @@ test("testsim TS-16: an unknown word while test mode is on leaves it on and answ
     end)
     stopAll()
     if not ok then error(err, 0) end
+end)
+
+-- ── The 2026-12-14 re-look (docs/test-sim/2026-12-14/): the 2026-12-13 batch's features ────────────────
+
+--- `fn` with the player's stored record holding `specs` and the spellbook answering `known` (spellID -> true).
+local function withMySpecs(specs, known, fn)
+    local key, chars = NS.Alts:Key(), NS.db.global.characters
+    local savedRec, savedBook = chars[key], M.C_SpellBook
+    chars[key] = { specs = specs }
+    M.C_SpellBook = { IsSpellKnown = function(id) return known[id] == true end }
+    local ok, err = pcall(fn)
+    chars[key], M.C_SpellBook = savedRec, savedBook
+    stopAll()
+    if not ok then error(err, 0) end
+end
+
+local function tipText(lines)
+    local out = {}
+    for _, l in ipairs(lines) do out[#out + 1] = (l.left or "") .. " | " .. (l.right or "") end
+    return table.concat(out, "\n")
+end
+
+-- red under: S.Mine reading the stored record in a session (modules/Specs.lua), or the world answering no
+-- SpellKnown (modules/Simulator.lua's providers)
+test("testsim 12-14 TS-1: a session draws no live specialization on the sample's rows", function()
+    withMySpecs({ dragonscale = "manual" }, { [10656] = true }, function()
+        assertEqual(NS.Specs.Mine().dragonscale, "spell", "live: the player's own spec")
+        stopAll()
+        start()
+        assertTrue(NS.Sim:IsActive(), "a session runs")
+        local e = NS.SkillData:Get("leatherworking")
+        assertEqual(e.rank, 146, "the sample's Leatherworking")
+        local text = tipText(NS.RowTooltip.Lines(e, "skill", "none"))
+        assertTrue(text:find("Specialization", 1, true) == nil, "no Specialization line: " .. text)
+        assertEqual(#NS.Specs.PopupGroups("leatherworking", e, "Alliance", 22), 0, "no popup group")
+        assertTrue(NS.Specs.Mine() == nil, "no own specs in a session")
+        assertTrue(NS.Compat.SpellKnown(10656) == false, "the world knows no spec passive")
+        stopAll()
+        assertEqual(NS.Specs.Mine().dragonscale, "spell", "after the stop the player's own spec is back")
+        assertTrue(NS.Compat.SpellKnown(10656) == true, "and the spellbook answers live")
+    end)
+end)
+
+--- The sample alt of class `classFile` in test mode's alt list.
+local function sampleAlt(classFile)
+    for _, a in ipairs(NS.Preview.Alts():List()) do if a.record.class == classFile then return a end end
+    return nil
+end
+
+--- The open Journal Alts tab's cell text for alt `a` on row `key` (the filter `filter` selected), and its tooltip text.
+local function altCell(a, key, filter)
+    local J = NS.Journal
+    J.Show()
+    J.SelectTab("alts")
+    J.SelectFilter(filter)
+    local p, col, row = J.Frame().altsPanel, nil, nil
+    for c, item in ipairs(p.list) do if item.key == a.key then col = c end end
+    for _ = 1, 40 do   -- a row past the visible ones: the wheel scrolls to it, as a player would
+        for _, r in ipairs(p.pool.active) do if r.key == key then row = r end end
+        if row then break end
+        p:GetScript("OnMouseWheel")(p, -1)
+    end
+    local cell = row and col and row.cells[col]
+    local tip = cell and cell.tip
+    local text = tip and tipText(NS.RowTooltip.Lines(tip.entry, tip.kind, "none", tip.alt)) or ""
+    local value = cell and cell.value:IsShown() and cell.value:GetText() or nil
+    J.SelectFilter("primary")
+    J.SelectTab("log")
+    J.Hide()
+    return value, text
+end
+
+-- red under: buildAlts dropping an alt's specs (modules/Preview.lua), or the Paladin's fixture row without them
+test("testsim 12-14 TS-2: the sample Paladin holds Weaponsmith and Master Hammersmith by hand; the Warrior none", function()
+    withTest(function()
+        local pal, war = sampleAlt("PALADIN"), sampleAlt("WARRIOR")
+        assertEqual(NS.Specs.Suffix(pal.record.specs, "blacksmithing"), " \194\183 Hammer", "the master's suffix")
+        local value, text = altCell(pal, "blacksmithing", "primary")
+        assertEqual(value, "300/300 \194\183 Hammer", "the Alts cell")
+        assertTrue(text:find("Specialization | Weaponsmith \194\183 Master Hammersmith (set by hand)", 1, true) ~= nil, text)
+        value, text = altCell(war, "blacksmithing", "primary")
+        assertEqual(value, "218/225", "the Warrior's cell carries no suffix")
+        assertTrue(text:find("Specialization | available: Armor or Weapon", 1, true) ~= nil, text)
+    end)
+end)
+
+-- red under: the Warrior's weapon skills removed from the fixture (defaults/Preview_Forever.lua)
+test("testsim 12-14 TS-4: the sample Warrior's weapons explain at its level 41, one at its cap and one below", function()
+    withTest(function()
+        local war = sampleAlt("WARRIOR")
+        local value, text = altCell(war, "swords", "weapon")
+        assertEqual(value, "205/205", "Swords at the level-41 cap")
+        assertTrue(text:find("Lv 41 target \194\183 defense 205", 1, true) ~= nil, "the alt's level: " .. text)
+        assertTrue(text:find("At 205,", 1, true) == nil, "at its cap: no At line: " .. text)
+        value, text = altCell(war, "maces", "weapon")
+        assertEqual(value, "188/205", "Maces below the cap")
+        assertTrue(text:find("At 205, you miss", 1, true) ~= nil, "below its cap: the At line: " .. text)
+    end)
+end)
+
+--- The trainer popup for `key` as an Alliance character: its titled groups { title, note } and its card names.
+local function popupFor(key)
+    local TP, saved = NS.TrainerPopup, M.UnitFactionGroup
+    M.UnitFactionGroup = function() return "Alliance", "Alliance" end
+    local ok, err = pcall(TP.Show, key)
+    local groups, names = {}, {}
+    if ok then
+        for _, g in ipairs(TP.Groups()) do if g.title then groups[#groups + 1] = g end end
+        for _, c in ipairs(TP.Cards()) do names[c.trainer.name] = true end
+    end
+    TP.Hide()
+    M.UnitFactionGroup = saved
+    if not ok then error(err, 0) end
+    return groups, names
+end
+
+-- red under: P.STATES without specs (modules/Preview.lua): the word is refused and the state stays "sample"
+test("testsim 12-14 TS-3: /cl test specs holds Leatherworking at Expert 225/225, at the gate under its level", function()
+    stopAll()
+    local ok, err = pcall(function()
+        NS.Slash:OnSlash("test specs")
+        assertTrue(NS.IsTestMode(), "test mode is on")
+        assertEqual(NS.Preview.State(), "specs", "in the specs state")
+        local e = NS.Preview.Skill("leatherworking")
+        assertEqual(("%d/%d"):format(e.rank, e.max), "225/225", "Leatherworking at Expert's cap")
+        assertEqual(NS.Preview.Character().level, 22, "the same level-22 character")
+        local text = tipText(NS.RowTooltip.Lines(e, "skill", "none"))
+        assertTrue(text:find("Specialization | at level 40: Dragonscale, Elemental or Tribal", 1, true) ~= nil, text)
+        local groups, names = popupFor("leatherworking")
+        local titles = {}
+        for i, g in ipairs(groups) do
+            titles[i] = g.title
+            assertEqual(g.note, "Needs level 40.", g.title .. "'s note")
+        end
+        assertEqual(table.concat(titles, ","), "Dragonscale Leatherworking,Elemental Leatherworking,Tribal Leatherworking")
+        for _, n in ipairs({ "Peter Galen", "Sarah Tanner", "Caryssia Moonhunter" }) do
+            assertTrue(names[n] == true, "the quest giver's card: " .. n)
+        end
+        local top = 0
+        for _, r in ipairs(NS.Preview.Log():Entries()) do
+            if r.key == "leatherworking" and r.new > top then top = r.new end
+        end
+        assertEqual(top, 225, "the Log's Leatherworking rows end at 225")
+        NS.Slash:OnSlash("test sample")
+        assertEqual(NS.Preview.State(), "sample", "the sample word switches back")
+        assertEqual(NS.Preview.Skill("leatherworking").rank, 146, "146/150 again")
+        assertEqual(#popupFor("leatherworking"), 0, "and no specialization group far from the gate")
+    end)
+    stopAll()
+    if not ok then error(err, 0) end
+end)
+
+-- red under: the usage line naming `empty` alone
+test("testsim 12-14 TS-3: an unknown test word names all three words", function()
+    stopAll()
+    NS.Slash:OnSlash("test bogus")
+    local line = tostring(M.__printed()[#M.__printed()])
+    for _, w in ipairs({ "sample", "empty", "specs" }) do
+        assertTrue(line:find("`/cl test " .. w .. "`", 1, true) ~= nil, "it names " .. w .. ": " .. line)
+    end
+    assertTrue(not NS.IsTestMode(), "nothing turned on")
+end)
+
+-- red under: P.Apply(false) keeping the held state, so a simulation's world is built from the specs sample
+test("testsim 12-14 TS-3: test mode off puts the held state back, so a simulation plays the plain sample", function()
+    stopAll()
+    NS.Slash:OnSlash("test specs")
+    NS.Slash:OnSlash("test")
+    assertTrue(not NS.IsTestMode(), "test mode is off")
+    local rank
+    for _, r in ipairs(H.NewWorld().lines) do if r.name == "Leatherworking" then rank = r.rank end end
+    assertEqual(rank, 146, "the world's Leatherworking is the sample's")
+    stopAll()
 end)

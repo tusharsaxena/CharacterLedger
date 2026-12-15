@@ -22,7 +22,8 @@ local _, NS = ...
 --              old, new, zone[, from, to] (the standings a move crossed) } (R5-SM-12); `sessionAgo`
 --              is when the session began.
 --   alts       the other characters' snapshots, each skill { rank, max }; `sample` is each one's
---              shared row, as for the character.
+--              shared row, as for the character; `specs` the record's specializations ({ [specID] =
+--              "spell" | "manual" }, modules/Specs.lua's store).
 --   pinned, mainHand  catalog English names: the broker's {pinned} skills (a list, joined in order; the
 --              first is {pinned1}) and its {equippedWeapon} skill.
 --   reputations  the Reputation tab as the panel groups it (SMW-11): each top `header` { name, id, kids }, a
@@ -193,8 +194,10 @@ NS.Preview_Forever = {
         { sample = 5, level = 41,   -- row 5, the Warrior
           race = "Human", class = "WARRIOR", className = "Warrior",
           faction = "Alliance", updatedAgo = 86400 * 2,
+          -- Swords at the level-41 cap (205) and Maces below it: an alt's weapon explanations at its own level, the
+          -- at-cap state with no "At N against the boss" line (GitHub issue #20, TS-4 of docs/test-sim/2026-12-14/).
           skills = { blacksmithing = { 218, 225 }, mining = { 212, 225 }, cooking = { 201, 225 },
-                     fishing = { 150, 225 } } },
+                     fishing = { 150, 225 }, swords = { 205, 205 }, maces = { 188, 205 } } },
         { sample = 3, level = 17,   -- row 3, the Mage
           race = "Gnome", class = "MAGE", className = "Mage",
           faction = "Alliance", updatedAgo = 86400 * 5,
@@ -203,6 +206,9 @@ NS.Preview_Forever = {
           race = "Dwarf", class = "PALADIN", className = "Paladin",
           faction = "Alliance", updatedAgo = 86400 * 12,
           skills = { blacksmithing = { 300, 300 }, mining = { 300, 300 }, cooking = { 300, 300 },
-                     fishing = { 265, 300 } } },
+                     fishing = { 265, 300 } },
+          -- A school from the spellbook and its master by hand (GitHub issue #12, TS-2 of docs/test-sim/2026-12-14/):
+          -- the Alts suffix " · Hammer", the held line and "(set by hand)" in one cell tooltip.
+          specs = { weaponsmith = "spell", hammersmith = "manual" } },
     },
 }

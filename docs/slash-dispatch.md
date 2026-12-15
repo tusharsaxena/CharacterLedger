@@ -16,7 +16,7 @@
 | `journal` | `NS.Journal.Toggle`: the Journal window | refused |
 | `spec` | `NS.Specs.RunVerb(rest)` (GitHub issue #12): bare, this character's profession specializations and how each is known (spellbook or by hand) and the usage; `spec <id>` sets one by hand (refused when the spellbook names one of that group, and in test mode or a simulation); `spec clear <profession\|id\|all>` drops the hand-set ones | refused |
 | `lock` / `unlock` | `NS.SetByPath("locked", ...)` then the stored echo | refused |
-| `test` | `NS.ToggleTestMode`: bare, the toggle (on: the sample); `test empty`, test mode on in its empty state, or a running one switched to it (`NS.Preview.State()`); another word changes nothing and prints the usage line | refused |
+| `test` | `NS.ToggleTestMode`: bare, the toggle (on: the sample); `test empty`, test mode on in its empty state, `test specs` in its specializations state (Leatherworking 225/225 at the gate, docs/test-sim/2026-12-14/ TS-3), `test sample` in the sample, each turning test mode on or switching a running one (`NS.Preview.State()`); another word changes nothing and prints the usage line naming the three | refused |
 | `sim` | `NS.Sim:RunVerb(rest)`: LibKa0s-Sim-1.0's grammar (bare: the status, the usage and the step panel; a `start`, like every start, opens the step panel too, Sim minor 5; `start`, `step`, `pause`, `resume`, `restart`, `stop`, `status`, `panel`) | refused |
 | `probe` | `NS.Probe.Verb`: the report as JSON, written to the debug console through `D:Report`, with one chat pointer | refused |
 | `enable` / `disable` | `NS.SetByPath("enabled", ...)` then the echo | answers |
