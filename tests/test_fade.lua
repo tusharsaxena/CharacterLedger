@@ -225,6 +225,36 @@ test("fade: a detached block's window fades in at the Detached windows opacity, 
     if not ok then error(err, 0) end
 end)
 
+-- red under: modules/Detached.lua's hideUnlisted skipping a hidden frame whose fade-out left its rows drawn
+test("fade: an unlisted detached frame's rows are parked on the refresh after its fade-out ends", function()
+    local D = NS.Detached
+    local ids = D.Ids
+    if not NS.IsTestMode() then NS.ToggleTestMode() end   -- the sample's rows
+    M.__fireTimers()
+    local ok, err = pcall(live, function()
+        NS.Blocks:Detach("primary")
+        M.__fireTimers()
+        W.FadeStep(1)
+        local f = D.Frame("primary")
+        assertTrue(#D.Rows("primary") > 0, "it draws its rows")
+        D.Ids = function()
+            local out = {}
+            for _, id in ipairs(ids()) do if id ~= "primary" then out[#out + 1] = id end end
+            return out
+        end
+        D.Refresh()
+        assertEqual(W.FadeIsFading(f), "out", "unlisted: it fades out, rows still drawn")
+        W.FadeStep(1)
+        assertFalse(f:IsShown(), "then it hides")
+        D.Refresh()
+        assertEqual(#D.Rows("primary"), 0, "the next refresh parks its rows")
+    end)
+    D.Ids = ids
+    if NS.IsTestMode() then NS.ToggleTestMode() end
+    dockAll()
+    if not ok then error(err, 0) end
+end)
+
 -- red under: modules/Groups.lua's G.Refresh / hideFrame calling the frame's own Show and Hide
 test("fade: a merged window fades in, and out when its blocks dock back", function()
     local G = NS.Groups

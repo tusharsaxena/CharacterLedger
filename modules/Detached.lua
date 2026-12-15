@@ -515,10 +515,11 @@ local function ownsWindow(id, down, G)
 end
 
 -- Hide a frame through the fader (FF-2), its rows parked once it is hidden: a fade-out keeps them drawn,
--- and the next refresh (which hides it again, a no-op) parks them.
+-- and the next refresh parks them (`parkOwed` marks a frame still owed that, FF-REV).
 local function hideFrame(f)
     NS.Fade.Hide(f)
-    if not f:IsShown() then NS.Rows.ReleaseAll(f.rowPool) end
+    f.parkOwed = f:IsShown() or nil
+    if not f.parkOwed then NS.Rows.ReleaseAll(f.rowPool) end
 end
 
 -- Show id `id`'s frame (built on first need) and draw it; `anchor == false` leaves a shown one in place.
@@ -526,13 +527,15 @@ local function showFrame(id, f, anchor)
     f = f or build(id)
     if anchor ~= false or not f:IsShown() then applyPoint(f) end
     NS.Fade.Show(f)
+    f.parkOwed = nil   -- shown again (a fade-out reversed): its rows are drawn, not owed
     D.Render(id)
 end
 
--- A sub-category docked back (R5-SM-09) is no id any more: its frame hides.
+-- A sub-category docked back (R5-SM-09) is no id any more: its frame hides. One already hidden is left
+-- alone unless a fade-out left its rows drawn (`parkOwed`, FF-REV): those are parked on the next refresh.
 local function hideUnlisted(seen)
     for id, f in pairs(frames) do
-        if not seen[id] and f:IsShown() then hideFrame(f) end
+        if not seen[id] and (f:IsShown() or f.parkOwed) then hideFrame(f) end
     end
 end
 

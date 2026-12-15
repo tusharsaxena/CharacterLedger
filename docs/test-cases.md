@@ -1305,7 +1305,7 @@ Total.
 - min TS-6: the Journal folded in test mode or a session hides its strip and its marker names the mode
 - min TS-6: a collapsed detached block and an all-collapsed merged window keep their amber or cyan strip
 
-### test_fade.lua (12)
+### test_fade.lua (13)
 
 - fade: the General page carries a Window tab with the three fade rows, on and 0.2 s by default
 - fade: the owner's config is the profile's, read at every fade
@@ -1316,6 +1316,7 @@ Total.
 - fade: the Journal fades in, out, and reverses
 - fade: the trainer popup fades in, out, and reverses
 - fade: a detached block's window fades in at the Detached windows opacity, out when docked
+- fade: an unlisted detached frame's rows are parked on the refresh after its fade-out ends
 - fade: a merged window fades in, and out when its blocks dock back
 - fade: off, or a 0 s duration, shows and hides at once even with the fades live
 - fade: a library window (the debug console) follows the owner's setting
@@ -1786,7 +1787,7 @@ Total.
 | test_header_buttons.lua | 9 |
 | test_hb_bands.lua | 9 |
 | test_minimize.lua | 22 |
-| test_fade.lua | 12 |
+| test_fade.lua | 13 |
 | test_tooltips.lua | 11 |
 | test_statmeaning.lua | 21 |
 | test_no_foreverdb.lua | 7 |
@@ -1817,4 +1818,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1351** |
+| **Total** | **1352** |

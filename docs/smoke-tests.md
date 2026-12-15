@@ -1996,7 +1996,7 @@ statistics, and it shows the states it used to leave out. These rows are new.
   Result:
 - **SM-FADE-9** (detached and merged windows) Pull a block out with its header mark: its window fades in; dock it: it fades out with its rows still drawn, then is gone. Merge two detached blocks, then Dock all from the merged window's menu: the merged window fades out.
   Result:
-- **SM-FADE-10** (combat and click targets) With fade-out at 1 s, open the Professions window, close it and at once hover where a profession row was: nothing highlights and a click opens nothing. Close a window and start a fight during its fade-out: it disappears at once. No Lua error.
+- **SM-FADE-10** (combat and click targets) With fade-out at 1 s, open the Professions window, close it and at once hover where a profession row was: no secure click overlay arms there (the fading window's plain rows still take hover and clicks until it is gone: the fader leaves input alone, LibKa0s v1.134.0). Close a window and start a fight during its fade-out: it disappears at once. No Lua error.
   Result:
 
 ## The folded mode marker (FF-3, LibKa0s WidgetsHeader 6, 2026-12-15)
