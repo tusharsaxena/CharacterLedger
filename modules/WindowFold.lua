@@ -14,7 +14,7 @@ local addonName, NS = ...
 -- with one line in chat.
 --
 -- NS.WindowFold.New(frame, opts) -> ctl: opts = { get, set, secure, expand = fn(), render = fn(),
---   gripShown = fn(), expandedHeight = fn(), fallbackHeight = fn() } (each callback takes no argument; with no `expand` the
+--   expandedHeight = fn(), fallbackHeight = fn() } (each callback takes no argument; with no `expand` the
 --   controller gives back its ExpandedHeight). ctl.fold is the fold, ctl.body the list the
 --   host fills once its body exists, ctl.spec.grip the grip it sets; ctl:Laid() (the state the window is
 --   laid out for), ctl:Sync() (lay it out when the stored state moved: a show, a profile switch),
@@ -27,6 +27,11 @@ local addonName, NS = ...
 -- the word goes and the host's strip logic shows the strip. ctl:RefreshMarker() after a mode change,
 -- ctl:Marker() (the FontString, once built) and ctl:MarkerShown(). The plain fold has no marker: without the
 -- Widgets library there is no strip either, and the host's title says the mode.
+
+-- The grip and the lock (R8B-GRIP; LibKa0s WidgetsHeader 7, Core 22): the fold passes no `gripShown`. The
+-- grip is built lock-aware (NS.Chrome.MakeResizable's `isLocked`), so on expand the fold shows it only while
+-- `grip:IsLocked()` answers false, and marks `grip.__folded` so the grip's own Sync never shows it folded.
+-- The plain fold does the same.
 
 NS.WindowFold = {}
 local WF = NS.WindowFold
@@ -60,7 +65,11 @@ local function lay(self, down)
     local spec = self.spec
     local changed = self.__laid ~= down
     for _, f in ipairs(spec.body) do f:SetShown(not down) end
-    if spec.grip then spec.grip:SetShown((not down) and spec.gripShown(self.host) ~= false) end
+    local grip = spec.grip
+    if grip then
+        grip.__folded = down or nil
+        grip:SetShown((not down) and not (type(grip.IsLocked) == "function" and grip:IsLocked()))
+    end
     self.__laid = down
     if self.mark and self.mark.SetMinimized then self.mark:SetMinimized(down) end
     spec.onFold(self.host, down, changed)
@@ -161,7 +170,6 @@ function WF.New(frame, opts)
         host = self, body = self.body, resize = false, secure = opts.secure,
         get = function() return opts.get() and true or false end,
         set = function(_, down) opts.set(down) end,
-        gripShown = function() return not opts.gripShown or opts.gripShown() ~= false end,
         onFold = function(_, down) onFold(self, down) end,
         onRefuse = function(_, words) NS.Print(words) end,
         L = { FOLD_COMBAT = L["Can't minimize or expand this window in combat."] },

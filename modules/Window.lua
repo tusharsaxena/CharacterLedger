@@ -436,7 +436,6 @@ function Windows.New(fid)
             secure = true,
             get = function() return winSettings().minimized == true end,
             set = function(down) NS.db.profile.windows[fid].minimized = down end,
-            gripShown = function() return not NS.GetSetting("locked") end,
             expandedHeight = function()   -- Window height, or with Shrink to fit the last layout's
                 local maxH = max(MIN_H, tonumber(winSettings().maxHeight) or 560)
                 return (winSettings().fitHeight and fitH) or maxH
@@ -524,9 +523,10 @@ function Windows.New(fid)
                 storeSize(w, h)
                 savePoint()
             end,
-            -- Asked at every grab, before sizing starts: Locked refuses, then the top-left pin.
+            -- Locked hides the grip and refuses a grab in the library (R8B-GRIP), before canResize.
+            isLocked = function() return NS.GetSetting("locked") == true end,
+            -- Asked at every unlocked grab, before sizing starts: the top-left pin.
             canResize = function()
-                if NS.GetSetting("locked") then return false end
                 NS.Chrome.PinTopLeft(frame)
                 sizing = true
                 if NS.SecureOverlay then NS.SecureOverlay:SetMoving(frame, true) end   -- none trails it
@@ -933,8 +933,8 @@ function Windows.New(fid)
         NS.Fade.SetAlpha(frame, NS.GetSetting("alpha") or 1)   -- the fader's resting alpha (FF-2)
         local locked = NS.GetSetting("locked")
         frame:SetMovable(not locked)
-        -- Locked holds the window: no drag, and no grip (AF-SM-RESIZE; canResize refuses it too); nor folded.
-        if frame.resizeGrip then frame.resizeGrip:SetShown(not locked and not fold:Laid()) end
+        -- Locked holds the window: no drag, and no grip (AF-SM-RESIZE; R8B-GRIP: the library hides it, folded too).
+        NS.Chrome.SyncGrip(frame)
         NS.Chrome.SetIcon(frame.lockButton, locked and "lock" or "unlock", locked and "L" or "U")
         fold:Sync()            -- a profile switch brings its own folded state
         fold:Place(applyPoint)   -- folded, the title bar stays where the saved point puts it expanded

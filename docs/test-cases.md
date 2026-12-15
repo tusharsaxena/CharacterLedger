@@ -1338,6 +1338,17 @@ Total.
 - fade: off, or a 0 s duration, shows and hides at once even with the fades live
 - fade: a library window (the debug console) follows the owner's setting
 
+### test_grip_lock.lua (8)
+
+- grip lock: a family window's grip is the library's lock-aware grip, hidden and refusing while locked
+- grip lock: a family window folded and expanded while locked keeps its grip hidden, with no gripShown
+- grip lock: a family window locked while closed opens with its grip hidden; unlocked while closed, shown
+- grip lock: the Journal's grip hides while locked and a press is refused; unlocked, it is back
+- grip lock: the Journal folded and expanded while locked keeps its grip hidden
+- grip lock: the Journal locked while closed opens with its grip hidden
+- grip lock: a detached block's grip follows the global lock and its own through the library
+- grip lock: a merged window's grip follows the global lock and a member's own through the library
+
 ### test_tooltips.lua (11)
 
 - tooltips: a main window row opens beside the window (PlaceBeside), never at ANCHOR_RIGHT
@@ -1809,6 +1820,7 @@ Total.
 | test_hb_bands.lua | 9 |
 | test_minimize.lua | 22 |
 | test_fade.lua | 13 |
+| test_grip_lock.lua | 8 |
 | test_tooltips.lua | 11 |
 | test_statmeaning.lua | 25 |
 | test_no_foreverdb.lua | 7 |
@@ -1839,4 +1851,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1373** |
+| **Total** | **1381** |

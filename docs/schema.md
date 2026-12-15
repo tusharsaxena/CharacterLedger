@@ -65,7 +65,7 @@ CharacterLedgerDB
     enabled = true               -- Enable Ka0s Character Ledger; /cl enable, /cl disable
     scale   = 1                  -- Master scale (0.5 .. 2)
     alpha   = 1                  -- Master opacity (0 .. 1)
-    locked  = false              -- Lock frame (and hide the main window's resize grip); /cl lock, /cl unlock, the window's and the Journal's lock marks
+    locked  = false              -- Lock frame (and hide every window's resize grip, R8B-GRIP); /cl lock, /cl unlock, the window's and the Journal's lock marks
     general = { fade = true, fadeIn = 0.2, fadeOut = 0.2 }   -- General > Window (FF-2, LibKa0s#98): every window and
                                  -- display fades in and out; seconds 0 .. 1, 0 = at once. Additive, no migration
     windows = {                  -- the six family windows (SMW-04, modules/Window.lua; Layout > <window> > Window)
@@ -354,8 +354,11 @@ ranges at the current column count, capped at the screen in the frame's own unit
 divided by Master scale, re-applied by `W.ApplySettings`), so a scale above 1 never lets the window
 grow past the screen. A grab pins the window by its top-left
 (`NS.Chrome.PinTopLeft`), and the release saves that point with `savePoint`. `locked` hides the grip
-and its `canResize` refuses a grab, so `/cl lock`, `/cl unlock`, the header's lock mark and the
-launcher's Locked all gate it with the drag. The LDB tooltip (`modules/BrokerPanel.lua`) has no grip.
+and refuses a grab through the library (R8B-GRIP: `isLocked` on `NS.Chrome.MakeResizable`, LibKa0s Core 22,
+re-read by `NS.Chrome.SyncGrip` from the lock's reaction, on every show and at a fold's expand), so `/cl lock`,
+`/cl unlock`, the header's lock mark, the launcher's Locked, a profile switch and Reset all gate it with the
+drag. The Journal, a detached block (the global lock or its own) and a merged window (the global lock or a
+member's own) do the same. The LDB tooltip (`modules/BrokerPanel.lua`) has no grip.
 The waypoint arrow keeps no named non-setting state since round 9 (R9-1): its drop point
 (`profile.waypoints.arrowFrame.point`, round 6) is gone, and a drag, the arrow's Lock and Reset
 position write the `waypoints.arrowX`, `arrowY` and `arrowLock` settings through `NS.SetByPath`

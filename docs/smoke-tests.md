@@ -2238,3 +2238,37 @@ Re-check SM-R8CL-7..12 with these: the round-8b fix (R8B-CL1) moves the weapon t
 - **SM-RV135-1** (OptionsComposeMaster minor 4) Settings → AddOns → Ka0s Character Ledger → General → Master controls:
   hover *Lock frame*: its tooltip reads "Stop the frame being dragged or resized." No Lua error on opening the panel.
   Result:
+
+## A locked window hides its resize grip (R8B-GRIP, 2026-12-16)
+
+The owner's ruling of 2026-12-16 (WowAddonStandards v2.134.0, standalone-windows *Locking*; LibKa0s v1.135.0, Core 22).
+Each row runs four checks on WoW Forever, the one client this addon ships on. Lock with any route: `/cl lock`, a title
+bar's lock mark, General → Master controls → *Lock frame*, or the minimap/launcher menu's Locked.
+
+- **SM-GRIP-1** (the six family windows) For each of Professions, Skills, Character Stats, Currencies, Reputations and
+  Statistics: (a) open it, `/cl lock`: the bottom-right grip is gone, and pressing and dragging that corner does not
+  resize the window; (b) `/cl unlock`: the grip is back and resizes; (c) lock, minimize the window with its title-bar
+  mark, expand it again: still no grip; unlock: the grip shows; (d) close the window, lock, open it: no grip; unlock
+  with the window closed, open it: the grip is there. No Lua error.
+  Result:
+- **SM-GRIP-2** (the Journal, `/cl journal`) The same four checks: (a) locked (its own title-bar lock mark too): no
+  grip and its corner does not resize; (b) unlocked: the grip is back; (c) locked, minimize and expand: no grip;
+  (d) lock with the Journal closed, open it: no grip. Before this change the Journal kept a grip that did nothing
+  while locked. No Lua error.
+  Result:
+- **SM-GRIP-3** (a detached block) Pull a block out with its header mark: (a) `/cl lock`: its grip is gone and the
+  corner does not resize; (b) `/cl unlock`: back; then Layout → Blocks → that block's *Lock this block* (its tooltip
+  now reads "Stop the detached frame from being dragged or resized."): the grip hides, unticked it returns;
+  (c) collapse and expand the block with its chevron while locked: still no grip; (d) lock, `/reload`: the block opens
+  with no grip; unlock: the grip shows. No Lua error.
+  Result:
+- **SM-GRIP-4** (a merged window) Merge two detached blocks: (a) `/cl lock`: its grip is gone and the corner does not
+  resize; (b) `/cl unlock`: back; lock one member with *Lock this block*: the merged window's grip hides; unlock it:
+  back; (c) Collapse all and expand again while locked: still no grip; (d) lock, `/reload`: no grip; unlock: shown.
+  No Lua error.
+  Result:
+- **SM-GRIP-5** (profile switch and Reset all) Lock in one profile, switch to a profile that is unlocked: every open
+  window's grip (family window, Journal, detached, merged) shows; switch back: they hide. In the unlocked profile
+  lock, then General → *Reset all settings* and accept: the lock is off and every grip shows. `/cl help` reads
+  "Unlock every window so it can be dragged and resized".
+  Result:

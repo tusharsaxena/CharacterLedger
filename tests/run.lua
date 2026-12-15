@@ -376,6 +376,7 @@ Kit.run{
         "test_hb_bands",
         "test_minimize",
         "test_fade",
+        "test_grip_lock",
         "test_tooltips",
         "test_statmeaning",
         "test_no_foreverdb",
