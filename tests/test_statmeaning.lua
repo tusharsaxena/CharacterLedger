@@ -293,6 +293,7 @@ local function drawn(lines)
     for _, l in ipairs(lines) do
         if l.bar then out[#out + 1] = "[bar]"
         elseif l.divider then out[#out + 1] = "----"
+        elseif l.cols then out[#out + 1] = l.left .. " | " .. l.cols[1] .. " | " .. l.cols[2]
         else out[#out + 1] = l.right and (l.left .. " | " .. l.right) or l.left end
     end
     return table.concat(out, "\n")
@@ -321,25 +322,24 @@ local BOWS = { key = "bows", name = "Bows", category = "weapon", rank = 253, max
 -- over "Racial / items / buffs | none", the "(2 / h)" or "~26 m at this rate" wording, "Cap at your level" with its
 -- "(5 x 51)", a target group's rows not indented under a muted sub-heading, the "At 255 against the boss" row, a
 -- note left among the rows, or the click hints on one wrapping line
-test("statmeaning CL-TIP: the owner's Bows tooltip reads as option A lays it out", function()
+-- R8-CL2: a skill's tooltip is option B: the weapon's explanation a two-column table (the same-level target, the +3
+-- boss), the cap line in one sentence, the notes on one line and the click hints on one line.
+test("statmeaning R8-CL2: the owner's Bows tooltip reads as option B lays it out", function()
     withClient({}, { level = 51 }, function()
         withSession(18.5, function()
-            local I = RT.INDENT
             assertEqual(drawn(RT.Lines(BOWS, "skill", "row")), table.concat({
                 "Bows | 253 / 255", "Weapon skill", "[bar]", "Bonuses | none", "----",
                 "This session | +3 \194\183 2 per hour", "To 255 | about 26 min",
                 "Your cap (Lv 51) | 255", "Below cap | 2 \194\183 fine", "----",
                 "What it means",
-                "Lv 51 target \194\183 defense 255",
-                I .. "You miss | ~5.1%", I .. "It dodges | ~5.2%", I .. "Your crit chance | ~18.4%",
-                "Lv 54 boss \194\183 defense 270",
-                I .. "You miss | ~9.4%", I .. "It dodges | ~6.7%", I .. "Your crit chance | ~16.6%",
-                I .. "At 255, you miss | ~9.0%",
+                " | Lv 51 | Lv 54 boss",
+                "target defense | 255 | 270",
+                "You miss | ~5.1% | ~9.4%", "It dodges | ~5.2% | ~6.7%", "Your crit chance | ~18.4% | ~16.6%",
+                "At 255 skill: boss miss ~9.0%",
                 "----",
-                "Before hit from gear and talents.",
-                "~ estimate from a published vanilla formula, not yet measured on WoW Forever.",
+                "Before hit from gear and talents. ~ estimate from a published vanilla formula, not yet measured on WoW Forever.",
                 "----",
-                "Click | Skills tab", "Shift-click | link in chat", "Right-click | menu",
+                "Click Skills tab \194\183 Shift-click link in chat \194\183 Right-click menu",
             }, "\n"))
         end)
     end)
@@ -353,12 +353,12 @@ test("statmeaning CL-TIP: a weapon's crit chance is never drawn below 0%", funct
     withClient({}, { level = 51 }, function()
         withSession(0.05, function()
             local s = drawn(RT.Lines(BOWS, "skill", "none"))
-            assertTrue(has(s, "Your crit chance | ~0.0%"), s)
+            assertTrue(has(s, "Your crit chance | ~0.0% | ~0.0%"), s)
         end)
         withSession(nil, function()   -- no crit reading (as in test mode, a session or an alt): the size lost
             SM.__memo.at = -1
             local s = drawn(RT.Lines(BOWS, "skill", "none"))
-            assertTrue(has(s, "Crit chance lost | ~0.1%") and has(s, "Crit chance lost | ~1.9%"), s)
+            assertTrue(has(s, "Crit chance lost | ~0.1% | ~1.9%"), s)
             assertFalse(has(s, "| ~-") or has(s, "| -"), "no negative value: " .. s)
         end)
     end)
@@ -409,7 +409,8 @@ end)
 
 -- red under: an unlearned row's hints with a Shift-click line (a trainer row links nothing), or a hint drawn as a
 -- single line (AddLine wraps it mid-word; a double line never wraps)
-test("statmeaning CL-TIP: the click hints are double lines, key left; a trainer row has no Shift-click", function()
+-- R8-CL2: a skill's (option B) hints are one line; a stat's (option A) one double line each, the key left.
+test("statmeaning R8-CL2: a skill's click hints are one line, a trainer row's with no Shift-click", function()
     local e = { key = "fistWeapons", name = "Fist Weapons", category = "weapon", rank = 0, max = 0, learned = false }
     local lines, hint = RT.Lines(e, "skill", "row"), {}
     for _, l in ipairs(lines) do
@@ -417,9 +418,14 @@ test("statmeaning CL-TIP: the click hints are double lines, key left; a trainer 
     end
     assertEqual(lines[1].left, "Fist Weapons")
     assertEqual(lines[2].left, "Weapon skill")
-    assertEqual(#hint, 2, "Click and Right-click")
-    assertEqual(hint[1].left .. " | " .. hint[1].right, "Click | trainers and waypoint")
-    assertEqual(hint[2].left .. " | " .. hint[2].right, "Right-click | menu")
+    assertEqual(#hint, 1, "one line")
+    assertEqual(hint[1].left, "Click trainers and waypoint \194\183 Right-click menu")
+    assertEqual(#hint[1].hints, 2, "Click and Right-click, each a key and its action")
+    assertEqual(hint[1].hints[1][1], "Click")
+    local hitStat = { key = "hit", label = "Hit", value = 2, display = "2.0%", markers = {} }
+    local sl, sh = RT.Lines(hitStat, "stat", "row"), {}
+    for _, l in ipairs(sl) do if l.divider then sh = {} else sh[#sh + 1] = l end end
+    assertEqual(sh[1].left .. " | " .. sh[1].right, "Click | character panel", "a stat's: a double line each")
 end)
 
 -- red under: statLines dropping `alt` (an alt's stat explained with the player's class and client readers)
@@ -431,4 +437,130 @@ test("statmeaning CL-TIP: an alt's stat explains at its level, asking none of th
         assertTrue(has(s, "Attack power | ~+61"), s)
         assertFalse(has(s, "outside test and sim modes"), "an alt's note is not test mode's: " .. s)
     end)
+end)
+
+-- ── R8-CL2: the owner's round-8 tooltip ruling (option A roles everywhere, option B for a skill) ───────────────
+
+--- The first line of `lines` whose left text is `left` (after any indent).
+local function lineOf(lines, left)
+    for _, l in ipairs(lines) do
+        if l.left and (l.left == left or l.left == RT.INDENT .. left) then return l end
+    end
+    return nil
+end
+
+-- red under: a role reading another token (the name not the title color, a group's sub-heading muted, a note in the
+-- body color), a line off its size step, or the hints' keys not in the emphasis color
+test("statmeaning R8-CL2: option A's roles, each line kind in its token and size", function()
+    local TN = RT.TONES
+    assertEqual(TN.title, "gtip.title") assertEqual(TN.value, "gtip.value") assertEqual(TN.body, "gtip.body")
+    assertEqual(TN.heading, "gtip.title") assertEqual(TN.info, "sem.info") assertEqual(TN.subtle, "gtip.subtle")
+    assertEqual(TN.muted, "gtip.muted") assertEqual(TN.footer, "gtip.footer") assertEqual(TN.emphasis, "gtip.emphasis")
+    assertEqual(TN.good, "sem.good")
+    withClient({ GetCritChanceFromStat = function(_, v) return v / 4370 end }, { level = 51 }, function()
+        local model = NS.StatData.Build({ agility = 242, armor = { 40, 5000 } }, 51)
+        local by = {}
+        for _, g in pairs(model) do for _, e in ipairs(g) do by[e.key] = e end end
+        local agi = RT.Lines(by.agility, "stat", "row")
+        assertTrue(agi[1].tone == "title" and agi[1].rightTone == "value" and agi[1].size == 2, "the name: title, value, +2")
+        assertTrue(agi[2].tone == "muted" and agi[2].size == -1, "the bar-scale line: muted, one down")
+        local h = lineOf(agi, "What it gives you")
+        assertTrue(h.tone == "heading" and h.size == 1 and h.section, "the heading: the title color, one up")
+        local crit = lineOf(agi, "Crit chance")
+        assertTrue(crit.tone == "body" and crit.rightTone == "value", "a row: body label, value value")
+        local per = lineOf(agi, "1% crit per")
+        assertTrue(per.tone == "muted" and per.rightTone == "muted", "a rate: muted both sides")
+        local click = lineOf(agi, "Click")
+        assertTrue(click.tone == "emphasis" and click.rightTone == "muted" and click.size == -1, "a hint: key emphasis, one down")
+        local armor = RT.Lines(by.armor, "stat", "none")
+        assertEqual(lineOf(armor, "Physical damage cut").tone, "info", "a group's sub-heading: the info color")
+        local same = lineOf(armor, "Same-level attacker")
+        assertTrue(same.tone == "subtle" and same.rightTone == "body" and same.est, "an indented row: subtle, body, its ~")
+        local note = lineOf(armor, "~ estimate from a published vanilla formula, not yet measured on WoW Forever.")
+        assertTrue(note.tone == "footer" and note.size == -1, "a note: the footer color, one down")
+        local maces = SM.Lines({ key = "maces", name = "Maces", category = "weapon", rank = 240, max = 255, modifier = 0,
+            learned = true }, "skill")
+        local at = lineOf(maces, "At 255, you miss")
+        assertEqual(at.rightTone, "good", "reaching the cap: good")
+        local glance = lineOf(maces, "Glancing white hits")
+        assertTrue(glance.tail and glance.right:sub(-#glance.tail) == glance.tail and glance.tail:find("damage", 1, true),
+            "the glancing row's qualifier, drawn muted: " .. tostring(glance.right))
+    end)
+end)
+
+local DAGGERS = { key = "daggers", name = "Daggers", category = "weapon", rank = 50, max = 75, modifier = 0, learned = true }
+
+-- red under: option B's table missing a row or a column, the columns swapped, the boss's not +3, the cap line not one
+-- good sentence, or the notes left in the table
+test("statmeaning R8-CL2: a weapon skill's option B table, the owner's Daggers at level 15", function()
+    withClient({}, { level = 15 }, function()
+        withSession(nil, function()
+            local lines = SM.WeaponTable(DAGGERS)
+            local x, y = SM.Attack(50, 15, 0), SM.Attack(50, 15, 3)
+            local function p(v) return ("~%.1f%%"):format(v) end
+            assertTrue(lines[1].left == "What it means" and lines[1].section, "the heading")
+            local function row(i, left, a, b, tone, colTone)
+                local l = lines[i]
+                assertTrue(l and l.cols, "row " .. i .. " has two columns")
+                assertEqual(l.left, left, "row " .. i)
+                assertEqual(l.cols[1], a, left .. ": the same-level column")
+                assertEqual(l.cols[2], b, left .. ": the +3 boss column")
+                if tone then assertEqual(l.tone, tone, left .. "'s tone") end
+                if colTone then assertEqual(l.colTone, colTone, left .. "'s value tone") end
+            end
+            row(2, "", "Lv 15", "Lv 18 boss", "info", "info")
+            row(3, "target defense", "75", "90", "muted", "muted")
+            row(4, "You miss", p(x.miss), p(y.miss), "body", "value")
+            row(5, "White hits miss, dual wielding", p(x.dualWield), p(y.dualWield))
+            row(6, "It dodges", p(x.dodge), p(y.dodge))
+            row(7, "It parries (from the front)", p(x.parry), p(y.parry))
+            row(8, "Glancing white hits", p(x.glance), p(y.glance))
+            row(9, RT.INDENT .. "their damage", ("%d%%"):format(math.floor(x.glanceDamage + 0.5)),
+                ("%d%%"):format(math.floor(y.glanceDamage + 0.5)), "muted", "muted")
+            row(10, "Crit chance lost", p(-x.crit), p(-y.crit))
+            local cap = SM.Attack(75, 15, 3)
+            assertEqual(lines[11].left, ("At 75 skill: boss miss ~%.1f%%, glancing hits deal ~%d%%"):format(cap.miss,
+                math.floor(cap.glanceDamage + 0.5)))
+            assertEqual(lines[11].tone, "good", "the cap line: good")
+            assertTrue(lines[12].note and lines[12].left == "Before hit from gear and talents.", "then the notes")
+            local s = drawn(RT.Lines(DAGGERS, "skill", "row"))
+            assertTrue(has(s, "What it means\n | Lv 15 | Lv 18 boss\ntarget defense | 75 | 90"), s)
+            assertTrue(has(s, "Before hit from gear and talents. ~ estimate"), "the notes on one line: " .. s)
+            assertTrue(has(s, "Click Skills tab \194\183 Shift-click link in chat \194\183 Right-click menu"), s)
+        end)
+    end)
+end)
+
+-- red under: a stat's tooltip taking option B (its explanation as a table, its hints on one line)
+test("statmeaning R8-CL2: only a skill's tooltip is option B; a stat's keeps option A", function()
+    local lines = RT.Lines(stat("armor", 40, 5000), "stat", "row")
+    for _, l in ipairs(lines) do assertTrue(not l.cols and not l.hints, tostring(l.left)) end
+    assertTrue(lines.styleB == nil, "no band")
+    assertTrue(RT.Lines(DAGGERS, "skill", "row").styleB, "a skill's: option B")
+end)
+
+-- red under: a tree row's tooltip with no click hints, a header's naming a link, or a leaf's naming a click
+test("statmeaning R8-CL2: a tree row's click hints, after a divider: a header folds, a leaf links and has a menu", function()
+    local CD, RD = NS.CurrencyData, NS.RepData
+    local function hints(lines)
+        local out = {}
+        for _, l in ipairs(lines) do if l.divider then out = {} else out[#out + 1] = l end end
+        local t = {}
+        for i, l in ipairs(out) do
+            assertTrue(l.tone == "emphasis" and l.rightTone == "muted" and l.size == -1, "option A's hint roles")
+            t[i] = l.left .. " | " .. l.right
+        end
+        return table.concat(t, "; ")
+    end
+    assertEqual(hints(RT.Lines({ key = "h", name = "Dungeon", header = true }, CD.KIND, "row")),
+        "Click | collapse or expand")
+    assertEqual(hints(RT.Lines({ key = "c", name = "Honor", quantity = 5 }, CD.KIND, "row")),
+        "Shift-click | link in chat; Right-click | menu")
+    assertEqual(hints(RT.Lines({ key = "r", name = "Stormwind", hasBar = true, standing = "Honored", value = 1,
+        max = 2 }, RD.KIND, "icon")), "Shift-click | link in chat; Right-click | menu")
+    local quiet = RT.Lines({ key = "c", name = "Honor", quantity = 5 }, CD.KIND, "none")
+    for _, l in ipairs(quiet) do assertTrue(not l.divider, "no hints where nothing opens (the LDB tooltip)") end
+    local title = quiet[1]
+    assertTrue(title.tone == "title" and title.size == 2, "a tree row's name: the title color, two up")
+    assertTrue(quiet[2].tone == "body" and quiet[2].rightTone == "value", "Amount: a row's roles")
 end)

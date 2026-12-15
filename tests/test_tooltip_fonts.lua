@@ -147,18 +147,23 @@ end
 
 -- ── characterization: what is drawn while up, and what comes back ───────────────────────────
 
-test("tooltip fonts: the row tooltip draws every line at its Font size, the title 2 px larger, and widens for its bar", function()
-    -- red under: a size that misses a side or a line, a title not 2 px over the body, or no room for
-    -- Tooltips > Bar width (the bar would overhang the tooltip)
+test("tooltip fonts: the row tooltip draws every line at its Font size and its role's step, and widens for its bar", function()
+    -- red under: a size that misses a side or a line, a title not 2 px over the body, a line off its role's step
+    -- (R8-CL2: a heading one up, the kind line, notes and hints one down), or no room for Tooltips > Bar width
     withRowTip(16, function(fs)
-        NS.RowTooltip.Show(windowRow("leatherworking"))
+        local row = windowRow("leatherworking")
+        NS.RowTooltip.Show(row)
+        local lines = NS.RowTooltip.Lines(row.entry, row.kind, NS.Rows.OpenFrom(row))
         local n = M.GameTooltip:NumLines()
         assertTrue(n > 3, "the row tooltip has lines")
+        assertEqual(n, #lines, "one tooltip line per line")
         assertEqual(drawnSize(fs.Left1), 18, "the title line 2 px larger")
         assertEqual(drawnSize(fs.Right1), 18, "both sides of the title")
+        assertEqual(drawnSize(fs.Left2), 15, "the kind line one smaller (R8-CL2)")
         for k = 2, n do
-            assertEqual(drawnSize(fs["Left" .. k]), 16, "line " .. k .. " at the size")
-            assertEqual(drawnSize(fs["Right" .. k]), 16, "line " .. k .. "'s right side at the size")
+            local want = 16 + (lines[k].size or 0)
+            assertEqual(drawnSize(fs["Left" .. k]), want, "line " .. k .. " at its size")
+            assertEqual(drawnSize(fs["Right" .. k]), want, "line " .. k .. "'s right side at its size")
         end
         assertEqual(drawnSize(fs["Left" .. (n + 1)]), 12, "a line past the tooltip's own is left alone")
         -- CL-TIP: the least width is RT.MIN_WIDTH (310) when the bar's room (200 + 20) is narrower
@@ -266,8 +271,8 @@ test("tooltip fonts: the two tooltips size in their own fonts (one font object p
     local roles = {}
     withRowTip(16, function(fs)
         NS.RowTooltip.Show(windowRow("leatherworking"))
-        roles.rowTitle, roles.rowBody, roles.rowRight = fs.Left1:GetFontObject(), fs.Left2:GetFontObject(),
-            fs.Right2:GetFontObject()
+        roles.rowTitle, roles.rowBody, roles.rowRight = fs.Left1:GetFontObject(), fs.Left3:GetFontObject(),
+            fs.Right3:GetFontObject()   -- line 3, the bar's: a body line (line 2 is the smaller kind line, R8-CL2)
     end)
     withClassicTip(11, function(fs)
         NS.Broker.OnEnter(M.UIParent)
@@ -292,5 +297,73 @@ test("tooltip fonts: Chrome's font size guards (no tooltip, no name, not a numbe
         C.TooltipFontSize(M.GameTooltip, "15", "row")
         assertEqual(drawnSize(fs.Left2), 15, "a numeric string is a size")
         assertEqual(drawnSize(fs.Left1), 17, "the title 2 px larger")
+    end)
+end)
+
+-- ── R8-CL2: the rules, option B's bands and its table's column, hung on the row tooltip's lines ────────────
+
+--- `fn()` with GameTooltip able to make regions of its own (the kit's plain stand-in answers itself).
+local function withRegions(fn)
+    local holder = M.CreateFrame("Frame", nil, M.UIParent)
+    local tip = M.GameTooltip
+    rawset(tip, "CreateTexture", function(_, ...) return holder:CreateTexture(...) end)
+    rawset(tip, "CreateFontString", function(_, ...) return holder:CreateFontString(...) end)
+    local ok, err = pcall(fn)
+    rawset(tip, "CreateTexture", nil)
+    rawset(tip, "CreateFontString", nil)
+    if not ok then error(err, 0) end
+end
+
+-- red under: a divider left a blank line with no rule, option B's heading with no band, the table's same-level
+-- column not hung beside the boss column (or drawn in the wrong value), no room for the table, or anything left up
+-- for the next owner
+test("tooltip fonts R8-CL2: dividers draw a hairline, a skill's heading a band, its table's first column hung", function()
+    withRowTip(12, function()
+        withRegions(function()
+            local RT = NS.RowTooltip
+            local e = { key = "daggers", name = "Daggers", category = "weapon", rank = 50, max = 75, modifier = 0,
+                        learned = true }
+            RT.ShowEntry(M.UIParent, e, "skill", { openFrom = "row" })
+            local lines = RT.Lines(e, "skill", "row")
+            local dividers, sections, cols = 0, 0, {}
+            for _, l in ipairs(lines) do
+                if l.divider then dividers = dividers + 1 end
+                if l.section then sections = sections + 1 end
+                if l.cols then cols[#cols + 1] = l end
+            end
+            local D = RT.__decor
+            assertTrue(dividers > 0 and #cols > 0, "a weapon skill's tooltip has dividers and a table")
+            assertEqual(D.rule.used, dividers, "a rule per divider")
+            assertEqual(D.band.used, sections, "a band per section heading (option B)")
+            assertEqual(D.col.used, #cols, "a hung column per table row")
+            assertEqual(NS.Chrome.TipBlock():Hung(M.GameTooltip), dividers + sections + #cols, "all hung by the block")
+            for i, l in ipairs(cols) do
+                assertEqual(D.col[i]:GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""), l.cols[1],
+                    "row " .. i .. "'s same-level value")
+                assertTrue(D.col[i]:IsShown(), "shown")
+            end
+            local rule = D.rule[1]
+            assertEqual(select(2, rule:GetSize()) or rule.__h, rule:GetHeight(), "a hairline")
+            assertEqual(M.GameTooltip.minWidth, RT.TABLE_WIDTH, "room for the table")
+            M.GameTooltip:Hide()
+            for _, pool in pairs(D) do
+                for i = 1, #pool do assertFalse(pool[i]:IsShown(), "nothing left up for the next owner") end
+            end
+        end)
+    end)
+end)
+
+-- red under: a stat's tooltip (option A) drawn with a band or a table column
+test("tooltip fonts R8-CL2: a stat's tooltip draws its rules and no band", function()
+    withRowTip(12, function()
+        withRegions(function()
+            local RT = NS.RowTooltip
+            local stat = { key = "armor", label = "Armor", value = 40, raw = 5000, display = "40%", markers = {} }
+            RT.ShowEntry(M.UIParent, stat, "stat", { openFrom = "row" })
+            assertTrue(RT.__decor.rule.used > 0, "rules")
+            assertEqual(RT.__decor.band.used, 0, "no band")
+            assertEqual(RT.__decor.col.used, 0, "no column")
+            M.GameTooltip:Hide()
+        end)
     end)
 end)

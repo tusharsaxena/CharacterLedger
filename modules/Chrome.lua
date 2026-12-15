@@ -238,19 +238,24 @@ function C.TipWidth(tip, width)
     return true
 end
 
+-- A line's size step and its role part (R8-CL2): the title two up, a heading one up, a small line one down.
+local STEP_PART = { [2] = "Title", [1] = "Heading", [0] = "Body", [-1] = "Small" }
+
 --- Every line of `tip` (both sides) at `size`, its first line (the title) 2 px larger, in the block's
---- fonts for `surface` ("row", "ldb"): one font object per surface, title or body, and side, since a
---- role's object is shared by every tooltip and each tooltip has its own Font size. Not a number, no
+--- fonts for `surface` ("row", "ldb"): one font object per surface, size step and side, since a
+--- role's object is shared by every tooltip and each tooltip has its own Font size. `steps` (R8-CL2): line n's
+--- step from `size` (steps[n] px; 0 or none: the size), in place of the title rule. Not a number, no
 --- tooltip or no block: left alone. The block puts each line back on the tooltip's clear.
-function C.TooltipFontSize(tip, size, surface)
+function C.TooltipFontSize(tip, size, surface, steps)
     size = tonumber(size)
     local b, TB = C.TipBlock(), blockLib()
     if not (size and tip and b) then return end
     for n = 1, TB.NumLines(tip) or 0 do
-        local part, px = "Body", size
-        if n == 1 then part, px = "Title", size + 2 end
-        b:LineFont(tip, TB.LeftLine(tip, n), surface .. part .. "Left", px)
-        b:LineFont(tip, TB.RightLine(tip, n), surface .. part .. "Right", px)
+        local step
+        if steps then step = tonumber(steps[n]) or 0 else step = n == 1 and 2 or 0 end
+        local part = STEP_PART[step] or ("Step" .. step)
+        b:LineFont(tip, TB.LeftLine(tip, n), surface .. part .. "Left", size + step)
+        b:LineFont(tip, TB.RightLine(tip, n), surface .. part .. "Right", size + step)
     end
 end
 

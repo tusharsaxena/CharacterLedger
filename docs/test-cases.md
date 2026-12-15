@@ -422,9 +422,9 @@ Total.
 - bar sizes: Use the skin's border is off by default, so a skin's real style never beats Show border off
 - tooltips: the row tooltip's bar takes Bars > Main window tooltip > Bar width (px); the LDB tooltip widens for its own
 
-### test_tooltip_fonts.lua (9)
+### test_tooltip_fonts.lua (11)
 
-- tooltip fonts: the row tooltip draws every line at its Font size, the title 2 px larger, and widens for its bar
+- tooltip fonts: the row tooltip draws every line at its Font size and its role's step, and widens for its bar
 - tooltip fonts CL-TIP: the row tooltip opens at least 310 px wide, or its Bar width's room when that is wider
 - tooltip fonts: the row tooltip's hide gives the next owner its own fonts, no least width and no bar
 - tooltip fonts: a SetOwner over the shown row tooltip clears it: fonts, width and bar go back
@@ -433,6 +433,8 @@ Total.
 - tooltip fonts: the LDB tooltip's Classic style gives the next owner no least width
 - tooltip fonts: the two tooltips size in their own fonts (one font object per tooltip and side)
 - tooltip fonts: Chrome's font size guards (no tooltip, no name, not a number)
+- tooltip fonts R8-CL2: dividers draw a hairline, a skill's heading a band, its table's first column hung
+- tooltip fonts R8-CL2: a stat's tooltip draws its rules and no band
 
 ### test_round2_layout.lua (7)
 
@@ -719,7 +721,7 @@ Total.
 - surface looks (e): a copy is one redraw; Cancel writes nothing; the LDB copy closes the LDB tooltip
 - surface looks (e): Copy settings is refused in combat, at the click and at the accept
 
-### test_round7.lua (32)
+### test_round7.lua (37)
 
 - round7 no TomTom: a TomTom-shaped global is ignored; the native pin and Character Ledger's arrow always
 - round7 no TomTom: the arrow off super-tracks the pin (the client's arrow)
@@ -732,6 +734,10 @@ Total.
 - af tomtom: TomTom absent keeps the native pin and our arrow; Chat only still prints
 - af tomtom: TomTom loaded but no native pin API still places a waypoint
 - af tomtom: Compat.TomTom answers the real addon only, by name
+- R8-CL3: Arrow source on Character Ledger's arrow with TomTom loaded: the native pin and our arrow, no TomTom call
+- R8-CL3: Arrow source on Character Ledger's arrow, no native pin API: chat, and TomTom still not called
+- R8-CL3: Arrow source on TomTom without TomTom loaded: the native pin and Character Ledger's arrow
+- R8-CL3: the Arrow source row, TomTom by default, right after Waypoint method
 - round7 icon border: Use the row's color is off on a new profile, so the skin's icon border draws
 - round7 icon border: schemaVersion 12 keeps the row's color on every profile stored before
 - round7 header meta: no block header carries a line beside its title, Base and Combat included
@@ -752,6 +758,7 @@ Total.
 - round7 go icon: a tooltip row keeps its hover: the window's wash and its row tooltip, with no click hint
 - FB-SM-05 test mode: the arrow off still shows a labeled sample
 - FB-SM-05 test mode: with TomTom loaded the sample is Character Ledger's, labeled, and TomTom is never written
+- R8-CL3 test mode: Arrow source on Character Ledger's arrow, TomTom loaded: the sample names the trainer
 - FB-SM-05 test mode: turning the arrow off while it runs keeps the sample
 
 ### test_round8.lua (22)
@@ -1256,7 +1263,7 @@ Total.
 - chrome degraded: with no widgets library a footer is a bare frame of FOOTER.HEIGHT with its left line
 - chrome degraded: the main window and the Journal open without LibKa0s, their footers bare
 
-### test_header_buttons.lua (9)
+### test_header_buttons.lua (14)
 
 - AD-86 main window: lock, journal, expand / collapse all, minimize, settings, close on HeaderButtons
 - AD-86 main window: the settings mark opens the settings through the launcher's opener
@@ -1267,6 +1274,11 @@ Total.
 - AD-86 detached and merged bands: the skin's header places settings in the corner, the marks inward at the pitch
 - AD-86 degraded: without LibKa0s the main window and the Journal still build the strip, settings opening the panel
 - FB-SM-03 degraded: without LibKa0s a companion's marks carry no settings
+- R8-CL1: a narrow family window lays its title from the left, one line, bounded by the leftmost mark
+- R8-CL1: a wide family window keeps its title centered
+- R8-CL1: a window resized narrow by the grip relays its title as it goes, and wide again centers it
+- R8-CL1: a skin switch keeps a narrow window's title bounded (Header's replay drops the extra point)
+- R8-CL1: folded in test mode, a bounded title is sized to its text so the mode word follows it
 
 ### test_hb_bands.lua (9)
 
@@ -1335,7 +1347,7 @@ Total.
 - tooltips: without the library a mark's tooltip attaches centered above it, never at a game anchor
 - tooltips: the addon's own Lua names no game tooltip anchor but ANCHOR_NONE (no cursor, no corner offset)
 
-### test_statmeaning.lua (21)
+### test_statmeaning.lua (25)
 
 - statmeaning: the miss and dodge model meets the client's own tables at the weapon cap
 - statmeaning: a +3 boss at 300 skill: 40% glancing at 65% damage, 14% parry, 1.8% less crit
@@ -1352,12 +1364,16 @@ Total.
 - statmeaning: every stat the catalog defines has an explanation and a sourced data row
 - statmeaning: a hover inside the same second answers the memo
 - statmeaning TS-5: in a session a stat row explains at your real level with your readers; a weapon row at the world's
-- statmeaning CL-TIP: the owner's Bows tooltip reads as option A lays it out
+- statmeaning R8-CL2: the owner's Bows tooltip reads as option B lays it out
 - statmeaning CL-TIP: a weapon's crit chance is never drawn below 0%
 - statmeaning CL-TIP: the owner's Ranged Crit and Agility tooltips read as option A lays them out
 - statmeaning CL-TIP: the bar-scale note says what a full bar stands for, per reference kind
-- statmeaning CL-TIP: the click hints are double lines, key left; a trainer row has no Shift-click
+- statmeaning R8-CL2: a skill's click hints are one line, a trainer row's with no Shift-click
 - statmeaning CL-TIP: an alt's stat explains at its level, asking none of the player's readers
+- statmeaning R8-CL2: option A's roles, each line kind in its token and size
+- statmeaning R8-CL2: a weapon skill's option B table, the owner's Daggers at level 15
+- statmeaning R8-CL2: only a skill's tooltip is option B; a stat's keeps option A
+- statmeaning R8-CL2: a tree row's click hints, after a divider: a header folds, a leaf links and has a menu
 
 ### test_no_foreverdb.lua (7)
 
@@ -1735,7 +1751,7 @@ Total.
 | test_trainers_tabs.lua | 2 |
 | test_detached_width.lua | 7 |
 | test_bars_sizes.lua | 7 |
-| test_tooltip_fonts.lua | 9 |
+| test_tooltip_fonts.lua | 11 |
 | test_round2_layout.lua | 7 |
 | test_round2_icons.lua | 10 |
 | test_round3.lua | 10 |
@@ -1748,7 +1764,7 @@ Total.
 | test_trainer_tiers.lua | 3 |
 | test_surface_looks.lua | 38 |
 | test_surface_options.lua | 32 |
-| test_round7.lua | 32 |
+| test_round7.lua | 37 |
 | test_round8.lua | 22 |
 | test_round9.lua | 14 |
 | test_sr1.lua | 10 |
@@ -1784,12 +1800,12 @@ Total.
 | test_sim_start_panel.lua | 5 |
 | test_dropdown_selected.lua | 3 |
 | test_window_chrome.lua | 15 |
-| test_header_buttons.lua | 9 |
+| test_header_buttons.lua | 14 |
 | test_hb_bands.lua | 9 |
 | test_minimize.lua | 22 |
 | test_fade.lua | 13 |
 | test_tooltips.lua | 11 |
-| test_statmeaning.lua | 21 |
+| test_statmeaning.lua | 25 |
 | test_no_foreverdb.lua | 7 |
 | test_skin_defaults.lua | 8 |
 | test_seams.lua | 5 |
@@ -1818,4 +1834,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1352** |
+| **Total** | **1368** |

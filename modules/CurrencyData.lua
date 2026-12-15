@@ -313,22 +313,22 @@ end
 
 -- The amount, and a capped currency's cap (in the warning tone at the cap) with its bar.
 local function amountLines(out, e)
-    out[#out + 1] = { left = L["Amount"], right = NS.Tree.Number(e.quantity), tone = "muted", rightTone = "body" }
+    out[#out + 1] = { left = L["Amount"], right = NS.Tree.Number(e.quantity), tone = "body", rightTone = "value" }
     if not e.hasBar then return end
-    out[#out + 1] = { left = L["Cap"], right = NS.Tree.Number(e.maxQuantity), tone = "muted",
-                      rightTone = e.quantity >= e.maxQuantity and "warn" or "body" }
+    out[#out + 1] = { left = L["Cap"], right = NS.Tree.Number(e.maxQuantity), tone = "body",
+                      rightTone = e.quantity >= e.maxQuantity and "warn" or "value" }
     out[#out + 1] = { bar = true }
 end
 
 -- `alt` (R6-SM-04): another character's snapshot row, from the Journal's Alts tab: no session line, the log
 -- being the player's.
 local function lines(e, alt)
-    local out = { { left = e.name, tone = "heading" } }
+    local out = { { left = e.name, tone = "title", size = 2 } }   -- R8-CL2: the name, two sizes up
     if e.header then return out end
     amountLines(out, e)
     if e.weekly then
         out[#out + 1] = { left = L["This week"], right = ("%s / %s"):format(NS.Tree.Number(e.earnedThisWeek),
-            NS.Tree.Number(e.maxWeekly)), tone = "muted", rightTone = "body" }
+            NS.Tree.Number(e.maxWeekly)), tone = "body", rightTone = "value" }
     end
     if type(e.description) == "string" and e.description ~= "" then
         out[#out + 1] = { left = e.description, tone = "muted" }
@@ -337,7 +337,7 @@ local function lines(e, alt)
     local g = log and log.KindGainsFor and log:KindGainsFor(CD.KIND, e.key) or 0
     if g ~= 0 then
         out[#out + 1] = { left = L["This session"], right = (g > 0 and "+" or "") .. NS.Tree.Number(g),
-                          tone = "muted", rightTone = g > 0 and "good" or "bad" }
+                          tone = "body", rightTone = g > 0 and "good" or "bad" }
     end
     return out
 end

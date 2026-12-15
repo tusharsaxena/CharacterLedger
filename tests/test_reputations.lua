@@ -409,20 +409,20 @@ test("reputations: a faction's tooltip lines: standing, progress, bar, war, desc
         local full = { key = "k", name = "Stormwind", hasBar = true, standing = "Honored", value = 3672,
                        max = 12000, atWar = true, description = "The city." }
         gains = 1250
-        assertEqual(ser(lines(full)), "Stormwind|nil|heading|nil; Standing|Honored|muted|body; "
-            .. "Progress|3,672 / 12,000|muted|body; [bar]; At war|nil|bad|nil; The city.|nil|muted|nil; "
-            .. "This session|+1,250|muted|good")
-        assertEqual(ser(lines(full, true)), "Stormwind|nil|heading|nil; Standing|Honored|muted|body; "
-            .. "Progress|3,672 / 12,000|muted|body; [bar]; At war|nil|bad|nil; The city.|nil|muted|nil")
+        assertEqual(ser(lines(full)), "Stormwind|nil|title|nil; Standing|Honored|body|value; "
+            .. "Progress|3,672 / 12,000|body|value; [bar]; At war|nil|bad|nil; The city.|nil|muted|nil; "
+            .. "This session|+1,250|body|good")
+        assertEqual(ser(lines(full, true)), "Stormwind|nil|title|nil; Standing|Honored|body|value; "
+            .. "Progress|3,672 / 12,000|body|value; [bar]; At war|nil|bad|nil; The city.|nil|muted|nil")
         gains = -40
         assertEqual(ser(lines({ key = "k", name = "Exalted", hasBar = true, exalted = true, description = "" })),
-            "Exalted|nil|heading|nil; Standing||muted|body; [bar]; This session|-40|muted|bad")
+            "Exalted|nil|title|nil; Standing||body|value; [bar]; This session|-40|body|bad")
         gains = 0
-        assertEqual(ser(lines({ key = "k", name = "Other", description = 7 })), "Other|nil|heading|nil")
+        assertEqual(ser(lines({ key = "k", name = "Other", description = 7 })), "Other|nil|title|nil")
         NS.SessionLog = {}
-        assertEqual(ser(lines({ key = "k", name = "NoSum" })), "NoSum|nil|heading|nil")
+        assertEqual(ser(lines({ key = "k", name = "NoSum" })), "NoSum|nil|title|nil")
         NS.SessionLog = nil
-        assertEqual(ser(lines({ key = "k", name = "NoLog", atWar = true })), "NoLog|nil|heading|nil; At war|nil|bad|nil")
+        assertEqual(ser(lines({ key = "k", name = "NoLog", atWar = true })), "NoLog|nil|title|nil; At war|nil|bad|nil")
     end)
     NS.SessionLog = savedLog
     if not ok then error(err, 0) end

@@ -80,9 +80,9 @@ test("characterization: Fishing 150/150's row tooltip names the next rank and it
         assertTrue(trainer:find("Sells Expert Fishing - The Bass and You", 1, true) ~= nil, trainer)
         local all = table.concat(lines, " ; ")
         assertTrue(lines[at + 2]:find("^Fishing in ") ~= nil, "the fishing helper follows: " .. all)
-        -- CL-TIP: the click hints are three lines, Click, Shift-click and Right-click
-        assertEqual(#lines, at + 5, "then only the click hints: " .. all)
-        assertEqual(lines[#lines - 2], "Click|open the profession", all)
+        -- R8-CL2: a skill's click hints are one line (option B), Click, Shift-click and Right-click
+        assertEqual(#lines, at + 3, "then only the click hints: " .. all)
+        assertEqual(lines[#lines], "Click open the profession \194\183 Shift-click link in chat \194\183 Right-click menu|nil", all)
     end)
 end)
 

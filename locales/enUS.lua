@@ -381,6 +381,7 @@ L["Skills tab"] = true
 L["trainers and waypoint"] = true
 L["character panel"] = true
 L["link in chat"] = true
+L["collapse or expand"] = true   -- R8-CL2: a tree header's click hint
 L["menu"] = true
 L["Bar scale: %s is full"] = true
 L["Bar scale: %s is full, your highest primary stat"] = true
@@ -412,7 +413,7 @@ L["Set waypoint"] = true
 L["Print to chat"] = true
 L["No map coordinates for this trainer yet; Print to chat gives directions."] = true
 L["Waypoint method is Chat only (Trainers and Waypoints page); Print to chat gives directions."] = true
-L["No TomTom and no map pin on this client; Print to chat gives directions."] = true
+L["No map pin on this client and no TomTom to use; Print to chat gives directions."] = true
 L["Train: %s (%s)"] = true
 L["Trainers for your faction (%s) who train %s to %s (%d):"] = true
 L["Trainers for your faction (%s) who train %s to %s (%d) or higher:"] = true
@@ -669,8 +670,13 @@ L["Width of the block's own frame while it is detached. Dragging the frame's cor
 L["Sample: Character Ledger's arrow is off"] = true
 L["Sample: TomTom's arrow points to real waypoints"] = true
 L["Waypoint method"] = true
-L["Where a trainer's waypoint goes: Map pin places one on the map (a TomTom waypoint, with TomTom's arrow, when TomTom is loaded), Chat only writes the directions. A trainer with no coordinates, or a client with neither TomTom nor a map pin, is always written to chat."] = true
+L["Where a trainer's waypoint goes: Map pin places one on the map (a TomTom waypoint instead when Arrow source is TomTom and TomTom is loaded), Chat only writes the directions. A trainer with no coordinates, or a client with no map pin and no TomTom to use, is always written to chat."] = true
 L["Map pin"] = true
+-- R8-CL3 (owner feedback round 8): which arrow points, TomTom's or this addon's (waypoints.provider).
+L["Arrow source"] = true
+L["TomTom"] = true
+L["Character Ledger's arrow"] = true
+L["Which arrow points to a trainer's waypoint. TomTom: a TomTom waypoint and TomTom's arrow when TomTom is installed, otherwise Character Ledger's arrow. Character Ledger's arrow: a map pin and Character Ledger's own arrow, even with TomTom installed."] = true
 L["Chat only"] = true
 L["Say where in chat"] = true
 L["Print a chat line naming the trainer when a waypoint is set."] = true
@@ -868,7 +874,7 @@ L["Nothing to show in this tooltip."] = true
 
 -- ---- Round 6, R6-11: Character Ledger's waypoint arrow (modules/WaypointArrow.lua, settings/Trainers.lua) ----
 L["Show Character Ledger's arrow"] = true
-L["A map pin comes with Character Ledger's own arrow, pointing the way with the distance under it, and the game's own arrow stays off. Off: the game's arrow points to the map pin. With TomTom loaded, TomTom's arrow points instead."] = true
+L["A map pin comes with Character Ledger's own arrow, pointing the way with the distance under it, and the game's own arrow stays off. Off: the game's arrow points to the map pin. When Arrow source is TomTom and TomTom is loaded, TomTom's arrow points and this one stays hidden."] = true
 L["Arrow scale"] = true
 -- Round 8, R8-5: the arrow's settings block, LibKa0s-WaypointArrow-1.0's SettingsRows (its
 -- SETTINGS_STRINGS, handed back through settings/Trainers.lua so a translation reaches them).

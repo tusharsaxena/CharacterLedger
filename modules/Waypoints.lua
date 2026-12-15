@@ -13,6 +13,10 @@ local _, NS = ...
 -- R7-7 dropped TomTom over another addon answering TomTom's API, which this still ignores), gets the
 -- waypoint and its arrow points; ours stays hidden. A TomTom that raises falls back to the pin.
 --
+-- The provider (R8-CL3, owner feedback round 8, waypoints.provider): "tomtom", the default, is the rule
+-- above; "arrow" is the native pin and Character Ledger's arrow even with TomTom loaded, and TomTom is
+-- never called.
+--
 -- NS.Waypoints:Set(trainer) -> "tomtom"|"native"|"chat"; :Method(trainer); :Blocked(trainer);
 -- :Print(trainer); :Directions(trainer)
 
@@ -37,20 +41,28 @@ local function setting(path, fallback)
     return v
 end
 
+--- The real TomTom's table when a waypoint goes to it: Arrow source (waypoints.provider) is TomTom
+--- and TomTom is loaded (R8-CL3); else nil, so Character Ledger's arrow points.
+function Wp:TomTom()
+    if setting("waypoints.provider", "tomtom") ~= "tomtom" then return nil end
+    return NS.Compat.TomTom()
+end
+
 --- Which a Set would use for `t`, without setting anything. The preference (waypoints.method):
---- "auto" is TomTom when the real addon is loaded, else the map pin, else chat; "chat" always prints.
+--- "auto" is TomTom when Arrow source is TomTom and the real addon is loaded, else the map pin, else
+--- chat; "chat" always prints.
 function Wp:Method(t)
     local pref = setting("waypoints.method", "auto")
     if pref == "chat" or not (t and hasCoords(t)) then return "chat" end
-    if NS.Compat.TomTom() then return "tomtom" end
+    if Wp:TomTom() then return "tomtom" end
     if nativeReady(t) then return "native" end
     return "chat"
 end
 
 --- Why a Set for `t` could only print to chat (owner feedback round 6, R6-6: the trainer popup's
 --- Set waypoint button is disabled then): "nocoords" (the data has no coordinates for it),
---- "chat" (Waypoint method is Chat only) or "noprovider" (no TomTom and no native pin on this
---- client); nil when a Set would place a waypoint.
+--- "chat" (Waypoint method is Chat only) or "noprovider" (no native pin on this client, and no TomTom
+--- to use); nil when a Set would place a waypoint.
 function Wp:Blocked(t)
     if not (t and hasCoords(t)) then return "nocoords" end
     if Wp:Method(t) ~= "chat" then return nil end
@@ -83,7 +95,7 @@ function Wp:Print(t) NS.Print(Wp:Directions(t)) end
 
 -- TomTom's waypoint, its own arrow pointing (x, y as 0..1 fractions). Answers whether it was placed.
 local function viaTomTom(t)
-    local tt = NS.Compat.TomTom()
+    local tt = Wp:TomTom()
     if not tt then return false end
     return (pcall(tt.AddWaypoint, tt, t.mapID, t.x / 100, t.y / 100, {
         title = t.name, from = L["Character Ledger"], persistent = false, minimap = true, world = true,

@@ -106,8 +106,8 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
   tooltip needs `SetMotionScriptsWhileDisabled`, called when the client has it. Unverified in game.
 - Character Ledger's waypoint arrow (round 6, R6-11) shows only with a native pin set
   (`C_Map.SetUserWaypoint` on a map that takes one) and Show Character Ledger's arrow on; off, the pin is
-  super-tracked and the game's arrow points. With the real TomTom loaded (AF-SM-TOMTOM, owner img-19,
-  2026-11-19), Set waypoint places a TomTom waypoint instead and TomTom's arrow points, never this
+  super-tracked and the game's arrow points. With the real TomTom loaded and Arrow source on TomTom
+  (the default; R8-CL3) (AF-SM-TOMTOM, owner img-19, 2026-11-19), Set waypoint places a TomTom waypoint instead and TomTom's arrow points, never this
   one: TomTom takes the client's user waypoint over and clears it, which hid this arrow with the pin,
   so the native pin left nothing at all. TomTom is told by its folder name
   (`C_AddOns.IsAddOnLoaded("TomTom")`, `NS.Compat.TomTom`), so another addon that only answers
@@ -116,7 +116,10 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
   arrow. When TomTom wins, a native pin an earlier Set placed (before TomTom was enabled) is not
   cleared and may stay on the map beside TomTom's waypoint: the client's user waypoint may be one the
   player placed, and nothing tells Character Ledger's from theirs, so the TomTom path leaves it alone
-  (clear it from the world map). Test mode's sample arrow is always Character Ledger's own, whatever Show Character Ledger's arrow says, and with TomTom loaded it is labeled "Sample: TomTom's arrow points to real waypoints": test mode never places a TomTom waypoint, which would be TomTom's saved state (FB-SM-05). Its pin is set with
+  (clear it from the world map). Arrow source on Character Ledger's arrow (R8-CL3) sets the native pin
+  and this arrow with TomTom loaded too, and never calls TomTom: if TomTom then takes the client's user
+  waypoint over and clears it (the AF-SM-TOMTOM case above), this arrow goes with the pin; that is a
+  TomTom setting outside this addon. Unverified in game. Test mode's sample arrow is always Character Ledger's own, whatever Show Character Ledger's arrow says, and with TomTom loaded and Arrow source on TomTom it is labeled "Sample: TomTom's arrow points to real waypoints": test mode never places a TomTom waypoint, which would be TomTom's saved state (FB-SM-05). Its pin is set with
   `C_SuperTrack.SetSuperTrackedUserWaypoint(false)`, not just without the `true` call, so a pin the
   game was super-tracking loses its arrow too. The bearing assumes `GetWorldPosFromMapPos` answers x
   north and y west and `GetPlayerFacing` radians counter-clockwise from north (the retail

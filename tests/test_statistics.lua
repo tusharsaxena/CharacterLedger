@@ -279,7 +279,8 @@ test("statistics: a row's tooltip says its value and category; no Alts sub-tab; 
         for _, l in ipairs(NS.RowTooltip.Lines(SD:Get("130:9001"), "statistic")) do
             text[#text + 1] = (l.left or "") .. "=" .. (l.right or "")
         end
-        assertEqual(table.concat(text, ";"), "Times camped=;Value=58;Category=Character")
+        assertEqual(table.concat(text, ";"), "Times camped=;Value=58;Category=Character;=;Shift-click=link in chat;Right-click=menu",
+            "R8-CL2: a leaf's click hints after a divider")
         assertEqual(NS.Journal.FILTERS.statistics, nil, "Statistics has no Alts sub-tab (the spec's call)")
         for _, id in ipairs(NS.Journal.FILTER_ORDER) do assertTrue(id ~= "statistics") end
     end)

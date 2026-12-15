@@ -140,7 +140,7 @@ function S.TooltipLines(map, entry, level)
         for i, spec in ipairs(held) do
             names[i] = spec.name .. (map[spec.id] == "manual" and " " .. L["(set by hand)"] or "")
         end
-        out[1] = { left = L["Specialization"], right = table.concat(names, DOT), tone = "muted", rightTone = "body" }
+        out[1] = { left = L["Specialization"], right = table.concat(names, DOT), tone = "body", rightTone = "value" }
     end
     local open, names, need = S.Open(map, entry.key, entry.rank), {}, 0
     for i, spec in ipairs(open) do
@@ -150,7 +150,7 @@ function S.TooltipLines(map, entry, level)
     if names[1] then
         local text = (tonumber(level) or 0) >= need and L["available: %s"]:format(orList(names))
             or L["at level %d: %s"]:format(need, orList(names))
-        out[#out + 1] = { left = L["Specialization"], right = text, tone = "muted", rightTone = "good" }
+        out[#out + 1] = { left = L["Specialization"], right = text, tone = "body", rightTone = "good" }
     end
     return out
 end

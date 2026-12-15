@@ -19,7 +19,7 @@ the checks below that cover each item:
 | Rows page (round 9) | SM-DISP-59 |
 | Trainer data (the offline probe, GitHub issue #3) | SM-TPROBE-1, SM-TPROBE-2, SM-TPROBE-3, SM-TPROBE-4, SM-TPROBE-5, SM-TPROBE-6, SM-TPROBE-7, SM-TPROBE-8, SM-TPROBE-9, SM-TPROBE-10, SM-TPROBE-11, SM-TPROBE-12, SM-TPROBE-13, SM-TPROBE-14, SM-TPROBE-15, SM-TPROBE-16 |
 | Trainer data (seed validation with ForeverDB, 2026-11-25) | SM-SEEDFDB-1, SM-SEEDFDB-2 |
-| Waypoints (TomTom by name, AF-SM-TOMTOM) | SM-DISP-7, SM-OPT-5, SM-SEAM-2, SM-DISP-47, SM-DISP-57, SM-DISP-58, SM-DISP-60, SM-DISP-61, SM-DISP-62, SM-DISP-63, SM-DISP-64, SM-DISP-65 |
+| Waypoints (TomTom by name, AF-SM-TOMTOM) | SM-DISP-7, SM-OPT-5, SM-SEAM-2, SM-DISP-47, SM-DISP-57, SM-DISP-58, SM-DISP-60, SM-DISP-61, SM-DISP-62, SM-DISP-63, SM-DISP-64, SM-DISP-65, SM-R8CL-4, SM-R8CL-5, SM-R8CL-6 |
 | Each skin | SM-SKIN-1, SM-SKIN-2, SM-SKIN-3, SM-SKIN-4, SM-SKIN-5, SM-SKIN-6, SM-SKIN-7, SM-SKIN-8, SM-FB2-3 |
 | Detach and dock | SM-DISP-3, SM-DISP-11, SM-OPT-3, SM-AR-8 |
 | Feeds in a broker display | SM-LDB-2, SM-SEAM-1, SM-SEAM-4, SM-DISP-18, SM-DISP-39, SM-DISP-40 |
@@ -2149,4 +2149,64 @@ client. These rows are new.
   right: "Click | Skills tab" (or "Arrow | ..." under Go icon only), "Shift-click | link in chat", "Right-click |
   menu"; the unlearned row has no Shift-click line. No hint wraps mid-word, and every row tooltip opens at least as
   wide as these (about 310 px, wider with a wider Bar width).
+  Result:
+
+## Owner feedback round 8 (R8-CL, 2026-12-15)
+
+- **SM-R8CL-1** (R8-CL1, the title bounded) Drag each family window's grip (Professions, Skills, Character Stats,
+  Currencies, Reputations, Statistics) to its narrowest: the title moves to the left edge and ends in "..." short of
+  the lock mark; it never runs under a mark and never wraps to a second line. Drag it wide again: the title is centered
+  once it clears the marks, both while dragging and after the release.
+  Result:
+- **SM-R8CL-2** (R8-CL1, a skin switch) With a family window at its narrowest, switch the skin (General > Skin) and
+  back: the title stays on the left, bounded by the marks, in each skin; widen the window and it is centered again.
+  Result:
+- **SM-R8CL-3** (R8-CL1, the folded mode word) `/cl test`, then fold a narrow family window with its minimize mark:
+  the title reads from the left and the amber "Test mode" word follows the title's text after a small gap, clear
+  of the marks (a long title is cut short with "..." to leave room for the word). Widen it: title and word sit
+  centered together. Expand it: the word goes and the strip is back. `/cl test` again to end test mode.
+  Result:
+- **SM-R8CL-4** (R8-CL3, the row) Trainers and Waypoints > Waypoints > Map pin and chat: *Arrow source* sits right
+  after Waypoint method, set to TomTom, with the choices TomTom and Character Ledger's arrow; hover it: the tooltip
+  says TomTom is used when installed, otherwise Character Ledger's arrow. Waypoint method's and Show Character Ledger's
+  arrow's tooltips name Arrow source.
+  Result:
+- **SM-R8CL-5** (R8-CL3, Character Ledger's arrow with TomTom) With **TomTom** installed and enabled, set Arrow source
+  to Character Ledger's arrow, then Set waypoint on an unlearned weapon's trainer: the map pin and Character Ledger's
+  arrow, no TomTom waypoint (none on the map, the minimap or TomTom's arrow), and chat says `Map pin set: ...`. Note
+  whether the arrow stays (if TomTom clears the pin, the arrow goes with it: report it). `/cl test`: the sample arrow
+  names the trainer, not "Sample: TomTom's arrow points to real waypoints".
+  Result:
+- **SM-R8CL-6** (R8-CL3, TomTom without TomTom) Set Arrow source back to TomTom: Set waypoint places TomTom's waypoint
+  and chat says `Waypoint set (TomTom): ...`. Disable TomTom and `/reload`: Set waypoint is the map pin with Character
+  Ledger's arrow, and chat says `Map pin set: ...`.
+  Result:
+- **SM-R8CL-7** (R8-CL2, option A on a stat) Hover Agility and Armor in the Character Stats window: the name in the
+  tooltip's gold title color, a size larger than the rest, its value white; "Bar scale: ..." muted and a size smaller;
+  "What it gives you" / "What it means" gold, a size larger; each row's label in the body color with a white value;
+  Armor's "Physical damage cut" sub-heading sky blue, the rows under it indented with a dimmer label, each "~" muted;
+  the footnote in the footer color, a size smaller; each divider a thin line across the tooltip, not a blank gap; the
+  click hints one per line, the key (Click, Shift-click, Right-click) yellow and the action muted, a size smaller.
+  Result:
+- **SM-R8CL-8** (R8-CL2, option B on a weapon) Hover a weapon skill below its cap (Daggers, or any): "Bonuses" (with
+  a bonus) and "What it means" each sit on a tinted band across the tooltip; under it a table: a sky-blue header row
+  "Lv N" and "Lv N+3 boss" over two value columns, a muted "target defense" row, then You miss, White hits miss
+  (dual wielding, one-hand weapons), It dodges, It parries, Glancing white hits with a muted indented "their damage"
+  row, and Your crit chance (or Crit chance lost); the two columns line up down the table and never overlap a label.
+  Then one green line "At <cap> skill: boss miss ~X%, glancing hits deal ~Y%" (none at the cap). The footnotes are one
+  wrapped line; the hints one line, "Click Skills tab · Shift-click link in chat · Right-click menu", keys yellow.
+  Result:
+- **SM-R8CL-9** (R8-CL2, option B elsewhere) Hover a ranged weapon (Bows): the table has no dual-wield, parry or
+  glancing rows and the green line names only the miss. Hover a profession and Defense: their headings on a band,
+  the notes and hints each on one line, no table. Hover an unlearned skill: its hint line names the trainers.
+  Result:
+- **SM-R8CL-10** (R8-CL2, tree rows) Hover a currency, a reputation and a statistic: the name gold and larger, each
+  row's label body and value white, then a divider and the hints "Shift-click | link in chat" and "Right-click | menu";
+  a header row's tooltip says "Click | collapse or expand". In the broker panel's rows no hints show.
+  Result:
+- **SM-R8CL-11** (R8-CL2, the LDB tooltip's Classic style) Broker > Tooltip style Classic, hover a feed: the section
+  headers' titles gold on their band; the footer's "Click label" and "Right-click label" yellow, the rest muted.
+  Result:
+- **SM-R8CL-12** (R8-CL2, the next owner) After each of the tooltips above, hover a bag item and a unit: no rule,
+  band or column value is left on the game's tooltip, and its lines are their usual size.
   Result:

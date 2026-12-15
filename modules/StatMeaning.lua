@@ -18,6 +18,14 @@ local _, NS = ...
 --   row; `note` a footnote the row tooltip moves to its foot (CL-TIP, option A of the 2026-12-15 tooltip mockup).
 -- An estimate's value leads with "~" (U+2248 is not in every font a skin can pick, CL-TIP); a note names what "~"
 -- means. A chance is never drawn below 0%.
+--
+-- Roles (R8-CL2, option A of the owner's round-8 tooltip ruling): a row's label in `body` and its value in `value`;
+-- under a group its label `subtle` and its value `body`; a group's sub-heading `info`; a rate `muted` both sides;
+-- the heading `heading` one size up (`size` 1, `section`); a note `footer` one size down (`size` -1). An estimate
+-- carries `est` (the row tooltip draws its "~" muted) and a trailing qualifier `tail` (drawn muted). Reaching the
+-- cap ("At 255, you miss") is `good`.
+-- M.WeaponTable(entry[, alt]) -> lines: option B's comparison table for a weapon skill (R8-CL2): rows with `cols`
+--   { same-level, +3 boss }, the cap line, then the notes; empty when the setting is off or there is nothing.
 
 NS.StatMeaning = {}
 local M = NS.StatMeaning
@@ -27,6 +35,7 @@ local C = D.C
 
 local floor, max, min = math.floor, math.max, math.min
 local EST = "~"
+local RT_INDENT = "    "   -- a sub-row's indent, as the row tooltip's (NS.RowTooltip.INDENT)
 
 -- ── the readers ───────────────────────────────────────────────────────────────────────────────────
 
@@ -147,12 +156,15 @@ local function int(v) return ("%d"):format(floor(v + 0.5)) end
 local function plus(v) return ("+%d"):format(floor(v + 0.5)) end
 local function signed(v) return ("%+.1f%%"):format(v) end
 
---- One explanation row: a muted label, a body value; under an open group (M.group) indented. An estimate's
---- value leads with "~".
-local function add(out, left, right, est)
-    out.lines[#out.lines + 1] = { left = left, right = est and (EST .. right) or right, tone = "muted",
-                                  rightTone = "body", indent = out.indent or nil }
+--- One explanation row: a body label and a value (R8-CL2); under an open group (M.group) indented, a subtle label
+--- and a body value. An estimate's value leads with "~" (`est`). `tail`: a qualifier after the value, drawn muted.
+local function add(out, left, right, est, tail)
+    local l = { left = left, right = (est and (EST .. right) or right) .. (tail or ""), est = est or nil,
+                tail = tail, tone = out.indent and "subtle" or "body", rightTone = out.indent and "body" or "value",
+                indent = out.indent or nil }
+    out.lines[#out.lines + 1] = l
     if est then out.est = true end
+    return l
 end
 
 --- A rate under the row before it, on its own indented muted line ("1% crit per | 43.7 Agility").
@@ -160,16 +172,17 @@ local function rate(out, left, right)
     out.lines[#out.lines + 1] = { left = left, right = right, tone = "muted", rightTone = "muted", indent = true }
 end
 
---- A muted sub-heading ("Lv 51 target · defense 255"); the rows after it indent until the next group or ungroup.
+--- A sub-heading in the info color ("Lv 51 target · defense 255", R8-CL2); the rows after it indent until the next
+--- group or ungroup.
 local function group(out, title)
-    out.lines[#out.lines + 1] = { left = title, tone = "muted" }
+    out.lines[#out.lines + 1] = { left = title, tone = "info" }
     out.indent = true
 end
 
 local function ungroup(out) out.indent = nil end
 
---- A footnote: the row tooltip draws it at its foot, after a divider.
-local function note(out, text) out.lines[#out.lines + 1] = { left = text, tone = "muted", note = true } end
+--- A footnote: the row tooltip draws it at its foot, after a divider, in the footer color one size down.
+local function note(out, text) out.lines[#out.lines + 1] = { left = text, tone = "footer", size = -1, note = true } end
 
 --- A description that stays where it is (what a stat does, in words).
 local function say(out, text) out.lines[#out.lines + 1] = { left = text, tone = "muted" } end
@@ -424,7 +437,10 @@ local function weaponTable(out, key, skill, level, offset, crit)
     add(out, L["It dodges"], pct(a.dodge), true)
     if not ranged then
         add(out, L["It parries (from the front)"], pct(a.parry), true)
-        add(out, L["Glancing white hits"], L["%s at %d%% damage"]:format(pct(a.glance), floor(a.glanceDamage + 0.5)), true)
+        local full = L["%s at %d%% damage"]:format(pct(a.glance), floor(a.glanceDamage + 0.5))
+        local value = pct(a.glance)
+        local tail = full:sub(1, #value) == value and full:sub(#value + 1) or nil
+        add(out, L["Glancing white hits"], tail and value or full, true, tail)
     end
     critLine(out, a, crit)
 end
@@ -437,9 +453,10 @@ local function weaponLines(out, e, ctx)
     local cap = C.SKILL_PER_LEVEL * ctx.level
     if skill < cap then   -- under the boss's group: what the cap would make of it
         local a = M.Attack(cap, ctx.level, 3)
-        add(out, L["At %d, you miss"]:format(cap), pct(a.miss), true)
+        add(out, L["At %d, you miss"]:format(cap), pct(a.miss), true).rightTone = "good"   -- the cap reached (R8-CL2)
         if not D.WEAPON.RANGED[e.key] then
             add(out, L["At %d, glancing hits deal"]:format(cap), ("%d%%"):format(floor(a.glanceDamage + 0.5)), true)
+                .rightTone = "good"
         end
     end
     ungroup(out)
@@ -480,6 +497,15 @@ local function signature(e, kind, ctx)
         tostring(e.modifier), ctx.level, tostring(ctx.class), tostring(ctx.live), tostring(ctx.alt ~= nil) }, "|")
 end
 
+--- The explanation's heading: the title color one size up, a section (option B draws it on a band, R8-CL2).
+local function heading(text) return { left = text, tone = "heading", size = 1, section = true } end
+
+--- The notes every explanation ends with: what "~" means, and that a sample's readings are formulas only.
+local function closingNotes(out, ctx)
+    if out.est then note(out, L["~ estimate from a published vanilla formula, not yet measured on WoW Forever."]) end
+    if not ctx.live and not ctx.alt then note(out, L["The client's own readings show outside test and sim modes."]) end
+end
+
 -- The primary stats: their heading reads "What it gives you".
 local PRIMARY = { strength = true, agility = true, stamina = true, intellect = true, spirit = true }
 
@@ -497,10 +523,8 @@ local function build(e, kind, ctx)
         return {}
     end
     if #out.lines == 0 then return {} end
-    table.insert(out.lines, 1, { left = kind == "stat" and PRIMARY[e.key] and L["What it gives you"] or L["What it means"],
-                                 tone = "heading" })
-    if out.est then note(out, L["~ estimate from a published vanilla formula, not yet measured on WoW Forever."]) end
-    if not ctx.live and not ctx.alt then note(out, L["The client's own readings show outside test and sim modes."]) end
+    table.insert(out.lines, 1, heading(kind == "stat" and PRIMARY[e.key] and L["What it gives you"] or L["What it means"]))
+    closingNotes(out, ctx)
     return out.lines
 end
 
@@ -515,6 +539,74 @@ function M.Lines(e, kind, alt)
     local hit = memo.lines[sig]
     if hit then return hit end
     local lines = build(e, kind, ctx)
+    memo.lines[sig] = lines
+    return lines
+end
+
+-- ── option B: a weapon skill's comparison table (R8-CL2) ─────────────────────────────────────────────
+
+--- A table row: `label` with the same-level and the +3 boss column, tones as a row's (`body` label, `value` columns).
+local function cols(out, label, a, b, est, tone, colTone)
+    out.lines[#out.lines + 1] = { left = label, cols = { est and (EST .. a) or a, est and (EST .. b) or b },
+                                  est = est or nil, tone = tone or "body", colTone = colTone or "value" }
+    if est then out.est = true end
+end
+
+--- The crit row: the chance against each target when the character's crit is known, else how much each target
+--- takes off (or adds), as a size; a signed change only when the two differ in sign. Never a negative chance.
+local function critCols(out, x, y, crit)
+    if crit then
+        return cols(out, L["Your crit chance"], pct(M.CritChance(crit, x.crit)), pct(M.CritChance(crit, y.crit)), true)
+    end
+    if x.crit <= 0 and y.crit <= 0 then return cols(out, L["Crit chance lost"], pct(-x.crit), pct(-y.crit), true) end
+    if x.crit >= 0 and y.crit >= 0 then return cols(out, L["Crit chance gained"], pct(x.crit), pct(y.crit), true) end
+    cols(out, L["Crit chance change"], signed(x.crit), signed(y.crit), true)
+end
+
+local function comparison(e, ctx)
+    local out = { lines = {} }
+    local skill = (tonumber(e.rank) or 0) + (tonumber(e.modifier) or 0)
+    local W = D.WEAPON
+    local ranged = W.RANGED[e.key]
+    local x, y = M.Attack(skill, ctx.level, 0), M.Attack(skill, ctx.level, 3)
+    cols(out, "", L["Lv %d"]:format(x.targetLevel), L["Lv %d boss"]:format(y.targetLevel), false, "info", "info")
+    cols(out, L["target defense"], int(x.defense), int(y.defense), false, "muted", "muted")
+    cols(out, L["You miss"], pct(x.miss), pct(y.miss), true)
+    if W.ONE_HAND[e.key] then cols(out, L["White hits miss, dual wielding"], pct(x.dualWield), pct(y.dualWield), true) end
+    cols(out, L["It dodges"], pct(x.dodge), pct(y.dodge), true)
+    if not ranged then
+        cols(out, L["It parries (from the front)"], pct(x.parry), pct(y.parry), true)
+        cols(out, L["Glancing white hits"], pct(x.glance), pct(y.glance), true)
+        cols(out, RT_INDENT .. L["their damage"], ("%d%%"):format(floor(x.glanceDamage + 0.5)),
+            ("%d%%"):format(floor(y.glanceDamage + 0.5)), false, "muted", "muted")
+    end
+    critCols(out, x, y, ownCrit(ctx, e.key))
+    local cap = C.SKILL_PER_LEVEL * ctx.level
+    if skill < cap then   -- what the cap would make of the boss
+        local a = M.Attack(cap, ctx.level, 3)
+        local text = ranged and L["At %d skill: boss miss %s"]:format(cap, EST .. pct(a.miss))
+            or L["At %d skill: boss miss %s, glancing hits deal %s"]:format(cap, EST .. pct(a.miss),
+                EST .. ("%d%%"):format(floor(a.glanceDamage + 0.5)))
+        out.lines[#out.lines + 1] = { left = text, tone = "good" }
+        out.est = true
+    end
+    note(out, L["Before hit from gear and talents."])
+    table.insert(out.lines, 1, heading(L["What it means"]))
+    closingNotes(out, ctx)
+    return out.lines
+end
+
+--- Option B's table for a learned weapon skill `e` (R8-CL2); empty while the setting is off or for any other entry.
+function M.WeaponTable(e, alt)
+    if not (e and M.On() and e.category == "weapon" and e.learned ~= false) then return {} end
+    local ctx = M.Context(alt, "skill")
+    ctx.alt = alt
+    local now = floor(type(GetTime) == "function" and GetTime() or 0)
+    if memo.at ~= now then memo.at, memo.lines = now, {} end
+    local sig = "table|" .. signature(e, "skill", ctx)
+    local hit = memo.lines[sig]
+    if hit then return hit end
+    local lines = comparison(e, ctx)
     memo.lines[sig] = lines
     return lines
 end

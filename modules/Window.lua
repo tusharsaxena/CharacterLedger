@@ -115,6 +115,7 @@ function Windows.New(fid)
 
     local sizing = false   -- the grip is being dragged: only the cheap pass lays the body out
     local fold             -- the minimize mark's fold (MIN-CL, NS.WindowFold), built with the frame
+    local titleMarks       -- the title bar's marks (NS.Chrome.TitleMarks' hb): `right` bounds the title
     local fitH             -- the height the last full layout gave the window expanded
 
     local function winSettings() return Windows.Settings(fid) end
@@ -319,6 +320,8 @@ function Windows.New(fid)
         frame.lockButton, frame.journalButton = hb.extras.lock, hb.extras.journal
         frame.toggleAllButton = hb.extras.toggleAll
         frame.minimizeButton = hb.minimize
+        titleMarks = hb
+        frame.title:SetWordWrap(false)   -- one line: a title too long for the band truncates (R8-CL1)
         NS.Skin.Header(frame, { title = frame.title, align = "CENTER", right = hb.right, gap = select(2, NS.Chrome.HeaderPitch()) })
         if not frame.title:GetPoint(1) then frame.title:SetPoint("TOP", frame, "TOP", 0, -7) end
     end
@@ -747,6 +750,73 @@ function Windows.New(fid)
         frame:SetHeight(fitH)
     end
 
+    -- ---------------------------------------------------------------------------------------------
+    -- The title in its band (R8-CL1, owner feedback round 8): centered over the frame while it clears
+    -- the marks at the top right, else from the left inset to the leftmost mark's left edge, one line,
+    -- truncated (the LDB panel's rule, modules/BrokerPanel.lua layTitle). NS.Skin.Header centers it and
+    -- never bounds its far edge, and its replay on a skin switch drops any point but its own, so every
+    -- render lays it again (a skin switch's LAYOUT_CHANGED renders). Folded with the fold's mode word
+    -- (anchored at the title's RIGHT + 8, WidgetsHeader markerPlace), the word still follows the text:
+    -- the title is then sized to its text, at most what leaves the word room before the marks.
+    -- ---------------------------------------------------------------------------------------------
+    local TITLE_INSET = 8   -- a left-laid title's inset from the band's left edge (the library's)
+    local MARKER_GAP = 8    -- the fold's word after the title (WidgetsHeader markerPlace's default gap)
+    local titleOnBand       -- the title's band (where Header centered it), or false: the frame's top
+
+    local function measured(fs)
+        local get = type(fs.GetUnboundedStringWidth) == "function" and fs.GetUnboundedStringWidth or fs.GetStringWidth
+        local w = get(fs)
+        if (type(issecretvalue) == "function" and issecretvalue(w)) or type(w) ~= "number" then return nil end
+        return w
+    end
+
+    --- The leftmost title mark and how far in from the frame's right edge it reaches (0, nil with none).
+    local function markReach()
+        local list = titleMarks and titleMarks.right
+        local e = type(list) == "table" and list[#list] or nil
+        local f = type(e) == "table" and (e.frame or e) or nil
+        if not (f and f.GetWidth) then return 0, nil end
+        local w = tonumber(f:GetWidth()) or 0
+        local x = tonumber(e.x) or NS.Chrome.HeaderPitch()
+        return x + (w > 0 and w or NS.Chrome.SIZE), f
+    end
+
+    --- Lay the title for a frame `fw` wide. Answers "center" or "left" (the suites read it).
+    local function layTitle(fw)
+        local title = frame.title
+        local p, rel = title:GetPoint(1)
+        if titleOnBand == nil or p == "CENTER" then   -- Header's (first build, or a skin switch's replay)
+            titleOnBand = (p == "CENTER" and rel) or false
+        end
+        title:ClearAllPoints()
+        title:SetWidth(0)   -- measure the whole text, not the last pass's bound
+        local tw = measured(title)
+        local reach, mark = markReach()
+        local _, gap = NS.Chrome.HeaderPitch()
+        local word = fold:MarkerShown() and fold:Marker() or nil
+        local tail = word and (MARKER_GAP + (measured(word) or 0)) or 0
+        local room = fw - reach - gap   -- the title's right limit, from the frame's left edge
+        if not mark or (tw and (fw + tw) / 2 + tail <= room) then
+            if titleOnBand then title:SetPoint("CENTER", titleOnBand, "CENTER", 0, 0)
+            else title:SetPoint("TOP", frame, "TOP", 0, -7) end
+            title:SetJustifyH("CENTER")
+            return "center"
+        end
+        if titleOnBand then title:SetPoint("LEFT", titleOnBand, "LEFT", TITLE_INSET, 0)
+        else title:SetPoint("TOPLEFT", frame, "TOPLEFT", TITLE_INSET, -7) end
+        if word then   -- sized to its text, so the word follows it, never against the marks
+            local most = max(1, room - TITLE_INSET - tail)
+            title:SetWidth(tw and min(tw, most) or most)
+        else
+            title:SetPoint("RIGHT", mark, "LEFT", -gap, 0)
+        end
+        title:SetJustifyH("LEFT")
+        return "left"
+    end
+
+    --- How the title was last laid: "center" or "left" (R8-CL1; the suites read it).
+    function W.TitleLay() return frame and frame.titleLay end
+
     -- Folded, no strip shows and the fold's own marker says the mode after the title (FF-3, WidgetsHeader 6;
     -- preview-mode, *A minimized window keeps a marker*). With no Widgets library (no strip, no marker) the
     -- title says it.
@@ -757,6 +827,7 @@ function Windows.New(fid)
         local word = (test and not frame.strip and L["Test mode"]) or (sim and not frame.simStrip and L["Simulation"]) or nil
         frame.title:SetText(word and L["%s - %s"]:format(fam.title, word) or fam.title)
         fold:RefreshMarker()
+        frame.titleLay = layTitle(sizing and tonumber(frame:GetWidth()) or width())
     end
 
     --- The marker state, part of the layout signature: a strip shown or hidden moves the body, and so
@@ -835,6 +906,7 @@ function Windows.New(fid)
         local colW = max(1, bodyColumnFor(tonumber(w) or frame:GetWidth()))
         placeColumns(n, colW)
         frame.content:SetWidth(n * colW + (n - 1) * COLUMN_GAP)
+        frame.titleLay = layTitle(tonumber(w) or tonumber(frame:GetWidth()) or width())
     end
 
     --- The rows drawn this pass (the suites and the overlay sync read them).

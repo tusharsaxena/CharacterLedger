@@ -127,7 +127,7 @@ test("broker: the footer reads as the mockup; a right-click opens the Broker set
     function tip:AddDoubleLine(l) lines[#lines + 1] = l end
     function tip:NumLines() return #lines end
     B.FillTooltip(tip)
-    local footer = lines[#lines]
+    local footer = lines[#lines]:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")   -- R8-CL2: the keys colored
     -- SMW-07: a row takes no click in the tooltip; a section's chevron folds it.
     assertTrue(footer:find("Click label: toggle window \194\183 Right-click label: options \194\183 Click a header to fold",
         1, true) ~= nil, footer)
