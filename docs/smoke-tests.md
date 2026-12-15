@@ -2232,3 +2232,9 @@ Re-check SM-R8CL-7..12 with these: the round-8b fix (R8B-CL1) moves the weapon t
   thin rule or a column value left from the weapon tooltip, and no line of any of them is missing or drawn over
   another.
   Result:
+
+## LibKa0s v1.135.0 re-vendor (R8B-RV1, 2026-12-16)
+
+- **SM-RV135-1** (OptionsComposeMaster minor 4) Settings → AddOns → Ka0s Character Ledger → General → Master controls:
+  hover *Lock frame*: its tooltip reads "Stop the frame being dragged or resized." No Lua error on opening the panel.
+  Result:
