@@ -165,7 +165,8 @@ local function onCardEnter(self)
     if not (GameTooltip and self.trainer) then return end
     GameTooltip:SetOwner(self, "ANCHOR_NONE")
     tipLine(self.trainer.name, "gtip.title")
-    tipLine(self.where:GetText() or "", "gtip.body")
+    local where = self.where:GetText()
+    if where and where ~= "" then tipLine(where, "gtip.body") end   -- R8B-CL1: an empty line draws at no height
     if P.Marked(self.trainer) then tipLine(P.MarkTip(), "sem.good") end
     if self.alsoText and self.alsoText ~= "" then tipLine(self.alsoText, "gtip.muted", true) end
     GameTooltip:Show()

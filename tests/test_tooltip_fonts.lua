@@ -367,3 +367,185 @@ test("tooltip fonts R8-CL2: a stat's tooltip draws its rules and no band", funct
         end)
     end)
 end)
+
+-- ── R8B-CL1: the owner's round-8b Axes tooltip, and every Character Ledger tooltip kind ────────────────────
+
+--- Record each line's texts as the row tooltip hands them to GameTooltip (the dressed tip counts only), for `fn`.
+local function recordLines(fn)
+    local tip = M.GameTooltip
+    local add, addDouble, clearLines = rawget(tip, "AddLine"), rawget(tip, "AddDoubleLine"), rawget(tip, "ClearLines")
+    local setOwner = rawget(tip, "SetOwner")
+    local got = {}
+    rawset(tip, "AddLine", function(self, left, ...) got[#got + 1] = { left = left } return add(self, left, ...) end)
+    rawset(tip, "AddDoubleLine", function(self, left, right, ...)
+        got[#got + 1] = { left = left, right = right }
+        return addDouble(self, left, right, ...)
+    end)
+    rawset(tip, "SetOwner", function(self, ...)
+        for i = #got, 1, -1 do got[i] = nil end
+        return setOwner(self, ...)
+    end)
+    local ok, err = pcall(fn, got)
+    rawset(tip, "AddLine", add)
+    rawset(tip, "AddDoubleLine", addDouble)
+    rawset(tip, "ClearLines", clearLines)
+    rawset(tip, "SetOwner", setOwner)
+    if not ok then error(err, 0) end
+end
+
+local AXES = { key = "axes", name = "Axes", category = "weapon", rank = 1, max = 255, modifier = 0, learned = true }
+
+-- red under (master, the owner's 32.png): the table's header row handed to GameTooltip with an empty left text. The
+-- client collapses such a line to no height, so "Lv 51 / Lv 54 boss" sat over "target defense" and up in the band.
+test("tooltip fonts R8B-CL1: no row tooltip line has an empty left text (the client collapses it to no height)", function()
+    withRowTip(12, function()
+        withRegions(function()
+            recordLines(function(got)
+                NS.RowTooltip.ShowEntry(M.UIParent, AXES, "skill", { openFrom = "row" })
+                assertTrue(#got > 10, "the Axes tooltip has its lines")
+                local header
+                for i, l in ipairs(got) do
+                    assertTrue(type(l.left) == "string" and l.left ~= "", "line " .. i .. " has a left text")
+                    if type(l.right) == "string" and l.right:find(" boss", 1, true) then header = l end
+                end
+                assertTrue(header ~= nil, "the table's header row is drawn")
+                M.GameTooltip:Hide()
+            end)
+        end)
+    end)
+end)
+
+-- red under (master): the same-level column hung a fixed 72 px in from the boss column's right edge, so a boss value
+-- wider than that ("Lv 54 boss" at a larger Font size) ran under it, and no room made for the widest row's label
+test("tooltip fonts R8B-CL1: the table's same-level column clears the boss column, and the tooltip makes room", function()
+    withRowTip(12, function(fs)
+        withRegions(function()
+            local RT = NS.RowTooltip
+            for n = 1, LINES do   -- every string measures: right ones 90 px, left ones 230 px
+                rawset(fs["Right" .. n], "GetStringWidth", function() return 90 end)
+                rawset(fs["Left" .. n], "GetStringWidth", function() return 230 end)
+            end
+            RT.ShowEntry(M.UIParent, AXES, "skill", { openFrom = "row" })
+            local D = RT.__decor
+            assertTrue(D.col.used > 0, "the table's column is hung")
+            local _, _, _, x = D.col[1]:GetPoint(1)
+            assertTrue(x <= -(90 + (RT.COL_GAP or 12)), "the column sits clear of the boss column: " .. tostring(x))
+            assertTrue(M.GameTooltip.minWidth >= 230 + (RT.COL_GAP or 12) * 2 + 90 + 20,
+                "room for the label, both columns and the edges: " .. tostring(M.GameTooltip.minWidth))
+            M.GameTooltip:Hide()
+        end)
+    end)
+end)
+
+--- Every row of every window (Professions, Skills, Character Stats, Reputations, Currencies, Statistics).
+local FAMILY_IDS = { "professions", "skills", "stats", "reputations", "currencies", "statistics" }
+
+-- red under: a kind whose tooltip hands GameTooltip an empty left line, a skill or stat with no bar (or a bar of no
+-- size), a band or column left up from the tooltip before (a skill's decorations on a stat's or a tree row's),
+-- more decorations shown than the tooltip hung, or anything left up after the hide
+test("tooltip fonts R8B-CL1: every window's every row tooltip: its lines, its bar and no decoration left over", function()
+    withRowTip(12, function()
+        withRegions(function()
+            local RT = NS.RowTooltip
+            local D = RT.__decor
+            local seen, rows = {}, 0
+            recordLines(function(got)
+                for _, fid in ipairs(FAMILY_IDS) do
+                    local w = NS.Windows.Get(fid)
+                    w.Show()
+                    for _, row in ipairs(w.Rows()) do
+                        if row.entry then
+                            rows = rows + 1
+                            local what = fid .. " " .. tostring(row.entry.key or row.entry.name)
+                            -- a weapon skill first, so the next row's tooltip shows over its band, rules and column
+                            RT.ShowEntry(M.UIParent, AXES, "skill", { openFrom = "row" })
+                            local bar = RT.Bar()
+                            RT.Show(row)
+                            local kind = NS.Tree.Kind(row.kind) and "tree" or row.kind
+                            seen[fid .. ":" .. kind] = true
+                            for i, l in ipairs(got) do
+                                assertTrue(type(l.left) == "string" and l.left ~= "", what .. ": line " .. i .. " has a left text")
+                            end
+                            for name, pool in pairs(D) do
+                                for i = pool.used + 1, #pool do
+                                    assertFalse(pool[i]:IsShown(), what .. ": no stale " .. name .. " " .. i)
+                                end
+                            end
+                            local styleB = row.kind == "skill" and row.entry.learned ~= false
+                            if not styleB then
+                                assertEqual(D.band.used, 0, what .. ": no band")
+                                assertEqual(D.col.used, 0, what .. ": no column")
+                            end
+                            local lines = RT.Lines(row.entry, row.kind, NS.Rows.OpenFrom(row))
+                            local barAt
+                            for n, l in ipairs(lines) do if l.bar then barAt = n end end
+                            if barAt then   -- the bar up and sized, its line as tall as the bar's row
+                                local barLine = _G["GameTooltipTextLeft" .. barAt]
+                                assertTrue(bar:IsShown(), what .. ": the bar is up")
+                                assertTrue((tonumber(bar.knownWidth) or 0) > 0, what .. ": the bar has a width")
+                                assertTrue((tonumber(barLine:GetHeight()) or 0) > 0, what .. ": the bar's line has its height")
+                            end
+                            M.GameTooltip:Hide()
+                            M.__fireTimers()
+                            for name, pool in pairs(D) do
+                                for i = 1, #pool do assertFalse(pool[i]:IsShown(), what .. ": " .. name .. " down on the hide") end
+                            end
+                            assertFalse(RT.Bar() and RT.Bar():IsShown() or false, what .. ": the bar down on the hide")
+                        end
+                    end
+                end
+            end)
+            assertTrue(rows > 20, "every window's rows: " .. rows)
+            for _, k in ipairs({ "professions:skill", "skills:skill", "stats:stat", "reputations:tree", "currencies:tree",
+                                 "statistics:tree" }) do
+                assertTrue(seen[k], "a " .. k .. " row")
+            end
+        end)
+    end)
+end)
+
+-- red under: an alt cell's or an unlearned skill's tooltip handing GameTooltip an empty line, or the Journal's alt
+-- cell drawing the table without room (R6-SM-04's alt lines are option B too)
+test("tooltip fonts R8B-CL1: an alt cell's weapon tooltip and an unlearned skill's draw every line", function()
+    withRowTip(12, function()
+        withRegions(function()
+            local RT = NS.RowTooltip
+            recordLines(function(got)
+                local alt = { level = 40, faction = "Alliance", race = "Human", specs = {} }
+                RT.ShowEntry(M.UIParent, AXES, "skill", { openFrom = "none", alt = alt })
+                assertTrue(#got > 5 and RT.__decor.col.used > 0, "the alt's table")
+                for i, l in ipairs(got) do assertTrue(l.left ~= nil and l.left ~= "", "alt line " .. i) end
+                assertTrue(M.GameTooltip.minWidth >= RT.TABLE_WIDTH, "room for the alt's table")
+                local unlearned = { key = "maces", name = "Maces", category = "weapon", rank = 0, max = 0, learned = false }
+                RT.ShowEntry(M.UIParent, unlearned, "skill", { openFrom = "row" })
+                for i, l in ipairs(got) do assertTrue(l.left ~= nil and l.left ~= "", "unlearned line " .. i) end
+                assertEqual(RT.__decor.col.used + RT.__decor.band.used, 0, "no table and no band on an unlearned skill")
+                assertFalse(RT.Bar():IsShown(), "no bar on an unlearned skill")
+                M.GameTooltip:Hide()
+            end)
+        end)
+    end)
+end)
+
+-- red under: a skill tooltip's rules, bands, column or bar left up over the LDB tooltip's Classic style (the next
+-- owner of GameTooltip), or a Classic line handed over empty
+test("tooltip fonts R8B-CL1: the LDB tooltip's Classic style after a skill tooltip finds nothing of it left", function()
+    withClassicTip(12, function()
+        withRegions(function()
+            local RT = NS.RowTooltip
+            RT.ShowEntry(M.UIParent, AXES, "skill", { openFrom = "row" })
+            assertTrue(RT.__decor.band.used > 0 and RT.__decor.col.used > 0, "the skill tooltip's decorations")
+            recordLines(function(got)
+                NS.Broker.OnEnter(M.UIParent)
+                M.__fireTimers()
+                assertTrue(#got > 2, "the Classic lines")
+                for i, l in ipairs(got) do assertTrue(l.left ~= nil and l.left ~= "", "Classic line " .. i) end
+            end)
+            for name, pool in pairs(RT.__decor) do
+                for i = 1, #pool do assertFalse(pool[i]:IsShown(), name .. " " .. i .. " down under the LDB tooltip") end
+            end
+            assertFalse(RT.Bar():IsShown(), "the bar down under the LDB tooltip")
+            assertEqual(NS.Chrome.TipBlock():Hung(M.GameTooltip), 0, "nothing of the skill tooltip still hung")
+        end)
+    end)
+end)

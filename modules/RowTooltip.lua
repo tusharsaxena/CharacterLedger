@@ -23,6 +23,11 @@ local _, NS = ...
 -- two-column table (the same-level target and the +3 boss, NS.StatMeaning.WeaponTable), its notes on one line and
 -- its click hints on one line.
 --
+-- R8B-CL1 (the owner's round-8b Axes tooltip): a line whose left text is empty draws at no height in the client, so
+-- the table's header row ran over the next row and up into the band: every line goes over with a left text (a space at
+-- least). The same-level column sits at least RT.COL_W in from the boss column's right edge, further when the widest
+-- boss value needs it, and the tooltip opens wide enough for the widest table row (measured in its fonts before Show).
+--
 -- NS.RowTooltip.Lines(entry, kind, openFrom[, alt]) -> { { left, right, tone, rightTone, size?, est?, tail?,
 --   section?, cols?, colTone?, hints? } | { bar = true } | { divider = true } }, pure; tones: body, value, muted,
 --   subtle, title, heading, info, footer, emphasis, accent, temp, perm, good, warn, bad (RT.TONES their tokens);
@@ -385,8 +390,11 @@ RT.TONES = TONES
 -- section heading sits on the block header's band.
 RT.RULE_TOKEN, RT.BAND_TOKEN = "gtip.line", "cl.headerBg"
 RT.RULE_INSET = 8      -- a rule's inset from each edge of the tooltip (as LibKa0s-TooltipBlock's separator)
-RT.COL_W = 72          -- option B's table: the same-level column's right edge, this far in from the boss column's
+RT.COL_W = 72          -- option B's table: the same-level column's right edge, at least this far in from the boss column's
+RT.COL_GAP = 12        -- the least gap between a table row's label and its columns, and between the two columns (R8B-CL1)
 RT.TABLE_WIDTH = 360   -- the least width a tooltip with option B's table opens at
+RT.BAND_PAD = 2        -- a heading band's height over its text's: inside the 2 px between two lines (R8B-CL1)
+RT.EDGES = 20          -- the tooltip's own inset on its two sides (10 px each)
 
 local function toneColor(tone)
     if tone == "temp" then return Bar.PlayerColor("bonusTemp", "cl.bonusTemp", "rowTooltip") end
@@ -470,6 +478,9 @@ local function addLine(l, plainCols)
         right = valueText(l, right)
     end
     local left = l.hints and hintText(l) or l.left
+    -- R8B-CL1: the client draws a line whose left text is empty at no height, so its right text (the table's
+    -- header row, "Lv 51 / Lv 54 boss") sat over the next line; a space keeps the line's own height.
+    if left == nil or left == "" then left = " " end
     if right then
         GameTooltip:AddDoubleLine(left, right, c[1], c[2], c[3], r[1], r[2], r[3])
     else
@@ -507,9 +518,42 @@ local function paint(tex, token)
     if c then tex:SetColorTexture(c[1], c[2], c[3], c[4] or 1) end
 end
 
+local function measured(fs)
+    return fs and fs.GetStringWidth and plainNumber(fs:GetStringWidth()) or 0
+end
+
+--- Option B's table (R8B-CL1), before the tooltip shows: each row's same-level value set on a font string of its own
+--- (m.fs), in the row's right font, and where it goes measured from the drawn strings: its right edge `x` in from
+--- the boss column's right edge (RT.COL_W, or the widest boss value and a gap when that is wider), and the least
+--- width the widest label, both columns, the gaps and the tooltip's edges take. Answers x and that width (0, none).
+local function prepareCols(marks)
+    local TB = LibStub and LibStub("LibKa0s-TooltipBlock-1.0", true)
+    local tip, boss, label, same = GameTooltip, 0, 0, 0
+    for _, m in ipairs(marks) do
+        if m.col then
+            local fs = take(decor.col, function() return tip:CreateFontString(nil, "ARTWORK") end)
+            if not fs then return RT.COL_W, 0 end
+            m.fs = fs
+            local right = TB and TB.RightLine(tip, m.n)
+            if right and right.GetFontObject and right:GetFontObject() then fs:SetFontObject(right:GetFontObject()) end
+            fs:SetJustifyH("RIGHT")
+            fs:SetText(valueText(m.col, m.col.cols[1]))
+            local c = toneColor(m.col.colTone)
+            fs:SetTextColor(c[1], c[2], c[3])
+            boss = math.max(boss, measured(right))
+            label = math.max(label, measured(TB and TB.LeftLine(tip, m.n)))
+            same = math.max(same, measured(fs))
+        end
+    end
+    local x = math.max(RT.COL_W, boss + RT.COL_GAP)
+    if boss == 0 and label == 0 and same == 0 then return x, 0 end
+    return x, label + RT.COL_GAP + same + x + RT.EDGES
+end
+
 --- Hang the decorations `marks` asks for ({ n, rule | band | col = line }) on the shown tooltip, `width` wide at
---- least: a divider's hairline, option B's heading band, the table's same-level column. Without the block, none.
-local function decorate(marks, width)
+--- least: a divider's hairline, option B's heading band, the table's same-level column (prepared by prepareCols,
+--- its right edge `colX` in from the boss column's). Without the block, none.
+local function decorate(marks, width, colX)
     local b = NS.Chrome.TipBlock()
     if not (b and #marks > 0) then return end
     local tip = GameTooltip
@@ -528,19 +572,11 @@ local function decorate(marks, width)
             if not t then return end
             local fs = TB and TB.LeftLine(tip, m.n)
             local h = fs and plainNumber(fs:GetStringHeight()) or 0
-            t:SetSize(math.max(1, w - 8), (h > 0 and h or 12) + 4)
+            t:SetSize(math.max(1, w - 8), (h > 0 and h or 12) + RT.BAND_PAD)
             paint(t, RT.BAND_TOKEN)
             if not b:Hang(tip, m.n, t, { point = "LEFT", x = -6 }) then t:Hide() end
-        elseif m.col then
-            local fs = take(decor.col, function() return tip:CreateFontString(nil, "ARTWORK") end)
-            if not fs then return end
-            local right = TB and TB.RightLine(tip, m.n)
-            if right and right.GetFontObject and right:GetFontObject() then fs:SetFontObject(right:GetFontObject()) end
-            fs:SetJustifyH("RIGHT")
-            fs:SetText(valueText(m.col, m.col.cols[1]))
-            local c = toneColor(m.col.colTone)
-            fs:SetTextColor(c[1], c[2], c[3])
-            if not b:Hang(tip, m.n, fs, { point = "RIGHT", side = "right", x = -RT.COL_W }) then fs:Hide() end
+        elseif m.col and m.fs then
+            if not b:Hang(tip, m.n, m.fs, { point = "RIGHT", side = "right", x = -(colX or RT.COL_W) }) then m.fs:Hide() end
         end
     end
 end
@@ -624,12 +660,16 @@ function RT.ShowEntry(owner, entry, kind, opts)
     NS.Chrome.TooltipFontSize(GameTooltip, t.fontSize, "row", steps)
     -- The least width (CL-TIP): RT.MIN_WIDTH, or the bar's room when that is wider, so every row tooltip wraps alike;
     -- option B's table its own (R8-CL2).
-    local minW = math.max(RT.MIN_WIDTH, barAt and (tonumber(t.barWidth) or 200) + 20 or 0, hasCols and RT.TABLE_WIDTH or 0)
+    -- R8B-CL1: the table's columns measured in their fonts, so the tooltip opens wide enough for its widest row.
+    local colX, colW = RT.COL_W, 0
+    if hasCols and not plainCols then colX, colW = prepareCols(marks) end
+    local minW = math.max(RT.MIN_WIDTH, barAt and (tonumber(t.barWidth) or 200) + 20 or 0,
+        hasCols and RT.TABLE_WIDTH or 0, colW)
     NS.Chrome.TipWidth(GameTooltip, minW)
     GameTooltip:Show()
     NS.Chrome.PlaceBeside(GameTooltip, owner, opts.group)
     if barAt then placeBar(entry, kind, barAt) end
-    decorate(marks, minW)
+    decorate(marks, minW, colX)
 end
 
 function RT.Hide(row)

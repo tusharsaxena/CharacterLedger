@@ -2210,3 +2210,25 @@ client. These rows are new.
 - **SM-R8CL-12** (R8-CL2, the next owner) After each of the tooltips above, hover a bag item and a unit: no rule,
   band or column value is left on the game's tooltip, and its lines are their usual size.
   Result:
+
+## Owner feedback round 8b (R8B-CL, 2026-12-16)
+
+Re-check SM-R8CL-7..12 with these: the round-8b fix (R8B-CL1) moves the weapon table's header row and columns.
+
+- **SM-R8CL-13** (R8B-CL1, the weapon table's header row) Hover Axes (or any weapon skill below its cap, the owner's
+  1 / 255 case included): under the "What it means" band the sky-blue "Lv N" and "Lv N+3 boss" sit on a line of
+  their own, above "target defense", touching no other line and not up in the band; the band covers "What it means"
+  only. Under "Weapon skill" the bar is there, its dark track the bar width (at 1 / 255 the fill is a one-pixel sliver
+  at its left end: expected). Each divider's thin line sits midway between the lines around it.
+  Result:
+- **SM-R8CL-14** (R8B-CL1, the columns at a larger size) Tooltips > Main window tooltip > Font size at its largest,
+  hover the same weapon: the two value columns stay right-aligned down the table, a clear gap between them ("Lv N"
+  never runs into "Lv N+3 boss"), and the longest label ("White hits miss, dual wielding") never reaches the first
+  column: the tooltip is wider instead. Put the Font size back.
+  Result:
+- **SM-R8CL-15** (R8B-CL1, every window's tooltips) Hover a weapon skill, then in turn a row of every window
+  (Professions, Skills, Character Stats, Reputations, Currencies, Statistics), a Journal Alts weapon cell, a trainer
+  popup card, the waypoint arrow, the broker panel's rows and the LDB tooltip (Classic style): none shows a band, a
+  thin rule or a column value left from the weapon tooltip, and no line of any of them is missing or drawn over
+  another.
+  Result:
