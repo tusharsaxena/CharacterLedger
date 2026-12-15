@@ -747,14 +747,16 @@ function Windows.New(fid)
         frame:SetHeight(fitH)
     end
 
-    -- Folded, no strip shows and the title says the mode (preview-mode, *A minimized window keeps a marker*).
+    -- Folded, no strip shows and the fold's own marker says the mode after the title (FF-3, WidgetsHeader 6;
+    -- preview-mode, *A minimized window keeps a marker*). With no Widgets library (no strip, no marker) the
+    -- title says it.
     local function renderTitle(test, sim)
         local folded = fold:Laid()
         if frame.strip then frame.strip:SetShown(test and not folded) end
         if frame.simStrip then frame.simStrip:SetShown(sim and not test and not folded) end
-        local word = (test and (folded or not frame.strip) and L["Test mode"])
-            or (sim and (folded or not frame.simStrip) and L["Simulation"]) or nil
+        local word = (test and not frame.strip and L["Test mode"]) or (sim and not frame.simStrip and L["Simulation"]) or nil
         frame.title:SetText(word and L["%s - %s"]:format(fam.title, word) or fam.title)
+        fold:RefreshMarker()
     end
 
     --- The marker state, part of the layout signature: a strip shown or hidden moves the body, and so

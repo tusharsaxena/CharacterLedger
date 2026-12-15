@@ -1,4 +1,4 @@
-local _, NS = ...
+local addonName, NS = ...
 -- modules/WindowFold.lua — the minimize mark's fold for this addon's titled windows (MIN-CL of
 -- Ka0sAddonsCommonTasks docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md; WowAddonStandards v2.132.0,
 -- standalone-windows, *The minimize mark*). One controller per window, over LibKa0s Widgets' `Fold`
@@ -20,9 +20,23 @@ local _, NS = ...
 --   laid out for), ctl:Sync() (lay it out when the stored state moved: a show, a profile switch),
 --   ctl:Place(applyPoint) (re-anchor a folded window from its saved point without moving its title bar).
 -- NS.WindowFold.HeaderHeight(frame): the folded height, the title band's bottom plus the bottom edge.
+--
+-- The folded mode marker (FF-3; WidgetsHeader minor 6, `spec.marker`; preview-mode, *A minimized window keeps
+-- a marker*): folded in test mode or a session, the fold itself writes "Test mode" or "Simulation" after the
+-- window's title in the strip's amber or cyan, and keeps the window's `strip` and `simStrip` hidden; expanded,
+-- the word goes and the host's strip logic shows the strip. ctl:RefreshMarker() after a mode change,
+-- ctl:Marker() (the FontString, once built) and ctl:MarkerShown(). The plain fold has no marker: without the
+-- Widgets library there is no strip either, and the host's title says the mode.
 
 NS.WindowFold = {}
 local WF = NS.WindowFold
+
+--- The mode a folded window's marker names: "test", "sim" (a session running) or nil.
+function WF.Mode()
+    if NS.IsTestMode and NS.IsTestMode() then return "test" end
+    if NS.IsSimRunning and NS.IsSimRunning() then return "sim" end
+    return nil
+end
 
 --- The height a folded window takes: the title band's bottom below the window's top, plus 1 px of edge.
 function WF.HeaderHeight(frame) return NS.Chrome.TitleBottom(frame) + 1 end
@@ -106,7 +120,22 @@ function CTL:Place(applyPoint)
     f:SetHeight(WF.HeaderHeight(f))
 end
 
+--- The window's two strips, for the marker to keep hidden while folded (built after the fold).
+local function syncStrips(self)
+    self.strips[1], self.strips[2] = self.frame.strip or nil, self.frame.simStrip or nil
+end
+
+--- Re-read the mode and show or hide the folded marker (a mode change while folded). The plain fold: nothing.
+function CTL:RefreshMarker()
+    syncStrips(self)
+    if self.fold.RefreshMarker then return self.fold:RefreshMarker() end
+    return false
+end
+function CTL:Marker() return self.fold.Marker and self.fold:Marker() or nil end
+function CTL:MarkerShown() return self.fold.MarkerShown ~= nil and self.fold:MarkerShown() == true end
+
 local function onFold(self, down)
+    syncStrips(self)
     local f = self.frame
     local was = self.laid
     self.laid = down
@@ -127,7 +156,7 @@ end
 
 function WF.New(frame, opts)
     local L = NS.L
-    local self = setmetatable({ frame = frame, opts = opts, body = {}, laid = false }, CTL)
+    local self = setmetatable({ frame = frame, opts = opts, body = {}, strips = {}, laid = false }, CTL)
     self.spec = {
         host = self, body = self.body, resize = false, secure = opts.secure,
         get = function() return opts.get() and true or false end,
@@ -136,6 +165,12 @@ function WF.New(frame, opts)
         onFold = function(_, down) onFold(self, down) end,
         onRefuse = function(_, words) NS.Print(words) end,
         L = { FOLD_COMBAT = L["Can't minimize or expand this window in combat."] },
+        owner = addonName,   -- the marker's color: this addon's skin strip tokens
+        marker = {
+            mode = function() return WF.Mode() end,
+            word = function(_, kind) return kind == "sim" and L["Simulation"] or L["Test mode"] end,
+            strips = self.strips,
+        },
     }
     local W = NS.Widgets
     if W and type(W.Fold) == "function" then

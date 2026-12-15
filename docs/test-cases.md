@@ -1280,7 +1280,7 @@ Total.
 - HB-CL bands: a skin switch keeps the badge and repaints it in the new skin's tokens
 - HB-CL bands: with no LibKa0s (a real library-absent load) the band is this addon's own marks
 
-### test_minimize.lua (21)
+### test_minimize.lua (22)
 
 - min characterization: an expanded family window shows its body, its footer and, unlocked, its grip
 - min characterization: showing, rendering and hiding a family window writes no size or position
@@ -1294,14 +1294,15 @@ Total.
 - min: a folded family window comes back folded, and a profile's expanded state expands it
 - min: a family window hosts secure overlays, so a fold or an expand is refused in combat with one line
 - min: a fold disarms the overlays of the rows it hides, and a folded window offers none
-- min: folded in test mode, a family window shows no strip and its title says the mode
+- min: folded in test mode, a family window shows no strip and its marker says the mode
+- min FF-3: a mode started or ended while a family window is folded shows or hides its marker
 - min: the Journal folds to its title bar and back, in combat too, never writing its size
 - min: a detached block's and a merged window's fold is their own behind the stock mark (ruling D1, B)
 - min degraded: without LibKa0s the windows build a minimize mark of this addon's own that folds them
 - TB-CL: schemaVersion 22 drops a stored Title band, whatever it holds
 - TB-CL: no Title band row, default or locale string is left
-- min TS-6: folded during a session, a family window shows no strip and its title says Simulation
-- min TS-6: the Journal folded in test mode or a session hides its strip and its title names the mode
+- min TS-6: folded during a session, a family window shows no strip and its marker says Simulation
+- min TS-6: the Journal folded in test mode or a session hides its strip and its marker names the mode
 - min TS-6: a collapsed detached block and an all-collapsed merged window keep their amber or cyan strip
 
 ### test_fade.lua (12)
@@ -1784,7 +1785,7 @@ Total.
 | test_window_chrome.lua | 15 |
 | test_header_buttons.lua | 9 |
 | test_hb_bands.lua | 9 |
-| test_minimize.lua | 21 |
+| test_minimize.lua | 22 |
 | test_fade.lua | 12 |
 | test_tooltips.lua | 11 |
 | test_statmeaning.lua | 21 |
@@ -1816,4 +1817,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1350** |
+| **Total** | **1351** |

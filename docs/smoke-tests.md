@@ -1999,6 +1999,21 @@ statistics, and it shows the states it used to leave out. These rows are new.
 - **SM-FADE-10** (combat and click targets) With fade-out at 1 s, open the Professions window, close it and at once hover where a profession row was: nothing highlights and a click opens nothing. Close a window and start a fight during its fade-out: it disappears at once. No Lua error.
   Result:
 
+## The folded mode marker (FF-3, LibKa0s WidgetsHeader 6, 2026-12-15)
+
+- **SM-FOLD-1** (a family window) `/cl test`, then fold the Professions window by its minimize mark: the amber
+  strip goes, the title still reads Character Ledger · Professions, and "Test mode" follows it in amber, in the
+  title's font. Expand it: the word goes and the amber strip is back. `/cl test` off, start `/cl sim`'s trip and fold
+  the Skills window: "Simulation" follows the title in cyan.
+  Result:
+- **SM-FOLD-2** (the Journal) `/cl test`, `/cl journal`, fold it: the title stays Character Ledger · Journal and
+  "Test mode" follows it in amber, with no strip. The same during a session: "Simulation" in cyan.
+  Result:
+- **SM-FOLD-3** (a mode changing while folded) Fold the Professions window, then `/cl test`: "Test mode" appears
+  after its title without expanding it and no strip shows; `/cl test` again: the word goes. Switch skins (`/cl skin`,
+  apply another) while it shows: the word keeps the new skin's amber.
+  Result:
+
 ## The minimize mark (MIN-CL, WowAddonStandards v2.132.0, 2026-12-14)
 
 - **SM-MIN-1** (the family windows) Open the Professions window: its title bar reads, left to right, lock,
@@ -2022,7 +2037,8 @@ statistics, and it shows the states it used to leave out. These rows are new.
   Result:
 - **SM-MIN-5** (test mode) `/cl test`, then fold the Professions window: the amber strip goes and the title reads
   "Professions - Test mode". Expand it: the strip is back and the title plain. The same with `/cl sim` running:
-  "Simulation" in the title while folded.
+  "Simulation" in the title while folded (amended for FF-3, 2026-12-15: the title stays plain and the word follows
+  it in the strip's amber or cyan; SM-FOLD-1).
   Result:
 - **SM-MIN-6** (the Journal) `/cl journal`: its title bar reads lock, minimize, settings, close. Fold it: only the
   title bar is left, where it stood. Expand it: the tabs and the log come back at the saved size. Resize it, fold
@@ -2094,7 +2110,8 @@ client. These rows are new.
   mark (no strip, its title ends "- Test mode"); collapse the detached block by its mark and fold every section of
   the merged window: each keeps its amber strip under its band. Expand all, `/cl test` off, start the fishing trip
   and repeat: the folded Journal's title ends "- Simulation", a folded family window's "<Family> - Simulation",
-  and the collapsed detached and merged windows keep their cyan strip.
+  and the collapsed detached and merged windows keep their cyan strip (amended for FF-3, 2026-12-15: the folded
+  Journal's and family window's titles stay plain and the word follows them in amber or cyan; SM-FOLD-2).
   Result:
 
 ## Row tooltips, option A (CL-TIP, 2026-12-15)

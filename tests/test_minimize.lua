@@ -280,16 +280,43 @@ test("min: a fold disarms the overlays of the rows it hides, and a folded window
     expandAll()
 end)
 
-test("min: folded in test mode, a family window shows no strip and its title says the mode", function()
+-- FF-3: the word is the fold's marker (WidgetsHeader 6, spec.marker), after the plain title in the strip's color.
+test("min: folded in test mode, a family window shows no strip and its marker says the mode", function()
     if not NS.IsTestMode() then NS.ToggleTestMode() end
     M.__fireTimers()
-    local ok, err = pcall(withWindow, "professions", function(_, f)
+    local ok, err = pcall(withWindow, "professions", function(W, f)
         click(f.minimizeButton)
         assertFalse(f.strip:IsShown(), "no strip")
-        assertTrue(f.title:GetText():find(NS.L["Test mode"], 1, true) ~= nil, "the title names test mode")
+        assertTrue(W.Fold():MarkerShown(), "the fold's marker shows")
+        assertEqual(W.Fold():Marker():GetText(), NS.L["Test mode"], "it names test mode")
+        assertEqual(f.title:GetText(), NS.Families.professions.title, "after the plain title")
         click(f.minimizeButton)
         assertTrue(f.strip:IsShown(), "expanded: the strip back")
+        assertFalse(W.Fold():MarkerShown(), "and no marker")
         assertEqual(f.title:GetText(), NS.Families.professions.title, "and the plain title")
+    end)
+    if NS.IsTestMode() then NS.ToggleTestMode() end
+    M.__fireTimers()
+    expandAll()
+    if not ok then error(err, 0) end
+end)
+
+-- red under: renderTitle (modules/Window.lua) not refreshing the fold's marker, so a mode started or ended while
+-- the window is folded leaves the marker stale (FF-3)
+test("min FF-3: a mode started or ended while a family window is folded shows or hides its marker", function()
+    local ok, err = pcall(withWindow, "skills", function(W, f)
+        click(f.minimizeButton)
+        assertFalse(W.Fold():MarkerShown(), "folded, no mode: no marker")
+        NS.ToggleTestMode()
+        M.__fireTimers()
+        W.Render()
+        assertTrue(W.Fold():MarkerShown() and W.Fold():Marker():GetText() == NS.L["Test mode"], "test mode: the marker")
+        assertFalse(f.strip:IsShown(), "and still no strip")
+        NS.ToggleTestMode()
+        M.__fireTimers()
+        W.Render()
+        assertFalse(W.Fold():MarkerShown(), "test mode off: the marker goes")
+        click(f.minimizeButton)
     end)
     if NS.IsTestMode() then NS.ToggleTestMode() end
     M.__fireTimers()
@@ -419,18 +446,22 @@ local function stopModes()
     M.__fireTimers()
 end
 
--- red under: renderTitle dropping the sim word (modules/Window.lua), or the cyan strip left showing while folded
-test("min TS-6: folded during a session, a family window shows no strip and its title says Simulation", function()
+-- red under: the fold's marker (modules/WindowFold.lua spec.marker) dropping the sim word, or the cyan strip
+-- left showing while folded
+test("min TS-6: folded during a session, a family window shows no strip and its marker says Simulation", function()
     local L, title = NS.L, NS.Families.professions.title
     local ok, err = pcall(function()
         startSession()
-        withWindow("professions", function(_, f)
+        withWindow("professions", function(W, f)
             assertTrue(f.simStrip ~= nil and f.simStrip:IsShown(), "expanded: the cyan strip")
             click(f.minimizeButton)
             assertFalse(f.simStrip:IsShown() or f.strip:IsShown(), "folded: no strip")
-            assertEqual(f.title:GetText(), L["%s - %s"]:format(title, L["Simulation"]), "the title names the session")
+            assertTrue(W.Fold():MarkerShown(), "the fold's marker shows")
+            assertEqual(W.Fold():Marker():GetText(), L["Simulation"], "it names the session")
+            assertEqual(f.title:GetText(), title, "after the plain title")
             click(f.minimizeButton)
             assertTrue(f.simStrip:IsShown(), "expanded: the cyan strip back")
+            assertFalse(W.Fold():MarkerShown(), "no marker")
             assertEqual(f.title:GetText(), title, "and the plain title")
         end)
     end)
@@ -439,8 +470,8 @@ test("min TS-6: folded during a session, a family window shows no strip and its 
     if not ok then error(err, 0) end
 end)
 
--- red under: the Journal's syncStrip not naming the mode while folded, or painting its strips while folded
-test("min TS-6: the Journal folded in test mode or a session hides its strip and its title names the mode", function()
+-- red under: the Journal's fold marker not naming the mode while folded, or its strips painted while folded
+test("min TS-6: the Journal folded in test mode or a session hides its strip and its marker names the mode", function()
     local L = NS.L
     local plain = L["Character Ledger \194\183 Journal"]
     J.Show()
@@ -453,9 +484,12 @@ test("min TS-6: the Journal folded in test mode or a session hides its strip and
             assertTrue(strip:IsShown(), mode[1] .. ": expanded, its strip")
             click(f.minimizeButton)
             assertFalse(f.strip:IsShown() or f.simStrip:IsShown(), mode[1] .. ": folded, no strip")
-            assertEqual(f.title:GetText(), L["%s - %s"]:format(plain, L[mode[1]]), mode[1] .. ": the title names it")
+            assertTrue(J.Fold():MarkerShown(), mode[1] .. ": the fold's marker shows")
+            assertEqual(J.Fold():Marker():GetText(), L[mode[1]], mode[1] .. ": it names the mode")
+            assertEqual(f.title:GetText(), plain, mode[1] .. ": after the plain title")
             click(f.minimizeButton)
             assertTrue(strip:IsShown(), mode[1] .. ": expanded, its strip back")
+            assertFalse(J.Fold():MarkerShown(), mode[1] .. ": no marker")
             assertEqual(f.title:GetText(), plain, mode[1] .. ": the plain title")
             stopModes()
         end
