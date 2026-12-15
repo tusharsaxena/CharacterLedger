@@ -856,7 +856,7 @@ function Windows.New(fid)
         frame:SetFrameStrata(W.Strata())
         frame:SetScale(NS.GetSetting("scale") or 1)
         applyBounds()   -- the screen cap is in the frame's units, so it moves with Master scale
-        frame:SetAlpha(NS.GetSetting("alpha") or 1)
+        NS.Fade.SetAlpha(frame, NS.GetSetting("alpha") or 1)   -- the fader's resting alpha (FF-2)
         local locked = NS.GetSetting("locked")
         frame:SetMovable(not locked)
         -- Locked holds the window: no drag, and no grip (AF-SM-RESIZE; canResize refuses it too); nor folded.
@@ -876,13 +876,14 @@ function Windows.New(fid)
     --- The window's fold controller (NS.WindowFold), or nil before the first show.
     function W.Fold() return fold end
 
-    function W.IsShown() return frame ~= nil and frame:IsShown() == true end
+    --- Logical (FF-2): a window fading out reads hidden, so a toggle's second press reverses the fade.
+    function W.IsShown() return NS.Fade.Shown(frame) end
 
     --- Show the window. Refused while stood down, through the one refusal helper.
     function W.Show()
         local refusal = NS.StoodDownRefusal()
         if refusal then NS.Print(refusal) return false end
-        build():Show()
+        NS.Fade.Show(build())
         lastSig = nil
         NS.bus:SendMessage(NS.MSG.WINDOW_TOGGLED, fid, true)
         W.Render()
@@ -891,7 +892,7 @@ function Windows.New(fid)
 
     function W.Hide()
         if not frame then return end
-        frame:Hide()
+        NS.Fade.Hide(frame)
         if NS.SecureOverlay then NS.SecureOverlay:Sync() end   -- OnHide does too; an Escape reaches only that
         NS.bus:SendMessage(NS.MSG.WINDOW_TOGGLED, fid, false)   -- the same
     end

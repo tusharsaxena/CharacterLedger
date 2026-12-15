@@ -345,7 +345,7 @@ function D.ApplyStyle(f)
     local st = D.Style()
     ensureLayers(f)
     f:SetScale((tonumber(f.ownScale) or 1) * (tonumber(st.scale) or 1))
-    f:SetAlpha(tonumber(st.alpha) or 1)
+    NS.Fade.SetAlpha(f, tonumber(st.alpha) or 1)   -- the fader's resting alpha (FF-2)
     local bg = bgColor(st)
     if bg then
         f.styleBg:SetColorTexture(bg[1], bg[2], bg[3], bg[4] or 1)
@@ -514,17 +514,18 @@ local function ownsWindow(id, down, G)
     return s and s.docked == false and not down and not (G and G.Of(id)) and not absent
 end
 
--- Hide a frame, its rows parked.
+-- Hide a frame through the fader (FF-2), its rows parked once it is hidden: a fade-out keeps them drawn,
+-- and the next refresh (which hides it again, a no-op) parks them.
 local function hideFrame(f)
-    NS.Rows.ReleaseAll(f.rowPool)
-    f:Hide()
+    NS.Fade.Hide(f)
+    if not f:IsShown() then NS.Rows.ReleaseAll(f.rowPool) end
 end
 
 -- Show id `id`'s frame (built on first need) and draw it; `anchor == false` leaves a shown one in place.
 local function showFrame(id, f, anchor)
     f = f or build(id)
     if anchor ~= false or not f:IsShown() then applyPoint(f) end
-    f:Show()
+    NS.Fade.Show(f)
     D.Render(id)
 end
 
@@ -582,10 +583,7 @@ end
 
 --- Stand-down: every detached frame hidden, its rows parked.
 function D.StandDown()
-    for _, f in pairs(frames) do
-        NS.Rows.ReleaseAll(f.rowPool)
-        f:Hide()
-    end
+    for _, f in pairs(frames) do hideFrame(f) end
     if NS.Groups then NS.Groups.StandDown() end
 end
 

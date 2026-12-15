@@ -1976,6 +1976,29 @@ statistics, and it shows the states it used to leave out. These rows are new.
   Copy). Pressing Escape on one hides it at once. No Lua error.
   Result:
 
+## The fade (FF-2, LibKa0s#98, 2026-12-15)
+
+- **SM-FADE-1** (the Window tab) Settings → AddOns → Ka0s Character Ledger → General: the tabs read Master controls, Window, Skin, Keybindings. Window holds *Fade windows and displays* (ticked), *Fade-in duration (s)* and *Fade-out duration (s)* (both 0.2, sliding 0 to 1 in 0.05 steps). Untick the box: both sliders gray out; tick it: they come back.
+  Result:
+- **SM-FADE-2** (the family windows) `/cl professions`: the window fades in over about 0.2 s; `/cl professions` again fades it out. Do the same with `/cl skills`, `/cl stats`, `/cl currencies`, `/cl reputations` and `/cl statistics`, and `/cl toggle` for all six at once.
+  Result:
+- **SM-FADE-3** (reversal) Set both durations to 1 s. `/cl professions` to open, wait, then press its key binding twice quickly (or type `/cl professions` twice fast): the second press stops the fade-out and the window fades back in from where it was, never vanishing or flickering in between.
+  Result:
+- **SM-FADE-4** (0 s) Set both durations to 0: every window opens and closes at once. Set them back to 0.2.
+  Result:
+- **SM-FADE-5** (setting off) Untick *Fade windows and displays*: the six windows, the Journal, the trainer popup, a detached block window, a merged window and the debug console (`/cl debug`) all open and close at once. Tick it again.
+  Result:
+- **SM-FADE-6** (opacity) General → Master controls → Master opacity at 60%: close and reopen the Professions window: it fades in to 60%, not to full, and stays there. Layout → Detached windows' opacity at 70%: a detached block fades in to 70%. Put both back.
+  Result:
+- **SM-FADE-7** (the Journal) `/cl journal` fades the Journal in; its close button fades it out; pressing Escape hides it at once.
+  Result:
+- **SM-FADE-8** (the trainer popup) Click an unlearned skill's row: the trainer popup fades in; its close fades it out. Closing the Skills window also closes the popup.
+  Result:
+- **SM-FADE-9** (detached and merged windows) Pull a block out with its header mark: its window fades in; dock it: it fades out with its rows still drawn, then is gone. Merge two detached blocks, then Dock all from the merged window's menu: the merged window fades out.
+  Result:
+- **SM-FADE-10** (combat and click targets) With fade-out at 1 s, open the Professions window, close it and at once hover where a profession row was: nothing highlights and a click opens nothing. Close a window and start a fight during its fade-out: it disappears at once. No Lua error.
+  Result:
+
 ## The minimize mark (MIN-CL, WowAddonStandards v2.132.0, 2026-12-14)
 
 - **SM-MIN-1** (the family windows) Open the Professions window: its title bar reads, left to right, lock,

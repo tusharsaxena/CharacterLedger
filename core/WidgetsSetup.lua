@@ -1,4 +1,4 @@
-local _, NS = ...
+local addonName, NS = ...
 -- core/WidgetsSetup.lua — NS.Widgets from LibKa0s-Widgets-1.0. Reached today: TestStrip, the windows'
 -- test and sim strips, docked under each title bar (`dock = "title"`, Widgets minor 27; the main
 -- window, the Journal and the LDB tooltip's Main window style), Footer and FOOTER, the window footers
@@ -9,6 +9,38 @@ local _, NS = ...
 -- HeaderButtons and HEADER, every window's title-bar marks through NS.Chrome.TitleMarks (AD-86-SM),
 -- ContextMenu, the row menu (modules/Interact.lua), and CloseMenu, which the window's OnHide calls
 -- so the menu never outlives it.
+-- NS.Fade (FF-2, LibKa0s#98; WowAddonStandards v2.133.0, standalone-windows): every window and HUD display
+-- this addon builds shows and hides through the library's fader, owner the folder name, so the General >
+-- Window tab's `general.fade`, `fadeIn` and `fadeOut` (registered in OnInitialize) drive it. Show, Hide,
+-- Shown (the LOGICAL state: false from the start of a fade-out), SetAlpha (a display's opacity setting,
+-- its resting alpha) and Finish. Without the library each is the frame's own call.
+
+local function fader()
+    local W = NS.Widgets
+    return W and type(W.FadeShow) == "function" and W or nil
+end
+NS.Fade = {
+    Register = function()
+        local W = fader()
+        if W then W.RegisterFade(addonName, function() return NS.db and NS.db.profile.general end) end
+    end,
+    Show = function(f) local W = fader() if W then return W.FadeShow(f, addonName) end f:Show() return true end,
+    Hide = function(f) local W = fader() if W then return W.FadeHide(f, addonName) end f:Hide() return true end,
+    Shown = function(f)
+        if not f then return false end
+        local W = fader()
+        if W then return W.FadeShown(f) == true end
+        return f:IsShown() == true
+    end,
+    --- Opacity `a` as `f`'s resting alpha: at once unless a fade runs, and the end of every fade-in.
+    SetAlpha = function(f, a)
+        local W = fader()
+        local fd = W and W.Fader(f, { owner = addonName })
+        if fd then fd:SetRestingAlpha(a) end
+        if not (fd and fd:IsFading()) then f:SetAlpha(a) end
+    end,
+    Finish = function(f) local fd = fader() and NS.Widgets.FaderOf(f) if fd then fd:Finish() end end,
+}
 
 local lib = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
 if lib then

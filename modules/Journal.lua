@@ -1428,26 +1428,26 @@ function J.ConfirmForget(key, name)
 end
 
 function J.Frame() return frame end
-function J.IsShown() return frame ~= nil and frame:IsShown() == true end
+function J.IsShown() return NS.Fade.Shown(frame) end   -- logical: fading out reads hidden (FF-2)
 
 --- Show the Journal. Refused while stood down, through the one refusal helper.
 function J.Show()
     local refusal = NS.StoodDownRefusal()
     if refusal then NS.Print(refusal) return false end
     local f = build()
-    if not f:IsShown() then
+    if not NS.Fade.Shown(f) then
         -- The Journal page's Alts sub-tab on open (journal.filter); a chip click holds for the visit.
         local pick = NS.GetSetting and NS.GetSetting("journal.filter")
         if J.FILTERS[pick] then state.filter, state.altOffset = pick, 0 end
     end
-    f:Show()
+    NS.Fade.Show(f)
     fold:Sync()   -- the profile's folded state (MIN-CL)
     J.ApplyLock()
     J.Render()
     return true
 end
 
-function J.Hide() if frame then frame:Hide() end end
+function J.Hide() if frame then NS.Fade.Hide(frame) end end
 
 --- The one toggle handler: `/cl journal` (and, at integration, the title-bar and launcher entries).
 function J.Toggle()

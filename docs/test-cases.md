@@ -1304,6 +1304,21 @@ Total.
 - min TS-6: the Journal folded in test mode or a session hides its strip and its title names the mode
 - min TS-6: a collapsed detached block and an all-collapsed merged window keep their amber or cyan strip
 
+### test_fade.lua (12)
+
+- fade: the General page carries a Window tab with the three fade rows, on and 0.2 s by default
+- fade: the owner's config is the profile's, read at every fade
+- fade: the duration sliders are disabled while the fade is off
+- fade: each family window fades in to its Master opacity, out on hide, and reverses
+- fade: a family window's toggle during its fade-out reverses it (the logical state)
+- fade: a Master opacity change while a window is shown is its new resting alpha
+- fade: the Journal fades in, out, and reverses
+- fade: the trainer popup fades in, out, and reverses
+- fade: a detached block's window fades in at the Detached windows opacity, out when docked
+- fade: a merged window fades in, and out when its blocks dock back
+- fade: off, or a 0 s duration, shows and hides at once even with the fades live
+- fade: a library window (the debug console) follows the owner's setting
+
 ### test_tooltips.lua (11)
 
 - tooltips: a main window row opens beside the window (PlaceBeside), never at ANCHOR_RIGHT
@@ -1770,6 +1785,7 @@ Total.
 | test_header_buttons.lua | 9 |
 | test_hb_bands.lua | 9 |
 | test_minimize.lua | 21 |
+| test_fade.lua | 12 |
 | test_tooltips.lua | 11 |
 | test_statmeaning.lua | 21 |
 | test_no_foreverdb.lua | 7 |
@@ -1800,4 +1816,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1338** |
+| **Total** | **1350** |

@@ -9,7 +9,7 @@ Tooltips pages, giving Layout one tab per window; every row kept its schema path
 | Page | Tabs | Covers |
 |---|---|---|
 | Ka0s Character Ledger (landing) | none | The logo, the tagline and the slash command list |
-| General | Master controls, Skin, Keybindings | Master controls, the skin, the key bindings (one per family window and the Journal) |
+| General | Master controls, Window, Skin, Keybindings | Master controls, the fade, the skin, the key bindings (one per family window and the Journal) |
 | Layout | All windows, Professions, Skills, Character Stats, Currencies, Reputations, Statistics, Detached windows (one tab per window, the 2026-12-09 rework) | All windows: *Spacing and clicks* (Block spacing, which the LDB tooltip's Main window style reads too, and where a row opens from: Full row or Go icon only, round 8), then *Block order*, dragged. Each window's tab (SMW-04): *Window* (its width, maximum height, shrink to fit, summary strip, column count, one or two, and strata, `windows.<family>.*`), then one subsection per block, headed by the block's short name (*Block* on a tree family's tab), each with show, dock, collapse, lock, sort (Sort rows by), scale, width (*Block width (px)*, 200 to 600, which the detached window's corner grip writes; a merged window's columns take the widest member's, FB-SM-04) and Show rows (its header's filter, round 7); the weapon block adds its compact filter (equipped and below cap only). Professions ends with *Gathering hints* (`skills.helperTooltip`, `skills.helperHint`, off by default) and Skills' Window with *Show unlearned skills* (`skills.showUnlearned`), moved off the retired Skills page; Character Stats' Window ends with *Explain stats and weapon skills* (`tooltips.row.explain`, on by default, GitHub issue #20). Detached windows: every detached window's scale, opacity, strata, background and border |
 | Bars | Main window, Detached windows, Main window tooltip, LDB tooltip, Journal (GitHub issue #1: one tab per surface) | Each tab's subsections in this order (options-ui-§16 U-10b), each only where its surface draws it: Size, Fill, Content, Font, Background, Bar border, Colors, Marks, Icon, Icon border. Main window: the bar heights and fill direction; the composed fill, background, border and font blocks; the color mode and palette (one Colors subsection); what rows show, the bar text (a presets dropdown plus Custom) and position; Rank tier colors (each tier a darker shade of the category color, By category only; the trainer popup's rank headings take the same shades, GitHub issue #4), thresholds in the window (off by default), timer and spark (off by default); the rows' icons (show, size, zoom, and the composed border on the icon family with Use the row's color). Each other tab: *Link to Main window* (`surfaces.<s>.linked`, on) and its hint, then its own heights and its look at `surfaces.<s>.*`, dimmed while linked; the row tooltip's Size (heights, bar width and font size) and thresholds (on; round 6, R6-4), the LDB tooltip's Classic Size (heights, bar width and font size, hidden in the Main window style, where a note under the heading names Broker > Tooltip > Style and size) and the Journal's bar height sit on their tabs. No preview bar: the open window restyles live (owner feedback round 4) |
 | Rows | Primary, Secondary, Weapons, Other, Base and Combat, Spell and Regen, Defense and Resists, Utility (one tab per block with rows, round 9) | Every catalog skill and stat once, each on its block's tab under the block's heading: a boxed row (icon, name) with two eyes, the main window's Hide (`skills.hidden.<key>`, `stats.hidden.<key>`) and the LDB tooltip's (`broker.tooltip.hiddenSkills.<key>`, `hiddenStats.<key>`); a Window / LDB tooltip caption line on top; each heading's two eyes show that group's hidden rows again (round 5, R5-11..R5-13) |
@@ -74,6 +74,21 @@ Composed by `H.MasterControls` with General visibility omitted (the window is op
 | Sim mode | `state.sim` (session; composed from `NS.IsSimMode` / `NS.ToggleSim`) |
 | Reset position | button: `NS.MainWindow.ResetPosition` |
 | Reset all settings | button: the confirmation, then the profile reset; the press and the accept refuse in combat through `O.RefuseInCombat` (the `/cl reset` popup keeps the slash verb's own rule) |
+
+### Window
+
+The library's three fade rows (`H.FadeRows{ base = "general", owner = addonName }`, LibKa0s v1.134.0, LibKa0s#98;
+WowAddonStandards v2.133.0, options-ui's Window tab), after Master controls and before Skin:
+
+| Row | Schema path | Default |
+|---|---|---|
+| Fade windows and displays | `general.fade` | on |
+| Fade-in duration (s) | `general.fadeIn` | 0.2 (0 to 1 in 0.05 steps; 0 shows at once) |
+| Fade-out duration (s) | `general.fadeOut` | 0.2 (0 to 1 in 0.05 steps; 0 hides at once) |
+
+The two sliders are disabled while the fade is off. The library reads the three keys back through
+`W.RegisterFade(addonName, ...)` (`NS.Fade.Register`, OnInitialize) at every show and hide, so a write or a
+profile switch takes at once. The library-absent build draws no Window tab (its `H.FadeRows` stub answers no rows).
 
 ### Skin
 

@@ -305,7 +305,7 @@ local function wanted()
     local D = NS.Detached
     for _, id in ipairs(D and NS.BLOCKS or {}) do
         local f = D.Frame(id)
-        if f and f:IsShown() and not moving[f] then scan(D.Rows(id), f, nil) end
+        if f and NS.Fade.Shown(f) and not moving[f] then scan(D.Rows(id), f, nil) end   -- logical (FF-2)
     end
     -- The merged windows (round 5, R5-6): their sections' rows.
     local G = NS.Groups

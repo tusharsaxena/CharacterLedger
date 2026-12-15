@@ -22,7 +22,7 @@ position says so beside its TOC line (toc-file-§5).
 | `core/Bus.lua` | `NS.MSG`, the bus record and targets (LibKa0s-Bus-1.0) | before any subscriber |
 | `core/UnitEventsSetup.lua` | `NS.UnitEvents`: the one frame that hears the player's `UNIT_*` events through `RegisterUnitEvent`; stood up from `NS.RegisterRuntime`, down from `NS.StandDown` | before `modules/Bonuses.lua` and `modules/StatData.lua`, which register with it at load |
 | `core/PoolSetup.lua` | `NS.Pool` (LibKa0s-Pool-1.0), for the rows and bars to come | conventional |
-| `core/WidgetsSetup.lua` | `NS.Widgets` (LibKa0s-Widgets-1.0): the test and sim strips (docked under each window's title bar, `dock = "title"`), the main window's `Footer` and `FOOTER.HEIGHT`, every data bar (`Bar`, `BarStyle`, `AcquireBar`, `ReleaseBars`, `BarText`, `BarFormatTimer`; AD-80-SM); the degraded stub answers `Footer` with nil and the published `FOOTER` figures, and draws a text-only bar | before the window |
+| `core/WidgetsSetup.lua` | `NS.Fade` (FF-2: every own window and display's show, hide and logical shown state through the library's fader, owner the folder name; `SetAlpha` a display's opacity as its resting alpha; `Register` the General > Window config), `NS.Widgets` (LibKa0s-Widgets-1.0): the test and sim strips (docked under each window's title bar, `dock = "title"`), the main window's `Footer` and `FOOTER.HEIGHT`, every data bar (`Bar`, `BarStyle`, `AcquireBar`, `ReleaseBars`, `BarText`, `BarFormatTimer`; AD-80-SM); the degraded stub answers `Footer` with nil and the published `FOOTER` figures, and draws a text-only bar | before the window |
 | `core/LifecycleSetup.lua` | the stand-down latch, `NS.StoodDownRefusal` (LibKa0s-Lifecycle-1.0) | before PerfSetup, which hands it to Perf |
 | `core/PerfSetup.lua` | `NS.Perf` and its buckets (LibKa0s-Perf-1.0; `statisticsRead`, SMW-10, declared `within = "windowRender"` and its observed parent passed by `SD:Use`, `SD:Open` and `SD:Refresh`, F-002; `repRead` and `currencyRead`, SM-06) | before any file taking `NS.Perf` as an upvalue |
 | `core/DebugLogSetup.lua` | `NS.DebugLog`, `NS.Debug` and its gates (LibKa0s-DebugLog-1.0) | after Constants, State and CoreSetup |
@@ -208,6 +208,21 @@ mark (ruling D1, B): the mark's `get` and `onClick` are the block's collapse and
 The sections' sub-header chevrons stay: they fold one section, not the window. With no Widgets library the mark is
 `NS.Chrome.PlainMinimize` and the fold a plain one with the library's members. Carved out: the waypoint arrow, a
 HUD display with no title band, the toasts, and the trainer popup, a companion window (ruling D7).
+
+**The fade (FF-2; LibKa0s#98, WidgetsFade 1; WowAddonStandards v2.133.0, standalone-windows).** Every window and
+HUD display this addon builds shows and hides through `NS.Fade` (`core/WidgetsSetup.lua`), the library's fader
+with the owner `CharacterLedger`: the six family windows (`W.Show`, `W.Hide`), the Journal (`J.Show`, `J.Hide`),
+the trainer popup (`P.Show`, `P.Hide`), the detached block windows (`modules/Detached.lua` `showFrame`,
+`hideFrame`, `D.StandDown`) and the merged windows (`modules/Groups.lua` `G.Refresh`, `hideFrame`,
+`G.StandDown`). Each one's `IsShown` (and `NS.Groups.Shown`, and the secure overlays' detached-window scan) is the
+LOGICAL state, false from the start of a fade-out, so a toggle's second press reverses a fade and no overlay arms
+over a window on its way out. Master opacity and the Detached windows opacity are the faders' resting alphas
+(`NS.Fade.SetAlpha`), so a fade-in ends at them. A detached or merged window keeps its rows drawn while it fades
+out; they are parked once it is hidden (the next refresh), and a merged window taken from the spares finishes its
+fade first. Not faded (C8): rows, bars, headers, strips and the secure overlays (shown per update), the LDB
+tooltip panel and the row tooltip (tooltips), the snap glow and ghost (drag aids). The library's own windows (the
+debug console, copy and export windows, the sim step panel, the waypoint arrow) fade by the re-vendor and follow
+the same setting. Escape hides a window at once.
 
 Window footers are `NS.Chrome.Footer`, which is the library's `Footer`. It has no fill and the skin's
 `divider` hairline, and it is `FOOTER.HEIGHT` (24 px, `NS.Chrome.FooterHeight`) tall across the
