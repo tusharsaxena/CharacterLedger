@@ -1,0 +1,7 @@
+FF review (independent, 2026-12-15): PASS_AFTER_FIX
+- Routed: six family windows, Journal, trainer popup, detached and merged windows; toggles read logical state; Master and Detached opacity are resting alphas; no own frame protected (overlays parent to UIParent); Window tab on General after Master controls, before Skin, defaults on/0.2/0.2; library windows follow owner config; fold marker replaces the hand-built word, strips hidden while folded; libs/ and tests/_kit/ match v1.134.0 (icon prune only).
+- FIXED (FF-REV 41ae523): hideUnlisted skipped a hidden frame whose fade-out left its rows acquired; parkOwed flag + test.
+- FIXED (FF-REV): SM-FADE-10 claimed a click on a fading-out window opens nothing; the fader leaves input alone, wording corrected (Result blank).
+- NOTE (nit, not fixed): a merged frame moved to spares while fading keeps its sections until reused (released on reuse by G.Render); harmless.
+- NOTE (library follow-up): a fading-out window still takes hover/clicks until the real Hide.
+Gate: 1352 passed, 0 failed, 1 skipped (Retail and Forever kits); luacheck 0/0.
