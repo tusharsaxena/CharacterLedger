@@ -1969,6 +1969,13 @@ statistics, and it shows the states it used to leave out. These rows are new.
   and reopen it in the same session: it keeps the fold; after a `/reload` it opens expanded.
   Result:
 
+## LibKa0s v1.134.0 re-vendor (FF-1, 2026-12-15)
+
+- **SM-FF-1** (the library's windows fade, LibKa0s#98) `/cl debug` opens the debug console with a short fade-in
+  (about 0.2 s) and its close fades it out; the same for `/cl sim`'s step panel and a copy window (the console's
+  Copy). Pressing Escape on one hides it at once. No Lua error.
+  Result:
+
 ## The minimize mark (MIN-CL, WowAddonStandards v2.132.0, 2026-12-14)
 
 - **SM-MIN-1** (the family windows) Open the Professions window: its title bar reads, left to right, lock,

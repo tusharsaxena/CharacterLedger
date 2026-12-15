@@ -126,7 +126,7 @@ it runs the same checks over `defaults/Specializations_Forever.lua`'s NPCs (`Pro
 #12) into the run's `specializations.md`, never into the provenance file
 (the modules: `io`, `questiedb`, `cmangos`, `pfquest`, `checks`, `era`, `report`; tests in
 `tests/test_trainer_probe.lua`; what it checks and the licensing rule: [trainer-provenance.md](trainer-provenance.md)).
-`libs/` and `tests/_kit/` are vendored from LibKa0s v1.133.0 (the root `CLAUDE.md` provenance line) and never
+`libs/` and `tests/_kit/` are vendored from LibKa0s v1.134.0 (the root `CLAUDE.md` provenance line) and never
 edited.
 
 ## Window chrome
