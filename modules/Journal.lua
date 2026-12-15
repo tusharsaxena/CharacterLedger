@@ -1327,16 +1327,13 @@ end
 
 --- Show the strip of the mode in force (without the widgets library, the title says it), and move
 --- the tabs and the body when it comes or goes or the title band's bottom moves (a skin switch).
+--- Folded, the fold's own marker says the mode and keeps both strips hidden (FF-3, WidgetsHeader 6).
 local function syncStrip()
-    if not frame.strip or fold:Laid() then   -- folded: no strip, the title says the mode (MIN-CL)
-        for _, s in ipairs({ frame.strip or false, frame.simStrip or false }) do if s then s:Hide() end end
-        local title = L["Character Ledger \194\183 Journal"]
-        local word = NS.IsTestMode() and L["Test mode"] or (NS.IsSimRunning and NS.IsSimRunning() and L["Simulation"])
-        frame.title:SetText(word and L["%s - %s"]:format(title, word) or title)
-    else
-        frame.title:SetText(L["Character Ledger \194\183 Journal"])
-        NS.Chrome.PaintModeStrips(frame)
-    end
+    local title = L["Character Ledger \194\183 Journal"]
+    local word = not frame.strip and (NS.IsTestMode() and L["Test mode"] or (NS.IsSimRunning and NS.IsSimRunning() and L["Simulation"]))
+    frame.title:SetText(word and L["%s - %s"]:format(title, word) or title)
+    if frame.strip and not fold:Laid() then NS.Chrome.PaintModeStrips(frame) end
+    fold:RefreshMarker()
     if frame.placedShift == shift() then return end
     placeTop()
     J.Relayout()
@@ -1428,26 +1425,26 @@ function J.ConfirmForget(key, name)
 end
 
 function J.Frame() return frame end
-function J.IsShown() return frame ~= nil and frame:IsShown() == true end
+function J.IsShown() return NS.Fade.Shown(frame) end   -- logical: fading out reads hidden (FF-2)
 
 --- Show the Journal. Refused while stood down, through the one refusal helper.
 function J.Show()
     local refusal = NS.StoodDownRefusal()
     if refusal then NS.Print(refusal) return false end
     local f = build()
-    if not f:IsShown() then
+    if not NS.Fade.Shown(f) then
         -- The Journal page's Alts sub-tab on open (journal.filter); a chip click holds for the visit.
         local pick = NS.GetSetting and NS.GetSetting("journal.filter")
         if J.FILTERS[pick] then state.filter, state.altOffset = pick, 0 end
     end
-    f:Show()
+    NS.Fade.Show(f)
     fold:Sync()   -- the profile's folded state (MIN-CL)
     J.ApplyLock()
     J.Render()
     return true
 end
 
-function J.Hide() if frame then frame:Hide() end end
+function J.Hide() if frame then NS.Fade.Hide(frame) end end
 
 --- The one toggle handler: `/cl journal` (and, at integration, the title-bar and launcher entries).
 function J.Toggle()

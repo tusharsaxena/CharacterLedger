@@ -188,6 +188,7 @@ end
 function addon:OnInitialize()
     NS:InitDB()
     NS:RunMigrations()          -- before anything reads NS.db.profile (savedvariables-§1)
+    NS.Fade.Register()          -- General > Window's fade, read at every show and hide (FF-2)
     local db = NS.db
     db.RegisterCallback(addon, "OnProfileChanged", function(_, _, key)
         NS.Debug("Set", "switched to profile '%s'", key)

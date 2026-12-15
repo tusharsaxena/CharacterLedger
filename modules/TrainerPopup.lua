@@ -65,7 +65,7 @@ local state = { key = nil, groups = {}, base = {}, list = {}, dist = {}, selecte
 P.TICK = 1
 
 function P.Frame() return frame end
-function P.IsShown() return frame ~= nil and frame:IsShown() == true end
+function P.IsShown() return NS.Fade.Shown(frame) end   -- logical: fading out reads hidden (FF-2)
 function P.Trainers() return state.list end
 --- The skill key the popup was opened on (round 9: the waypoint arrow's Show trainers), or nil.
 function P.Key() return state.key end
@@ -773,7 +773,7 @@ function P.Show(key)
     frame.intro:SetText(#all > 0 and intro or L["No trainer for your faction is recorded for this skill."])
     layout()
     refreshActions()
-    frame:Show()
+    NS.Fade.Show(frame)
     startTicker()
 end
 
@@ -793,7 +793,7 @@ end
 
 function P.Hide()
     stopTicker()
-    if frame then frame:Hide() end
+    if frame then NS.Fade.Hide(frame) end
 end
 
 -- A changed name color (a Trainers-page row), a Bars-page row (Rank tier colors, the palette, the

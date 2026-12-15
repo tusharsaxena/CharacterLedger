@@ -5,7 +5,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1338%2F1338_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1352%2F1352_passing-green)
 
 ![Character Ledger: Every skill and stat as bars](https://media.forgecdn.net/attachments/2383/795/characterledger-showcase-gif.gif)
 
@@ -56,7 +56,7 @@ WoW Forever only. Retail has no weapon skills, Defense, level-based skill caps o
 
 Each window has its own command: `/cl professions`, `/cl skills`, `/cl stats`, `/cl currencies`, `/cl reputations` and `/cl statistics` open or close it. `/cl toggle` opens all six, or closes them all when any is open, and `/cl hide` closes them all. You can also bind a key to each window and to the Journal, under the game's Options → Keybindings → Ka0s Character Ledger or on the Keybindings tab of this addon's General page.
 
-A window remembers where you dropped it, and the first time you open one it appears next to the Professions window. Drag the grip in its bottom-right corner to resize it; the new size becomes that window's Window width and Window height on the Layout page. `/cl lock`, or the lock button in any title bar, stops every window from moving and hides the grips, and `/cl unlock` frees them. The title bar also has a button that expands or collapses everything in the window, and a minimize button that folds the window down to its title bar and back; a folded window stays folded after a `/reload`. The six windows can't be minimized or expanded in combat, because their rows open professions; the Journal can. The close button or Escape puts a window away.
+A window remembers where you dropped it, and the first time you open one it appears next to the Professions window. Drag the grip in its bottom-right corner to resize it; the new size becomes that window's Window width and Window height on the Layout page. `/cl lock`, or the lock button in any title bar, stops every window from moving and hides the grips, and `/cl unlock` frees them. The title bar also has a button that expands or collapses everything in the window, and a minimize button that folds the window down to its title bar and back; a folded window stays folded after a `/reload`. The six windows can't be minimized or expanded in combat, because their rows open professions; the Journal can. The close button or Escape puts a window away. Windows fade in and out as they open and close; General → Window turns the fade off or sets how long each way takes (0 seconds shows or hides at once).
 
 Click a block's header to collapse it, or use the mark on its right to pull the block out into a frame of its own that you can place anywhere; the same mark on the frame docks it again, and the frame's minimize button collapses it to its title. Drag one of those frames against the side of another and the two merge into one window; its minimize button collapses every block in it, and right-clicking its title lets you split a block back out, unmerge them all or dock them. In the Reputations, Currencies and Statistics windows every category header (Alliance, Player vs. Player, Character, Wealth and the like) folds on a click and carries the same mark, so a category can get a window of its own too. Statistics categories start folded, and Character Ledger reads one only once you open it.
 

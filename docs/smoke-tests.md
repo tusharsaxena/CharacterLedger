@@ -1969,6 +1969,51 @@ statistics, and it shows the states it used to leave out. These rows are new.
   and reopen it in the same session: it keeps the fold; after a `/reload` it opens expanded.
   Result:
 
+## LibKa0s v1.134.0 re-vendor (FF-1, 2026-12-15)
+
+- **SM-FF-1** (the library's windows fade, LibKa0s#98) `/cl debug` opens the debug console with a short fade-in
+  (about 0.2 s) and its close fades it out; the same for `/cl sim`'s step panel and a copy window (the console's
+  Copy). Pressing Escape on one hides it at once. No Lua error.
+  Result:
+
+## The fade (FF-2, LibKa0s#98, 2026-12-15)
+
+- **SM-FADE-1** (the Window tab) Settings → AddOns → Ka0s Character Ledger → General: the tabs read Master controls, Window, Skin, Keybindings. Window holds *Fade windows and displays* (ticked), *Fade-in duration (s)* and *Fade-out duration (s)* (both 0.2, sliding 0 to 1 in 0.05 steps). Untick the box: both sliders gray out; tick it: they come back.
+  Result:
+- **SM-FADE-2** (the family windows) `/cl professions`: the window fades in over about 0.2 s; `/cl professions` again fades it out. Do the same with `/cl skills`, `/cl stats`, `/cl currencies`, `/cl reputations` and `/cl statistics`, and `/cl toggle` for all six at once.
+  Result:
+- **SM-FADE-3** (reversal) Set both durations to 1 s. `/cl professions` to open, wait, then press its key binding twice quickly (or type `/cl professions` twice fast): the second press stops the fade-out and the window fades back in from where it was, never vanishing or flickering in between.
+  Result:
+- **SM-FADE-4** (0 s) Set both durations to 0: every window opens and closes at once. Set them back to 0.2.
+  Result:
+- **SM-FADE-5** (setting off) Untick *Fade windows and displays*: the six windows, the Journal, the trainer popup, a detached block window, a merged window and the debug console (`/cl debug`) all open and close at once. Tick it again.
+  Result:
+- **SM-FADE-6** (opacity) General → Master controls → Master opacity at 60%: close and reopen the Professions window: it fades in to 60%, not to full, and stays there. Layout → Detached windows' opacity at 70%: a detached block fades in to 70%. Put both back.
+  Result:
+- **SM-FADE-7** (the Journal) `/cl journal` fades the Journal in; its close button fades it out; pressing Escape hides it at once.
+  Result:
+- **SM-FADE-8** (the trainer popup) Click an unlearned skill's row: the trainer popup fades in; its close fades it out. Closing the Skills window also closes the popup.
+  Result:
+- **SM-FADE-9** (detached and merged windows) Pull a block out with its header mark: its window fades in; dock it: it fades out with its rows still drawn, then is gone. Merge two detached blocks, then Dock all from the merged window's menu: the merged window fades out.
+  Result:
+- **SM-FADE-10** (combat and click targets) With fade-out at 1 s, open the Professions window, close it and at once hover where a profession row was: no secure click overlay arms there (the fading window's plain rows still take hover and clicks until it is gone: the fader leaves input alone, LibKa0s v1.134.0). Close a window and start a fight during its fade-out: it disappears at once. No Lua error.
+  Result:
+
+## The folded mode marker (FF-3, LibKa0s WidgetsHeader 6, 2026-12-15)
+
+- **SM-FOLD-1** (a family window) `/cl test`, then fold the Professions window by its minimize mark: the amber
+  strip goes, the title still reads Character Ledger · Professions, and "Test mode" follows it in amber, in the
+  title's font. Expand it: the word goes and the amber strip is back. `/cl test` off, start `/cl sim`'s trip and fold
+  the Skills window: "Simulation" follows the title in cyan.
+  Result:
+- **SM-FOLD-2** (the Journal) `/cl test`, `/cl journal`, fold it: the title stays Character Ledger · Journal and
+  "Test mode" follows it in amber, with no strip. The same during a session: "Simulation" in cyan.
+  Result:
+- **SM-FOLD-3** (a mode changing while folded) Fold the Professions window, then `/cl test`: "Test mode" appears
+  after its title without expanding it and no strip shows; `/cl test` again: the word goes. Switch skins (`/cl skin`,
+  apply another) while it shows: the word keeps the new skin's amber.
+  Result:
+
 ## The minimize mark (MIN-CL, WowAddonStandards v2.132.0, 2026-12-14)
 
 - **SM-MIN-1** (the family windows) Open the Professions window: its title bar reads, left to right, lock,
@@ -1992,7 +2037,8 @@ statistics, and it shows the states it used to leave out. These rows are new.
   Result:
 - **SM-MIN-5** (test mode) `/cl test`, then fold the Professions window: the amber strip goes and the title reads
   "Professions - Test mode". Expand it: the strip is back and the title plain. The same with `/cl sim` running:
-  "Simulation" in the title while folded.
+  "Simulation" in the title while folded (amended for FF-3, 2026-12-15: the title stays plain and the word follows
+  it in the strip's amber or cyan; SM-FOLD-1).
   Result:
 - **SM-MIN-6** (the Journal) `/cl journal`: its title bar reads lock, minimize, settings, close. Fold it: only the
   title bar is left, where it stood. Expand it: the tabs and the log come back at the saved size. Resize it, fold
@@ -2064,7 +2110,8 @@ client. These rows are new.
   mark (no strip, its title ends "- Test mode"); collapse the detached block by its mark and fold every section of
   the merged window: each keeps its amber strip under its band. Expand all, `/cl test` off, start the fishing trip
   and repeat: the folded Journal's title ends "- Simulation", a folded family window's "<Family> - Simulation",
-  and the collapsed detached and merged windows keep their cyan strip.
+  and the collapsed detached and merged windows keep their cyan strip (amended for FF-3, 2026-12-15: the folded
+  Journal's and family window's titles stay plain and the word follows them in amber or cyan; SM-FOLD-2).
   Result:
 
 ## Row tooltips, option A (CL-TIP, 2026-12-15)

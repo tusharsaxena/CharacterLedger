@@ -895,8 +895,8 @@ end
 local function hideFrame(gid)
     local f = frames[gid]
     if not f then return end
-    release(f)
-    f:Hide()
+    NS.Fade.Hide(f)   -- FF-2: a fade-out keeps its sections drawn; a reuse finishes it first
+    if not f:IsShown() then release(f) end
     f.gid = nil
     frames[gid] = nil
     spare[#spare + 1] = f
@@ -915,11 +915,12 @@ function G.Refresh(anchor)
         local fresh = f == nil
         if fresh then
             f = table.remove(spare) or build()
+            NS.Fade.Finish(f)   -- a spare still fading out hides now and is shown afresh
             f.gid = gid
             frames[gid] = f
         end
         if fresh or anchor ~= false or not f:IsShown() then applyPoint(f, groups[gid]) end
-        f:Show()
+        NS.Fade.Show(f)
         G.Render(gid)
     end
 end
@@ -936,7 +937,7 @@ end
 function G.Shown()
     local out = {}
     for _, gid in ipairs(M.Ids(frames)) do
-        if frames[gid]:IsShown() then out[#out + 1] = gid end
+        if NS.Fade.Shown(frames[gid]) then out[#out + 1] = gid end   -- logical (FF-2)
     end
     return out
 end
@@ -970,7 +971,7 @@ end
 function G.StandDown()
     if NS.GroupsSnap then NS.GroupsSnap.Cancel() end
     for _, f in pairs(frames) do
-        release(f)
-        f:Hide()
+        NS.Fade.Hide(f)
+        if not f:IsShown() then release(f) end
     end
 end
