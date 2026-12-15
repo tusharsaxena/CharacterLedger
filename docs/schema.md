@@ -237,6 +237,11 @@ CharacterLedgerDB
     waypoints = { method = "auto", announce = true,    -- method: "auto" (the map pin, else chat) | "chat";
                                                        -- schemaVersion 11 folded a stored "tomtom"
                                                        -- or "native" into "auto" (R7-7, no TomTom)
+                  provider = "tomtom",                 -- R8-CL3, Arrow source: "tomtom" (TomTom's
+                                                       -- waypoint when the real TomTom is loaded, else
+                                                       -- the pin and our arrow) | "arrow" (the pin and
+                                                       -- our arrow always); no migration (the default
+                                                       -- is the old rule)
                   arrow = true, arrowScale = 1,        -- Character Ledger's own arrow (R6-11);
                                                        -- scale 0.5 .. 2
                   arrowStyle = "raised",               -- R8-5, LibKa0s-WaypointArrow-1.0's block:

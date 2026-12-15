@@ -719,7 +719,7 @@ Total.
 - surface looks (e): a copy is one redraw; Cancel writes nothing; the LDB copy closes the LDB tooltip
 - surface looks (e): Copy settings is refused in combat, at the click and at the accept
 
-### test_round7.lua (32)
+### test_round7.lua (37)
 
 - round7 no TomTom: a TomTom-shaped global is ignored; the native pin and Character Ledger's arrow always
 - round7 no TomTom: the arrow off super-tracks the pin (the client's arrow)
@@ -732,6 +732,10 @@ Total.
 - af tomtom: TomTom absent keeps the native pin and our arrow; Chat only still prints
 - af tomtom: TomTom loaded but no native pin API still places a waypoint
 - af tomtom: Compat.TomTom answers the real addon only, by name
+- R8-CL3: Arrow source on Character Ledger's arrow with TomTom loaded: the native pin and our arrow, no TomTom call
+- R8-CL3: Arrow source on Character Ledger's arrow, no native pin API: chat, and TomTom still not called
+- R8-CL3: Arrow source on TomTom without TomTom loaded: the native pin and Character Ledger's arrow
+- R8-CL3: the Arrow source row, TomTom by default, right after Waypoint method
 - round7 icon border: Use the row's color is off on a new profile, so the skin's icon border draws
 - round7 icon border: schemaVersion 12 keeps the row's color on every profile stored before
 - round7 header meta: no block header carries a line beside its title, Base and Combat included
@@ -752,6 +756,7 @@ Total.
 - round7 go icon: a tooltip row keeps its hover: the window's wash and its row tooltip, with no click hint
 - FB-SM-05 test mode: the arrow off still shows a labeled sample
 - FB-SM-05 test mode: with TomTom loaded the sample is Character Ledger's, labeled, and TomTom is never written
+- R8-CL3 test mode: Arrow source on Character Ledger's arrow, TomTom loaded: the sample names the trainer
 - FB-SM-05 test mode: turning the arrow off while it runs keeps the sample
 
 ### test_round8.lua (22)
@@ -1753,7 +1758,7 @@ Total.
 | test_trainer_tiers.lua | 3 |
 | test_surface_looks.lua | 38 |
 | test_surface_options.lua | 32 |
-| test_round7.lua | 32 |
+| test_round7.lua | 37 |
 | test_round8.lua | 22 |
 | test_round9.lua | 14 |
 | test_sr1.lua | 10 |
@@ -1823,4 +1828,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1357** |
+| **Total** | **1362** |

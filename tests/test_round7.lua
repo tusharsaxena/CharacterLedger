@@ -207,6 +207,67 @@ test("af tomtom: Compat.TomTom answers the real addon only, by name", function()
     end)
 end)
 
+-- ── R8-CL3 (owner feedback round 8): Arrow source, TomTom or Character Ledger's arrow ─────
+-- red under: Wp:Method picking TomTom whenever it is loaded, with no waypoints.provider to say otherwise.
+
+test("R8-CL3: Arrow source on Character Ledger's arrow with TomTom loaded: the native pin and our arrow, no TomTom call", function()
+    withRealTomTom(function(t, rec)
+        NS.db.profile.waypoints.provider = "arrow"
+        assertTrue(Wp:TomTom() == nil, "TomTom is not the provider")
+        assertEqual(Wp:Method(t), "native", "the map pin")
+        assertEqual(Wp:Blocked(t), nil, "Set waypoint is not blocked")
+        assertEqual(Wp:Set(t), "native")
+        assertEqual(rec.tomtom, 0, "TomTom's AddWaypoint is never called")
+        assertEqual(rec.set, 1, "the native pin is set")
+        assertEqual(rec.superTrack[#rec.superTrack], false, "not super-tracked while our arrow points")
+        assertTrue(WA.IsShown(), "Character Ledger's arrow shows")
+    end)
+end)
+
+test("R8-CL3: Arrow source on Character Ledger's arrow, no native pin API: chat, and TomTom still not called", function()
+    withRealTomTom(function(t, rec)
+        NS.db.profile.waypoints.provider = "arrow"
+        M.C_Map.SetUserWaypoint = nil
+        assertEqual(Wp:Blocked(t), "noprovider", "nothing to place it with")
+        assertEqual(Wp:Set(t), "chat")
+        assertEqual(rec.tomtom, 0)
+    end)
+end)
+
+test("R8-CL3: Arrow source on TomTom without TomTom loaded: the native pin and Character Ledger's arrow", function()
+    withTomTomShaped(function(t, rec)
+        rawset(_G, "TomTom", nil)
+        NS.db.profile.waypoints.provider = "tomtom"
+        assertEqual(Wp:Method(t), "native")
+        assertEqual(Wp:Set(t), "native")
+        assertEqual(rec.set, 1)
+        assertTrue(WA.IsShown(), "Character Ledger's arrow")
+    end)
+    withRealTomTom(function(t, rec)
+        NS.db.profile.waypoints.provider = "tomtom"
+        assertEqual(Wp:Set(t), "tomtom", "and TomTom loaded: TomTom's waypoint, as before")
+        assertEqual(rec.tomtom, 1)
+        assertFalse(WA.IsShown(), "TomTom's arrow points, not ours")
+    end)
+end)
+
+test("R8-CL3: the Arrow source row, TomTom by default, right after Waypoint method", function()
+    local row = NS.FindSchemaRow("waypoints.provider")
+    assertTrue(row ~= nil, "the row")
+    assertEqual(row.type, "string")
+    assertEqual(row.default, "tomtom", "TomTom by default: the old rule")
+    assertEqual(NS.defaults.profile.waypoints.provider, "tomtom")
+    local values = {}
+    for _, v in ipairs(row.values) do values[#values + 1] = v.value end
+    assertEqual(table.concat(values, ","), "tomtom,arrow")
+    assertEqual(row.label, NS.L["Arrow source"])
+    assertTrue(row.desc:find("otherwise Character Ledger's arrow", 1, true) ~= nil, "the tooltip says the fallback")
+    local rows, at = NS.SchemaForPage("trainers"), {}
+    for i, r in ipairs(rows) do at[r.path] = i end
+    assertEqual(at["waypoints.provider"], at["waypoints.method"] + 1, "right after Waypoint method")
+    assertEqual(rows[at["waypoints.provider"]].subgroup, rows[at["waypoints.method"]].subgroup, "in its subgroup")
+end)
+
 -- ── R7-2: the icon border's row color, off on a new profile ──────────────────────────────────
 
 test("round7 icon border: Use the row's color is off on a new profile, so the skin's icon border draws", function()
@@ -783,6 +844,21 @@ test("FB-SM-05 test mode: with TomTom loaded the sample is Character Ledger's, l
             WA.ShowTest()
             assertTrue(WA.IsShown(), "a sample arrow shows")
             assertEqual(labels[#labels], NS.L["Sample: TomTom's arrow points to real waypoints"], "labeled")
+        end)
+        assertEqual(rec.tomtom, 0, "no TomTom waypoint in test mode")
+        WA.HideTest()
+    end)
+end)
+
+-- R8-CL3: the sample names TomTom's arrow only while Arrow source is TomTom.
+test("R8-CL3 test mode: Arrow source on Character Ledger's arrow, TomTom loaded: the sample names the trainer", function()
+    withRealTomTom(function(_, rec)
+        NS.db.profile.waypoints.provider = "arrow"
+        withLabels(function(labels)
+            WA.ShowTest()
+            assertTrue(WA.IsShown(), "a sample arrow shows")
+            assertTrue(labels[#labels] ~= NS.L["Sample: TomTom's arrow points to real waypoints"], "not TomTom's label")
+            assertTrue(type(labels[#labels]) == "string" and labels[#labels] ~= NS.L["Sample: Character Ledger's arrow is off"], "the trainer's name")
         end)
         assertEqual(rec.tomtom, 0, "no TomTom waypoint in test mode")
         WA.HideTest()

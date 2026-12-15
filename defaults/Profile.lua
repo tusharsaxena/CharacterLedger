@@ -226,6 +226,10 @@ NS.defaults = {
             -- pin, else chat) | "chat". Round 7, R7-7: no TomTom choice; schemaVersion 11 folded a
             -- stored "tomtom" or "native" into "auto".
             method   = "auto",
+            -- R8-CL3 (owner feedback round 8): "tomtom" (TomTom's waypoint and arrow when the real TomTom is
+            -- loaded, else the pin and Character Ledger's arrow: the AF-SM-TOMTOM rule) | "arrow" (the pin
+            -- and Character Ledger's arrow even with TomTom loaded). No migration: the default is the old rule.
+            provider = "tomtom",
             announce = true,     -- say in chat where a waypoint was set
             -- Round 6, R6-11: the native pin comes with Character Ledger's own arrow
             -- (modules/WaypointArrow.lua) and is not super-tracked; off, the client's arrow again.

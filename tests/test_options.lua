@@ -260,7 +260,7 @@ test("options: the library-absent load keeps every hand-written row; the compose
     -- the delta unmoved.
     -- Round 8 (R8-1): Layout > Window's Open a row from, hand-written: +1 in both counts, the delta
     -- unmoved.
-    -- Round 8 (R8-5): Trainers and Waypoints > Waypoint arrow takes LibKa0s-WaypointArrow-1.0's
+    -- Round 8 (R8-5): Trainers and Waypoints > Arrow source takes LibKa0s-WaypointArrow-1.0's
     -- settings block (Arrow style, Use the skin's colors, Far color, Near color, Arrow scale), five
     -- composed rows, one of them the hand-written Arrow scale it replaces: +4 full, -1 degraded, the
     -- delta +5.
@@ -282,8 +282,10 @@ test("options: the library-absent load keeps every hand-written row; the compose
     -- (hand-written, shown in the Main window style): +1 in both counts, the delta unmoved.
     -- GitHub issue #20: Layout > Character Stats > Window's Explain stats and weapon skills
     -- (tooltips.row.explain, hand-written): +1 in both counts, the delta unmoved.
-    assertEqual(full, 618, "the full schema (FF-2: the Window tab's three fade rows; TB-CL: no Title band row; round 2: Show all trainers; FB-SM-04: eight Block width rows; 2026-11-25: no Mark unverified trainers row; SMW-04: six rows per family window in place of the one window's six; SMW-05: a template pair per feed in place of the one; SMW-07: no LDB Open a row from; SMW-08: the Reputations block's seven Layout rows, no sort or filter, and its tooltip section switch; SMW-09: the Currencies block's eight and the Currency cap alert; SMW-10: the Statistics block's eight; #1 S7b: the four surface tabs; #1 S7c: their four Source tab pickers; the 2026-12-09 rework: the LDB Size note; v2.129.0 options-ui-§22: the LDB Classic note; #20: Explain stats and weapon skills)")
-    assertEqual(degraded, 444, "the library-absent schema (TB-CL: no Title band row; SMW-04: six rows per family window; SMW-05: a template pair per feed; SMW-07: no LDB Open a row from; SMW-08: the Reputations block's eight; SMW-09: the Currencies block's eight and the Currency cap alert; SMW-10: the Statistics block's eight; #1 S7b: the four surface tabs' hand-written rows; #1 S7c: their four Source tab pickers; the 2026-12-09 rework: the LDB Size note; v2.129.0 options-ui-§22: the LDB Classic note; #20: Explain stats and weapon skills)")
+    -- R8-CL3 (owner feedback round 8): Trainers and Waypoints > Map pin and chat's Arrow source
+    -- (waypoints.provider, hand-written): +1 in both counts, the delta unmoved.
+    assertEqual(full, 619, "the full schema (R8-CL3: Arrow source; FF-2: the Window tab's three fade rows; TB-CL: no Title band row; round 2: Show all trainers; FB-SM-04: eight Block width rows; 2026-11-25: no Mark unverified trainers row; SMW-04: six rows per family window in place of the one window's six; SMW-05: a template pair per feed in place of the one; SMW-07: no LDB Open a row from; SMW-08: the Reputations block's seven Layout rows, no sort or filter, and its tooltip section switch; SMW-09: the Currencies block's eight and the Currency cap alert; SMW-10: the Statistics block's eight; #1 S7b: the four surface tabs; #1 S7c: their four Source tab pickers; the 2026-12-09 rework: the LDB Size note; v2.129.0 options-ui-§22: the LDB Classic note; #20: Explain stats and weapon skills)")
+    assertEqual(degraded, 445, "the library-absent schema (R8-CL3: Arrow source; TB-CL: no Title band row; SMW-04: six rows per family window; SMW-05: a template pair per feed; SMW-07: no LDB Open a row from; SMW-08: the Reputations block's eight; SMW-09: the Currencies block's eight and the Currency cap alert; SMW-10: the Statistics block's eight; #1 S7b: the four surface tabs' hand-written rows; #1 S7c: their four Source tab pickers; the 2026-12-09 rework: the LDB Size note; v2.129.0 options-ui-§22: the LDB Classic note; #20: Explain stats and weapon skills)")
     assertEqual(full - degraded, 174, "the Window tab's fade rows (3, FF-2), Master controls (8, Sim mode among them), the Bars blocks (25, and 25 on Detached windows and LDB tooltip each, 16 on Main window tooltip and Journal each), the icon border block (8, and 8 on Detached windows and LDB tooltip each), the trainer name color (3), the detached background and border (9) and the waypoint arrow's blocks (20)")
 end)
 
