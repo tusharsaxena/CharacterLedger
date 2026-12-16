@@ -885,7 +885,9 @@ test("testsim 12-16 TS-2: test mode's weapon table reads the sample's own crit, 
 end)
 
 -- red under: the sample's crit read while a session runs (D4: a session's weapon rows are the world's, its stats the
--- player's, so the row stays "Crit chance lost")
+-- player's, so the row stays "Crit chance lost"). NS.Preview.Stat answers nil outside test mode, so dropping only
+-- ownCrit's ctx.preview gate keeps this green; it goes red once the sample's stat model also answers in a session
+-- (P.Stat building the fixture's model with test mode off), measured by the TS2-REV review.
 test("testsim 12-16 TS-2: a session's weapon table still says Crit chance lost", function()
     stopAll()
     local ok, err = pcall(function()
