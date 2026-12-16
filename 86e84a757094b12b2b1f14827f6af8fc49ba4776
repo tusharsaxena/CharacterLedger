@@ -1,0 +1,9 @@
+TS2 review (independent): PASS_AFTER_FIX
+- Gate (Forever, the one roster client): lua tests/run.lua 1395 passed / 0 failed / 1 skipped; luacheck 0/0 in 231 files; tools/seeds pytest 40 passed; eol + layoutcap pass.
+- --jobs auto: 1384 passed / 11 failed; the same 11 fail on master (round8 x3, sr1, broker, smw-rev, sim, sim start panel, characterization fishing, skin switch x2), pre-existing and recorded in 04_PLAN.md; the new testsim/fade cases pass sharded.
+- Mutation: TS-1 (SessionLog read), TS-2 (ownCrit preview read), TS-3 (alt stats dropped), TS-4 (atWarWith dropped), TS-5 (frame:IsShown) each turn their case red.
+- Fixed (TS2-REV 86e84a7): the session crit case's red-under claimed a mutation that leaves it green (P.Stat is nil outside test mode); comment now names the mutation that turns it red.
+- Live path: session lines read NS.Preview.Log, crit row NS.Preview.Stat over the built statIndex, Warrior stats via StatData.Build + Alts.StatsOf, atWarWith on the FactionData record; no bus or SavedVariables. Strips: tooltips/Alts tab draw inside strip-marked windows; collapsed detached/merged strip pinned by min TS-6.
+- Deterministic static fixture fields; no new names; faction 87 and all 13 stat keys exist (Forever only, no gate needed).
+- Smoke SM-TS-17..21 blank Results; heat3/heat4 claim in SM-TS-18 matches M.BANDS.better. test-cases.md equals --list (1395); badge 1395/1395. No libs/ or tests/_kit/ edits.
+- Nit (frozen bundle, left): 03_FIX_LIST TS-2 says 'each heat4' and ~7.9/6.1%; code, case and smoke correctly read heat3/heat4 at ~8.0/6.2%.
