@@ -3,8 +3,9 @@
 ## The headless suite
 
 ```sh
-KA0S_KIT_CLIENT=forever lua tests/run.lua        # serial
-KA0S_KIT_CLIENT=forever lua tests/run.lua --list # the case inventory, written to docs/test-cases.md
+KA0S_KIT_CLIENT=forever lua tests/run.lua              # serial
+KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto  # the same suites in parallel shards (below)
+KA0S_KIT_CLIENT=forever lua tests/run.lua --list       # the case inventory, written to docs/test-cases.md
 ```
 
 **Forever profile only** (clients-§6, clients-§9): this is a `Forever` addon, so every run, the
@@ -74,12 +75,40 @@ row with no `subgroup` that follows a subsection (options-ui-§7), and the kit's
 to hear it. The second load is dropped when the case ends, so the leak gate never counts it.
 
 Shared fixtures beside the suites (not suites themselves): `tests/fixture_windows.lua` (the three skill and stat
-windows seen as one, for the cases written before the split), `tests/fixture_icon_widget.lua` and
+windows seen as one, for the cases written before the split), `tests/fixture_ldb_tip.lua` (`T.dressLdbTip()`: the
+feed's own Classic tooltip dressed with lines, below), `tests/fixture_icon_widget.lua` and
 `tests/fixture_statistics.lua` (SMW-10: the Statistics tab in Forever's shapes with counted calls, a small tree and a
 1000-row one, read by `tests/test_statistics.lua` and the `statisticsFullRead` / `statisticsRefresh` scenarios of
 `tests/perf.lua`).
 
 Several kit suites read `git ls-files`, so a new file must be staged before it is checked.
+
+## Suite order and `--jobs`
+
+`lua tests/run.lua --jobs N` (or `--jobs auto`) fans the suites out to N child runs, each with `--shard I/N`. Every
+shard loads every suite file, so what a suite sets up at load time is there, but runs only its own contiguous slice of
+the `suites` list in `tests/run.lua`. `auto` picks N from the machine (capped by its memory), so the slice boundaries
+move from one machine and one load to the next, and **every suite stands on its own**: it never leans on state an
+earlier suite left behind, and never leaves state that trips a later one. The kit's only hook is `afterSuite`; there is
+no before-suite hook, so a suite sets up what it needs in its own cases.
+
+What that means here, each found as a shard-only failure on 2026-12-17:
+
+- The boot runs `OnInitialize` and never `addon:OnEnable`, which registers the launcher object. A case that reads
+  it stands the addon up first: `if not NS.Launcher:IsRegistered() then NS.addon:OnEnable() end`.
+- The mock has no skill list, no stats and no `GetUnitSpeed`, so the windows draw no block and no header. A case that
+  reads a header lays a fixture under `NS.Blocks.source` (`withHeaders` in `test_round8` and `test_sr1`); the sim's
+  mount case installs `GetUnitSpeed` for its run. `test_probe` puts back every global its cases install, and
+  `test_helpers` its zone, rather than leave a later suite their fake skill list, speed or Feralas.
+- The harness's tooltip frame has no lines, so the feed's Classic tooltip lays no chevron, hit or bar on it. A case
+  that reads them calls `T.dressLdbTip()` (`tests/fixture_ldb_tip.lua`), as `test_broker` dresses its own.
+- A settings page's first show draws it twice (its `OnShow`, then the refresh), and the harness's `ReleaseChildren`
+  never marks the first draw's widgets released; `test_template_rows` draws the Broker page once before it counts.
+
+To check one suite alone, run it as its own shard: `KA0S_KIT_CLIENT=forever lua tests/run.lua --shard I/N`, where N is
+the number of entries in `suites` in `tests/run.lua` and I the suite's place in it. The gate's `--jobs auto` run is
+what catches a new order dependency; a green one proves nothing on its own, since the boundaries move, so after a
+fix sweep every I and a few job counts.
 
 ## Lint
 
@@ -94,8 +123,13 @@ fake widget method in a suite) is ignored per file by `212/self` alone, the `FOR
 
 ## The green commit gate
 
-Both commands above, plus the seed tool's offline tests (below), green, before every commit
-(testing-§4). Nothing else gates a commit.
+The headless suite serial and at `--jobs auto` and the lint above, plus the seed tool's offline tests (below), green,
+before every commit (testing-§4). Nothing else gates a commit.
+
+```sh
+KA0S_KIT_CLIENT=forever ~/.claude/dev-copilot/bin/ka0s-bounded lua tests/run.lua
+KA0S_KIT_CLIENT=forever ~/.claude/dev-copilot/bin/ka0s-bounded lua tests/run.lua --jobs auto
+```
 
 ```sh
 python3 -m pytest -q -p no:cacheprovider tools/seeds   # or: python3 -m unittest discover -s tools/seeds
