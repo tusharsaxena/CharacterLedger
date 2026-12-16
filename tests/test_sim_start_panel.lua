@@ -72,6 +72,8 @@ test("sim start panel: the Master controls Sim box shows the panel", function()
 end)
 
 test("sim start panel: the launcher menu's Sim mode entry shows the panel", function()
+    -- The launcher object registers on enable (tests/test_launcher.lua); the test boot runs OnInitialize only.
+    if not NS.Launcher:IsRegistered() then NS.addon:OnEnable() end
     reset()
     local rows = {}
     local root = {}
