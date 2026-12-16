@@ -2347,3 +2347,8 @@ chance", an alt's stats, "At war"), and test mode's fade has a case. Forever, th
   says "At war" in red; Darkmoon Faire's does not. `/cl test` off, start the fishing trip and hover the session's
   Bloodsail Buccaneers: "At war" in red there too.
   Result:
+- **SM-TS-21** (TS-5, Forever) Fade windows and displays on (the default), the main window and the Journal closed.
+  `/cl test`: both fade in, the amber strip with the main window. `/cl test` off: both fade out. Now `/cl test` and,
+  while they fade out, `/cl test` again: both fade back in from where they were, never vanishing in between; a last
+  `/cl test` off fades both out and leaves them closed.
+  Result:
