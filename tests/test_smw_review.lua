@@ -455,6 +455,7 @@ test("smw-rev: a nested header's chevron in the Classic tooltip is inside its hi
         local ldb = NS.db.profile.tooltips.ldb
         local saved = { style = ldb.style, folds = ldb.folds }
         ldb.style, ldb.folds = "classic", { blocks = {}, nodes = {} }
+        T.dressLdbTip()   -- its lines, so the chevrons lay out
         local ok, err = pcall(function()
             local B = NS.Broker
             B.OnEnter(M.UIParent, "statistics")

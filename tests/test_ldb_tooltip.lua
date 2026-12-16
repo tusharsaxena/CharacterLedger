@@ -37,6 +37,7 @@ local function withTip(style, fn)
     local v = source()
     B.source = function() return v end
     ldb.style, ldb.folds = style, { blocks = {}, nodes = {} }
+    if style == "classic" then T.dressLdbTip() end   -- its lines, so the chevrons and hits lay out
     local ok, err = pcall(fn)
     B.HideTooltip()
     if BP.Frame() then BP.Frame():__fire("OnHide") end

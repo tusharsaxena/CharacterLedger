@@ -47,6 +47,8 @@ _G.CL_TEST = Kit.expose{
 -- The Professions, Skills and Character Stats windows as one (SMW-04): the cases written against the one
 -- window read their rows and headers through it.
 _G.CL_TEST.windows = dofile("tests/fixture_windows.lua")(NS)
+-- The feed's own Classic tooltip dressed with lines (tests/fixture_ldb_tip.lua), for the suites that read them.
+_G.CL_TEST.dressLdbTip = dofile("tests/fixture_ldb_tip.lua")(NS)
 
 -- The diagnostics contract's facts (tests/_kit/test_diagnostics_contract.lua).
 Kit.diagnostics = {
@@ -241,6 +243,7 @@ Kit.skinSwitch = {
         { name = "the broker feed tooltip in the Classic style, unlinked", build = function()
             NS.db.profile.surfaces.broker.linked = false
             NS.db.profile.tooltips.ldb.style = "classic"
+            _G.CL_TEST.dressLdbTip()   -- its lines, so the mini bars draw on them
             NS.Preview.Apply(true)
             NS.Broker.OnEnter(mocks.UIParent)
             return unpack(NS.Broker.Bars())
