@@ -160,7 +160,8 @@ local function faction(n, child)
     return { factionID = n.id, name = n.name or n.header, isHeader = n.header ~= nil, isChild = child == true,
              isHeaderWithRep = n.withRep == true, isCollapsed = false, reaction = r,
              currentReactionThreshold = THRESHOLD[r], nextReactionThreshold = THRESHOLD[r + 1],
-             currentStanding = n.standing or THRESHOLD[r], description = n.description }
+             currentStanding = n.standing or THRESHOLD[r], description = n.description,
+             atWarWith = n.atWar == true }   -- "At war" (TS-4 of docs/test-sim/2026-12-16/)
 end
 
 --- The fixture's Reputation tab as FactionData records, in the panel's order, every header open (a fresh copy:

@@ -2343,3 +2343,7 @@ chance", an alt's stats, "At war"), and test mode's fade has a case. Forever, th
   green "No crits from a +3 boss at 345 defense"). On the Base stats sub-tab its Strength reads 128. The Mage's and
   the Paladin's stat cells are dashes.
   Result:
+- **SM-TS-20** (TS-4, Forever) `/cl test`, the Reputations window: hover Bloodsail Buccaneers (Hostile): its tooltip
+  says "At war" in red; Darkmoon Faire's does not. `/cl test` off, start the fishing trip and hover the session's
+  Bloodsail Buccaneers: "At war" in red there too.
+  Result:

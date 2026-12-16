@@ -7,7 +7,7 @@
 -- specializations and weapon skills (TS-2, TS-4) and the held state word `/cl test specs` (TS-3).
 -- The `testsim 12-16` cases pin the 2026-12-16 re-look (docs/test-sim/2026-12-16/) before the release: the tree
 -- tooltips' session line on the sample's log (TS-1), the weapon table's crit row on the sample's crit (TS-2) and
--- the Warrior alt's stats (TS-3).
+-- the Warrior alt's stats (TS-3) and Bloodsail Buccaneers at war (TS-4).
 local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
@@ -929,5 +929,34 @@ test("testsim 12-16 TS-3: the sample Warrior's Defense stat explains at its leve
         assertEqual(asked, 0, "no client stat read for an alt")
     end)
     SD.Get = get
+    if not ok then error(err, 0) end
+end)
+
+--- Whether a reputation entry's tooltip says "At war", and the line's tone.
+local function atWarLine(e)
+    for _, l in ipairs(NS.RowTooltip.Lines(e, "reputation", "none")) do
+        if l.left == NS.L["At war"] then return true, l.tone end
+    end
+    return false
+end
+
+-- red under: faction() dropping atWar (modules/Preview.lua), or Bloodsail Buccaneers without it in the fixture
+test("testsim 12-16 TS-4: the sample's Bloodsail Buccaneers is at war, in test mode and in a session", function()
+    withTest(function()
+        local _, _, models = NS.Blocks.Data()
+        local at, tone = atWarLine(models.reputations.byKey["87"])
+        assertTrue(at, "Bloodsail Buccaneers: At war")
+        assertEqual(tone, "bad", "in the bad tone")
+        assertEqual(NS.RowTooltip.TONES[tone], "cl.heat5", "the heat scale's red (R9-CL1)")
+        assertEqual(models.reputations.byKey["87"].reaction, 2, "still Hostile")
+        assertFalse(atWarLine(models.reputations.byKey["909"]), "Darkmoon Faire is not")
+    end)
+    local ok, err = pcall(function()
+        start()
+        assertTrue(NS.Sim:IsActive(), "a session runs")
+        assertTrue(atWarLine(NS.RepData:Get(87)), "the world's Bloodsail Buccaneers: At war")
+        assertFalse(atWarLine(NS.RepData:Get(909)), "the world's Darkmoon Faire is not")
+    end)
+    stopAll()
     if not ok then error(err, 0) end
 end)

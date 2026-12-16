@@ -30,7 +30,8 @@ local _, NS = ...
 --   reputations  the Reputation tab as the panel groups it (SMW-11): each top `header` { name, id, kids }, a
 --              kid { name, id, reaction (1..8), standing (currentStanding) } or a sub-header (`header` with
 --              its own kids, `withRep` and a standing for its own bar), or a faction with no header { name, id,
---              reaction, standing } listed before the headers (Forever's ParentFactionID 0). The thresholds are the
+--              reaction, standing } listed before the headers (Forever's ParentFactionID 0); `atWar` a faction the
+--              character is at war with (FactionData's atWarWith). The thresholds are the
 --              standard ones (Hostile -6,000, Unfriendly -3,000, Neutral 0, Friendly 3,000, Honored 9,000, Revered
 --              21,000, Exalted 42,000).
 --   currencies the Currency tab (SMW-11): each `header` { name, kids }, a kid { name, id, quantity, max (0 no
@@ -139,7 +140,8 @@ NS.Preview_Forever = {
     -- they come before the headers (the panel indents a plain faction under the header before it). Where the
     -- client lists them is probe P12's (docs/forever-probes.md) and SM-TS-5's to read.
     reputations = {
-        { name = "Bloodsail Buccaneers", id = 87, reaction = 2, standing = -4500 },   -- Hostile
+        -- Hostile and at war: "At war" in the heat scale's red (R9-CL1; TS-4 of docs/test-sim/2026-12-16/)
+        { name = "Bloodsail Buccaneers", id = 87, reaction = 2, standing = -4500, atWar = true },
         { name = "Darkmoon Faire", id = 909, reaction = 4, standing = 250 },
         { header = "Alliance", id = 469, kids = {
             { name = "Ironforge", id = 47, reaction = 7, standing = 25300 },
