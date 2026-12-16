@@ -80,7 +80,9 @@ simulation read none of the player's (`NS.Specs.Mine` answers nil, and the simul
 The row tooltip's stat and weapon-skill explanations (`modules/StatMeaning.lua`, GitHub issue #20) read the client
 themselves: at hover, while `tooltips.row.explain` is on, `NS.StatMeaning.Api` calls the
 paper doll's readers by name, each feature-detected, under pcall and refused when it answers a secret, with a
-one-second memo per entry. They read nothing in test mode, a simulation or an alt's cell.
+one-second memo per entry. They read nothing in test mode or for an alt's cell. In a simulation a weapon or
+Defense row reads nothing either, but a Character Stats row is the player's own reading and is explained live
+(the player's real level and class through `NS.SimSeam:Live`, TS-5).
 
 ## Alerts (T4.2)
 
