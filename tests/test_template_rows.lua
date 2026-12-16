@@ -55,6 +55,13 @@ local function hidePage(panel)
     M.__fireTimers()
 end
 
+--- `name` drawn once and hidden again, so the next showPage's refresh is the only draw after it. The
+--- harness's ReleaseChildren drops a container's children without marking them released, so a first
+--- show (the OnShow draw, then the refresh's) would count both draws' widgets.
+local function drawnOnce(name)
+    hidePage(showPage(name))
+end
+
 local function restoreBroker()
     NS.ForgetCustomTemplates()
     NS.SetByPath("broker.feeds.professions.template", NS.defaults.profile.broker.feeds.professions.template)
@@ -77,6 +84,7 @@ end)
 test("templates: the Broker page renders with no empty-dropdown line, one dropdown per feed (SMW-05)", function()
     restoreBroker()
     M.__resetPrinted()
+    drawnOnce("Broker")   -- its empty-dropdown lines counted below too
     local from = #aceGUI().__created
     local panel = showPage("Broker")
     assertEqual(#emptyDropdownLines(), 0, table.concat(emptyDropdownLines(), " | "))
