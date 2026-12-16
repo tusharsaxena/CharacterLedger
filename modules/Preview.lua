@@ -275,12 +275,15 @@ local function buildAlts(c, skills, now, stats, trees)
     for _, entry in ipairs(fixture().alts or {}) do
         local a = person(entry, people)   -- nil without the library: no invented alt
         if a then
-            local s = {}
+            local s, st = {}, nil
             for key, v in pairs(a.skills) do s[key] = catalogSkill(key, v[1], v[2]) end
+            -- Its stats through the live pipeline at its own level, as ownRecord's (TS-3 of docs/test-sim/2026-12-16/)
+            if a.stats then st = NS.Alts.StatsOf((NS.StatData.Build(a.stats, a.level))) end
             others[#others + 1] = { key = a.realm .. "-" .. a.name, isCurrent = false,
                 record = { name = a.name, class = a.class, className = L[a.className], race = L[a.race],
                            level = a.level, faction = a.faction, updated = now - (a.updatedAgo or 0), skills = s,
-                           specs = copyMap(a.specs) } }   -- its specializations (TS-2 of docs/test-sim/2026-12-14/)
+                           specs = copyMap(a.specs),   -- its specializations (TS-2 of docs/test-sim/2026-12-14/)
+                           stats = st } }
         end
     end
     table.sort(others, function(x, y) return x.record.name < y.record.name end)
@@ -327,7 +330,7 @@ function P.Build()
     d.trees = buildTrees()
     d.candidates = buildCandidates(clock)
     d.log = buildLog(d.skills, now)
-    d.alts = buildAlts(c, d.skills, now, d.stats, d.trees)   -- the others carry no stats: a dash each (FB-33)
+    d.alts = buildAlts(c, d.skills, now, d.stats, d.trees)   -- the Warrior's stats; the others a dash each (FB-33)
     d.broker = buildBroker(d)
     return d
 end

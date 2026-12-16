@@ -23,7 +23,8 @@ local _, NS = ...
 --              is when the session began.
 --   alts       the other characters' snapshots, each skill { rank, max }; `sample` is each one's
 --              shared row, as for the character; `specs` the record's specializations ({ [specID] =
---              "spell" | "manual" }, modules/Specs.lua's store).
+--              "spell" | "manual" }, modules/Specs.lua's store); `stats` an alt's stat values (the shape of the
+--              character's `stats`, at the alt's own level; none draws a dash in each Alts Stats cell).
 --   pinned, mainHand  catalog English names: the broker's {pinned} skills (a list, joined in order; the
 --              first is {pinned1}) and its {equippedWeapon} skill.
 --   reputations  the Reputation tab as the panel groups it (SMW-11): each top `header` { name, id, kids }, a
@@ -197,7 +198,13 @@ NS.Preview_Forever = {
           -- Swords at the level-41 cap (205) and Maces below it: an alt's weapon explanations at its own level, the
           -- at-cap state with no "At N against the boss" line (GitHub issue #20, TS-4 of docs/test-sim/2026-12-14/).
           skills = { blacksmithing = { 218, 225 }, mining = { 212, 225 }, cooking = { 201, 225 },
-                     fishing = { 150, 225 }, swords = { 205, 205 }, maces = { 188, 205 } } },
+                     fishing = { 150, 225 }, swords = { 205, 205 }, maces = { 188, 205 } },
+          -- A melee stat set at level 41 (TS-3 of docs/test-sim/2026-12-16/): the Alts Stats cells with a value and an
+          -- alt's stat explanation at its own level (CL-TIP); Defense at the level-41 cap, 205. The Mage and the
+          -- Paladin carry none, so their cells keep the dash.
+          stats = { strength = 128, agility = 74, stamina = 141, intellect = 24, spirit = 46, attackPower = 366,
+                    meleeCrit = 6.1, meleeHit = 3, armor = { 43.2, 2950 }, defense = 205, dodge = 5.3, parry = 5.0,
+                    block = 5.2 } },
         { sample = 3, level = 17,   -- row 3, the Mage
           race = "Gnome", class = "MAGE", className = "Mage",
           faction = "Alliance", updatedAgo = 86400 * 5,

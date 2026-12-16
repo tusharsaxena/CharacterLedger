@@ -6,7 +6,8 @@
 -- (docs/test-sim/2026-12-14/) of the 2026-12-13 batch: no live specialization in a session (TS-1), the sample alts'
 -- specializations and weapon skills (TS-2, TS-4) and the held state word `/cl test specs` (TS-3).
 -- The `testsim 12-16` cases pin the 2026-12-16 re-look (docs/test-sim/2026-12-16/) before the release: the tree
--- tooltips' session line on the sample's log (TS-1) and the weapon table's crit row on the sample's crit (TS-2).
+-- tooltips' session line on the sample's log (TS-1), the weapon table's crit row on the sample's crit (TS-2) and
+-- the Warrior alt's stats (TS-3).
 local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
@@ -904,5 +905,29 @@ test("testsim 12-16 TS-2: a session's weapon table still says Crit chance lost",
         assertTrue(lost and not mine, "Crit chance lost, not the sample's crit")
     end)
     stopAll()
+    if not ok then error(err, 0) end
+end)
+
+-- red under: buildAlts dropping an alt's stats (modules/Preview.lua), or the Warrior's fixture row without them
+test("testsim 12-16 TS-3: the sample Warrior's Defense stat explains at its level 41; the Mage's cell is a dash", function()
+    local SD, asked = NS.StatData, 0
+    local get = SD.Get
+    SD.Get = function(...) asked = asked + 1 return get(...) end
+    local ok, err = pcall(withTest, function()
+        local war, mage = sampleAlt("WARRIOR"), sampleAlt("MAGE")
+        local stats = war.record.stats
+        assertTrue(type(stats) == "table" and stats.defense ~= nil, "the Warrior's record carries its stats")
+        assertEqual(stats.defense.group, "defense", "built through StatData.Build and Alts.StatsOf")
+        local value, text = altCell(war, "defense", "stats_defense")
+        assertEqual(value, "205", "the Warrior's Defense cell")
+        assertTrue(text:find("Same-level mob", 1, true) ~= nil, "explained at its level: " .. text)
+        assertTrue(text:find("No crits from a +3 boss at 345 defense", 1, true) ~= nil, "level 41's number: " .. text)
+        value = altCell(war, "strength", "stats_base")
+        assertEqual(value, "128", "a base stat's cell too")
+        value, text = altCell(mage, "defense", "stats_defense")
+        assertTrue(value == nil and text == "", "the Mage carries no stats: a dash")
+        assertEqual(asked, 0, "no client stat read for an alt")
+    end)
+    SD.Get = get
     if not ok then error(err, 0) end
 end)

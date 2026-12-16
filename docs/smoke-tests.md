@@ -2338,3 +2338,8 @@ chance", an alt's stats, "At war"), and test mode's fade has a case. Forever, th
   orange), and no "Crit chance lost" row; Daggers reads its own (melee) chance. `/cl test` off, start the fishing
   trip and hover Bows: it reads "Crit chance lost" again.
   Result:
+- **SM-TS-19** (TS-3, Forever) `/cl test`, the Journal's Alts tab: on the Defense stats sub-tab the Warrior's Defense
+  cell reads 205; hover it: the explanation is at level 41 ("Same-level mob" with Misses you and Crits you, and the
+  green "No crits from a +3 boss at 345 defense"). On the Base stats sub-tab its Strength reads 128. The Mage's and
+  the Paladin's stat cells are dashes.
+  Result:
