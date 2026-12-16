@@ -23,13 +23,15 @@ local _, NS = ...
 --              is when the session began.
 --   alts       the other characters' snapshots, each skill { rank, max }; `sample` is each one's
 --              shared row, as for the character; `specs` the record's specializations ({ [specID] =
---              "spell" | "manual" }, modules/Specs.lua's store).
+--              "spell" | "manual" }, modules/Specs.lua's store); `stats` an alt's stat values (the shape of the
+--              character's `stats`, at the alt's own level; none draws a dash in each Alts Stats cell).
 --   pinned, mainHand  catalog English names: the broker's {pinned} skills (a list, joined in order; the
 --              first is {pinned1}) and its {equippedWeapon} skill.
 --   reputations  the Reputation tab as the panel groups it (SMW-11): each top `header` { name, id, kids }, a
 --              kid { name, id, reaction (1..8), standing (currentStanding) } or a sub-header (`header` with
 --              its own kids, `withRep` and a standing for its own bar), or a faction with no header { name, id,
---              reaction, standing } listed before the headers (Forever's ParentFactionID 0). The thresholds are the
+--              reaction, standing } listed before the headers (Forever's ParentFactionID 0); `atWar` a faction the
+--              character is at war with (FactionData's atWarWith). The thresholds are the
 --              standard ones (Hostile -6,000, Unfriendly -3,000, Neutral 0, Friendly 3,000, Honored 9,000, Revered
 --              21,000, Exalted 42,000).
 --   currencies the Currency tab (SMW-11): each `header` { name, kids }, a kid { name, id, quantity, max (0 no
@@ -138,7 +140,8 @@ NS.Preview_Forever = {
     -- they come before the headers (the panel indents a plain faction under the header before it). Where the
     -- client lists them is probe P12's (docs/forever-probes.md) and SM-TS-5's to read.
     reputations = {
-        { name = "Bloodsail Buccaneers", id = 87, reaction = 2, standing = -4500 },   -- Hostile
+        -- Hostile and at war: "At war" in the heat scale's red (R9-CL1; TS-4 of docs/test-sim/2026-12-16/)
+        { name = "Bloodsail Buccaneers", id = 87, reaction = 2, standing = -4500, atWar = true },
         { name = "Darkmoon Faire", id = 909, reaction = 4, standing = 250 },
         { header = "Alliance", id = 469, kids = {
             { name = "Ironforge", id = 47, reaction = 7, standing = 25300 },
@@ -197,7 +200,13 @@ NS.Preview_Forever = {
           -- Swords at the level-41 cap (205) and Maces below it: an alt's weapon explanations at its own level, the
           -- at-cap state with no "At N against the boss" line (GitHub issue #20, TS-4 of docs/test-sim/2026-12-14/).
           skills = { blacksmithing = { 218, 225 }, mining = { 212, 225 }, cooking = { 201, 225 },
-                     fishing = { 150, 225 }, swords = { 205, 205 }, maces = { 188, 205 } } },
+                     fishing = { 150, 225 }, swords = { 205, 205 }, maces = { 188, 205 } },
+          -- A melee stat set at level 41 (TS-3 of docs/test-sim/2026-12-16/): the Alts Stats cells with a value and an
+          -- alt's stat explanation at its own level (CL-TIP); Defense at the level-41 cap, 205. The Mage and the
+          -- Paladin carry none, so their cells keep the dash.
+          stats = { strength = 128, agility = 74, stamina = 141, intellect = 24, spirit = 46, attackPower = 366,
+                    meleeCrit = 6.1, meleeHit = 3, armor = { 43.2, 2950 }, defense = 205, dodge = 5.3, parry = 5.0,
+                    block = 5.2 } },
         { sample = 3, level = 17,   -- row 3, the Mage
           race = "Gnome", class = "MAGE", className = "Mage",
           faction = "Alliance", updatedAgo = 86400 * 5,

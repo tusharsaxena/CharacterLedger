@@ -24,7 +24,8 @@
 
 ## Add a locale string
 
-- Add `L["The English text"] = true` to `locales/enUS.lua` and use `L["The English text"]` at the call
+- Add `L["The English text"] = true` to `locales/enUS.lua`, or to the topic file its feature already uses
+  (`locales/enUS_Windows.lua`, the six windows; `locales/enUS_StatMeaning.lua`, the stat explanations), and use `L["The English text"]` at the call
   site. The key is the English string, in US spelling (localization-§5). Write each key once, and
   delete it when its last reader goes: `test_locale` fails on a missing, a repeated or an unread key.
 - A translation goes in `locales/<locale>.lua` (stubs for deDE, esES, esMX, frFR, itIT, koKR, ptBR,

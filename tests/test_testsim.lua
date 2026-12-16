@@ -5,6 +5,9 @@
 -- content and the trip's steps. The `testsim 12-14` cases at the end pin the 2026-12-14 re-look
 -- (docs/test-sim/2026-12-14/) of the 2026-12-13 batch: no live specialization in a session (TS-1), the sample alts'
 -- specializations and weapon skills (TS-2, TS-4) and the held state word `/cl test specs` (TS-3).
+-- The `testsim 12-16` cases pin the 2026-12-16 re-look (docs/test-sim/2026-12-16/) before the release: the tree
+-- tooltips' session line on the sample's log (TS-1), the weapon table's crit row on the sample's crit (TS-2) and
+-- the Warrior alt's stats (TS-3) and Bloodsail Buccaneers at war (TS-4).
 local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
@@ -801,4 +804,161 @@ test("testsim 12-14 TS-3: test mode off puts the held state back, so a simulatio
     for _, r in ipairs(H.NewWorld().lines) do if r.name == "Leatherworking" then rank = r.rank end end
     assertEqual(rank, 146, "the world's Leatherworking is the sample's")
     stopAll()
+end)
+
+-- ── The 2026-12-16 re-look (docs/test-sim/2026-12-16/): the release's recolored and new states ─────────
+
+--- `fn` with the live session log holding the player's own gains, Ironforge (47) +300 and Tarnished Undermine Real
+--- (3469) -5, on a session-only list (SL:Override, as a simulation logs): db.char.log is never written.
+local function withLiveGains(fn)
+    stopAll()
+    local SL = NS.SessionLog
+    SL:Override({}, M.time() - 60)
+    SL:AddChange("reputation", "47", "Ironforge", 21000, 21300, M.time(), "Dun Morogh")
+    SL:AddChange("currency", "3469", "Tarnished Undermine Real", 165, 160, M.time(), "Dun Morogh")
+    local ok, err = pcall(fn)
+    stopAll()
+    SL:Override(nil)
+    if not ok then error(err, 0) end
+end
+
+--- The "This session" line of a tree row's tooltip: its right text and its tone, or nil with none.
+local function sessionLine(e, kind)
+    for _, l in ipairs(NS.RowTooltip.Lines(e, kind, "none")) do
+        if l.left == NS.L["This session"] then return l.right, l.rightTone end
+    end
+    return nil
+end
+
+-- red under: a tree tooltip reading NS.SessionLog in test mode (modules/RepData.lua, modules/CurrencyData.lua)
+test("testsim 12-16 TS-1: test mode's tree tooltips draw the sample's session gains, never the player's", function()
+    withLiveGains(function()
+        NS.ToggleTestMode()
+        local _, _, models = NS.Blocks.Data()
+        local rep, cur = models.reputations.byKey, models.currencies.byKey
+        local function check(e, kind, want, tone, what)
+            local right, rt = sessionLine(e, kind)
+            assertEqual(right, want, what .. ": the session line")
+            if want then assertEqual(rt, tone, what .. ": its tone") end
+        end
+        check(rep["72"], "reputation", "+25", "good", "Stormwind")
+        check(rep["47"], "reputation", "+25", "good", "Ironforge (not the player's +300)")
+        check(cur["1792"], "currency", "+34", "good", "Honor Points")
+        check(cur["515"], "currency", "-8", "bad", "Darkmoon Prize Ticket")
+        check(cur["3469"], "currency", nil, nil, "Tarnished Undermine Real (not the player's -5)")
+        local ironforge = rep["47"]
+        NS.ToggleTestMode()
+        assertFalse(NS.IsTestMode(), "test mode off")
+        check(ironforge, "reputation", "+300", "good", "live: the player's own gain again")
+    end)
+end)
+
+--- The weapon table's (option B, R8-CL2) row labeled `label` for entry `e`, or nil; the memo cleared first.
+local function tableRow(e, label)
+    NS.StatMeaning.__memo.at = -1
+    for _, l in ipairs(NS.StatMeaning.WeaponTable(e)) do
+        if l.left == NS.L[label] then return l end
+    end
+    return nil
+end
+
+-- red under: ownCrit asking NS.StatData only when live (modules/StatMeaning.lua), so the sample draws "Crit chance lost"
+test("testsim 12-16 TS-2: test mode's weapon table reads the sample's own crit, asking no client reader", function()
+    local SD, asked = NS.StatData, 0
+    local get = SD.Get
+    SD.Get = function(...) asked = asked + 1 return get(...) end
+    local ok, err = pcall(withTest, function()
+        local bows = NS.Preview.Skill("bows")
+        local row = tableRow(bows, "Your crit chance")
+        assertTrue(row ~= nil, "Bows: the crit row is the sample's own chance")
+        assertEqual(row.cols[1] .. " / " .. row.cols[2], "~8.0% / ~6.2%", "9.12 less what Bows 81 loses to defense 110 and 125")
+        assertEqual(row.colTones[1], NS.StatMeaning.Heat("better", 7.96), "on the heat scale's better band")
+        assertTrue(tableRow(bows, "Crit chance lost") == nil, "no Crit chance lost")
+        local daggers = tableRow(NS.Preview.Skill("daggers"), "Your crit chance")
+        assertTrue(daggers ~= nil, "Daggers: the crit row too")
+        local m = tonumber(daggers.cols[1]:match("([%d%.]+)%%"))
+        assertTrue(m and m < 7.42, "Daggers reads the melee crit, 7.42 based: " .. tostring(daggers.cols[1]))
+        assertEqual(asked, 0, "no client stat read in test mode")
+    end)
+    SD.Get = get
+    if not ok then error(err, 0) end
+end)
+
+-- red under: the sample's crit read while a session runs (D4: a session's weapon rows are the world's, its stats the
+-- player's, so the row stays "Crit chance lost"). NS.Preview.Stat answers nil outside test mode, so dropping only
+-- ownCrit's ctx.preview gate keeps this green; it goes red once the sample's stat model also answers in a session
+-- (P.Stat building the fixture's model with test mode off), measured by the TS2-REV review.
+test("testsim 12-16 TS-2: a session's weapon table still says Crit chance lost", function()
+    stopAll()
+    local ok, err = pcall(function()
+        NS.ToggleTestMode()
+        assertTrue(tableRow(NS.Preview.Skill("bows"), "Your crit chance") ~= nil, "test mode: the sample's crit")
+        NS.ToggleTestMode()
+        start()
+        assertTrue(NS.Sim:IsActive(), "a session runs")
+        local bows = NS.SkillData:Get("bows")
+        assertEqual(bows.rank, 81, "the world's Bows is the sample's 81, so only the context tells the two apart")
+        local lines = NS.StatMeaning.WeaponTable(bows)   -- the memo kept: the same second's answer is not test mode's
+        local lost, mine = false, false
+        for _, l in ipairs(lines) do
+            if l.left == NS.L["Crit chance lost"] then lost = true end
+            if l.left == NS.L["Your crit chance"] then mine = true end
+        end
+        assertTrue(lost and not mine, "Crit chance lost, not the sample's crit")
+    end)
+    stopAll()
+    if not ok then error(err, 0) end
+end)
+
+-- red under: buildAlts dropping an alt's stats (modules/Preview.lua), or the Warrior's fixture row without them
+test("testsim 12-16 TS-3: the sample Warrior's Defense stat explains at its level 41; the Mage's cell is a dash", function()
+    local SD, asked = NS.StatData, 0
+    local get = SD.Get
+    SD.Get = function(...) asked = asked + 1 return get(...) end
+    local ok, err = pcall(withTest, function()
+        local war, mage = sampleAlt("WARRIOR"), sampleAlt("MAGE")
+        local stats = war.record.stats
+        assertTrue(type(stats) == "table" and stats.defense ~= nil, "the Warrior's record carries its stats")
+        assertEqual(stats.defense.group, "defense", "built through StatData.Build and Alts.StatsOf")
+        local value, text = altCell(war, "defense", "stats_defense")
+        assertEqual(value, "205", "the Warrior's Defense cell")
+        assertTrue(text:find("Same-level mob", 1, true) ~= nil, "explained at its level: " .. text)
+        assertTrue(text:find("No crits from a +3 boss at 345 defense", 1, true) ~= nil, "level 41's number: " .. text)
+        value = altCell(war, "strength", "stats_base")
+        assertEqual(value, "128", "a base stat's cell too")
+        value, text = altCell(mage, "defense", "stats_defense")
+        assertTrue(value == nil and text == "", "the Mage carries no stats: a dash")
+        assertEqual(asked, 0, "no client stat read for an alt")
+    end)
+    SD.Get = get
+    if not ok then error(err, 0) end
+end)
+
+--- Whether a reputation entry's tooltip says "At war", and the line's tone.
+local function atWarLine(e)
+    for _, l in ipairs(NS.RowTooltip.Lines(e, "reputation", "none")) do
+        if l.left == NS.L["At war"] then return true, l.tone end
+    end
+    return false
+end
+
+-- red under: faction() dropping atWar (modules/Preview.lua), or Bloodsail Buccaneers without it in the fixture
+test("testsim 12-16 TS-4: the sample's Bloodsail Buccaneers is at war, in test mode and in a session", function()
+    withTest(function()
+        local _, _, models = NS.Blocks.Data()
+        local at, tone = atWarLine(models.reputations.byKey["87"])
+        assertTrue(at, "Bloodsail Buccaneers: At war")
+        assertEqual(tone, "bad", "in the bad tone")
+        assertEqual(NS.RowTooltip.TONES[tone], "cl.heat5", "the heat scale's red (R9-CL1)")
+        assertEqual(models.reputations.byKey["87"].reaction, 2, "still Hostile")
+        assertFalse(atWarLine(models.reputations.byKey["909"]), "Darkmoon Faire is not")
+    end)
+    local ok, err = pcall(function()
+        start()
+        assertTrue(NS.Sim:IsActive(), "a session runs")
+        assertTrue(atWarLine(NS.RepData:Get(87)), "the world's Bloodsail Buccaneers: At war")
+        assertFalse(atWarLine(NS.RepData:Get(909)), "the world's Darkmoon Faire is not")
+    end)
+    stopAll()
+    if not ok then error(err, 0) end
 end)

@@ -133,6 +133,21 @@ local function skinKeys()
     return keys
 end
 
+--- `fn` with the windows over a fixture (Blacksmithing and the Hit stat), so their blocks draw headers:
+--- the test boot has no skill or stat of its own. The live models back after.
+local function withHeaders(fn)
+    local skills = { byKey = { blacksmithing = { key = "blacksmithing", name = "Blacksmithing", category = "primary",
+                                                 rank = 120, max = 150, modifier = 0, tempPoints = 0, learned = true } },
+                     order = { primary = { "blacksmithing" }, secondary = {}, weapon = {}, other = {} } }
+    local stats = { base = { { key = "hit", label = "Hit", value = 2, display = "2.0%", pct = 22.2, ref = 9, markers = {} } },
+                    spell = {}, defense = {}, utility = {} }
+    local saved = B.source
+    B.source = function() return skills, stats end
+    local ok, err = pcall(fn)
+    B.source = saved
+    if not ok then error(err, 0) end
+end
+
 local function inSkin(key, fn)
     local was = NS.GetSetting("skin.skin")
     NS.SetByPath("skin.skin", key)
@@ -201,16 +216,18 @@ test("sr1 header bands: cl.headerBg resolves to list.header.bg in every skin", f
             for i = 1, 4 do
                 assertTrue(math.abs((got[i] or -1) - want[i]) < 1e-6, key .. ": component " .. i .. " is list.header.bg's")
             end
-            local h
-            W.Show()
-            W.Refresh(true)
-            h = W.Headers()[1]
-            local r, g, b, a = h.bg:GetVertexColor()
-            local c = h.bg.__color
-            if c then r, g, b, a = c[1], c[2], c[3], c[4] end
-            assertEqual(rgb(r, g, b), rgb(want[1], want[2], want[3]), key .. ": the block header's band paints it")
-            assertTrue(math.abs((a or 1) - (want[4] or 1)) < 1e-6, key .. ": with its alpha")
-            W.Hide()
+            withHeaders(function()
+                local h
+                W.Show()
+                W.Refresh(true)
+                h = W.Headers()[1]
+                local r, g, b, a = h.bg:GetVertexColor()
+                local c = h.bg.__color
+                if c then r, g, b, a = c[1], c[2], c[3], c[4] end
+                assertEqual(rgb(r, g, b), rgb(want[1], want[2], want[3]), key .. ": the block header's band paints it")
+                assertTrue(math.abs((a or 1) - (want[4] or 1)) < 1e-6, key .. ": with its alpha")
+                W.Hide()
+            end)
         end)
     end
 end)

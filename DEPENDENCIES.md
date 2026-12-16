@@ -18,6 +18,10 @@ marked as such rather than listed as a requirement.
 - **Optional: EllesmereUI.** A third-party addon, not required and not vendored. `## OptionalDeps:`
   also names it so it loads first when installed; with it present, the General page's Skin source
   can take this addon's look from EllesmereUI instead of a Ka0s skin (`core/SkinSetup.lua`).
+- **Optional: TomTom.** A third-party addon, not required, not vendored and not in `## OptionalDeps:`.
+  When the real TomTom is loaded (told by its folder name, `NS.Compat.TomTom` in `core/Compat.lua`), a
+  waypoint goes to TomTom unless Trainers and Waypoints > Arrow source (`waypoints.provider`,
+  `settings/Trainers.lua`) is set to Character Ledger's arrow.
 
 ## Development — the contributor toolchain
 
@@ -29,7 +33,7 @@ marked as such rather than listed as a requirement.
 | `git` | any recent | vendoring; the kit's eol, prose, layout-cap, skin-values, client-globals and toc-paths suites read `git ls-files` | `tests/_kit/test_eol.lua` |
 | `ka0s-bounded` (dev-copilot plugin, `~/.claude/dev-copilot/bin/`) | the plugin's | runs `luacheck .` and `tests/_kit/run-automated-tests.sh` with bounds, as the green gate requires (testing-§15) | the CLAUDE.md gate line; `docs/testing.md` |
 | POSIX shell | any | the commands in this file and in `docs/testing.md` | — |
-| `python3` | **3.8** or newer, standard library only | the seed validation, `tools/seeds/seeds.py`, which re-checks the trainer, fishing-zone and skill-catalog seeds against WoW Forever's DB2 tables from wago.tools (product `wowf`), and its tests; `/dev-copilot:validate-seeds CharacterLedger forever` drives it through `docs/validate-seeds.md`. Its offline tests are part of the green gate (`docs/testing.md`). Network access (https://wago.tools) only on a `derive` that is not `--replay` | the shebang line of `tools/seeds/seeds.py` is `#!/usr/bin/env python3`; it imports only the standard library (`argparse`, `csv`, `gzip`, `json`, `re`, `urllib`, …) |
+| `python3` | **3.8** or newer, standard library only | the seed validation, `tools/seeds/seeds.py`, which re-checks the trainer, fishing-zone and skill-catalog seeds against WoW Forever's DB2 tables from wago.tools (product `wowf`), and its tests; `/dev-copilot:validate-seeds CharacterLedger forever` drives it through `docs/validate-seeds.md`. Its offline tests are part of the green gate (`docs/testing.md`). Network access (https://wago.tools) only on a `derive` that is not `--replay` | the shebang line of `tools/seeds/seeds.py` is `#!/usr/bin/env python3`; it and its two modules, `tools/seeds/lua_read.py` and `tools/seeds/source.py` (GitHub issue #21), import only the standard library (`argparse`, `csv`, `gzip`, `json`, `re`, `urllib`, …) |
 | `gzip`, `sha256sum` (coreutils) | any | the offline trainer probe, `lua tools/trainer_probe.lua <QuestieDB> ...` (dev-only, run after a trainer edit; `docs/testing.md`, `docs/trainer-provenance.md`): it reads a gzipped CMaNGOS dump through `gzip -dc` and pins each source file by its sha256. A run also needs the sources' own checkouts outside the repo (QuestieDB, and optionally the CMaNGOS dump and pfQuest; their pins are `NS.DataMeta.Trainers_Forever`). Not part of the green gate: the probe's checks run inside the suite (`tests/test_trainer_probe.lua`) | `tools/trainer_probe/cmangos.lua` calls `io.popen("gzip -dc '...'")`; `tools/trainer_probe/io.lua`'s `IO.sha256` calls `io.popen("sha256sum '...'")` |
 | `pytest` | any recent (optional) | runs `tools/seeds/test_seeds.py`; `python3 -m unittest discover -s tools/seeds` runs the same tests without it | `tools/seeds/test_seeds.py` is plain `unittest` |
 

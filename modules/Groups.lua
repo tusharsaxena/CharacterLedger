@@ -773,6 +773,9 @@ local function build()
     -- The mode strips (TS-2): docked under the band's click target, which spans the band's height.
     NS.Chrome.ModeStrips(f, f.band)
     makeResizable(f)
+    -- Built hidden, as the client's CreateFrame answers a shown frame: the fader fades in only a hidden
+    -- frame, so the first merged window of a session popped in without its fade (FF-2).
+    f:Hide()
     return f
 end
 

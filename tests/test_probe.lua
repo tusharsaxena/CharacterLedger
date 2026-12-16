@@ -2,7 +2,22 @@
 -- (design §5.4, plan Task 1.2).
 local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
-local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
+local assertEqual, assertTrue = T.assertEqual, T.assertTrue
+
+-- The globals these cases install (the 1.12 skill list, the weapon enchant, the probed APIs). Each case
+-- puts them back, so no later suite reads this file's skill list or speed (docs/testing.md, Suite order
+-- and --jobs): one that needs a speed installs its own.
+local SWAPPED = { "GetNumSkillLines", "GetSkillLineInfo", "ExpandSkillHeader", "CollapseSkillHeader",
+                  "GetWeaponEnchantInfo", "GetUnitSpeed", "GetCombatRating" }
+local function test(name, fn)
+    T.test(name, function(...)
+        local saved = {}
+        for _, k in ipairs(SWAPPED) do saved[k] = M[k] end
+        local ok, err = pcall(fn, ...)
+        for _, k in ipairs(SWAPPED) do M[k] = saved[k] end
+        if not ok then error(err, 0) end
+    end)
+end
 
 local APIS = {
     "GetUnitSpeed", "GetSpellBonusDamage", "GetSpellCritChance", "GetHitModifier",

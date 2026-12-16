@@ -110,6 +110,8 @@ end
 
 
 test("broker: one data source per family (SMW-05), \"Character Ledger\" and \"Character Ledger Stats\" kept, separate from the launcher object", function()
+    -- The launcher object registers on enable (tests/test_launcher.lua); the test boot runs OnInitialize only.
+    if not NS.Launcher:IsRegistered() then NS.addon:OnEnable() end
     reset()
     local obj = M.__ldbObjects["Character Ledger Professions"]
     assertTrue(obj ~= nil, "the feed is registered")

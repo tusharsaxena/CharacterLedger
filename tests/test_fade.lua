@@ -7,6 +7,8 @@
 --
 -- The kit runs fades instantly (LIBKA0S_FADE_MODE); the ramp cases switch to the library's live mode and step
 -- it by hand (W.FadeMode("live"), W.FadeStep, W.FadeFinish), and restore it with an explicit nil.
+-- The `fade 12-16` case (TS-5 of docs/test-sim/2026-12-16/) pins test mode's main window and Journal fading in and
+-- out, and a second `/cl test` inside the fade-out reversing both.
 local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
@@ -308,4 +310,59 @@ test("fade: a library window (the debug console) follows the owner's setting", f
             D:Hide()
         end)
     end)
+end)
+
+-- ── test mode's windows (TS-5 of docs/test-sim/2026-12-16/) ──────────────────────────────────
+
+-- Test mode shows the main window and the Journal (R5-1) through the fader, and its toggle reads their logical
+-- shown state, so a second toggle inside the fade-out is a reversal.
+-- red under: showTestSurfaces reading frame:IsShown(), which stays true through a fade-out, so a toggle inside it
+-- never shows the window again
+test("fade 12-16 TS-5: /cl test fades the main window and the Journal in and out; a toggle inside the fade-out reverses both", function()
+    local MW, J = NS.MainWindow, NS.Journal
+    if NS.IsTestMode() then NS.ToggleTestMode() end
+    MW.Hide()
+    J.Hide()
+    local ok, err = pcall(live, function()
+        W.FadeFinish()
+        local wins = { { "the main window", MW }, { "the Journal", J } }
+        NS.Slash:OnSlash("test")
+        assertTrue(NS.IsTestMode(), "test mode on")
+        local alpha = {}
+        for i, w in ipairs(wins) do
+            local f = w[2].Frame()
+            assertEqual(W.FadeIsFading(f), "in", w[1] .. ": fades in")
+            assertTrue(f:IsShown() and w[2].IsShown(), w[1] .. ": shown at once")
+            alpha[i] = f:GetAlpha() or 1
+        end
+        assertTrue(MW.Frame().strip ~= nil and MW.Frame().strip:IsShown(), "the amber strip shows with the window")
+        W.FadeStep(1)
+        for i, w in ipairs(wins) do
+            local f = w[2].Frame()
+            assertTrue(W.FadeIsFading(f) == nil and (f:GetAlpha() or 1) > alpha[i], w[1] .. ": its alpha rose")
+        end
+        NS.Slash:OnSlash("test")
+        assertFalse(NS.IsTestMode(), "test mode off")
+        for _, w in ipairs(wins) do
+            local f = w[2].Frame()
+            assertEqual(W.FadeIsFading(f), "out", w[1] .. ": fades out")
+            assertTrue(f:IsShown() and not w[2].IsShown(), w[1] .. ": on screen, logically hidden")
+        end
+        NS.Slash:OnSlash("test")   -- inside the fade-out
+        for _, w in ipairs(wins) do
+            local f = w[2].Frame()
+            assertEqual(W.FadeIsFading(f), "in", w[1] .. ": the fade-out reverses")
+            assertTrue(f:IsShown() and w[2].IsShown(), w[1] .. ": shown again, never hidden in between")
+        end
+        W.FadeStep(1)
+        NS.Slash:OnSlash("test")   -- still test mode's: the next off hides them
+        W.FadeStep(1)
+        for _, w in ipairs(wins) do
+            assertFalse(w[2].Frame():IsShown(), w[1] .. ": hidden once the fade-out ends")
+        end
+    end)
+    if NS.IsTestMode() then NS.ToggleTestMode() end
+    MW.Hide()
+    J.Hide()
+    if not ok then error(err, 0) end
 end)

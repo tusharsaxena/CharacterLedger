@@ -1324,7 +1324,7 @@ Total.
 - min TS-6: the Journal folded in test mode or a session hides its strip and its marker names the mode
 - min TS-6: a collapsed detached block and an all-collapsed merged window keep their amber or cyan strip
 
-### test_fade.lua (13)
+### test_fade.lua (14)
 
 - fade: the General page carries a Window tab with the three fade rows, on and 0.2 s by default
 - fade: the owner's config is the profile's, read at every fade
@@ -1339,6 +1339,7 @@ Total.
 - fade: a merged window fades in, and out when its blocks dock back
 - fade: off, or a 0 s duration, shows and hides at once even with the fades live
 - fade: a library window (the debug console) follows the owner's setting
+- fade 12-16 TS-5: /cl test fades the main window and the Journal in and out; a toggle inside the fade-out reverses both
 
 ### test_grip_lock.lua (8)
 
@@ -1547,7 +1548,7 @@ Total.
 - settings rework: Trainers and Waypoints head every row; Show all trainers leads the popup, solo
 - settings rework: the dependent rows name their parent, the moved rows their new place (options-ui-§21)
 
-### test_testsim.lua (35)
+### test_testsim.lua (40)
 
 - testsim TS-1: Reset all settings ends test mode (options-ui-§15)
 - testsim TS-1: Reset all settings stops a session and hides the step panel
@@ -1584,6 +1585,11 @@ Total.
 - testsim 12-14 TS-3: /cl test specs holds Leatherworking at Expert 225/225, at the gate under its level
 - testsim 12-14 TS-3: an unknown test word names all three words
 - testsim 12-14 TS-3: test mode off puts the held state back, so a simulation plays the plain sample
+- testsim 12-16 TS-1: test mode's tree tooltips draw the sample's session gains, never the player's
+- testsim 12-16 TS-2: test mode's weapon table reads the sample's own crit, asking no client reader
+- testsim 12-16 TS-2: a session's weapon table still says Crit chance lost
+- testsim 12-16 TS-3: the sample Warrior's Defense stat explains at its level 41; the Mage's cell is a dash
+- testsim 12-16 TS-4: the sample's Bloodsail Buccaneers is at war, in test mode and in a session
 
 ### test_sf_ccn.lua (11)
 
@@ -1827,7 +1833,7 @@ Total.
 | test_header_buttons.lua | 14 |
 | test_hb_bands.lua | 9 |
 | test_minimize.lua | 22 |
-| test_fade.lua | 13 |
+| test_fade.lua | 14 |
 | test_grip_lock.lua | 8 |
 | test_tooltips.lua | 11 |
 | test_statmeaning.lua | 31 |
@@ -1845,7 +1851,7 @@ Total.
 | test_pending_timers.lua | 3 |
 | test_note_gaps.lua | 3 |
 | test_settings_rework.lua | 8 |
-| test_testsim.lua | 35 |
+| test_testsim.lua | 40 |
 | test_sf_ccn.lua | 11 |
 | test_disabled.lua | 9 |
 | test_diagnostics.lua | 10 |
@@ -1859,4 +1865,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1389** |
+| **Total** | **1395** |

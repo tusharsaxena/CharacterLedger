@@ -2321,3 +2321,44 @@ stats and weapon skills on (the default).
   otherwise as under Ka0s Default. Switch to two other skins (Obsidian, WoW Default): the tooltip's label and number
   colors stay the same (GameTooltip keeps its dark backing), and no Lua error. Back to your own skin.
   Result: pass (owner-marked 2026-12-16)
+
+## Test and sim mode re-look (TS, 2026-12-16)
+
+The `/dev-copilot:wow-test-sim-mode-data` re-look of 2026-12-16 (`docs/test-sim/2026-12-16/`) before the release:
+test mode now draws the states the release recolored or added on the sample (its own session gains, "Your crit
+chance", an alt's stats, "At war"), and test mode's fade has a case. Forever, the one client. These rows are new.
+
+- **SM-TS-17** (TS-1, Forever) Gain some reputation (or spend a currency) this session, then `/cl test`. Hover the
+  sample's Stormwind and Ironforge: each reads "This session | +25" in green, never your own gain; Honor Points reads
+  "+34" in green, Darkmoon Prize Ticket "-8" in red, and Tarnished Undermine Real has no session line. `/cl test` off:
+  your own row's session line shows your gain again.
+  Result:
+- **SM-TS-18** (TS-2, Forever) `/cl test`, hover the sample's Bows: the weapon table's crit row reads "Your crit
+  chance" with about 8.0% against the Lv 22 target and 6.2% against the Lv 25 boss, each on the heat scale (yellow,
+  orange), and no "Crit chance lost" row; Daggers reads its own (melee) chance. `/cl test` off, start the fishing
+  trip and hover Bows: it reads "Crit chance lost" again.
+  Result:
+- **SM-TS-19** (TS-3, Forever) `/cl test`, the Journal's Alts tab: on the Defense stats sub-tab the Warrior's Defense
+  cell reads 205; hover it: the explanation is at level 41 ("Same-level mob" with Misses you and Crits you, and the
+  green "No crits from a +3 boss at 345 defense"). On the Base stats sub-tab its Strength reads 128. The Mage's and
+  the Paladin's stat cells are dashes.
+  Result:
+- **SM-TS-20** (TS-4, Forever) `/cl test`, the Reputations window: hover Bloodsail Buccaneers (Hostile): its tooltip
+  says "At war" in red; Darkmoon Faire's does not. `/cl test` off, start the fishing trip and hover the session's
+  Bloodsail Buccaneers: "At war" in red there too.
+  Result:
+- **SM-TS-21** (TS-5, Forever) Fade windows and displays on (the default), the main window and the Journal closed.
+  `/cl test`: both fade in, the amber strip with the main window. `/cl test` off: both fade out. Now `/cl test` and,
+  while they fade out, `/cl test` again: both fade back in from where they were, never vanishing in between; a last
+  `/cl test` off fades both out and leaves them closed.
+  Result:
+
+## A first detach or merge fades in (JOBS-1, 2026-12-17)
+
+Found by the `--jobs` sweep: a detached block's and a merged window's frame used to be built shown, so the very
+first show skipped the fade-in. Both are now built hidden. Forever, the one client. This row is new.
+
+- **SM-JOBS-1** (JOBS-1, Forever) Fade windows and displays on, fade-in at 1 s, after a `/reload`. Detach a block
+  for the first time this session: it fades in over about a second, never appearing at once. Then merge two windows
+  for the first time: the merged window fades in the same way. Close and reopen each: they still fade.
+  Result:

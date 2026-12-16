@@ -30,8 +30,9 @@ UNIT_* stat events    StatData (T2.3)    STATS_UPDATED              alerts, sess
 `SKILL_LINES_CHANGED`, `CHAT_MSG_SKILL` and `PLAYER_LEVEL_UP` each ask for one scan 0.1 s later; a
 burst is one scan. The scan opens every collapsed header through `NS.Compat`, reads every line,
 closes the headers it opened (bottom up) and ignores the `SKILL_LINES_CHANGED` its own toggles cause
-for 0.2 s. Each line is classified by `NS.SkillNameToKey` (the catalog's names through `NS.L`); an
-unknown name lands in Other as `other:<name>`, and a line under Class Skills, Armor Proficiencies or
+for 0.2 s. Each line is classified by its skill-line ID through `NS.SkillLineIDToKey` (a profession's
+child line by its `parentSkillLineID`), with `NS.SkillNameToKey` (the catalog's names through `NS.L`) only as
+the fallback when no ID matches; an unknown name lands in Other as `other:<name>`, and a line under Class Skills, Armor Proficiencies or
 Languages that the catalog does not name is left out. Unlearned weapon and Riding rows the class can
 train follow the learned ones in catalog order. An empty list (not yet loaded at login) is an empty
 model with nothing synthesized. Each pass sends `SKILL_UP(key, old, new)` for every learned rank that
@@ -66,6 +67,22 @@ knows, or what the grid does not do), the next rank, trainer and weapon cap at t
 faction and race (`raceFile`); an unlearned cell reads "-" and has none. The Journal reads both at render time and repaints on `SKILLS_UPDATED`, which
 follows a pass's `SKILL_UP`s, and on `REPS_UPDATED` and `CURRENCIES_UPDATED`, which follow their
 `REP_CHANGED` and `CURRENCY_CHANGED` rows.
+
+Every snapshot also records the character's profession specializations (GitHub issue #12, `modules/Specs.lua`):
+`NS.Specs.Detect` asks `NS.Compat.SpellKnown` for each specialization's passive spell, and `NS.Specs.Merge` lays
+what the spellbook names over the ones set by hand with `/cl spec` (a detected one wins; a hand-set one stays while
+its group detects none; with no answer from the client nothing stored changes). `LEARNED_SPELL_IN_SKILL_LINE` (a
+specialization quest's reward teaching its passive) asks for a snapshot through `Alts:RequestSnapshot`. The row
+tooltip, the trainer popup and the Journal's Alts cells read them at call time (the player's through
+`NS.Specs.Mine`, an alt's from its record); test mode and a
+simulation read none of the player's (`NS.Specs.Mine` answers nil, and the simulator answers `SpellKnown` false).
+
+The row tooltip's stat and weapon-skill explanations (`modules/StatMeaning.lua`, GitHub issue #20) read the client
+themselves: at hover, while `tooltips.row.explain` is on, `NS.StatMeaning.Api` calls the
+paper doll's readers by name, each feature-detected, under pcall and refused when it answers a secret, with a
+one-second memo per entry. They read nothing in test mode or for an alt's cell. In a simulation a weapon or
+Defense row reads nothing either, but a Character Stats row is the player's own reading and is explained live
+(the player's real level and class through `NS.SimSeam:Live`, TS-5).
 
 ## Alerts (T4.2)
 
@@ -168,8 +185,8 @@ The README's `## How the bars work` is the player-facing version of this page.
 - A left-click on a cap toast hands its trainer to `NS.Waypoints:Set`: a TomTom waypoint when the
   real TomTom is loaded (`NS.Compat.TomTom`, told by name; AF-SM-TOMTOM) and Arrow source
   (`waypoints.provider`, R8-CL3) is TomTom, the default, the native user waypoint,
-  else the directions in chat; a trainer without coordinates always goes to chat. With Show Skill
-  Master's arrow on, the native pin is set unsuper-tracked and `NS.WaypointArrow.Show(trainer)`
+  else the directions in chat; a trainer without coordinates always goes to chat. With Show Character
+  Ledger's arrow on, the native pin is set unsuper-tracked and `NS.WaypointArrow.Show(trainer)`
   points at it (round 6, R6-11); off, the pin is super-tracked and the client's arrow points.
   `USER_WAYPOINT_UPDATED` (the pin cleared or replaced elsewhere) hides the arrow. With TomTom, the
   arrow is hidden and TomTom's points; a TomTom-shaped global from another addon is ignored (round

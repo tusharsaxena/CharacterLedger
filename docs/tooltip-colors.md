@@ -63,6 +63,12 @@ session gain, Below cap "fine"), `warn` is `heat4` (Below cap "low", a currency 
 `bad` is `heat5` (Below cap "far below", At war, a session loss). The LDB tooltip's session gain ("+3" after a skill)
 is `cl.heat1` too.
 
+Where test mode draws each (the sample of `defaults/Preview_Forever.lua`, docs/test-sim/2026-12-16/): a session gain on
+Stormwind and Ironforge (+25) and Honor Points (+34), a session loss on Darkmoon Prize Ticket (-8), "At war" on Bloodsail
+Buccaneers, a currency at its cap on Tarnished Undermine Real (165 / 165), Below cap "fine" on Guns (105 / 110), "far
+below" on Bows (81 / 110) and "low" on the Warrior alt's Maces (188 / 205, the Journal's Alts tab), and "Your crit
+chance" on the sample's own weapons (Bows about 8.0% yellow and 6.2% orange). A simulation draws the same tree lines.
+
 Left alone, as numbers with no good or bad sense, or one that depends on the class: target defense, the caps, counts,
 ranks, money, a currency's amount, a reputation's standing, attack power, health, mana and regeneration, the armor and
 resistance cuts, and a stat's own dodge, parry and block chance.

@@ -13,7 +13,8 @@ local _, NS = ...
 -- bonus segments, the row tooltip's Bonuses), NS.Broker.source (the feed and its tooltip),
 -- and the readers below, which the Journal, the row tooltip, the summary strip and the broker ask
 -- at call time: P.Log() (the session log), P.Alts() (the alt grid), P.Skill(key) and
--- P.Character() (the "Lv 22 · Dwarf Hunter" line and every level read a display makes). Apply(false)
+-- P.Character() (the "Lv 22 · Dwarf Hunter" line and every level read a display makes), and P.Stat(key) (the
+-- sample's own stat entry, the weapon table's crit row, TS-2 of docs/test-sim/2026-12-16/). Apply(false)
 -- clears every source, so each surface reads the live data again on its next render. The live
 -- data modules keep running underneath; nothing of the live state is written while the preview
 -- shows.
@@ -160,7 +161,8 @@ local function faction(n, child)
     return { factionID = n.id, name = n.name or n.header, isHeader = n.header ~= nil, isChild = child == true,
              isHeaderWithRep = n.withRep == true, isCollapsed = false, reaction = r,
              currentReactionThreshold = THRESHOLD[r], nextReactionThreshold = THRESHOLD[r + 1],
-             currentStanding = n.standing or THRESHOLD[r], description = n.description }
+             currentStanding = n.standing or THRESHOLD[r], description = n.description,
+             atWarWith = n.atWar == true }   -- "At war" (TS-4 of docs/test-sim/2026-12-16/)
 end
 
 --- The fixture's Reputation tab as FactionData records, in the panel's order, every header open (a fresh copy:
@@ -275,12 +277,15 @@ local function buildAlts(c, skills, now, stats, trees)
     for _, entry in ipairs(fixture().alts or {}) do
         local a = person(entry, people)   -- nil without the library: no invented alt
         if a then
-            local s = {}
+            local s, st = {}, nil
             for key, v in pairs(a.skills) do s[key] = catalogSkill(key, v[1], v[2]) end
+            -- Its stats through the live pipeline at its own level, as ownRecord's (TS-3 of docs/test-sim/2026-12-16/)
+            if a.stats then st = NS.Alts.StatsOf((NS.StatData.Build(a.stats, a.level))) end
             others[#others + 1] = { key = a.realm .. "-" .. a.name, isCurrent = false,
                 record = { name = a.name, class = a.class, className = L[a.className], race = L[a.race],
                            level = a.level, faction = a.faction, updated = now - (a.updatedAgo or 0), skills = s,
-                           specs = copyMap(a.specs) } }   -- its specializations (TS-2 of docs/test-sim/2026-12-14/)
+                           specs = copyMap(a.specs),   -- its specializations (TS-2 of docs/test-sim/2026-12-14/)
+                           stats = st } }
         end
     end
     table.sort(others, function(x, y) return x.record.name < y.record.name end)
@@ -327,7 +332,7 @@ function P.Build()
     d.trees = buildTrees()
     d.candidates = buildCandidates(clock)
     d.log = buildLog(d.skills, now)
-    d.alts = buildAlts(c, d.skills, now, d.stats, d.trees)   -- the others carry no stats: a dash each (FB-33)
+    d.alts = buildAlts(c, d.skills, now, d.stats, d.trees)   -- the Warrior's stats; the others a dash each (FB-33)
     d.broker = buildBroker(d)
     return d
 end
@@ -343,6 +348,10 @@ end
 
 --- The session log the displays read: the sample's while test mode is on, else the live one.
 function P.Log() return data and data.log or NS.SessionLog end
+
+--- One stat entry of the sample's own stat model while test mode is on (the weapon table's crit row, TS-2 of
+--- docs/test-sim/2026-12-16/), else nil: never the player's.
+function P.Stat(key) return data and data.statIndex and data.statIndex[key] or nil end
 
 --- The alt list the Journal reads: the sample's while test mode is on, else the live one.
 function P.Alts() return data and data.alts or NS.Alts end

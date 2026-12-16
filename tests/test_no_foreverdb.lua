@@ -70,7 +70,10 @@ end
 -- ---------------------------------------------------------------------------------------------
 
 test("characterization: Fishing 150/150's row tooltip names the next rank and its book seller, then the hint", function()
-    asAllianceHuman(function()
+    -- In Feralas (fishing 300, tests/test_helpers.lua), so the fishing helper has a line to add.
+    local zone = M.__context.zone
+    M.__context.zone = "Feralas"
+    local ok, err = pcall(asAllianceHuman, function()
         local lines = fishingLines(150, 150)
         local at = indexOf(lines, "Next rank|")
         assertTrue(at ~= nil, "a Next rank line")
@@ -84,6 +87,8 @@ test("characterization: Fishing 150/150's row tooltip names the next rank and it
         assertEqual(#lines, at + 3, "then only the click hints: " .. all)
         assertEqual(lines[#lines], "Click open the profession \194\183 Shift-click link in chat \194\183 Right-click menu|nil", all)
     end)
+    M.__context.zone = zone
+    if not ok then error(err, 0) end
 end)
 
 test("characterization: a trainer record with no position shows no coordinates and blocks the waypoint", function()

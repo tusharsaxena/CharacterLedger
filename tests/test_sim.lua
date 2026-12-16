@@ -120,25 +120,33 @@ test("test_sim_skill_up_drives_flash: a sim skill-up makes the broker flash and 
 end)
 
 test("sim: the lure goes on and off, and the mount changes the speed", function()
+    -- The client's GetUnitSpeed, which the mock lacks: the Speed stats read only where it exists
+    -- (modules/StatData.lua), and the session's seam answers it then.
+    local realSpeed = M.GetUnitSpeed
+    M.GetUnitSpeed = function() return 0, 7, 7, 4.72 end
+    local ok, err = pcall(function()
+        stopAll()
+        start()
+        step()                                    -- a skill-up
+        step()                                    -- the lure goes on
+        local b = NS.Bonuses:Breakdown("fishing")
+        assertEqual(b.total, 25)
+        assertEqual(b.sources[1].source, "enchant")
+        assertEqual(b.sources[1].label, "Shiny Bauble")
+        assertEqual(NS.Bonuses:Breakdown("guns").total, 0, "the simulated Dwarf: no Forever racial (#10)")
+        step() step()                             -- two skill-ups
+        step()                                    -- mount up
+        local run = NS.StatData:Scan()
+        local speed
+        for _, e in ipairs(run.utility) do if e.key == "runSpeed" then speed = e end end
+        assertEqual(speed.display, "160%")
+        step() step() step()                      -- two skill-ups, dismount
+        step()                                    -- the lure comes off
+        assertEqual(NS.Bonuses:Breakdown("fishing").total, 0)
+    end)
     stopAll()
-    start()
-    step()                                    -- a skill-up
-    step()                                    -- the lure goes on
-    local b = NS.Bonuses:Breakdown("fishing")
-    assertEqual(b.total, 25)
-    assertEqual(b.sources[1].source, "enchant")
-    assertEqual(b.sources[1].label, "Shiny Bauble")
-    assertEqual(NS.Bonuses:Breakdown("guns").total, 0, "the simulated Dwarf: no Forever racial (#10)")
-    step() step()                             -- two skill-ups
-    step()                                    -- mount up
-    local run = NS.StatData:Scan()
-    local speed
-    for _, e in ipairs(run.utility) do if e.key == "runSpeed" then speed = e end end
-    assertEqual(speed.display, "160%")
-    step() step() step()                      -- two skill-ups, dismount
-    step()                                    -- the lure comes off
-    assertEqual(NS.Bonuses:Breakdown("fishing").total, 0)
-    stopAll()
+    M.GetUnitSpeed = realSpeed
+    if not ok then error(err, 0) end
 end)
 
 test("sim: a whole session saves nothing, and the stop restores the live state (H4)", function()

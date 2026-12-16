@@ -16,16 +16,24 @@ Character Ledger shows a WoW Forever character's skills and stats as bars the pl
   has a cap, never gold (#7); and the Statistics tab's counters, nested and folding, read only as a category opens;
 - six windows, one per family (Professions, Skills, Character Stats, Currencies, Reputations, Statistics), and six
   LibDataBroker feeds, one per window, each tooltip sectioned and skinned and each feed with up to five pins (#11);
-  alerts, a session log with ETA, an alt overview and gathering helpers.
+  alerts, a session log with ETA, an alt overview and gathering helpers;
+- the profession specializations (Engineering's Gnomish and Goblin, Leatherworking's Dragonscale, Elemental
+  and Tribal, Blacksmithing's Armorsmith and Weaponsmith with the Axe, Hammer and Sword masters), read from the
+  spellbook or set by hand with `/cl spec`, with each one's quest giver and trainers once its gate is reached
+  (GitHub issue #12);
+- in a stat's or weapon skill's tooltip, what the value does in game with this character's numbers, an estimate
+  marked "~" where only a published formula gives it (GitHub issue #20, `tooltips.row.explain`).
 
 Each piece of the window is a setting: bar sizes, fill direction, colors (the skin's or the
 player's), the border and the font, block order, docking, one or two columns, and the window's and
 the detached blocks' frame strata. Test mode shows a sample character (`/cl test`), or the same
 character with nothing recorded so every surface draws its empty view (`/cl test empty`), or with
 Leatherworking at a specialization's gate under its level (`/cl test specs`); its alts hold a
-specialization and weapon skills at their own level. The simulator plays a scripted session on the
-sample: skill-ups, one to Cooking's cap, a lure, a mount, a reputation crossing into Revered and two
-currency gains, the second to its cap. No step learns a specialization: the sample is under every
+specialization and weapon skills at their own level, and the Warrior its stats. Its weapons read its
+own crit, its reputation and currency tooltips its own session gains, and one faction is at war
+(docs/test-sim/2026-12-16/). The simulator plays a scripted session on the sample: skill-ups, one
+to Cooking's cap, a lure, a mount, a reputation crossing into Revered and two currency gains, the
+second to its cap. No step learns a specialization: the sample is under every
 specialization's level gate, and a session writes nothing (docs/test-sim/2026-12-14/).
 
 ## What it deliberately does not do
