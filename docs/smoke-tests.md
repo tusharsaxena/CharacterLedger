@@ -2352,3 +2352,13 @@ chance", an alt's stats, "At war"), and test mode's fade has a case. Forever, th
   while they fade out, `/cl test` again: both fade back in from where they were, never vanishing in between; a last
   `/cl test` off fades both out and leaves them closed.
   Result:
+
+## A first detach or merge fades in (JOBS-1, 2026-12-17)
+
+Found by the `--jobs` sweep: a detached block's and a merged window's frame used to be built shown, so the very
+first show skipped the fade-in. Both are now built hidden. Forever, the one client. This row is new.
+
+- **SM-JOBS-1** (JOBS-1, Forever) Fade windows and displays on, fade-in at 1 s, after a `/reload`. Detach a block
+  for the first time this session: it fades in over about a second, never appearing at once. Then merge two windows
+  for the first time: the merged window fades in the same way. Close and reopen each: they still fade.
+  Result:
