@@ -458,6 +458,9 @@ local function build(id)
     f.stripBar:EnableMouse(false)
     NS.Chrome.ModeStrips(f, f.stripBar)
     makeResizable(f)
+    -- Built hidden, as the client's CreateFrame answers a shown frame: the fader fades in only a hidden
+    -- frame, so a block's first detach in a session popped in without its fade (FF-2).
+    f:Hide()
     frames[id] = f
     return f
 end
