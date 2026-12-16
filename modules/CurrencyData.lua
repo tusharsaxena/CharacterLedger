@@ -334,7 +334,8 @@ local function lines(e, alt)
     if type(e.description) == "string" and e.description ~= "" then
         out[#out + 1] = { left = e.description, tone = "muted" }
     end
-    local log = not alt and NS.SessionLog
+    -- The log the displays read: the sample's in test mode (TS-1 of docs/test-sim/2026-12-16/), else the live one.
+    local log = not alt and (NS.Preview and NS.Preview.Log() or NS.SessionLog)
     local g = log and log.KindGainsFor and log:KindGainsFor(CD.KIND, e.key) or 0
     if g ~= 0 then
         out[#out + 1] = { left = L["This session"], right = (g > 0 and "+" or "") .. NS.Tree.Number(g),

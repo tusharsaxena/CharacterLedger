@@ -319,9 +319,11 @@ local function barLines(out, e)
     out[#out + 1] = { bar = true }
 end
 
--- This session's net gain for the faction: 0 on an Alts row, or with no log that can sum.
+-- This session's net gain for the faction: 0 on an Alts row, or with no log that can sum. The log the displays read
+-- (NS.Preview.Log: the sample's in test mode, else the live one, which a session overrides; TS-1 of
+-- docs/test-sim/2026-12-16/), never the player's own under the sample's rows.
 local function sessionGain(e, alt)
-    local log = not alt and NS.SessionLog
+    local log = not alt and (NS.Preview and NS.Preview.Log() or NS.SessionLog)
     return log and log.KindGainsFor and log:KindGainsFor(RD.KIND, e.key) or 0
 end
 

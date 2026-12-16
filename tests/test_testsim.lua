@@ -5,6 +5,8 @@
 -- content and the trip's steps. The `testsim 12-14` cases at the end pin the 2026-12-14 re-look
 -- (docs/test-sim/2026-12-14/) of the 2026-12-13 batch: no live specialization in a session (TS-1), the sample alts'
 -- specializations and weapon skills (TS-2, TS-4) and the held state word `/cl test specs` (TS-3).
+-- The `testsim 12-16` cases pin the 2026-12-16 re-look (docs/test-sim/2026-12-16/) before the release: the tree
+-- tooltips' session line on the sample's log (TS-1).
 local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
@@ -801,4 +803,51 @@ test("testsim 12-14 TS-3: test mode off puts the held state back, so a simulatio
     for _, r in ipairs(H.NewWorld().lines) do if r.name == "Leatherworking" then rank = r.rank end end
     assertEqual(rank, 146, "the world's Leatherworking is the sample's")
     stopAll()
+end)
+
+-- ── The 2026-12-16 re-look (docs/test-sim/2026-12-16/): the release's recolored and new states ─────────
+
+--- `fn` with the live session log holding the player's own gains, Ironforge (47) +300 and Tarnished Undermine Real
+--- (3469) -5, on a session-only list (SL:Override, as a simulation logs): db.char.log is never written.
+local function withLiveGains(fn)
+    stopAll()
+    local SL = NS.SessionLog
+    SL:Override({}, M.time() - 60)
+    SL:AddChange("reputation", "47", "Ironforge", 21000, 21300, M.time(), "Dun Morogh")
+    SL:AddChange("currency", "3469", "Tarnished Undermine Real", 165, 160, M.time(), "Dun Morogh")
+    local ok, err = pcall(fn)
+    stopAll()
+    SL:Override(nil)
+    if not ok then error(err, 0) end
+end
+
+--- The "This session" line of a tree row's tooltip: its right text and its tone, or nil with none.
+local function sessionLine(e, kind)
+    for _, l in ipairs(NS.RowTooltip.Lines(e, kind, "none")) do
+        if l.left == NS.L["This session"] then return l.right, l.rightTone end
+    end
+    return nil
+end
+
+-- red under: a tree tooltip reading NS.SessionLog in test mode (modules/RepData.lua, modules/CurrencyData.lua)
+test("testsim 12-16 TS-1: test mode's tree tooltips draw the sample's session gains, never the player's", function()
+    withLiveGains(function()
+        NS.ToggleTestMode()
+        local _, _, models = NS.Blocks.Data()
+        local rep, cur = models.reputations.byKey, models.currencies.byKey
+        local function check(e, kind, want, tone, what)
+            local right, rt = sessionLine(e, kind)
+            assertEqual(right, want, what .. ": the session line")
+            if want then assertEqual(rt, tone, what .. ": its tone") end
+        end
+        check(rep["72"], "reputation", "+25", "good", "Stormwind")
+        check(rep["47"], "reputation", "+25", "good", "Ironforge (not the player's +300)")
+        check(cur["1792"], "currency", "+34", "good", "Honor Points")
+        check(cur["515"], "currency", "-8", "bad", "Darkmoon Prize Ticket")
+        check(cur["3469"], "currency", nil, nil, "Tarnished Undermine Real (not the player's -5)")
+        local ironforge = rep["47"]
+        NS.ToggleTestMode()
+        assertFalse(NS.IsTestMode(), "test mode off")
+        check(ironforge, "reputation", "+300", "good", "live: the player's own gain again")
+    end)
 end)

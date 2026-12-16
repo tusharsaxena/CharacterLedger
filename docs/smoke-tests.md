@@ -2321,3 +2321,15 @@ stats and weapon skills on (the default).
   otherwise as under Ka0s Default. Switch to two other skins (Obsidian, WoW Default): the tooltip's label and number
   colors stay the same (GameTooltip keeps its dark backing), and no Lua error. Back to your own skin.
   Result: pass (owner-marked 2026-12-16)
+
+## Test and sim mode re-look (TS, 2026-12-16)
+
+The `/dev-copilot:wow-test-sim-mode-data` re-look of 2026-12-16 (`docs/test-sim/2026-12-16/`) before the release:
+test mode now draws the states the release recolored or added on the sample (its own session gains, "Your crit
+chance", an alt's stats, "At war"), and test mode's fade has a case. Forever, the one client. These rows are new.
+
+- **SM-TS-17** (TS-1, Forever) Gain some reputation (or spend a currency) this session, then `/cl test`. Hover the
+  sample's Stormwind and Ironforge: each reads "This session | +25" in green, never your own gain; Honor Points reads
+  "+34" in green, Darkmoon Prize Ticket "-8" in red, and Tarnished Undermine Real has no session line. `/cl test` off:
+  your own row's session line shows your gain again.
+  Result:
