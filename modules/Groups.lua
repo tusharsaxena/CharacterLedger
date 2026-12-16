@@ -724,8 +724,11 @@ local function makeResizable(f)
             savePoint(f)
             storeWidth(f.gid, w, #G.Columns(f.gid))
         end,
+        -- Locked (the global lock or a member's own) hides the grip and refuses a grab in the library
+        -- (R8B-GRIP), before canResize; canResize keeps refusing a spare frame with no group.
+        isLocked = function() return f.gid ~= nil and isLocked(f.gid) end,
         canResize = function()
-            if not f.gid or isLocked(f.gid) then return false end
+            if not f.gid then return false end
             NS.Chrome.PinTopLeft(f)
             f.sizing = true
             if NS.SecureOverlay then NS.SecureOverlay:SetMoving(f, true) end
@@ -735,7 +738,7 @@ local function makeResizable(f)
 end
 
 -- The grip's bounds (a column's range times `ncols`, the height pinned at `h`) and its showing.
-local function applyGrip(f, gid, ncols, h)
+local function applyGrip(f, ncols, h)
     local grip = f.resizeGrip
     if not grip then return end
     local D = NS.Detached
@@ -745,7 +748,7 @@ local function applyGrip(f, gid, ncols, h)
         if type(f.SetMinResize) == "function" then f:SetMinResize(ncols * D.MIN_WIDTH, h) end
         if type(f.SetMaxResize) == "function" then f:SetMaxResize(ncols * D.MAX_WIDTH, h) end
     end
-    grip:SetShown(not isLocked(gid))
+    NS.Chrome.SyncGrip(f)   -- the library reads the lock (R8B-GRIP)
 end
 
 local function build()
@@ -853,7 +856,7 @@ local function layColumns(f, g, width)
 end
 
 -- The body under the band, the band and the window sized to `tallest` over `ncols` columns.
-local function sizeWindow(f, gid, ncols, tallest)
+local function sizeWindow(f, ncols, tallest)
     local D = NS.Detached
     local band = D.TopHeight(f)
     f.band:ClearAllPoints()
@@ -868,7 +871,7 @@ local function sizeWindow(f, gid, ncols, tallest)
     f.body:SetHeight(math.max(tallest, 1))
     for c = 1, ncols do f.cols[c]:SetHeight(math.max(tallest, 1)) end
     f:SetHeight(top + tallest + D.PAD)
-    applyGrip(f, gid, ncols, top + tallest + D.PAD)
+    applyGrip(f, ncols, top + tallest + D.PAD)
 end
 
 --- Draw group `gid` into its window: the title, every column's sections and the window's size.
@@ -884,7 +887,7 @@ function G.Render(gid)
     if not f.sizing then f:SetWidth(ncols * width) end
     drawBand(f, gid, g, ncols, width)
     NS.Detached.ApplyStyle(f)
-    sizeWindow(f, gid, ncols, layColumns(f, g, width))
+    sizeWindow(f, ncols, layColumns(f, g, width))
     f:SetMovable(not isLocked(gid))
     if t0 then
         NS.Blocks.SetRenderBucket(outer)
@@ -929,7 +932,7 @@ end
 function G.ApplyLock()
     for gid, f in pairs(frames) do
         f:SetMovable(not isLocked(gid))
-        if f.resizeGrip then f.resizeGrip:SetShown(not isLocked(gid)) end
+        NS.Chrome.SyncGrip(f)
     end
 end
 

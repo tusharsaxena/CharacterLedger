@@ -854,9 +854,14 @@ function C.PinTopLeft(frame)
     frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
 end
 
---- spec = { minWidth, minHeight, layout = fn(w, h), redraw = fn(), save = fn(w, h), canResize = fn(frame) }
+--- spec = { minWidth, minHeight, layout = fn(w, h), redraw = fn(), save = fn(w, h), canResize = fn(frame),
+--- isLocked = fn(frame) }
 --- Answers the grip (frame.resizeGrip), or nil where the library offers none. frame.resizeDriver
---- is the frame whose OnUpdate runs the coalesced pass.
+--- is the frame whose OnUpdate runs the coalesced pass. `isLocked` (R8B-GRIP; LibKa0s Core 22,
+--- WowAddonStandards v2.134.0 standalone-windows *Locking*) reads the same lock the window's drag reads:
+--- while it answers true the library hides the grip and refuses a press, before `canResize` is asked,
+--- so `canResize` keeps only its non-lock work (the top-left pin). The window's lock reaction calls
+--- C.SyncGrip; the library also re-reads it on the window's OnShow and at a W.Fold expand.
 function C.MakeResizable(frame, spec)
     local driver = CreateFrame("Frame", nil, frame)
     local pending = false
@@ -880,6 +885,14 @@ function C.MakeResizable(frame, spec)
     frame.resizeDriver = driver
     return NS.MakeResizable(frame, {
         minWidth = spec.minWidth, minHeight = spec.minHeight,
-        onResize = mark, onResizeStop = stop, canResize = spec.canResize, owner = addonName,
+        onResize = mark, onResizeStop = stop, canResize = spec.canResize, isLocked = spec.isLocked,
+        owner = addonName,
     })
+end
+
+--- Re-read `frame`'s grip lock and show or hide it (the lock reaction's call; R8B-GRIP). A no-op for a
+--- frame with no grip, or a grip from a Core older than minor 22 (feature-detected).
+function C.SyncGrip(frame)
+    local grip = frame and frame.resizeGrip
+    if grip and type(grip.Sync) == "function" then grip:Sync() end
 end

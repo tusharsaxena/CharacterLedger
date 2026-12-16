@@ -1156,12 +1156,14 @@ local function buildChrome()
     NS.Skin.Header(frame, { right = hb.right, gap = select(2, NS.Chrome.HeaderPitch()) })
 end
 
---- Paint the lock mark from the `locked` setting: the closed padlock while locked. The setting's
---- reaction (settings/General.lua, NS.MasterReactions.locked) calls it on every write, from any source.
+--- Paint the lock mark from the `locked` setting: the closed padlock while locked; and hide or show the
+--- resize grip with it (R8B-GRIP). The setting's reaction (settings/General.lua, NS.MasterReactions.locked)
+--- calls it on every write, from any source, and a profile switch does (core/CharacterLedger.lua).
 function J.ApplyLock()
     if not (frame and frame.lockButton) then return end
     local locked = NS.GetSetting("locked")
     NS.Chrome.SetIcon(frame.lockButton, locked and "lock" or "unlock", locked and "L" or "U")
+    NS.Chrome.SyncGrip(frame)
 end
 
 local function onDragStart(self)
@@ -1272,9 +1274,10 @@ local function makeResizable()
             saveSize(w, h)
             savePoint()
         end,
-        -- Asked at every grab, before the sizing starts: the gate, then the top-left pin.
+        -- Locked hides the grip and refuses a grab in the library (R8B-GRIP), before canResize.
+        isLocked = function() return NS.GetSetting("locked") == true end,
+        -- Asked at every unlocked grab, before the sizing starts: the top-left pin.
         canResize = function()
-            if NS.GetSetting("locked") then return false end
             pinTopLeft()
             return true
         end,

@@ -5,7 +5,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1368%2F1368_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1381%2F1381_passing-green)
 
 ![Character Ledger: Every skill and stat as bars](https://media.forgecdn.net/attachments/2383/795/characterledger-showcase-gif.gif)
 

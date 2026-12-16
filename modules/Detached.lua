@@ -396,8 +396,10 @@ local function makeResizable(f)
             if NS.SubBlocks and NS.SubBlocks.IsSub(f.id) then return NS.SubBlocks.SetWidth(f.id, snapWidth(w)) end
             NS.SetByPath("layout.blocks." .. f.id .. ".width", snapWidth(w))
         end,
+        -- Locked (the global lock or the block's own) hides the grip and refuses a grab in the library
+        -- (R8B-GRIP), before canResize.
+        isLocked = function() return isLocked(f.id) end,
         canResize = function()
-            if isLocked(f.id) then return false end
             NS.Chrome.PinTopLeft(f)
             f.sizing = true
             if NS.SecureOverlay then NS.SecureOverlay:SetMoving(f, true) end
@@ -406,7 +408,8 @@ local function makeResizable(f)
     })
 end
 
--- The grip's bounds (the row's range, the height pinned at `h`) and its showing (hidden while locked).
+-- The grip's bounds (the row's range, the height pinned at `h`) and its showing (hidden while locked: the
+-- library reads the lock, R8B-GRIP).
 local function applyGrip(f, h)
     local grip = f.resizeGrip
     if not grip then return end
@@ -416,7 +419,7 @@ local function applyGrip(f, h)
         if type(f.SetMinResize) == "function" then f:SetMinResize(D.MIN_WIDTH, h) end
         if type(f.SetMaxResize) == "function" then f:SetMaxResize(D.MAX_WIDTH, h) end
     end
-    grip:SetShown(not isLocked(f.id))
+    NS.Chrome.SyncGrip(f)   -- a block's own lock is written through NS.ApplyLook, which renders here
 end
 
 --- The lock changed (the global Locked's reaction, settings/General.lua): every built detached
@@ -424,7 +427,7 @@ end
 function D.ApplyLock()
     for id, f in pairs(frames) do
         f:SetMovable(not isLocked(id))
-        if f.resizeGrip then f.resizeGrip:SetShown(not isLocked(id)) end
+        NS.Chrome.SyncGrip(f)
     end
     if NS.Groups and NS.Groups.ApplyLock then NS.Groups.ApplyLock() end
 end

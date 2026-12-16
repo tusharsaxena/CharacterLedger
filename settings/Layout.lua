@@ -198,7 +198,7 @@ local function blockRows(id, tab, sub)
             get = function() return s().collapsed == true end,
             set = function(v) B.StoreCollapsed(id, v) end }),
         b({ path = base .. "locked", type = "bool", default = def.locked,
-            label = L["Lock this block"], desc = L["Stop the detached frame from being dragged."],
+            label = L["Lock this block"], desc = L["Stop the detached frame from being dragged or resized."],
             onChange = NS.ApplyLook }),
         b({ path = base .. "sort", type = "string", default = def.sort,
             values = sortValues, label = L["Sort rows by"], onChange = B.Changed,

@@ -422,7 +422,7 @@ Total.
 - bar sizes: Use the skin's border is off by default, so a skin's real style never beats Show border off
 - tooltips: the row tooltip's bar takes Bars > Main window tooltip > Bar width (px); the LDB tooltip widens for its own
 
-### test_tooltip_fonts.lua (11)
+### test_tooltip_fonts.lua (16)
 
 - tooltip fonts: the row tooltip draws every line at its Font size and its role's step, and widens for its bar
 - tooltip fonts CL-TIP: the row tooltip opens at least 310 px wide, or its Bar width's room when that is wider
@@ -435,6 +435,11 @@ Total.
 - tooltip fonts: Chrome's font size guards (no tooltip, no name, not a number)
 - tooltip fonts R8-CL2: dividers draw a hairline, a skill's heading a band, its table's first column hung
 - tooltip fonts R8-CL2: a stat's tooltip draws its rules and no band
+- tooltip fonts R8B-CL1: no row tooltip line has an empty left text (the client collapses it to no height)
+- tooltip fonts R8B-CL1: the table's same-level column clears the boss column, and the tooltip makes room
+- tooltip fonts R8B-CL1: every window's every row tooltip: its lines, its bar and no decoration left over
+- tooltip fonts R8B-CL1: an alt cell's weapon tooltip and an unlearned skill's draw every line
+- tooltip fonts R8B-CL1: the LDB tooltip's Classic style after a skill tooltip finds nothing of it left
 
 ### test_round2_layout.lua (7)
 
@@ -1333,6 +1338,17 @@ Total.
 - fade: off, or a 0 s duration, shows and hides at once even with the fades live
 - fade: a library window (the debug console) follows the owner's setting
 
+### test_grip_lock.lua (8)
+
+- grip lock: a family window's grip is the library's lock-aware grip, hidden and refusing while locked
+- grip lock: a family window folded and expanded while locked keeps its grip hidden, with no gripShown
+- grip lock: a family window locked while closed opens with its grip hidden; unlocked while closed, shown
+- grip lock: the Journal's grip hides while locked and a press is refused; unlocked, it is back
+- grip lock: the Journal folded and expanded while locked keeps its grip hidden
+- grip lock: the Journal locked while closed opens with its grip hidden
+- grip lock: a detached block's grip follows the global lock and its own through the library
+- grip lock: a merged window's grip follows the global lock and a member's own through the library
+
 ### test_tooltips.lua (11)
 
 - tooltips: a main window row opens beside the window (PlaceBeside), never at ANCHOR_RIGHT
@@ -1751,7 +1767,7 @@ Total.
 | test_trainers_tabs.lua | 2 |
 | test_detached_width.lua | 7 |
 | test_bars_sizes.lua | 7 |
-| test_tooltip_fonts.lua | 11 |
+| test_tooltip_fonts.lua | 16 |
 | test_round2_layout.lua | 7 |
 | test_round2_icons.lua | 10 |
 | test_round3.lua | 10 |
@@ -1804,6 +1820,7 @@ Total.
 | test_hb_bands.lua | 9 |
 | test_minimize.lua | 22 |
 | test_fade.lua | 13 |
+| test_grip_lock.lua | 8 |
 | test_tooltips.lua | 11 |
 | test_statmeaning.lua | 25 |
 | test_no_foreverdb.lua | 7 |
@@ -1834,4 +1851,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1368** |
+| **Total** | **1381** |

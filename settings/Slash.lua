@@ -52,7 +52,7 @@ NS.COMMANDS = {
     {"spec",        L["List your profession specializations \226\128\148 `/cl spec <id>` sets one by hand"],
                                                                   function(rest) NS.Specs.RunVerb(rest) end},
     {"lock",        L["Lock every window in place"],              function() setAndEcho("locked", true) end},
-    {"unlock",      L["Unlock every window so it can be dragged"], function() setAndEcho("locked", false) end},
+    {"unlock",      L["Unlock every window so it can be dragged and resized"], function() setAndEcho("locked", false) end},
     -- `/cl test empty` holds test mode in its empty state (TS-16): every window's, the Journal's and the feeds' empty view;
     -- `/cl test specs` Leatherworking at a specialization's gate (TS-3 of docs/test-sim/2026-12-14/).
     {"test",        L["Turn test mode on or off \226\128\148 `/cl test empty` shows the empty views, `/cl test specs` a specialization's gate"],
