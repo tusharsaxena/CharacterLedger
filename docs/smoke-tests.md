@@ -2285,39 +2285,39 @@ stats and weapon skills on (the default).
   skill, and the Defense stat in Character Stats): "No crits from a +3 boss at N defense" is one green line (440 at
   level 60) with the same gap above and below, no longer a label with a number on the right. Then hover a bag item:
   its lines are their usual height.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-R9CL-2** (R9-CL1, the weapon table) Hover a one-hand weapon skill below its cap (Daggers): the labels You miss,
   White hits miss (dual wielding) and Crit chance lost (or Your crit chance) pale blue; It dodges, It parries (from the
   front) and Glancing white hits pale orange; the indented "their damage" a dimmer orange; "target defense" gray and
   the "Lv N" / "Lv N boss" heads sky blue as before. Each number is colored on its own: under 5% green, under 10% lime,
   under 20% yellow, under 40% orange, 40% or more red for a miss, dodge, parry or glance, the boss column hotter than
   the same-level one where the number is higher; the "~" in front stays gray. The green cap sentence is unchanged.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-R9CL-3** (R9-CL1, Defense) Hover Defense (the skill row, then the Defense stat): "Same-level mob" and "+3 boss"
   sky blue; Misses you, Crits you and Crushing blows a dim pale orange (what the mob does); at the cap (300 at level
   60) Misses you and Crits you yellow on the same-level mob and orange on the +3 boss, Crushing blows yellow; the
   summary line green.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-R9CL-4** (R9-CL1, a stat) Hover Melee Hit (or Ranged Hit) and Melee Crit in Character Stats: "You miss" sky blue,
   its rows a dim pale blue with their percentages on the heat scale (a low miss green); Melee Crit's Same-level target
   and +3 boss pale blue, a crit chance of 15% or more green, 12% lime, 8% yellow, lower orange. Hover Armor: its rows
   pale blue, its percentages in the plain colors (no heat). Hover Agility: its labels pale blue, the "1% crit per"
   rate gray.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-R9CL-5** (R9-CL1, the skill's upper part) Hover a weapon skill well below its cap: "Your cap (Lv N)" and "Below
   cap" pale blue, Below cap's value green (fine), orange (low) or red (far below) as before. Hover a profession with a
   session gain: "This session" and "To N" pale blue; "Trainer" stays in the body color.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-R9CL-6** (R9-CL1, tree rows) Hover a capped currency at its cap: Amount and Cap pale blue, the cap's number
   orange. Hover a reputation: Standing and Progress pale blue; one at war says "At war" in red; a session gain green,
   a loss red. Hover a statistic: Value pale blue, Category in the body color.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-R9CL-7** (R9-CL1, the LDB tooltip) Gain a skill point, then hover the Professions or Skills broker feed (Classic
   style): the "+N" after the skill's value is the same green as the row tooltip's cap sentence. The Main window style's
   row tooltips read as SM-R9CL-2..6.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-R9CL-8** (R9-CL1, a skin switch) Switch the skin to High Contrast and hover Daggers and Defense: the indented
   rows ("their damage", Misses you) are as bright as their parents (no dim tint); the label tints and the heat colors
   otherwise as under Ka0s Default. Switch to two other skins (Obsidian, WoW Default): the tooltip's label and number
   colors stay the same (GameTooltip keeps its dark backing), and no Lua error. Back to your own skin.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
