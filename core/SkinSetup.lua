@@ -61,6 +61,24 @@ NS.SKIN_OWNER_TOKENS = {
     ["cl.type.skill"]      = { default = { 0.435, 0.659, 0.941, 1 } },   -- #6fa8f0
     ["cl.type.reputation"] = { default = { 0.753, 0.549, 0.910, 1 } },   -- #c08ce8
     ["cl.type.currency"]   = { default = { 0.361, 0.839, 0.753, 1 } },   -- #5cd6c0
+    -- The row tooltip's colors (R9-CL1, the owner's round-9 pick from the 2026-12-16 mockups; docs/tooltip-colors.md).
+    -- A label tints by who acts (option B): the character pale blue, the target pale orange, an indented row its
+    -- tint's dimmer step. High Contrast draws no dim text, so its indented rows keep the full tint. GameTooltip is
+    -- never re-skinned (its backing stays dark under every skin), so no other skin needs its own.
+    ["cl.labelYou"]     = { default = { 0.749, 0.890, 1, 1 } },                -- #bfe3ff
+    ["cl.labelYouSub"]  = { default = { 0.612, 0.769, 0.878, 1 },              -- #9cc4e0
+                            skins = { contrast = { 0.749, 0.890, 1, 1 } } },
+    ["cl.labelThem"]    = { default = { 1, 0.780, 0.604, 1 } },                -- #ffc79a
+    ["cl.labelThemSub"] = { default = { 0.851, 0.690, 0.549, 1 },              -- #d9b08c
+                            skins = { contrast = { 1, 0.780, 0.604, 1 } } },
+    -- The five-step heat scale a number takes by how it treats the character (option C), green to red. Its ends
+    -- and its orange follow the semantic good, warn and bad (Ka0s Default's are these very colors), so a meaning
+    -- color stays its semantic token under any skin or source that restates one.
+    ["cl.heat1"] = { default = { 0.349, 0.800, 0.451, 1 }, follow = "sem.good" },   -- #59cc73
+    ["cl.heat2"] = { default = { 0.710, 0.878, 0.416, 1 } },                        -- #b5e06a
+    ["cl.heat3"] = { default = { 1, 0.824, 0.302, 1 } },                            -- #ffd24d
+    ["cl.heat4"] = { default = { 1, 0.502, 0, 1 }, follow = "sem.warn" },           -- #ff8000
+    ["cl.heat5"] = { default = { 1, 0.329, 0.329, 1 }, follow = "sem.bad" },        -- #ff5454
     -- T3.1 the bar's edges, threshold markers, spark and text; the row's timer, icon
     -- well and the unlearned row's muted line: what every skin draws.
     ["cl.barBorder"] = { default = { 0.24, 0.22, 0.20, 1 }, follow = "bar.border" },

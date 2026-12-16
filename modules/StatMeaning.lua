@@ -24,10 +24,17 @@ local _, NS = ...
 -- the heading `heading` one size up (`size` 1, `section`); a note `footer` one size down (`size` -1). An estimate
 -- carries `est` (the row tooltip draws its "~" muted) and a trailing qualifier `tail` (drawn muted). Reaching the
 -- cap ("At 255, you miss") is `good`.
+-- R9-CL1 (the owner's round-9 pick, option B labels and option C numbers): a row's label tints by who acts, `you`
+--   (the character) or `them` (the target, the mob), and an indented row by its dimmer `youSub` or `themSub`; a value
+--   with a clear good or bad sense takes a step of the five-step heat scale, `heat1` (green) to `heat5` (red), by
+--   M.Heat and its band (M.BANDS; the table in docs/tooltip-colors.md). A rate, a description and a value with no
+--   good or bad sense keep their R8-CL2 tones.
 -- R9-CL2: a summary line (`summary`, `good`: the weapon table's cap sentence, Defense's "No crits from a +3 boss at
 --   N defense") sits between two `spacer` lines, which the row tooltip draws as a gap with no rule.
 -- M.WeaponTable(entry[, alt]) -> lines: option B's comparison table for a weapon skill (R8-CL2): rows with `cols`
---   { same-level, +3 boss }, the cap line, then the notes; empty when the setting is off or there is nothing.
+--   { same-level, +3 boss } and `colTones` (each column's tone, R9-CL1), the cap line, then the notes; empty when the
+--   setting is off or there is nothing.
+-- M.Heat(band, value) -> "heat1".."heat5" | nil; M.HeatSigned(value) -> the signed crit change's step.
 
 NS.StatMeaning = {}
 local M = NS.StatMeaning
@@ -151,6 +158,41 @@ local function missAfter(tbl, offset, hit, floorAt)
     return max(0, v), false
 end
 
+-- ── R9-CL1: the heat scale (option C) ───────────────────────────────────────────────────────────────
+
+-- A band: `down`, higher is worse (under edge i is heat i), or `up`, higher is better (at or over edge i is heat i);
+-- past the last edge, the next step. The owner's two scales are `worse` and `better` (a chance for you is never
+-- red); the others are tuned to a stat whose natural range would leave those meaningless (docs/tooltip-colors.md).
+M.BANDS = {
+    worse      = { dir = "down", 5, 10, 20, 40 },        -- a chance against you: a miss, a dodge, a parry, a glance
+    better     = { dir = "up", 15, 12, 8 },              -- a chance for you: your crit chance
+    critsYou   = { dir = "down", 0.05, 2, 5.05, 8 },     -- 0% is crit immunity; 5% the base
+    missesYou  = { dir = "up", 10, 7.5, 5, 4 },          -- 5% the base at the cap
+    glanceDmg  = { dir = "up", 95, 85, 75, 65 },         -- a glancing hit's damage, 95% at the cap on a same-level mob
+    critLost   = { dir = "down", 0.05, 1, 3, 5 },
+    critGained = { dir = "up", -math.huge },             -- a gain is always green
+}
+
+--- The heat step ("heat1" green .. "heat5" red) `value` takes in `band` (a name of M.BANDS, or a band), read at the
+--- one decimal it is drawn at; nil for no band or no number.
+function M.Heat(band, value)
+    local b = type(band) == "string" and M.BANDS[band] or band
+    local v = tonumber(value)
+    if type(b) ~= "table" or not v then return nil end
+    v = floor(v * 10 + 0.5) / 10
+    for i, edge in ipairs(b) do
+        if (b.dir == "down" and v < edge) or (b.dir == "up" and v >= edge) then return "heat" .. i end
+    end
+    return "heat" .. (#b + 1)
+end
+
+--- The signed crit chance change's step: a gain green, a loss orange, a loss of 3 points or more red.
+function M.HeatSigned(value)
+    local v = floor((tonumber(value) or 0) * 10 + 0.5) / 10
+    if v >= 0 then return "heat1" end
+    return v > -3 and "heat4" or "heat5"
+end
+
 -- ── the lines ─────────────────────────────────────────────────────────────────────────────────────
 
 local function pct(v) return ("%.1f%%"):format(v) end
@@ -158,14 +200,26 @@ local function int(v) return ("%d"):format(floor(v + 0.5)) end
 local function plus(v) return ("+%d"):format(floor(v + 0.5)) end
 local function signed(v) return ("%+.1f%%"):format(v) end
 
---- One explanation row: a body label and a value (R8-CL2); under an open group (M.group) indented, a subtle label
---- and a body value. An estimate's value leads with "~" (`est`). `tail`: a qualifier after the value, drawn muted.
+-- R9-CL1: an indented row's label is its parent's tint, dimmer.
+local SUB = { you = "youSub", them = "themSub" }
+
+--- One explanation row: a label tinted by who acts (R9-CL1: `out.who`, the character unless a block says the
+--- target) and a value (R8-CL2); under an open group (M.group) indented, the tint's dimmer step and a body value. An
+--- estimate's value leads with "~" (`est`). `tail`: a qualifier after the value, drawn muted.
 local function add(out, left, right, est, tail)
+    local who = out.who or "you"
     local l = { left = left, right = (est and (EST .. right) or right) .. (tail or ""), est = est or nil,
-                tail = tail, tone = out.indent and "subtle" or "body", rightTone = out.indent and "body" or "value",
+                tail = tail, tone = out.indent and SUB[who] or who, rightTone = out.indent and "body" or "value",
                 indent = out.indent or nil }
     out.lines[#out.lines + 1] = l
     if est then out.est = true end
+    return l
+end
+
+--- Row `l` re-tinted (R9-CL1): its label by `who` ("you" | "them", nil to keep it), its value by heat `band` at `v`.
+local function tint(l, who, band, v)
+    if who then l.tone = l.indent and SUB[who] or who end
+    if band then l.rightTone = M.Heat(band, v) or l.rightTone end
     return l
 end
 
@@ -284,19 +338,21 @@ function STAT.rangedAttackPower(out, e, ctx)
 end
 
 function STAT.meleeCrit(out, e)
-    add(out, L["Same-level target"], pct(e.value))
-    add(out, L["+3 boss, at weapon cap"],
-        pct(max(0, e.value - 3 * C.SKILL_PER_LEVEL * C.PER_DEFENSE_POINT - C.BOSS_CRIT_SUPPRESS)), true)
+    tint(add(out, L["Same-level target"], pct(e.value)), nil, "better", e.value)
+    local boss = max(0, e.value - 3 * C.SKILL_PER_LEVEL * C.PER_DEFENSE_POINT - C.BOSS_CRIT_SUPPRESS)
+    tint(add(out, L["+3 boss, at weapon cap"], pct(boss), true), nil, "better", boss)
     add(out, L["A crit deals"], ("%d%%"):format(C.MELEE_CRIT_DAMAGE), true)
 end
 STAT.rangedCrit = STAT.meleeCrit
 
 local function hitLines(out, e, dualWield)
     group(out, L["You miss"])
-    add(out, L["Same-level target"], pct(missAfter(C.MELEE_MISS, 0, e.value)))
-    add(out, L["+3 boss"], pct(missAfter(C.MELEE_MISS, 3, e.value)))
+    local same, boss = (missAfter(C.MELEE_MISS, 0, e.value)), (missAfter(C.MELEE_MISS, 3, e.value))
+    tint(add(out, L["Same-level target"], pct(same)), nil, "worse", same)
+    tint(add(out, L["+3 boss"], pct(boss)), nil, "worse", boss)
     if dualWield then
-        add(out, L["+3 boss, white hits dual wielding"], pct(max(0, C.MELEE_MISS[3] + C.DUAL_WIELD_MISS - e.value)), true)
+        local dw = max(0, C.MELEE_MISS[3] + C.DUAL_WIELD_MISS - e.value)
+        tint(add(out, L["+3 boss, white hits dual wielding"], pct(dw), true), nil, "worse", dw)
     end
     ungroup(out)
     note(out, L["At your weapon cap; a lower weapon skill misses more (the weapon's tooltip)."])
@@ -309,8 +365,8 @@ function STAT.spellHit(out, e)
     local same, f1 = missAfter(C.SPELL_MISS, 0, e.value, C.SPELL_MISS_FLOOR)
     local boss, f2 = missAfter(C.SPELL_MISS, 3, e.value, C.SPELL_MISS_FLOOR)
     group(out, L["Your spells miss"])
-    add(out, L["Same-level target"], pct(same), f1)
-    add(out, L["+3 boss"], pct(boss), f2)
+    tint(add(out, L["Same-level target"], pct(same), f1), nil, "worse", same)
+    tint(add(out, L["+3 boss"], pct(boss), f2), nil, "worse", boss)
     ungroup(out)
 end
 
@@ -350,17 +406,19 @@ function STAT.armor(out, e, ctx)
     ungroup(out)
 end
 
---- The defense lines: what a same-level mob and a +3 boss do against `defense` (the client's model); the crit-immune
---- defense is the summary line (R9-CL2).
+--- The defense lines: what a same-level mob and a +3 boss do against `defense` (the client's model). Each row is what
+--- the mob does (R9-CL1: the target's tint); the crit-immune defense is the summary line (R9-CL2).
 local function defenseLines(out, defense, level)
+    out.who = "them"
     for _, o in ipairs({ 0, 3 }) do
         local d = M.Defense(defense, level, o)
         group(out, o == 0 and L["Same-level mob"] or L["+3 boss"])
-        add(out, L["Misses you"], pct(d.missed))
-        add(out, L["Crits you"], pct(d.crit))
-        if d.crushing > 0 then add(out, L["Crushing blows"], pct(d.crushing)) end
+        tint(add(out, L["Misses you"], pct(d.missed)), nil, "missesYou", d.missed)
+        tint(add(out, L["Crits you"], pct(d.crit)), nil, "critsYou", d.crit)
+        if d.crushing > 0 then tint(add(out, L["Crushing blows"], pct(d.crushing)), nil, "worse", d.crushing) end
     end
     ungroup(out)
+    out.who = nil
     summary(out, L["No crits from a +3 boss at %d defense"]:format(floor(M.CritImmune(level) + 0.5)))
 end
 
@@ -432,9 +490,12 @@ end
 --- The crit row: the chance itself when the character's crit is known, else how much the target takes off (or
 --- adds), as a size, never a negative chance.
 local function critLine(out, a, crit)
-    if crit then return add(out, L["Your crit chance"], pct(M.CritChance(crit, a.crit)), true) end
-    if a.crit > 0 then return add(out, L["Crit chance gained"], pct(a.crit), true) end
-    add(out, L["Crit chance lost"], pct(-a.crit), true)
+    if crit then
+        local v = M.CritChance(crit, a.crit)
+        return tint(add(out, L["Your crit chance"], pct(v), true), nil, "better", v)
+    end
+    if a.crit > 0 then return tint(add(out, L["Crit chance gained"], pct(a.crit), true), nil, "critGained", a.crit) end
+    tint(add(out, L["Crit chance lost"], pct(-a.crit), true), nil, "critLost", -a.crit)
 end
 
 local function weaponTable(out, key, skill, level, offset, crit)
@@ -443,15 +504,17 @@ local function weaponTable(out, key, skill, level, offset, crit)
     local ranged = W.RANGED[key]
     group(out, offset == 0 and L["Lv %d target \194\183 defense %d"]:format(a.targetLevel, a.defense)
         or L["Lv %d boss \194\183 defense %d"]:format(a.targetLevel, a.defense))
-    add(out, L["You miss"], pct(a.miss), true)
-    if W.ONE_HAND[key] then add(out, L["White hits miss, dual wielding"], pct(a.dualWield), true) end
-    add(out, L["It dodges"], pct(a.dodge), true)
+    tint(add(out, L["You miss"], pct(a.miss), true), nil, "worse", a.miss)
+    if W.ONE_HAND[key] then
+        tint(add(out, L["White hits miss, dual wielding"], pct(a.dualWield), true), nil, "worse", a.dualWield)
+    end
+    tint(add(out, L["It dodges"], pct(a.dodge), true), "them", "worse", a.dodge)
     if not ranged then
-        add(out, L["It parries (from the front)"], pct(a.parry), true)
+        tint(add(out, L["It parries (from the front)"], pct(a.parry), true), "them", "worse", a.parry)
         local full = L["%s at %d%% damage"]:format(pct(a.glance), floor(a.glanceDamage + 0.5))
         local value = pct(a.glance)
         local tail = full:sub(1, #value) == value and full:sub(#value + 1) or nil
-        add(out, L["Glancing white hits"], tail and value or full, true, tail)
+        tint(add(out, L["Glancing white hits"], tail and value or full, true, tail), "them", "worse", a.glance)
     end
     critLine(out, a, crit)
 end
@@ -556,22 +619,36 @@ end
 
 -- ── option B: a weapon skill's comparison table (R8-CL2) ─────────────────────────────────────────────
 
---- A table row: `label` with the same-level and the +3 boss column, tones as a row's (`body` label, `value` columns).
-local function cols(out, label, a, b, est, tone, colTone)
+--- A table row: `label` with the same-level and the +3 boss column, its label in `tone` (R9-CL1: `you`, `them`, ...)
+--- and each column in its own tone (`t1`, `t2`: a heat step; `value` by default, `t2` as `t1` when not given).
+--- `colTone` stays the first column's, for a reader of one tone.
+local function cols(out, label, a, b, est, tone, t1, t2)
+    t1 = t1 or "value"
     out.lines[#out.lines + 1] = { left = label, cols = { est and (EST .. a) or a, est and (EST .. b) or b },
-                                  est = est or nil, tone = tone or "body", colTone = colTone or "value" }
+                                  est = est or nil, tone = tone or "body", colTone = t1, colTones = { t1, t2 or t1 } }
     if est then out.est = true end
+end
+
+--- A row whose two values take heat `band` (R9-CL1): `x` and `y` the numbers, `fmt` how each is drawn.
+local function heatCols(out, label, x, y, fmt, est, who, band)
+    cols(out, label, fmt(x), fmt(y), est, who, M.Heat(band, x), M.Heat(band, y))
 end
 
 --- The crit row: the chance against each target when the character's crit is known, else how much each target
 --- takes off (or adds), as a size; a signed change only when the two differ in sign. Never a negative chance.
 local function critCols(out, x, y, crit)
     if crit then
-        return cols(out, L["Your crit chance"], pct(M.CritChance(crit, x.crit)), pct(M.CritChance(crit, y.crit)), true)
+        return heatCols(out, L["Your crit chance"], M.CritChance(crit, x.crit), M.CritChance(crit, y.crit), pct, true,
+            "you", "better")
     end
-    if x.crit <= 0 and y.crit <= 0 then return cols(out, L["Crit chance lost"], pct(-x.crit), pct(-y.crit), true) end
-    if x.crit >= 0 and y.crit >= 0 then return cols(out, L["Crit chance gained"], pct(x.crit), pct(y.crit), true) end
-    cols(out, L["Crit chance change"], signed(x.crit), signed(y.crit), true)
+    if x.crit <= 0 and y.crit <= 0 then
+        return heatCols(out, L["Crit chance lost"], -x.crit, -y.crit, pct, true, "you", "critLost")
+    end
+    if x.crit >= 0 and y.crit >= 0 then
+        return heatCols(out, L["Crit chance gained"], x.crit, y.crit, pct, true, "you", "critGained")
+    end
+    cols(out, L["Crit chance change"], signed(x.crit), signed(y.crit), true, "you", M.HeatSigned(x.crit),
+        M.HeatSigned(y.crit))
 end
 
 local function comparison(e, ctx)
@@ -582,14 +659,17 @@ local function comparison(e, ctx)
     local x, y = M.Attack(skill, ctx.level, 0), M.Attack(skill, ctx.level, 3)
     cols(out, "", L["Lv %d"]:format(x.targetLevel), L["Lv %d boss"]:format(y.targetLevel), false, "info", "info")
     cols(out, L["target defense"], int(x.defense), int(y.defense), false, "muted", "muted")
-    cols(out, L["You miss"], pct(x.miss), pct(y.miss), true)
-    if W.ONE_HAND[e.key] then cols(out, L["White hits miss, dual wielding"], pct(x.dualWield), pct(y.dualWield), true) end
-    cols(out, L["It dodges"], pct(x.dodge), pct(y.dodge), true)
+    heatCols(out, L["You miss"], x.miss, y.miss, pct, true, "you", "worse")
+    if W.ONE_HAND[e.key] then
+        heatCols(out, L["White hits miss, dual wielding"], x.dualWield, y.dualWield, pct, true, "you", "worse")
+    end
+    heatCols(out, L["It dodges"], x.dodge, y.dodge, pct, true, "them", "worse")
     if not ranged then
-        cols(out, L["It parries (from the front)"], pct(x.parry), pct(y.parry), true)
-        cols(out, L["Glancing white hits"], pct(x.glance), pct(y.glance), true)
-        cols(out, RT_INDENT .. L["their damage"], ("%d%%"):format(floor(x.glanceDamage + 0.5)),
-            ("%d%%"):format(floor(y.glanceDamage + 0.5)), false, "muted", "muted")
+        heatCols(out, L["It parries (from the front)"], x.parry, y.parry, pct, true, "them", "worse")
+        heatCols(out, L["Glancing white hits"], x.glance, y.glance, pct, true, "them", "worse")
+        local function whole(v) return ("%d%%"):format(floor(v + 0.5)) end
+        heatCols(out, RT_INDENT .. L["their damage"], x.glanceDamage, y.glanceDamage, whole, false, "themSub",
+            "glanceDmg")
     end
     critCols(out, x, y, ownCrit(ctx, e.key))
     local cap = C.SKILL_PER_LEVEL * ctx.level

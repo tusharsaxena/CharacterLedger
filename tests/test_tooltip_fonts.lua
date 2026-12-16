@@ -578,3 +578,29 @@ test("tooltip fonts R9-CL2: the summary's spacers are short lines with no rule",
         end)
     end)
 end)
+
+-- ── R9-CL1: the table's per-column tones ──────────────────────────────────────────────────────────────────────
+
+-- red under: the same-level column drawn in the boss column's tone (one colTone for the row)
+test("tooltip fonts R9-CL1: the table's same-level column is drawn in its own tone", function()
+    withRowTip(12, function()
+        withRegions(function()
+            local RT = NS.RowTooltip
+            local e = { key = "daggers", name = "Daggers", category = "weapon", rank = 50, max = 75, modifier = 0,
+                        learned = true }
+            RT.ShowEntry(M.UIParent, e, "skill", { openFrom = "row" })
+            local cols = {}
+            for _, l in ipairs(RT.Lines(e, "skill", "row")) do if l.cols then cols[#cols + 1] = l end end
+            local D = RT.__decor
+            assertEqual(D.col.used, #cols, "a hung column per table row")
+            for i, l in ipairs(cols) do
+                assertTrue(l.colTones ~= nil, "row " .. i .. " carries its column tones")
+                local want = NS.SkinColor(RT.TONES[RT.ColTone(l, 1)])
+                local r, g, b = D.col[i]:GetTextColor()
+                assertTrue(math.abs(r - want[1]) < 0.01 and math.abs(g - want[2]) < 0.01 and math.abs(b - want[3]) < 0.01,
+                    "row " .. i .. "'s same-level column in its own tone")
+            end
+            M.GameTooltip:Hide()
+        end)
+    end)
+end)

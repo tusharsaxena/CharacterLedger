@@ -28,14 +28,22 @@ local _, NS = ...
 -- least). The same-level column sits at least RT.COL_W in from the boss column's right edge, further when the widest
 -- boss value needs it, and the tooltip opens wide enough for the widest table row (measured in its fonts before Show).
 --
+-- R9-CL1 (the owner's round-9 pick from the 2026-12-16 color mockups): a label tints by who acts (option B), `you`
+-- (the character: "You miss", "Your cap", "Below cap") pale blue or `them` (the target, the mob, the world: "It
+-- dodges", Defense's "Crits you") pale orange, an indented row its tint's dimmer step (`youSub`, `themSub`); a context
+-- row stays muted and a group's sub-heading info. A number with a clear good or bad sense takes a step of the
+-- five-step heat scale (option C), `heat1` green to `heat5` red (NS.StatMeaning.Heat); `good`, `warn` and `bad` read
+-- heat1, heat4 and heat5, so every meaning color is on the one scale. A table row's two columns tone apart
+-- (`colTones`). Every color is a CL skin token (cl.labelYou .. cl.heat5, core/SkinSetup.lua). docs/tooltip-colors.md.
 -- R9-CL2: a summary line (the weapon table's cap sentence, Defense's crit-immune defense) has a `spacer` above and
 -- below it: a line RT.SPACER_H high, a gap with no rule.
 --
 -- NS.RowTooltip.Lines(entry, kind, openFrom[, alt]) -> { { left, right, tone, rightTone, size?, est?, tail?,
---   section?, cols?, colTone?, hints? } | { bar = true } | { divider = true } | { spacer = true } }, pure; tones: body, value, muted,
---   subtle, title, heading, info, footer, emphasis, accent, temp, perm, good, warn, bad (RT.TONES their tokens);
---   size: the font size's step from the body (RT.SIZES); `cols` a table row's two value columns; `hints` a
---   one-line hint's { key, action } pairs.
+--   section?, cols?, colTone?, colTones?, hints? } | { bar = true } | { divider = true } | { spacer = true } }, pure;
+--   tones: body, value, muted, subtle, title, heading, info, footer, emphasis, accent, temp, perm, good, warn, bad,
+--   you, youSub, them, themSub, heat1..heat5 (RT.TONES their tokens); size: the font size's step from the body
+--   (RT.SIZES); `cols` a table row's two value columns, `colTones` their tones ({ same-level, boss }; `colTone` both
+--   when absent); `hints` a one-line hint's { key, action } pairs.
 -- NS.RowTooltip.Show(row), .ShowEntry(owner, entry, kind, opts), .Hide(row), .Bar()
 --
 -- `alt` (R6-SM-04, the Journal's Alts cells): { level, faction, race, specs } of another character, whose entry is its
@@ -69,6 +77,9 @@ end
 --- A row (R8-CL2, option A): a body label and its value in the value color, or `rightTone` (a meaning color).
 local function kv(out, left, right, rightTone) return line(out, left, right, "body", rightTone or "value") end
 
+--- A row about the character (R9-CL1, option B): its label in the `you` tint.
+local function mine(out, left, right, rightTone) return line(out, left, right, "you", rightTone or "value") end
+
 --- A section heading: the title color one size up; option B draws it on a tinted band.
 local function heading(out, text)
     local l = line(out, text, nil, "heading")
@@ -97,7 +108,7 @@ local function bonusLines(out, e)
     local b = NS.Bonuses and NS.Bonuses:Breakdown(e.key)
     local sources = b and b.sources or {}
     if #sources == 0 then
-        kv(out, L["Bonuses"], L["none"], "muted")
+        mine(out, L["Bonuses"], L["none"], "muted")
         return
     end
     heading(out, L["Bonuses"])
@@ -130,11 +141,11 @@ local function sessionLines(out, e)
     local gains = log:GainsFor(e.key)
     if gains > 0 then
         local rate = math.floor(log:Rate(math.huge, nil, e.key) + 0.5)
-        kv(out, L["This session"], L["+%d \194\183 %d per hour"]:format(gains, rate))
+        mine(out, L["This session"], L["+%d \194\183 %d per hour"]:format(gains, rate))
     end
     local eta = log:ETA(e.key)
     if type(eta) == "number" then
-        kv(out, L["To %d"]:format(e.max), RT.AboutETA(eta))
+        mine(out, L["To %d"]:format(e.max), RT.AboutETA(eta))
     end
 end
 
@@ -149,7 +160,7 @@ local function rankLines(out, e, alt)
     local nr = NS.Trainers and (alt and NS.Trainers:NextRank(e.key, e.rank, e.max, alt.level, alt.faction, alt.race)
         or NS.Trainers:NextRank(e.key, e.rank, e.max))
     if not nr then return end
-    kv(out, L["Next rank"], L["%s at %d \194\183 Lv %d"]:format(nr.rankName, e.max, nr.minLevel))
+    mine(out, L["Next rank"], L["%s at %d \194\183 Lv %d"]:format(nr.rankName, e.max, nr.minLevel))
     if nr.trainers[1] then kv(out, L["Trainer"], trainerText(nr.trainers[1])) end
 end
 
@@ -160,19 +171,19 @@ local function specLines(out, e, alt)
     if not (S and S.For(e.key)) then return end
     local map, level = alt and alt.specs, alt and alt.level
     if not alt then map, level = S.Mine(), NS.Preview.Character().level end   -- the sample's level in test mode
-    for _, l in ipairs(S.TooltipLines(map, e, level)) do
-        line(out, l.left, l.right, l.tone, l.rightTone)
+    for _, l in ipairs(S.TooltipLines(map, e, level)) do   -- the character's own specs: the `you` tint (R9-CL1)
+        line(out, l.left, l.right, l.tone == "body" and "you" or l.tone, l.rightTone)
     end
 end
 
 local function weaponLines(out, e, alt)
     local level = tonumber(alt and alt.level or NS.Preview.Character().level) or 0
     local cap = NS.SkillHelpers.WeaponCap(level)
-    kv(out, (alt and L["Their cap (Lv %d)"] or L["Your cap (Lv %d)"]):format(level), tostring(cap))
+    mine(out, (alt and L["Their cap (Lv %d)"] or L["Your cap (Lv %d)"]):format(level), tostring(cap))
     local gap = cap - e.rank   -- the base rank's distance, as the weapon-gap alert measures it
     local tone, word = "good", L["fine"]
     if gap >= 25 then tone, word = "bad", L["far below"] elseif gap > 10 then tone, word = "warn", L["low"] end
-    kv(out, L["Below cap"], ("%d" .. DOT .. "%s"):format(math.max(gap, 0), word), tone)
+    mine(out, L["Below cap"], ("%d" .. DOT .. "%s"):format(math.max(gap, 0), word), tone)
 end
 
 -- GitHub issue #20: what the value does in game, with this character's numbers (NS.StatMeaning), under the
@@ -193,7 +204,7 @@ local function meaningLines(out, notes, e, kind, alt, b)
         else
             local c = line(out, l.indent and (INDENT .. l.left) or l.left, l.right, l.tone, l.rightTone)
             c.size, c.est, c.tail, c.section, c.cols, c.colTone = l.size, l.est, l.tail, l.section, l.cols, l.colTone
-            c.summary = l.summary
+            c.colTones, c.summary = l.colTones, l.summary
         end
     end
 end
@@ -388,7 +399,11 @@ local TONES = {
     body = "gtip.body", value = "gtip.value", muted = "gtip.muted", subtle = "gtip.subtle",
     title = "gtip.title", heading = "gtip.title", accent = "gtip.title", info = "sem.info",
     footer = "gtip.footer", emphasis = "gtip.emphasis",
-    good = "sem.good", warn = "sem.warn", bad = "sem.bad",
+    -- R9-CL1: the meaning colors on the heat scale (the same colors as the semantic tokens' Ka0s Default), the
+    -- label tints and the five heat steps, all CL tokens a skin can restate (core/SkinSetup.lua).
+    good = "cl.heat1", warn = "cl.heat4", bad = "cl.heat5",
+    you = "cl.labelYou", youSub = "cl.labelYouSub", them = "cl.labelThem", themSub = "cl.labelThemSub",
+    heat1 = "cl.heat1", heat2 = "cl.heat2", heat3 = "cl.heat3", heat4 = "cl.heat4", heat5 = "cl.heat5",
 }
 RT.TONES = TONES
 
@@ -423,6 +438,12 @@ local function valueText(l, v)
     if l.est and v:sub(1, 1) == "~" then v = colored("muted", "~") .. v:sub(2) end
     return v
 end
+
+--- A table row's column `i`'s tone (R9-CL1): its own (`colTones`), else the row's one `colTone`.
+local function colTone(l, i)
+    return l.colTones and l.colTones[i] or l.colTone
+end
+RT.ColTone = colTone
 
 --- Option B's one-line hints: each key in the emphasis color, its action and the dots in the line's own (muted).
 local function hintText(l)
@@ -480,11 +501,11 @@ end
 
 -- `plainCols`: no block to hang the same-level column on, so both columns go on the right side.
 local function addLine(l, plainCols)
-    local c, r = toneColor(l.tone), toneColor(l.cols and l.colTone or l.rightTone)
+    local c, r = toneColor(l.tone), toneColor(l.cols and colTone(l, 2) or l.rightTone)
     local right = l.right
     if l.cols then
         right = valueText(l, l.cols[2])
-        if plainCols then right = valueText(l, l.cols[1]) .. "    " .. right end
+        if plainCols then right = colored(colTone(l, 1), valueText(l, l.cols[1])) .. "    " .. right end
     else
         right = valueText(l, right)
     end
@@ -549,7 +570,7 @@ local function prepareCols(marks)
             if right and right.GetFontObject and right:GetFontObject() then fs:SetFontObject(right:GetFontObject()) end
             fs:SetJustifyH("RIGHT")
             fs:SetText(valueText(m.col, m.col.cols[1]))
-            local c = toneColor(m.col.colTone)
+            local c = toneColor(colTone(m.col, 1))
             fs:SetTextColor(c[1], c[2], c[3])
             boss = math.max(boss, measured(right))
             label = math.max(label, measured(TB and TB.LeftLine(tip, m.n)))

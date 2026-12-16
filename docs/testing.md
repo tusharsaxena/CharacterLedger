@@ -21,7 +21,7 @@ files into one mocked environment, runs `OnInitialize`, and declares every suite
 under `tests/` and the kit's (`test_eol`, `test_prose`, `test_layout_cap`, `test_diagnostics_contract`,
 `test_lizard_sighted`, `test_skin_values`, `test_skin_switch`, `test_client_globals`, and since kit
 revision 68 `test_toc_paths`: every `core/`, `modules/` or `settings/` path a TOC comment names exists) by
-directory. As measured on 2026-12-16 the suite runs 1383 passed, 0 failed, 1 skipped (1384), the
+directory. As measured on 2026-12-16 the suite runs 1389 passed, 0 failed, 1 skipped (1390), the
 [test-cases.md](test-cases.md) Total.
 `tests/wow_mock.lua` is a thin extender over the kit's base mock. Three suites are named by the
 rules that mandate them: `test_surface_parity` (testing-§8, every degradation stub against a real
@@ -56,7 +56,11 @@ row tooltip, an alt cell's and an unlearned skill's after a weapon tooltip: no l
 text (the client draws it at no height), the bar up and sized, nothing of the weapon tooltip left over (nor under the
 LDB tooltip's Classic style), and the table's same-level column measured clear of the boss column. Its R9-CL2 cases
 (round 9) pin the gap around a summary line: the weapon table's cap sentence and Defense's crit-immune defense each
-between two spacers, drawn `RT.SPACER_H` high with no rule and put back to auto height for the next owner.
+between two spacers, drawn `RT.SPACER_H` high with no rule and put back to auto height for the next owner. Its
+R9-CL1 cases pin the round-9 colors ([tooltip-colors.md](tooltip-colors.md)): every heat band at its edges, the
+owner's Daggers table label by label and column by column, Defense's rows in the target tint, a stat's rows in the
+`you` tint with their chances on the heat scale, each tone's CL token at the owner's color (High Contrast's sub tints
+undimmed), and the hung same-level column drawn in its own tone.
 
 `test_flow_report` loads the addon a second time, on mocks of its own whose `geterrorhandler` records,
 and opens every tab of every settings page: from LibKa0s v1.130.0 (OptionsFlow minor 4) the flow reports a

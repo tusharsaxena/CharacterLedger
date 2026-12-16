@@ -307,13 +307,14 @@ end
 
 -- `alt` (R6-SM-04): another character's snapshot row, from the Journal's Alts tab: no session line, the log
 -- being the player's.
--- The standing, the progress (an exalted standing has none) and the bar, for a faction with a bar.
+-- The standing, the progress (an exalted standing has none) and the bar, for a faction with a bar. The character's own
+-- standing: each label in the `you` tint (R9-CL1, option B); "At war" the heat scale's red (`bad`).
 local function barLines(out, e)
     if not e.hasBar then return end
-    out[#out + 1] = { left = L["Standing"], right = e.standing or "", tone = "body", rightTone = "value" }
+    out[#out + 1] = { left = L["Standing"], right = e.standing or "", tone = "you", rightTone = "value" }
     if not e.exalted then
         out[#out + 1] = { left = L["Progress"], right = ("%s / %s"):format(NS.Tree.Number(e.value),
-            NS.Tree.Number(e.max)), tone = "body", rightTone = "value" }
+            NS.Tree.Number(e.max)), tone = "you", rightTone = "value" }
     end
     out[#out + 1] = { bar = true }
 end
@@ -334,7 +335,7 @@ local function lines(e, alt)
     local g = sessionGain(e, alt)
     if g ~= 0 then
         out[#out + 1] = { left = L["This session"], right = (g > 0 and "+" or "") .. NS.Tree.Number(g),
-                          tone = "body", rightTone = g > 0 and "good" or "bad" }
+                          tone = "you", rightTone = g > 0 and "good" or "bad" }
     end
     return out
 end

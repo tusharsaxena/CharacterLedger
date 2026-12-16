@@ -350,7 +350,7 @@ local function skillValue(e, bonus)
     local mod = tonumber(e.modifier) or 0
     if mod ~= 0 then text = text .. " " .. B.Colored(bonus, (mod > 0 and "+" or "") .. mod) end
     local g = B.View().gains.byKey[e.key]
-    if g and g > 0 then text = text .. "  " .. B.Colored("sem.good", "+" .. g) end
+    if g and g > 0 then text = text .. "  " .. B.Colored("cl.heat1", "+" .. g) end   -- a gain: the heat scale's green (R9-CL1)
     return text
 end
 

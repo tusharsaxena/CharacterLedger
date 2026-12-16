@@ -409,14 +409,15 @@ test("reputations: a faction's tooltip lines: standing, progress, bar, war, desc
         local full = { key = "k", name = "Stormwind", hasBar = true, standing = "Honored", value = 3672,
                        max = 12000, atWar = true, description = "The city." }
         gains = 1250
-        assertEqual(ser(lines(full)), "Stormwind|nil|title|nil; Standing|Honored|body|value; "
-            .. "Progress|3,672 / 12,000|body|value; [bar]; At war|nil|bad|nil; The city.|nil|muted|nil; "
-            .. "This session|+1,250|body|good")
-        assertEqual(ser(lines(full, true)), "Stormwind|nil|title|nil; Standing|Honored|body|value; "
-            .. "Progress|3,672 / 12,000|body|value; [bar]; At war|nil|bad|nil; The city.|nil|muted|nil")
+        -- R9-CL1: the character's own standing, its labels in the `you` tint
+        assertEqual(ser(lines(full)), "Stormwind|nil|title|nil; Standing|Honored|you|value; "
+            .. "Progress|3,672 / 12,000|you|value; [bar]; At war|nil|bad|nil; The city.|nil|muted|nil; "
+            .. "This session|+1,250|you|good")
+        assertEqual(ser(lines(full, true)), "Stormwind|nil|title|nil; Standing|Honored|you|value; "
+            .. "Progress|3,672 / 12,000|you|value; [bar]; At war|nil|bad|nil; The city.|nil|muted|nil")
         gains = -40
         assertEqual(ser(lines({ key = "k", name = "Exalted", hasBar = true, exalted = true, description = "" })),
-            "Exalted|nil|title|nil; Standing||body|value; [bar]; This session|-40|body|bad")
+            "Exalted|nil|title|nil; Standing||you|value; [bar]; This session|-40|you|bad")
         gains = 0
         assertEqual(ser(lines({ key = "k", name = "Other", description = 7 })), "Other|nil|title|nil")
         NS.SessionLog = {}

@@ -311,11 +311,12 @@ function CD.BarValues(e, surface)
              color = NS.BarStyle.Swatch("barColor", "cl.barFill", "useClassColorBar", surface) }
 end
 
--- The amount, and a capped currency's cap (in the warning tone at the cap) with its bar.
+-- The amount, and a capped currency's cap (in the warning tone at the cap: the heat scale's orange) with its bar. Each
+-- row is the character's own: its label in the `you` tint (R9-CL1, option B).
 local function amountLines(out, e)
-    out[#out + 1] = { left = L["Amount"], right = NS.Tree.Number(e.quantity), tone = "body", rightTone = "value" }
+    out[#out + 1] = { left = L["Amount"], right = NS.Tree.Number(e.quantity), tone = "you", rightTone = "value" }
     if not e.hasBar then return end
-    out[#out + 1] = { left = L["Cap"], right = NS.Tree.Number(e.maxQuantity), tone = "body",
+    out[#out + 1] = { left = L["Cap"], right = NS.Tree.Number(e.maxQuantity), tone = "you",
                       rightTone = e.quantity >= e.maxQuantity and "warn" or "value" }
     out[#out + 1] = { bar = true }
 end
@@ -328,7 +329,7 @@ local function lines(e, alt)
     amountLines(out, e)
     if e.weekly then
         out[#out + 1] = { left = L["This week"], right = ("%s / %s"):format(NS.Tree.Number(e.earnedThisWeek),
-            NS.Tree.Number(e.maxWeekly)), tone = "body", rightTone = "value" }
+            NS.Tree.Number(e.maxWeekly)), tone = "you", rightTone = "value" }
     end
     if type(e.description) == "string" and e.description ~= "" then
         out[#out + 1] = { left = e.description, tone = "muted" }
@@ -337,7 +338,7 @@ local function lines(e, alt)
     local g = log and log.KindGainsFor and log:KindGainsFor(CD.KIND, e.key) or 0
     if g ~= 0 then
         out[#out + 1] = { left = L["This session"], right = (g > 0 and "+" or "") .. NS.Tree.Number(g),
-                          tone = "body", rightTone = g > 0 and "good" or "bad" }
+                          tone = "you", rightTone = g > 0 and "good" or "bad" }
     end
     return out
 end
