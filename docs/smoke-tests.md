@@ -1362,7 +1362,7 @@ none is passed until you say so.
 - **SM-REV-6** (new, SMW-REV) `/cl stats`: the Character Ledger · Character Stats window's four blocks read Base and
   Combat, Spell and Regen, Defense and Resists and Utility, with no "Stats ·" in front; so do the Character Stats
   feed's tooltip sections in both styles. Detach one: the detached frame reads "Stats · Base and Combat" as before.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 
 ## Owner feedback round 5 (R5-SM, 2026-11-26)
 
@@ -1497,7 +1497,7 @@ none is passed until you say so.
   Resists, Utility: the stat's name and value with its bar, no hint. Currencies: Amount and, for a capped one, Cap with
   its bar. Reputations: Standing, Progress and the bar in the standing's color, no This session line. Your current
   character's column shows the same kind of tooltip from its snapshot. Each tooltip stands beside the Journal.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 
 - **SM-R7-1** (new, R7-SM-02) After `/reload`, open your broker display's list of feeds (Titan Panel's or
   ChocolateBar's menu): the Professions feed reads **Character Ledger Professions**, with the blacksmithing icon, beside
@@ -1858,16 +1858,16 @@ statistics, and it shows the states it used to leave out. These rows are new.
   Stats windows, `/cl journal` and hover the LDB launcher: no window, tooltip or chat line shows your character's
   name or realm; the summary line names the sample character. `/cl test` off, start the fishing trip (`/cl sim
   start fishingTrip`) and let it play to the end: the same, nowhere your own name.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-RV132-2** (LibKa0s#135 SR-SF-4, options-ui-§21) The Character Stats window's block headers, the Rows page's
   sub-tabs (Bars > Rows), the Journal's stat chips and both LDB tooltip styles read Base and Combat, Spell and
   Regen, Defense and Resists, never "&". Detach a stat block: its frame reads "Stats · Base and Combat". Rows you
   hid under the old names stay hidden after the update.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-RV132-3** (LibKa0s v1.132.0, Perf minor 19) `/cl perf`, start a capture, wait a few seconds, finish it: the
   report's context opens with a `client:    WoW Forever (<interface>)` line, and its `who:` line reads your whole
   two-word name with the realm's ruleset in brackets.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 
 ## Seed tool peel (CL-21, 2026-12-13)
 
@@ -1877,7 +1877,7 @@ statistics, and it shows the states it used to leave out. These rows are new.
   all run with no import error, and every file under `tools/seeds/` stays at or under 1500 lines. (Checked offline
   on 2026-12-13: the seed tests pass, `status` answers, and a `--replay` derive plus `evidence` over
   `2026-11-29-forever` give byte-identical output before and after the split.)
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 
 ## Profession specializations (CL-12, GitHub issue #12, 2026-12-14)
 
@@ -1888,38 +1888,38 @@ statistics, and it shows the states it used to leave out. These rows are new.
   Work (requires level 30 and Engineering 200)", and Nixx Sprocketspring (Gadgetzan) with the same quest, then
   Vazario Linkgrease and Melbin Powderfuse reading "Trains Goblin Engineering". Set waypoint on each: the pin stands
   on the NPC. Does each NPC stand there, and does Vazario Linkgrease (Ratchet) train Goblin recipes?
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-SPEC-2** (detection) Finish "Show Your Work" (or use a character that already holds a school): hover the
   Engineering row, the line reads "Specialization | Gnomish Engineering" (or Goblin) with no "(set by hand)",
   and `/cl spec` says "(from your spellbook)". This is the check that Forever's spellbook reports spell 20219 or
   20222: if it reads nothing, note it here, then `/cl spec gnomish` and the line shows "(set by hand)".
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-SPEC-3** (Leatherworking) Leatherworking 225+, level 40+, no specialization: the row's line reads
   "available: Dragonscale, Elemental or Tribal", and the trainer window lists the faction's three masters (Alliance:
   Peter Galen, Azshara; Sarah Tanner, Searing Gorge; Caryssia Moonhunter, Feralas. Horde: Thorkaf Dragoneye, Badlands;
   Brumn Winterhoof, Arathi Highlands; Se'Jib, Stranglethorn Vale), each with its quest. Spot-check one pin and one
   quest's level and skill requirement in the quest log.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-SPEC-4** (Blacksmithing) Blacksmithing 200+, level 40+: "available: Armor or Weapon", and the window lists
   Grumnus Steelshaper and Ironus Coldsteel (Ironforge) or Okothos Ironrager and Borgosh Corebender (Orgrimmar). On a
   Weaponsmith at 250+: the tooltip reads "Weaponsmith" and "available: Axe, Hammer or Sword", and the window lists
   "Weaponsmith (yours)" then Kilram, Lilith the Lithe and Seril Scourgebane in Everlook (Winterspring) with their
   quests. An Armorsmith sees no masters. Does Forever's Blacksmithing quest come from the classic quest (5283/5284,
   5301/5302) or from Forever's own re-issues (82662, 85712, 85713)?
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-SPEC-5** (Journal) Log out a character with a specialization, log in another, open the Journal's Alts tab:
   that character's profession cell reads like "230/300 · Gnomish" (a Weaponsmith with a master, "· Sword"), and
   hovering the cell names the specialization; a character with none shows no suffix, and never the logged-in
   character's.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-SPEC-6** (unlearning) At the specialization's master, is there any way to unlearn or switch it short of
   unlearning the profession? The data says no (vanilla's rule).
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-SPEC-7** (`/cl spec`) `/cl spec` lists your specializations and the ids; `/cl spec goblin` on a character
   whose spellbook names Gnomish refuses ("already shows your Engineering specialization"); on one with none it sets
   Goblin by hand; `/cl spec clear engineering` clears it; `/cl spec nonsense` lists the valid ids. In test mode
   (`/cl test`) setting is refused.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-SPEC-8** (Norzsh, Durotar) Talk to Norzsh (40.5, 68.1): what does he train? QuestieDB titles him Weaponsmith,
   the newest evidence tag Junior Mining Trainer (with Kagil and Zor'la beside him as Junior Skinning and Herbalism
   trainers). The data keeps him as a Journeyman Blacksmithing trainer and does not relabel him until this is known.
@@ -1934,31 +1934,31 @@ statistics, and it shows the states it used to leave out. These rows are new.
   Spirit's health and mana regen per 5 s (amended for CL-TIP, 2026-12-15). Each number equals the stock panel's
   stat tooltip for your class (a warrior's or rogue's Intellect shows no mana; a warrior, paladin or shaman's
   Strength adds shield block value). Probe P15 records any number that differs.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-CL20-2** (combat stats) Hover Attack Power, Ranged Attack Power, Melee Hit, Spell Hit, Armor, Defense and a
   resistance: AP reads its damage per second (AP / 14) and the per-hit amount at your weapon's speed; Melee Hit
   reads, under "You miss", a same-level target and a +3 boss (with a "~" dual-wield line while dual wielding); Armor
   reads, under "Physical damage cut", a same-level attacker and a +3 boss, matching the stock Armor tooltip; Defense
   reads, under "Same-level mob" and "+3 boss", how often each misses and crits you (and crushing blows against a
   boss), then "No crits from a +3 boss at 440" at level 60 (amended for CL-TIP, 2026-12-15).
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-CL20-3** (weapon skills) Hover a weapon row below its cap (for example Swords 290/300) in the Skills window:
   the tooltip lists, under "Lv 60 target · defense 300" and "Lv 63 boss · defense 315", indented, your miss,
   dual-wield miss (one-handed weapons only), dodge, parry, glancing blows and your crit chance (never below 0%),
   each marked "~", then under the boss "At 300, you miss" and "At 300, glancing hits deal". A bow or gun shows no
   parry, glancing or dual-wield line. A weapon at its cap has no "At ..." line. A note at the foot explains the
   "~" (amended for CL-TIP, 2026-12-15).
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-CL20-4** (the switch, test mode, alts) Layout > Character Stats > Window ends with Explain stats and weapon
   skills, on. Untick it: the stat and weapon tooltips lose the "What it means" section and keep everything else;
   tick it again. `/cl test`: the sample's stat tooltips still explain, with "The client's own readings show
   outside test and sim modes." and no number from your own character. In the Journal's Alts tab, a weapon cell's tooltip
   uses that character's level (amended for CL-TIP, 2026-12-15: the heading reads "What it gives you" on a primary
   stat, and the test-mode note sits at the tooltip's foot).
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-CL20-5** (combat and secrets) Enter combat and hover a stat row: no Lua error; a line whose reading the
   client keeps secret is left out or shows its "~" estimate, never a wrong number. Leave combat: the lines return.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 
 ## LibKa0s v1.133.0 re-vendor (RV133-CL, 2026-12-14)
 
@@ -1967,37 +1967,37 @@ statistics, and it shows the states it used to leave out. These rows are new.
   blank square. Click it: the console folds to its title bar (log, scrollbar, footer and grip hidden) and the mark
   turns to expand (+); the title bar stays where it was. Click again: the console comes back at its height. Close
   and reopen it in the same session: it keeps the fold; after a `/reload` it opens expanded.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 
 ## LibKa0s v1.134.0 re-vendor (FF-1, 2026-12-15)
 
 - **SM-FF-1** (the library's windows fade, LibKa0s#98) `/cl debug` opens the debug console with a short fade-in
   (about 0.2 s) and its close fades it out; the same for `/cl sim`'s step panel and a copy window (the console's
   Copy). Pressing Escape on one hides it at once. No Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 
 ## The fade (FF-2, LibKa0s#98, 2026-12-15)
 
 - **SM-FADE-1** (the Window tab) Settings → AddOns → Ka0s Character Ledger → General: the tabs read Master controls, Window, Skin, Keybindings. Window holds *Fade windows and displays* (ticked), *Fade-in duration (s)* and *Fade-out duration (s)* (both 0.2, sliding 0 to 1 in 0.05 steps). Untick the box: both sliders gray out; tick it: they come back.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-FADE-2** (the family windows) `/cl professions`: the window fades in over about 0.2 s; `/cl professions` again fades it out. Do the same with `/cl skills`, `/cl stats`, `/cl currencies`, `/cl reputations` and `/cl statistics`, and `/cl toggle` for all six at once.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-FADE-3** (reversal) Set both durations to 1 s. `/cl professions` to open, wait, then press its key binding twice quickly (or type `/cl professions` twice fast): the second press stops the fade-out and the window fades back in from where it was, never vanishing or flickering in between.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-FADE-4** (0 s) Set both durations to 0: every window opens and closes at once. Set them back to 0.2.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-FADE-5** (setting off) Untick *Fade windows and displays*: the six windows, the Journal, the trainer popup, a detached block window, a merged window and the debug console (`/cl debug`) all open and close at once. Tick it again.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-FADE-6** (opacity) General → Master controls → Master opacity at 60%: close and reopen the Professions window: it fades in to 60%, not to full, and stays there. Layout → Detached windows' opacity at 70%: a detached block fades in to 70%. Put both back.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-FADE-7** (the Journal) `/cl journal` fades the Journal in; its close button fades it out; pressing Escape hides it at once.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-FADE-8** (the trainer popup) Click an unlearned skill's row: the trainer popup fades in; its close fades it out. Closing the Skills window also closes the popup.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-FADE-9** (detached and merged windows) Pull a block out with its header mark: its window fades in; dock it: it fades out with its rows still drawn, then is gone. Merge two detached blocks, then Dock all from the merged window's menu: the merged window fades out.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-FADE-10** (combat and click targets) With fade-out at 1 s, open the Professions window, close it and at once hover where a profession row was: no secure click overlay arms there (the fading window's plain rows still take hover and clicks until it is gone: the fader leaves input alone, LibKa0s v1.134.0). Close a window and start a fight during its fade-out: it disappears at once. No Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 
 ## The folded mode marker (FF-3, LibKa0s WidgetsHeader 6, 2026-12-15)
 
@@ -2005,14 +2005,14 @@ statistics, and it shows the states it used to leave out. These rows are new.
   strip goes, the title still reads Character Ledger · Professions, and "Test mode" follows it in amber, in the
   title's font. Expand it: the word goes and the amber strip is back. `/cl test` off, start `/cl sim`'s trip and fold
   the Skills window: "Simulation" follows the title in cyan.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-FOLD-2** (the Journal) `/cl test`, `/cl journal`, fold it: the title stays Character Ledger · Journal and
   "Test mode" follows it in amber, with no strip. The same during a session: "Simulation" in cyan.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-FOLD-3** (a mode changing while folded) Fold the Professions window, then `/cl test`: "Test mode" appears
   after its title without expanding it and no strip shows; `/cl test` again: the word goes. Switch skins (`/cl skin`,
   apply another) while it shows: the word keeps the new skin's amber.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 
 ## The minimize mark (MIN-CL, WowAddonStandards v2.132.0, 2026-12-14)
 
@@ -2022,56 +2022,56 @@ statistics, and it shows the states it used to leave out. These rows are new.
   and the resize grip are gone, and the mark turns to expand (+), "Expand window". Click it again: the window comes
   back at its Window height with its rows. Do the same on the Skills, Character Stats, Currencies, Reputations and
   Statistics windows.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-MIN-2** (the state is the profile's) Fold the Skills window, `/reload`: it opens folded where you left it.
   Expand it, `/reload`: expanded. Fold it, switch to another profile (Settings > Profiles): the window follows
   that profile (expanded on a profile that never folded it); switch back: folded again.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-MIN-3** (geometry kept) Drag the Professions window somewhere, resize it with its grip, then fold and expand it a
   few times and `/reload` once while folded: it expands at the size and place you gave it, and Layout >
   Professions > Window's Window width and Window height are unchanged.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-MIN-4** (combat) With the Professions window open, start a fight and click its minimize mark: nothing folds and
   one chat line reads "Can't minimize or expand this window in combat." Leave combat and click again: it folds.
   While folded, hover where a profession row was: no click target is left there, in or out of combat.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-MIN-5** (test mode) `/cl test`, then fold the Professions window: the amber strip goes and the title reads
   "Professions - Test mode". Expand it: the strip is back and the title plain. The same with `/cl sim` running:
   "Simulation" in the title while folded (amended for FF-3, 2026-12-15: the title stays plain and the word follows
   it in the strip's amber or cyan; SM-FOLD-1).
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-MIN-6** (the Journal) `/cl journal`: its title bar reads lock, minimize, settings, close. Fold it: only the
   title bar is left, where it stood. Expand it: the tabs and the log come back at the saved size. Resize it, fold
   it, `/reload`: it opens folded, and expands to the size you gave it. In combat it folds and expands.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-MIN-7** (a detached block, ruling D1 B) Detach the Weapon Skills block: its title band reads restore (when
   rows are hidden), filter, sort, dock, then the minimize mark and settings; the old chevron is gone. Click the
   mark: the block collapses to its band (as the chevron did) and the mark shows expand; click again to open it.
   A detached sub-category (Reputations > Alliance) does the same.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-MIN-8** (a merged window, ruling D1 B) Merge two detached blocks: the band reads Dock all, the minimize mark,
   settings. Click the mark: every section collapses to its sub-header and the mark shows expand; click again: all
   open. Collapse the sections one by one from their own chevrons: once the last one closes, the band's mark shows
   expand.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-MIN-9** (a folded drag, CL-M6REV) Fold the Professions window and the Journal, drag each into the lower half of
   the screen and `/reload`: each opens folded with its title bar exactly where you dropped it, and expanding it
   grows it downward from there. Repeat in the upper half.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 
 ## The title bar can no longer be hidden (TB-CL, owner ruling D3, 2026-12-14)
 
 - **SM-TB-1** (the row is gone) Open Settings > Layout > Detached windows: the Window subsection lists Window scale,
   Window opacity and Detached block strata, with no Title band row.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-TB-2** (a stored Never or On hover) On a profile that had Title band set to Never or On hover before this
   build, `/reload`: every detached window and merged window shows its title band, its title and its marks, with
   the pointer away from it too, and drags by the band. After a logout the SavedVariables hold no
   `titleBand` key under `layout.detached`.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-TB-3** (test mode) `/cl test` with a block detached: the amber strip sits right under the window's band and the
   rows start under the strip.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 
 ## Test and sim mode re-look (TS, 2026-12-14)
 
@@ -2084,35 +2084,35 @@ client. These rows are new.
   dragonscale`), start the fishing trip: the sample's Leatherworking row tooltip (146/150) has no Specialization
   line and its trainer popup lists no specialization group; `/cl spec` lists "No specialization recorded.". Stop
   the session: your own row's Specialization line is back.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-TS-12** (TS-2, Forever) `/cl test`, the Journal's Alts tab, Professions: the Paladin's Blacksmithing cell
   reads "300/300 · Hammer"; its tooltip reads "Specialization | Weaponsmith · Master Hammersmith (set by hand)".
   The Warrior's Blacksmithing cell reads "218/225" with no suffix, its tooltip "Specialization | available: Armor
   or Weapon".
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-TS-13** (TS-3, Forever) `/cl test specs`: the Leatherworking row reads 225/225 and its tooltip
   "Specialization | at level 40: Dragonscale, Elemental or Tribal". Click the row's trainer mark: the popup lists
   Dragonscale, Elemental and Tribal Leatherworking, each with its quest giver's card (Peter Galen, Sarah Tanner,
   Caryssia Moonhunter) and "Needs level 40.". The Journal's Log shows Leatherworking rising to 225. `/cl test
   sample` puts 146/150 back; `/cl test bogus` prints a line naming `sample`, `empty` and `specs`.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-TS-14** (TS-4, Forever) `/cl test`, the Journal's Alts tab, Weapons: the Warrior's Swords cell reads
   "205/205" and Maces "188/205". Hover Swords: "Lv 41 target · defense 205" and no "At 205, you miss" line. Hover
   Maces: "At 205, you miss" is there (amended for CL-TIP, 2026-12-15).
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-TS-15** (TS-5, Forever) On a character above level 22, start the fishing trip and hover the Defense stat in
   the Character Stats window: "No crits from a +3 boss at" reads your own level's number (440 at level 60), not
   250, and no line says the readings show outside test and sim modes. Hover the Guns skill row: it still reads
   "Lv 22 target · defense 110", and its foot notes that the readings show outside test and sim modes (amended for
   CL-TIP, 2026-12-15).
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-TS-16** (TS-6, Forever) Detach a block and merge two others. `/cl test`: fold the Journal by its minimize
   mark (no strip, its title ends "- Test mode"); collapse the detached block by its mark and fold every section of
   the merged window: each keeps its amber strip under its band. Expand all, `/cl test` off, start the fishing trip
   and repeat: the folded Journal's title ends "- Simulation", a folded family window's "<Family> - Simulation",
   and the collapsed detached and merged windows keep their cyan strip (amended for FF-3, 2026-12-15: the folded
   Journal's and family window's titles stay plain and the word follows them in amber or cyan; SM-FOLD-2).
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 
 ## Row tooltips, option A (CL-TIP, 2026-12-15)
 
@@ -2124,32 +2124,32 @@ client. These rows are new.
   with its rows indented and the values right-aligned; "Your crit chance" is your own crit for that target, never
   below 0%; "At 255, you miss" sits indented under the boss. At the foot, after a divider, "Before hit from gear and
   talents." and the "~ estimate ..." note, muted, one per line.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-ROWTIP-2** (a profession) Hover Fishing and a primary profession: the name with its numbers right ("107 +25 /
   150 · effective 132" with a lure on), "Secondary skill" or "Primary skill" muted under it, the bar, then the
   bonus, session, next rank and trainer lines; no "What it means".
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-ROWTIP-3** (Ranged Crit) Hover Ranged Crit: "Ranged Crit | 18.5%", a muted "Bar scale: 30% is full" under it, the
   bar, then "What it means": "Same-level target", "+3 boss, at weapon cap" (marked "~") and "A crit deals"; the
   "~ estimate ..." note at the foot.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-ROWTIP-4** (Agility) Hover Agility: "Agility | 242", a muted "Bar scale: 242 is full, your highest primary stat"
   (whatever your highest primary stat is), the bar, then "What it gives you": "Crit chance | +5.5%" with an indented
   muted "1% crit per | 43.7 Agility" under it, then Attack power, Ranged attack power, Armor and Dodge, each without
   "from Agility". Hover Armor, Defense, a resistance and Run Speed: each names what its full bar stands for (the top
   threshold, the skill cap at your level, the resist cap at your level, 200%).
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-ROWTIP-5** (an alt's tooltip) In the Journal's Alts tab, hover another character's weapon cell and a stat cell:
   the weapon's tooltip reads "Their cap (Lv N)" and its target groups at that character's level with "Crit chance
   lost" rows (no crit of theirs is known), and no hint lines; the stat's explanation uses that character's level and
   none of your own character's numbers.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-ROWTIP-6** (the click hints) Hover a skill row, a stat row and an unlearned row (Full row, then Layout's Open a
   row from set to Go icon only): after a divider the hints read one per line, the key muted left and what it does
   right: "Click | Skills tab" (or "Arrow | ..." under Go icon only), "Shift-click | link in chat", "Right-click |
   menu"; the unlearned row has no Shift-click line. No hint wraps mid-word, and every row tooltip opens at least as
   wide as these (about 310 px, wider with a wider Bar width).
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 
 ## Owner feedback round 8 (R8-CL, 2026-12-15)
 
@@ -2157,37 +2157,37 @@ client. These rows are new.
   Currencies, Reputations, Statistics) to its narrowest: the title moves to the left edge and ends in "..." short of
   the lock mark; it never runs under a mark and never wraps to a second line. Drag it wide again: the title is centered
   once it clears the marks, both while dragging and after the release.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-R8CL-2** (R8-CL1, a skin switch) With a family window at its narrowest, switch the skin (General > Skin) and
   back: the title stays on the left, bounded by the marks, in each skin; widen the window and it is centered again.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-R8CL-3** (R8-CL1, the folded mode word) `/cl test`, then fold a narrow family window with its minimize mark:
   the title reads from the left and the amber "Test mode" word follows the title's text after a small gap, clear
   of the marks (a long title is cut short with "..." to leave room for the word). Widen it: title and word sit
   centered together. Expand it: the word goes and the strip is back. `/cl test` again to end test mode.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-R8CL-4** (R8-CL3, the row) Trainers and Waypoints > Waypoints > Map pin and chat: *Arrow source* sits right
   after Waypoint method, set to TomTom, with the choices TomTom and Character Ledger's arrow; hover it: the tooltip
   says TomTom is used when installed, otherwise Character Ledger's arrow. Waypoint method's and Show Character Ledger's
   arrow's tooltips name Arrow source.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-R8CL-5** (R8-CL3, Character Ledger's arrow with TomTom) With **TomTom** installed and enabled, set Arrow source
   to Character Ledger's arrow, then Set waypoint on an unlearned weapon's trainer: the map pin and Character Ledger's
   arrow, no TomTom waypoint (none on the map, the minimap or TomTom's arrow), and chat says `Map pin set: ...`. Note
   whether the arrow stays (if TomTom clears the pin, the arrow goes with it: report it). `/cl test`: the sample arrow
   names the trainer, not "Sample: TomTom's arrow points to real waypoints".
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-R8CL-6** (R8-CL3, TomTom without TomTom) Set Arrow source back to TomTom: Set waypoint places TomTom's waypoint
   and chat says `Waypoint set (TomTom): ...`. Disable TomTom and `/reload`: Set waypoint is the map pin with Character
   Ledger's arrow, and chat says `Map pin set: ...`.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-R8CL-7** (R8-CL2, option A on a stat) Hover Agility and Armor in the Character Stats window: the name in the
   tooltip's gold title color, a size larger than the rest, its value white; "Bar scale: ..." muted and a size smaller;
   "What it gives you" / "What it means" gold, a size larger; each row's label in the body color with a white value;
   Armor's "Physical damage cut" sub-heading sky blue, the rows under it indented with a dimmer label, each "~" muted;
   the footnote in the footer color, a size smaller; each divider a thin line across the tooltip, not a blank gap; the
   click hints one per line, the key (Click, Shift-click, Right-click) yellow and the action muted, a size smaller.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-R8CL-8** (R8-CL2, option B on a weapon) Hover a weapon skill below its cap (Daggers, or any): "Bonuses" (with
   a bonus) and "What it means" each sit on a tinted band across the tooltip; under it a table: a sky-blue header row
   "Lv N" and "Lv N+3 boss" over two value columns, a muted "target defense" row, then You miss, White hits miss
@@ -2195,21 +2195,21 @@ client. These rows are new.
   row, and Your crit chance (or Crit chance lost); the two columns line up down the table and never overlap a label.
   Then one green line "At <cap> skill: boss miss ~X%, glancing hits deal ~Y%" (none at the cap). The footnotes are one
   wrapped line; the hints one line, "Click Skills tab · Shift-click link in chat · Right-click menu", keys yellow.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-R8CL-9** (R8-CL2, option B elsewhere) Hover a ranged weapon (Bows): the table has no dual-wield, parry or
   glancing rows and the green line names only the miss. Hover a profession and Defense: their headings on a band,
   the notes and hints each on one line, no table. Hover an unlearned skill: its hint line names the trainers.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-R8CL-10** (R8-CL2, tree rows) Hover a currency, a reputation and a statistic: the name gold and larger, each
   row's label body and value white, then a divider and the hints "Shift-click | link in chat" and "Right-click | menu";
   a header row's tooltip says "Click | collapse or expand". In the broker panel's rows no hints show.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-R8CL-11** (R8-CL2, the LDB tooltip's Classic style) Broker > Tooltip style Classic, hover a feed: the section
   headers' titles gold on their band; the footer's "Click label" and "Right-click label" yellow, the rest muted.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-R8CL-12** (R8-CL2, the next owner) After each of the tooltips above, hover a bag item and a unit: no rule,
   band or column value is left on the game's tooltip, and its lines are their usual size.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 
 ## Owner feedback round 8b (R8B-CL, 2026-12-16)
 
@@ -2220,24 +2220,24 @@ Re-check SM-R8CL-7..12 with these: the round-8b fix (R8B-CL1) moves the weapon t
   their own, above "target defense", touching no other line and not up in the band; the band covers "What it means"
   only. Under "Weapon skill" the bar is there, its dark track the bar width (at 1 / 255 the fill is a one-pixel sliver
   at its left end: expected). Each divider's thin line sits midway between the lines around it.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-R8CL-14** (R8B-CL1, the columns at a larger size) Tooltips > Main window tooltip > Font size at its largest,
   hover the same weapon: the two value columns stay right-aligned down the table, a clear gap between them ("Lv N"
   never runs into "Lv N+3 boss"), and the longest label ("White hits miss, dual wielding") never reaches the first
   column: the tooltip is wider instead. Put the Font size back.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-R8CL-15** (R8B-CL1, every window's tooltips) Hover a weapon skill, then in turn a row of every window
   (Professions, Skills, Character Stats, Reputations, Currencies, Statistics), a Journal Alts weapon cell, a trainer
   popup card, the waypoint arrow, the broker panel's rows and the LDB tooltip (Classic style): none shows a band, a
   thin rule or a column value left from the weapon tooltip, and no line of any of them is missing or drawn over
   another.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 
 ## LibKa0s v1.135.0 re-vendor (R8B-RV1, 2026-12-16)
 
 - **SM-RV135-1** (OptionsComposeMaster minor 4) Settings → AddOns → Ka0s Character Ledger → General → Master controls:
   hover *Lock frame*: its tooltip reads "Stop the frame being dragged or resized." No Lua error on opening the panel.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 
 ## A locked window hides its resize grip (R8B-GRIP, 2026-12-16)
 
@@ -2250,25 +2250,74 @@ bar's lock mark, General → Master controls → *Lock frame*, or the minimap/la
   resize the window; (b) `/cl unlock`: the grip is back and resizes; (c) lock, minimize the window with its title-bar
   mark, expand it again: still no grip; unlock: the grip shows; (d) close the window, lock, open it: no grip; unlock
   with the window closed, open it: the grip is there. No Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-GRIP-2** (the Journal, `/cl journal`) The same four checks: (a) locked (its own title-bar lock mark too): no
   grip and its corner does not resize; (b) unlocked: the grip is back; (c) locked, minimize and expand: no grip;
   (d) lock with the Journal closed, open it: no grip. Before this change the Journal kept a grip that did nothing
   while locked. No Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-GRIP-3** (a detached block) Pull a block out with its header mark: (a) `/cl lock`: its grip is gone and the
   corner does not resize; (b) `/cl unlock`: back; then Layout → Blocks → that block's *Lock this block* (its tooltip
   now reads "Stop the detached frame from being dragged or resized."): the grip hides, unticked it returns;
   (c) collapse and expand the block with its chevron while locked: still no grip; (d) lock, `/reload`: the block opens
   with no grip; unlock: the grip shows. No Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-GRIP-4** (a merged window) Merge two detached blocks: (a) `/cl lock`: its grip is gone and the corner does not
   resize; (b) `/cl unlock`: back; lock one member with *Lock this block*: the merged window's grip hides; unlock it:
   back; (c) Collapse all and expand again while locked: still no grip; (d) lock, `/reload`: no grip; unlock: shown.
   No Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **SM-GRIP-5** (profile switch and Reset all) Lock in one profile, switch to a profile that is unlocked: every open
   window's grip (family window, Journal, detached, merged) shows; switch back: they hide. In the unlocked profile
   lock, then General → *Reset all settings* and accept: the lock is off and every grip shows. `/cl help` reads
   "Unlock every window so it can be dragged and resized".
-  Result:
+  Result: pass (owner-marked 2026-12-16)
+
+## Owner feedback round 9 (R9-CL, 2026-12-16)
+
+The owner's round-9 tooltip feedback on WoW Forever: the gap around the green summary line (R9-CL2) and the colors of
+the labels and numbers (R9-CL1, [tooltip-colors.md](tooltip-colors.md): option B labels, option C numbers). Explain
+stats and weapon skills on (the default).
+
+- **SM-R9CL-1** (R9-CL2, the summary's gap) Hover a weapon skill below its cap (Daggers, or any): the green line "At
+  <cap> skill: boss miss ~X%, glancing hits deal ~Y%" has a clear gap above it (after the crit row) and below it
+  (before the notes' rule), wider than the gap between two table rows, and no rule of its own. Hover Defense (the
+  skill, and the Defense stat in Character Stats): "No crits from a +3 boss at N defense" is one green line (440 at
+  level 60) with the same gap above and below, no longer a label with a number on the right. Then hover a bag item:
+  its lines are their usual height.
+  Result: pass (owner-marked 2026-12-16)
+- **SM-R9CL-2** (R9-CL1, the weapon table) Hover a one-hand weapon skill below its cap (Daggers): the labels You miss,
+  White hits miss (dual wielding) and Crit chance lost (or Your crit chance) pale blue; It dodges, It parries (from the
+  front) and Glancing white hits pale orange; the indented "their damage" a dimmer orange; "target defense" gray and
+  the "Lv N" / "Lv N boss" heads sky blue as before. Each number is colored on its own: under 5% green, under 10% lime,
+  under 20% yellow, under 40% orange, 40% or more red for a miss, dodge, parry or glance, the boss column hotter than
+  the same-level one where the number is higher; the "~" in front stays gray. The green cap sentence is unchanged.
+  Result: pass (owner-marked 2026-12-16)
+- **SM-R9CL-3** (R9-CL1, Defense) Hover Defense (the skill row, then the Defense stat): "Same-level mob" and "+3 boss"
+  sky blue; Misses you, Crits you and Crushing blows a dim pale orange (what the mob does); at the cap (300 at level
+  60) Misses you and Crits you yellow on the same-level mob and orange on the +3 boss, Crushing blows yellow; the
+  summary line green.
+  Result: pass (owner-marked 2026-12-16)
+- **SM-R9CL-4** (R9-CL1, a stat) Hover Melee Hit (or Ranged Hit) and Melee Crit in Character Stats: "You miss" sky blue,
+  its rows a dim pale blue with their percentages on the heat scale (a low miss green); Melee Crit's Same-level target
+  and +3 boss pale blue, a crit chance of 15% or more green, 12% lime, 8% yellow, lower orange. Hover Armor: its rows
+  pale blue, its percentages in the plain colors (no heat). Hover Agility: its labels pale blue, the "1% crit per"
+  rate gray.
+  Result: pass (owner-marked 2026-12-16)
+- **SM-R9CL-5** (R9-CL1, the skill's upper part) Hover a weapon skill well below its cap: "Your cap (Lv N)" and "Below
+  cap" pale blue, Below cap's value green (fine), orange (low) or red (far below) as before. Hover a profession with a
+  session gain: "This session" and "To N" pale blue; "Trainer" stays in the body color.
+  Result: pass (owner-marked 2026-12-16)
+- **SM-R9CL-6** (R9-CL1, tree rows) Hover a capped currency at its cap: Amount and Cap pale blue, the cap's number
+  orange. Hover a reputation: Standing and Progress pale blue; one at war says "At war" in red; a session gain green,
+  a loss red. Hover a statistic: Value pale blue, Category in the body color.
+  Result: pass (owner-marked 2026-12-16)
+- **SM-R9CL-7** (R9-CL1, the LDB tooltip) Gain a skill point, then hover the Professions or Skills broker feed (Classic
+  style): the "+N" after the skill's value is the same green as the row tooltip's cap sentence. The Main window style's
+  row tooltips read as SM-R9CL-2..6.
+  Result: pass (owner-marked 2026-12-16)
+- **SM-R9CL-8** (R9-CL1, a skin switch) Switch the skin to High Contrast and hover Daggers and Defense: the indented
+  rows ("their damage", Misses you) are as bright as their parents (no dim tint); the label tints and the heat colors
+  otherwise as under Ka0s Default. Switch to two other skins (Obsidian, WoW Default): the tooltip's label and number
+  colors stay the same (GameTooltip keeps its dark backing), and no Lua error. Back to your own skin.
+  Result: pass (owner-marked 2026-12-16)

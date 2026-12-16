@@ -223,7 +223,11 @@ test("skin defaults: the row tooltip's tones read the gtip family, meaning color
     assertEqual(RT.TONES.muted, "gtip.muted")
     assertEqual(RT.TONES.heading, "gtip.title")
     assertEqual(RT.TONES.accent, "gtip.title")
-    assertEqual(RT.TONES.good, "sem.good", "a meaning color stays its semantic token")
+    -- R9-CL1: a meaning color is the heat scale's step, whose token follows the semantic one
+    assertEqual(RT.TONES.good, "cl.heat1", "good: the heat scale's green")
+    assertEqual(NS.SKIN_OWNER_TOKENS["cl.heat1"].follow, "sem.good", "a meaning color still follows its semantic token")
+    assertEqual(NS.SKIN_OWNER_TOKENS["cl.heat4"].follow, "sem.warn")
+    assertEqual(NS.SKIN_OWNER_TOKENS["cl.heat5"].follow, "sem.bad")
 end)
 
 -- ── U-31: the trainer card's hover wash ──────────────────────────────────────────────────────

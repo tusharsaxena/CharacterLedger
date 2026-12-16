@@ -285,6 +285,7 @@ the reputation, currency and Statistics shapes the six-windows run built on Bliz
 | Doc | Covers |
 |---|---|
 | `validate-seeds.md` | The seed-validation contract `/dev-copilot:validate-seeds CharacterLedger forever` runs: `tools/seeds/seeds.py` re-checks the trainer, fishing-zone and skill-catalog seeds against WoW Forever's own DB2 (wago.tools `wowf`), and the trainers and gathering nodes against ForeverDB as secondary evidence (verdicts only, GPL data never copied), with its rulings, precedent and gate |
+| `tooltip-colors.md` | The row tooltip's round-9 colors (R9-CL1, R9-CL2): the label tints by who acts, the five-step heat scale and its bands per stat, the CL skin tokens they read, and the gap around the summary line |
 | `tooltip-placement.md` | Where each tooltip the addon places opens (`NS.Chrome`'s three placers), and the tooltips it leaves to the library, the client and broker displays |
 | `trainer-provenance.md` | How the trainer probe checks `defaults/Trainers_Forever.lua` against its sources, and the licensing rule a trainer data change keeps (GitHub issue #3) |
 | `curseforge.json` | The CurseForge-only project settings (categories, flags, relations, logo hash) that `/dev-copilot:wow-update-curseforge-project` manages; absent keys are unmanaged |

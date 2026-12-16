@@ -266,7 +266,7 @@ test("statmeaning TS-5: in a session a stat row explains at your real level with
         inSession(function()
             assertEqual(NS.Compat.PlayerLevel(), 22, "the world answers level 22")
             local s = text(SM.Lines(stat("defense", 300), "stat"))
-            assertTrue(has(s, "No crits from a +3 boss at | 440"), "the player's level 60: " .. s)
+            assertTrue(has(s, "No crits from a +3 boss at 440 defense"), "the player's level 60: " .. s)
             assertTrue(has(s, "Same-level mob\nMisses you | 5.0%"), s)
             assertTrue(not has(s, "outside test and sim modes"), "live readings: no footer: " .. s)
             assertTrue(has(text(SM.Lines(stat("block", 5), "stat")), "A block stops | 40 damage"), "the reader answers")
@@ -278,7 +278,7 @@ test("statmeaning TS-5: in a session a stat row explains at your real level with
             assertTrue(has(w, "outside test and sim modes"), "and says its readings are not live: " .. w)
             local d = text(SM.Lines({ key = "defense", name = "Defense", category = "defense", rank = 100, max = 110,
                 modifier = 0, learned = true }, "skill"))
-            assertTrue(has(d, "No crits from a +3 boss at | 250"), "the Defense skill row is the world's: " .. d)
+            assertTrue(has(d, "No crits from a +3 boss at 250 defense"), "the Defense skill row is the world's: " .. d)
         end)
     end)
     NS.StatData.Get = realGet
@@ -456,7 +456,7 @@ test("statmeaning R8-CL2: option A's roles, each line kind in its token and size
     assertEqual(TN.title, "gtip.title") assertEqual(TN.value, "gtip.value") assertEqual(TN.body, "gtip.body")
     assertEqual(TN.heading, "gtip.title") assertEqual(TN.info, "sem.info") assertEqual(TN.subtle, "gtip.subtle")
     assertEqual(TN.muted, "gtip.muted") assertEqual(TN.footer, "gtip.footer") assertEqual(TN.emphasis, "gtip.emphasis")
-    assertEqual(TN.good, "sem.good")
+    assertEqual(TN.good, "cl.heat1")   -- R9-CL1: the meaning colors on the heat scale
     withClient({ GetCritChanceFromStat = function(_, v) return v / 4370 end }, { level = 51 }, function()
         local model = NS.StatData.Build({ agility = 242, armor = { 40, 5000 } }, 51)
         local by = {}
@@ -467,7 +467,7 @@ test("statmeaning R8-CL2: option A's roles, each line kind in its token and size
         local h = lineOf(agi, "What it gives you")
         assertTrue(h.tone == "heading" and h.size == 1 and h.section, "the heading: the title color, one up")
         local crit = lineOf(agi, "Crit chance")
-        assertTrue(crit.tone == "body" and crit.rightTone == "value", "a row: body label, value value")
+        assertTrue(crit.tone == "you" and crit.rightTone == "value", "a row: the you tint (R9-CL1), value value")
         local per = lineOf(agi, "1% crit per")
         assertTrue(per.tone == "muted" and per.rightTone == "muted", "a rate: muted both sides")
         local click = lineOf(agi, "Click")
@@ -475,7 +475,8 @@ test("statmeaning R8-CL2: option A's roles, each line kind in its token and size
         local armor = RT.Lines(by.armor, "stat", "none")
         assertEqual(lineOf(armor, "Physical damage cut").tone, "info", "a group's sub-heading: the info color")
         local same = lineOf(armor, "Same-level attacker")
-        assertTrue(same.tone == "subtle" and same.rightTone == "body" and same.est, "an indented row: subtle, body, its ~")
+        assertTrue(same.tone == "youSub" and same.rightTone == "body" and same.est,
+            "an indented row: the dimmer you tint (R9-CL1), body, its ~")
         local note = lineOf(armor, "~ estimate from a published vanilla formula, not yet measured on WoW Forever.")
         assertTrue(note.tone == "footer" and note.size == -1, "a note: the footer color, one down")
         local maces = SM.Lines({ key = "maces", name = "Maces", category = "weapon", rank = 240, max = 255, modifier = 0,
@@ -510,19 +511,21 @@ test("statmeaning R8-CL2: a weapon skill's option B table, the owner's Daggers a
             end
             row(2, "", "Lv 15", "Lv 18 boss", "info", "info")
             row(3, "target defense", "75", "90", "muted", "muted")
-            row(4, "You miss", p(x.miss), p(y.miss), "body", "value")
+            row(4, "You miss", p(x.miss), p(y.miss), "you", SM.Heat("worse", x.miss))
             row(5, "White hits miss, dual wielding", p(x.dualWield), p(y.dualWield))
             row(6, "It dodges", p(x.dodge), p(y.dodge))
             row(7, "It parries (from the front)", p(x.parry), p(y.parry))
             row(8, "Glancing white hits", p(x.glance), p(y.glance))
             row(9, RT.INDENT .. "their damage", ("%d%%"):format(math.floor(x.glanceDamage + 0.5)),
-                ("%d%%"):format(math.floor(y.glanceDamage + 0.5)), "muted", "muted")
+                ("%d%%"):format(math.floor(y.glanceDamage + 0.5)), "themSub")
             row(10, "Crit chance lost", p(-x.crit), p(-y.crit))
             local cap = SM.Attack(75, 15, 3)
-            assertEqual(lines[11].left, ("At 75 skill: boss miss ~%.1f%%, glancing hits deal ~%d%%"):format(cap.miss,
+            -- R9-CL2: the cap sentence between two spacers
+            assertTrue(lines[11].spacer and lines[13].spacer, "a spacer above and below the cap line")
+            assertEqual(lines[12].left, ("At 75 skill: boss miss ~%.1f%%, glancing hits deal ~%d%%"):format(cap.miss,
                 math.floor(cap.glanceDamage + 0.5)))
-            assertEqual(lines[11].tone, "good", "the cap line: good")
-            assertTrue(lines[12].note and lines[12].left == "Before hit from gear and talents.", "then the notes")
+            assertEqual(lines[12].tone, "good", "the cap line: good")
+            assertTrue(lines[14].note and lines[14].left == "Before hit from gear and talents.", "then the notes")
             local s = drawn(RT.Lines(DAGGERS, "skill", "row"))
             assertTrue(has(s, "What it means\n | Lv 15 | Lv 18 boss\ntarget defense | 75 | 90"), s)
             assertTrue(has(s, "Before hit from gear and talents. ~ estimate"), "the notes on one line: " .. s)
@@ -562,5 +565,146 @@ test("statmeaning R8-CL2: a tree row's click hints, after a divider: a header fo
     for _, l in ipairs(quiet) do assertTrue(not l.divider, "no hints where nothing opens (the LDB tooltip)") end
     local title = quiet[1]
     assertTrue(title.tone == "title" and title.size == 2, "a tree row's name: the title color, two up")
-    assertTrue(quiet[2].tone == "body" and quiet[2].rightTone == "value", "Amount: a row's roles")
+    assertTrue(quiet[2].tone == "you" and quiet[2].rightTone == "value", "Amount: the you tint (R9-CL1), value")
+end)
+
+-- ── R9-CL2: the summary line's gap ──────────────────────────────────────────────────────────────────────────────
+
+-- red under: Defense's crit-immune defense a plain row, or with no gap around it
+test("statmeaning R9-CL2: Defense's crit-immune defense is the green summary, a spacer above and below", function()
+    withClient({}, { level = 60 }, function()
+        local lines = SM.Lines({ key = "defense", name = "Defense", category = "other", rank = 300, max = 300,
+            modifier = 0, learned = true }, "skill")
+        local at
+        for i, l in ipairs(lines) do if l.summary then at = i end end
+        assertTrue(at and lines[at].left == "No crits from a +3 boss at 440 defense" and lines[at].tone == "good",
+            "the crit-immune defense: the green summary")
+        assertTrue(lines[at - 1].spacer and lines[at + 1].spacer, "a spacer above and below it")
+    end)
+end)
+
+-- ── R9-CL1: the owner's round-9 colors (option B labels, option C numbers) ──────────────────────────────────
+
+-- red under: a band edge off the docs/tooltip-colors.md table, or the signed change not green for a gain
+test("statmeaning R9-CL1: the heat bands, as docs/tooltip-colors.md tables them", function()
+    local H = SM.Heat
+    assertEqual(H("worse", 4.9), "heat1") assertEqual(H("worse", 5), "heat2") assertEqual(H("worse", 9.9), "heat2")
+    assertEqual(H("worse", 10), "heat3") assertEqual(H("worse", 19.9), "heat3") assertEqual(H("worse", 20), "heat4")
+    assertEqual(H("worse", 39.9), "heat4") assertEqual(H("worse", 40), "heat5")
+    assertEqual(H("worse", 4.96), "heat2", "read at the one decimal drawn: 5.0%")
+    assertEqual(H("better", 15), "heat1") assertEqual(H("better", 12), "heat2") assertEqual(H("better", 8), "heat3")
+    assertEqual(H("better", 7.9), "heat4") assertEqual(H("better", 0), "heat4", "a chance for you is never red")
+    assertEqual(H("critsYou", 0), "heat1") assertEqual(H("critsYou", 1.9), "heat2") assertEqual(H("critsYou", 5), "heat3")
+    assertEqual(H("critsYou", 5.6), "heat4") assertEqual(H("critsYou", 8), "heat5")
+    assertEqual(H("missesYou", 10.6), "heat1") assertEqual(H("missesYou", 5), "heat3") assertEqual(H("missesYou", 4.4), "heat4")
+    assertEqual(H("missesYou", 3.9), "heat5")
+    assertEqual(H("glanceDmg", 95), "heat1") assertEqual(H("glanceDmg", 85), "heat2") assertEqual(H("glanceDmg", 75), "heat3")
+    assertEqual(H("glanceDmg", 65), "heat4") assertEqual(H("glanceDmg", 64), "heat5")
+    assertEqual(H("critLost", 0), "heat1") assertEqual(H("critLost", 0.6), "heat2") assertEqual(H("critLost", 2.4), "heat3")
+    assertEqual(H("critLost", 4), "heat4") assertEqual(H("critLost", 5), "heat5")
+    assertEqual(H("critGained", 0), "heat1") assertEqual(H("critGained", 3), "heat1")
+    assertEqual(SM.HeatSigned(0.4), "heat1") assertEqual(SM.HeatSigned(-0.4), "heat4") assertEqual(SM.HeatSigned(-3), "heat5")
+    assertEqual(H(nil, 3), nil, "no band, no step") assertEqual(H("worse", "x"), nil, "no number, no step")
+end)
+
+-- red under: a label not tinted by who acts, the two columns sharing one tone, "their damage" muted, or the cap line
+-- with no gap around it
+test("statmeaning R9-CL1: the owner's Daggers table, each label by who acts and each column by its heat", function()
+    withClient({}, { level = 15 }, function()
+        withSession(nil, function()
+            local lines = SM.WeaponTable(DAGGERS)
+            local x, y = SM.Attack(50, 15, 0), SM.Attack(50, 15, 3)
+            local function row(i, left, tone, band, a, b)
+                local l = lines[i]
+                assertEqual(l.left, left, "row " .. i)
+                assertEqual(l.tone, tone, left .. "'s label")
+                assertEqual(l.colTones[1], band and SM.Heat(band, a) or tone, left .. ": the same-level column")
+                assertEqual(l.colTones[2], band and SM.Heat(band, b) or tone, left .. ": the boss column")
+            end
+            row(2, "", "info")
+            row(3, "target defense", "muted")
+            row(4, "You miss", "you", "worse", x.miss, y.miss)
+            row(5, "White hits miss, dual wielding", "you", "worse", x.dualWield, y.dualWield)
+            row(6, "It dodges", "them", "worse", x.dodge, y.dodge)
+            row(7, "It parries (from the front)", "them", "worse", x.parry, y.parry)
+            row(8, "Glancing white hits", "them", "worse", x.glance, y.glance)
+            row(9, RT.INDENT .. "their damage", "themSub", "glanceDmg", x.glanceDamage, y.glanceDamage)
+            row(10, "Crit chance lost", "you", "critLost", -x.crit, -y.crit)
+            assertTrue(lines[11].spacer and lines[12].summary and lines[12].tone == "good" and lines[13].spacer,
+                "the cap sentence, green, a spacer above and below (R9-CL2)")
+            -- the row tooltip carries the tones and the spacers through
+            local drawnLines = RT.Lines(DAGGERS, "skill", "row")
+            local seen, spacers = nil, 0
+            for _, l in ipairs(drawnLines) do
+                if l.left == "It dodges" then seen = l end
+                if l.spacer then spacers = spacers + 1 end
+            end
+            assertTrue(seen and seen.colTones and seen.tone == "them", "the table row's tones reach the row tooltip")
+            assertEqual(spacers, 2, "the two spacers reach the row tooltip")
+            local cap = RT.Lines(DAGGERS, "skill", "row")
+            local function find(left) for _, l in ipairs(cap) do if l.left and l.left:find(left, 1, true) == 1 then return l end end end
+            assertEqual(find("Your cap").tone, "you", "Your cap: the you tint")
+            local below = find("Below cap")
+            assertTrue(below.tone == "you" and below.rightTone == "bad", "Below cap 25: you, far below (the heat's red)")
+        end)
+    end)
+end)
+
+-- red under: Defense's rows in the body color, or its numbers with no heat
+test("statmeaning R9-CL1: Defense, the mob's rows in the target tint and its numbers on the heat scale", function()
+    withClient({}, { level = 60 }, function()
+        local lines = SM.Lines({ key = "defense", name = "Defense", category = "other", rank = 300, max = 300,
+            modifier = 0, learned = true }, "skill")
+        local same, boss = SM.Defense(300, 60, 0), SM.Defense(300, 60, 3)
+        local rows, groups = {}, {}
+        for _, l in ipairs(lines) do
+            if l.indent then rows[#rows + 1] = l elseif l.tone == "info" then groups[#groups + 1] = l.left end
+        end
+        assertEqual(table.concat(groups, ", "), "Same-level mob, +3 boss", "the group headings stay info")
+        for _, l in ipairs(rows) do assertEqual(l.tone, "themSub", l.left .. ": what the mob does, indented") end
+        assertEqual(rows[1].rightTone, SM.Heat("missesYou", same.missed)) assertEqual(rows[1].rightTone, "heat3")
+        assertEqual(rows[2].rightTone, SM.Heat("critsYou", same.crit)) assertEqual(rows[2].rightTone, "heat3")
+        assertEqual(rows[3].rightTone, "heat4", "+3 boss misses you 4.4%")
+        assertEqual(rows[4].rightTone, "heat4", "+3 boss crits you 5.6%")
+        assertEqual(rows[5].left, "Crushing blows") assertEqual(rows[5].rightTone, SM.Heat("worse", boss.crushing))
+    end)
+end)
+
+-- red under: a stat's rows not in the you tint, or a miss and a crit row with no heat
+test("statmeaning R9-CL1: a stat's explanation, your rows in the you tint and its chances on the heat scale", function()
+    withClient({}, { level = 60 }, function()
+        local hit = SM.Lines(stat("meleeHit", 3), "stat")
+        local function find(lines, left)
+            for _, l in ipairs(lines) do if l.left == left then return l end end
+        end
+        assertEqual(find(hit, "You miss").tone, "info", "the group heading stays info")
+        local same, boss = find(hit, "Same-level target"), find(hit, "+3 boss")
+        assertTrue(same.tone == "youSub" and same.rightTone == "heat1", "5% - 3: 2.0%, green")
+        assertTrue(boss.tone == "youSub" and boss.rightTone == "heat2", "9% - 3: 6.0%, lime")
+        local crit = SM.Lines(stat("meleeCrit", 13), "stat")
+        local c1 = find(crit, "Same-level target")
+        assertTrue(c1.tone == "you" and c1.rightTone == "heat2", "a 13% crit: lime")
+        assertEqual(find(crit, "A crit deals").rightTone, "value", "no good or bad: the value color")
+        local armor = SM.Lines(stat("armor", 40, 5000), "stat")
+        local a = find(armor, "Same-level attacker")
+        assertTrue(a.tone == "youSub" and a.rightTone == "body", "the armor cut: no heat (it depends on the class)")
+    end)
+end)
+
+-- red under: a tone with no CL token, a token default off the owner's pick, or High Contrast's dim sub tint
+test("statmeaning R9-CL1: the tones read CL skin tokens at the owner's colors", function()
+    local TN, OWN = RT.TONES, NS.SKIN_OWNER_TOKENS
+    local want = { you = "bfe3ff", youSub = "9cc4e0", them = "ffc79a", themSub = "d9b08c", heat1 = "59cc73",
+                   heat2 = "b5e06a", heat3 = "ffd24d", heat4 = "ff8000", heat5 = "ff5454" }
+    for tone, hex in pairs(want) do
+        local token = TN[tone]
+        assertTrue(type(token) == "string" and token:sub(1, 3) == "cl." and OWN[token], tone .. ": a CL token")
+        local d = OWN[token].default
+        assertEqual(("%02x%02x%02x"):format(math.floor(d[1] * 255 + 0.5), math.floor(d[2] * 255 + 0.5),
+            math.floor(d[3] * 255 + 0.5)), hex, tone .. "'s default")
+    end
+    assertEqual(TN.good, TN.heat1) assertEqual(TN.warn, TN.heat4) assertEqual(TN.bad, TN.heat5)
+    for sub, full in pairs({ ["cl.labelYouSub"] = "cl.labelYou", ["cl.labelThemSub"] = "cl.labelThem" }) do
+        for i = 1, 4 do assertEqual(OWN[sub].skins.contrast[i], OWN[full].default[i], sub .. ": High Contrast draws no dim tint") end
+    end
 end)
