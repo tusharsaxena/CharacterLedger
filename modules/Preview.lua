@@ -13,7 +13,8 @@ local _, NS = ...
 -- bonus segments, the row tooltip's Bonuses), NS.Broker.source (the feed and its tooltip),
 -- and the readers below, which the Journal, the row tooltip, the summary strip and the broker ask
 -- at call time: P.Log() (the session log), P.Alts() (the alt grid), P.Skill(key) and
--- P.Character() (the "Lv 22 · Dwarf Hunter" line and every level read a display makes). Apply(false)
+-- P.Character() (the "Lv 22 · Dwarf Hunter" line and every level read a display makes), and P.Stat(key) (the
+-- sample's own stat entry, the weapon table's crit row, TS-2 of docs/test-sim/2026-12-16/). Apply(false)
 -- clears every source, so each surface reads the live data again on its next render. The live
 -- data modules keep running underneath; nothing of the live state is written while the preview
 -- shows.

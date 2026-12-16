@@ -23,9 +23,11 @@ player's), the border and the font, block order, docking, one or two columns, an
 the detached blocks' frame strata. Test mode shows a sample character (`/cl test`), or the same
 character with nothing recorded so every surface draws its empty view (`/cl test empty`), or with
 Leatherworking at a specialization's gate under its level (`/cl test specs`); its alts hold a
-specialization and weapon skills at their own level. The simulator plays a scripted session on the
-sample: skill-ups, one to Cooking's cap, a lure, a mount, a reputation crossing into Revered and two
-currency gains, the second to its cap. No step learns a specialization: the sample is under every
+specialization and weapon skills at their own level, and the Warrior its stats. Its weapons read its
+own crit, its reputation and currency tooltips its own session gains, and one faction is at war
+(docs/test-sim/2026-12-16/). The simulator plays a scripted session on the sample: skill-ups, one
+to Cooking's cap, a lure, a mount, a reputation crossing into Revered and two currency gains, the
+second to its cap. No step learns a specialization: the sample is under every
 specialization's level gate, and a session writes nothing (docs/test-sim/2026-12-14/).
 
 ## What it deliberately does not do

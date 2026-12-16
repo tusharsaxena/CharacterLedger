@@ -21,7 +21,7 @@ files into one mocked environment, runs `OnInitialize`, and declares every suite
 under `tests/` and the kit's (`test_eol`, `test_prose`, `test_layout_cap`, `test_diagnostics_contract`,
 `test_lizard_sighted`, `test_skin_values`, `test_skin_switch`, `test_client_globals`, and since kit
 revision 68 `test_toc_paths`: every `core/`, `modules/` or `settings/` path a TOC comment names exists) by
-directory. As measured on 2026-12-16 the suite runs 1389 passed, 0 failed, 1 skipped (1390), the
+directory. As measured on 2026-12-16 the suite runs 1395 passed, 0 failed, 1 skipped (1396), the
 [test-cases.md](test-cases.md) Total.
 `tests/wow_mock.lua` is a thin extender over the kit's base mock. Three suites are named by the
 rules that mandate them: `test_surface_parity` (testing-§8, every degradation stub against a real
@@ -37,6 +37,10 @@ merged, Journal and tooltip surfaces and on the sample arrow, the toasts' TEST a
 was missing, `/cl test empty` and the trip's new steps. Its `testsim 12-14` cases pin the 2026-12-14 re-look
 (`docs/test-sim/2026-12-14/`) for the 2026-12-13 batch: a session drawing no live specialization, the sample
 Paladin's specializations and the Warrior's weapon skills in the Journal's Alts cells, and `/cl test specs`.
+Its `testsim 12-16` cases pin the 2026-12-16 re-look before the release (`docs/test-sim/2026-12-16/`): the
+reputation and currency tooltips' session line on the sample's log (TS-1), the weapon table's "Your crit chance" on
+the sample's own crit and a session still drawing "Crit chance lost" (TS-2), the Warrior alt's stat cells and their
+explanation at level 41 (TS-3), and Bloodsail Buccaneers at war in test mode and a session (TS-4).
 `test_statmeaning`'s TS-5 case pins a stat row's live explanation in a session, its secret case runs on the kit's
 secret simulator (TS-7), and `test_minimize`'s TS-6 cases pin the fold's markers in a session and on every band (since FF-3 the
 family windows' and the Journal's word is the library fold's own marker, read through `Fold():Marker()` and
@@ -45,7 +49,9 @@ family windows' and the Journal's word is the library fold's own marker, read th
 config, and each family window, the Journal, the trainer popup, a detached window and a merged window fading in
 to its resting alpha, out on hide, logically hidden during the fade-out and reversed by a second show. The kit
 runs fades instantly (revision 76, `LIBKA0S_FADE_MODE`); these cases switch to `W.FadeMode("live")`, step with
-`W.FadeStep` and restore with `W.FadeMode(nil)`.
+`W.FadeStep` and restore with `W.FadeMode(nil)`. Its `fade 12-16` case (TS-5 of `docs/test-sim/2026-12-16/`) toggles
+test mode under live fades: the main window and the Journal fade in and out, and a second `/cl test` inside the
+fade-out reverses both.
 `test_statmeaning`'s CL-TIP cases pin the row tooltip's option A layout (the owner's Bows, Ranged Crit and Agility
 tooltips line by line, the bar-scale wording per reference kind, a crit chance never under 0%, the click hints and
 an alt's stat), and `test_tooltip_fonts` its 310 px least width. Their R8-CL2 cases (owner feedback round 8) pin the roles each
