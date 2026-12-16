@@ -2333,3 +2333,8 @@ chance", an alt's stats, "At war"), and test mode's fade has a case. Forever, th
   "+34" in green, Darkmoon Prize Ticket "-8" in red, and Tarnished Undermine Real has no session line. `/cl test` off:
   your own row's session line shows your gain again.
   Result:
+- **SM-TS-18** (TS-2, Forever) `/cl test`, hover the sample's Bows: the weapon table's crit row reads "Your crit
+  chance" with about 8.0% against the Lv 22 target and 6.2% against the Lv 25 boss, each on the heat scale (yellow,
+  orange), and no "Crit chance lost" row; Daggers reads its own (melee) chance. `/cl test` off, start the fishing
+  trip and hover Bows: it reads "Crit chance lost" again.
+  Result:

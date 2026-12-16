@@ -344,6 +344,10 @@ end
 --- The session log the displays read: the sample's while test mode is on, else the live one.
 function P.Log() return data and data.log or NS.SessionLog end
 
+--- One stat entry of the sample's own stat model while test mode is on (the weapon table's crit row, TS-2 of
+--- docs/test-sim/2026-12-16/), else nil: never the player's.
+function P.Stat(key) return data and data.statIndex and data.statIndex[key] or nil end
+
 --- The alt list the Journal reads: the sample's while test mode is on, else the live one.
 function P.Alts() return data and data.alts or NS.Alts end
 

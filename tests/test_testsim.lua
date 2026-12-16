@@ -6,7 +6,7 @@
 -- (docs/test-sim/2026-12-14/) of the 2026-12-13 batch: no live specialization in a session (TS-1), the sample alts'
 -- specializations and weapon skills (TS-2, TS-4) and the held state word `/cl test specs` (TS-3).
 -- The `testsim 12-16` cases pin the 2026-12-16 re-look (docs/test-sim/2026-12-16/) before the release: the tree
--- tooltips' session line on the sample's log (TS-1).
+-- tooltips' session line on the sample's log (TS-1) and the weapon table's crit row on the sample's crit (TS-2).
 local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
@@ -850,4 +850,59 @@ test("testsim 12-16 TS-1: test mode's tree tooltips draw the sample's session ga
         assertFalse(NS.IsTestMode(), "test mode off")
         check(ironforge, "reputation", "+300", "good", "live: the player's own gain again")
     end)
+end)
+
+--- The weapon table's (option B, R8-CL2) row labeled `label` for entry `e`, or nil; the memo cleared first.
+local function tableRow(e, label)
+    NS.StatMeaning.__memo.at = -1
+    for _, l in ipairs(NS.StatMeaning.WeaponTable(e)) do
+        if l.left == NS.L[label] then return l end
+    end
+    return nil
+end
+
+-- red under: ownCrit asking NS.StatData only when live (modules/StatMeaning.lua), so the sample draws "Crit chance lost"
+test("testsim 12-16 TS-2: test mode's weapon table reads the sample's own crit, asking no client reader", function()
+    local SD, asked = NS.StatData, 0
+    local get = SD.Get
+    SD.Get = function(...) asked = asked + 1 return get(...) end
+    local ok, err = pcall(withTest, function()
+        local bows = NS.Preview.Skill("bows")
+        local row = tableRow(bows, "Your crit chance")
+        assertTrue(row ~= nil, "Bows: the crit row is the sample's own chance")
+        assertEqual(row.cols[1] .. " / " .. row.cols[2], "~8.0% / ~6.2%", "9.12 less what Bows 81 loses to defense 110 and 125")
+        assertEqual(row.colTones[1], NS.StatMeaning.Heat("better", 7.96), "on the heat scale's better band")
+        assertTrue(tableRow(bows, "Crit chance lost") == nil, "no Crit chance lost")
+        local daggers = tableRow(NS.Preview.Skill("daggers"), "Your crit chance")
+        assertTrue(daggers ~= nil, "Daggers: the crit row too")
+        local m = tonumber(daggers.cols[1]:match("([%d%.]+)%%"))
+        assertTrue(m and m < 7.42, "Daggers reads the melee crit, 7.42 based: " .. tostring(daggers.cols[1]))
+        assertEqual(asked, 0, "no client stat read in test mode")
+    end)
+    SD.Get = get
+    if not ok then error(err, 0) end
+end)
+
+-- red under: the sample's crit read while a session runs (D4: a session's weapon rows are the world's, its stats the
+-- player's, so the row stays "Crit chance lost")
+test("testsim 12-16 TS-2: a session's weapon table still says Crit chance lost", function()
+    stopAll()
+    local ok, err = pcall(function()
+        NS.ToggleTestMode()
+        assertTrue(tableRow(NS.Preview.Skill("bows"), "Your crit chance") ~= nil, "test mode: the sample's crit")
+        NS.ToggleTestMode()
+        start()
+        assertTrue(NS.Sim:IsActive(), "a session runs")
+        local bows = NS.SkillData:Get("bows")
+        assertEqual(bows.rank, 81, "the world's Bows is the sample's 81, so only the context tells the two apart")
+        local lines = NS.StatMeaning.WeaponTable(bows)   -- the memo kept: the same second's answer is not test mode's
+        local lost, mine = false, false
+        for _, l in ipairs(lines) do
+            if l.left == NS.L["Crit chance lost"] then lost = true end
+            if l.left == NS.L["Your crit chance"] then mine = true end
+        end
+        assertTrue(lost and not mine, "Crit chance lost, not the sample's crit")
+    end)
+    stopAll()
+    if not ok then error(err, 0) end
 end)

@@ -57,8 +57,8 @@ documented; D6 the IDs (commits `TS2-<n>: `, as the run lead's task names them).
 
 | ID | Fix | Status | Commit |
 |---|---|---|---|
-| TS-1 | The tree tooltips' session line reads the displays' log | done | the `TS2-1: ` commit |
-| TS-2 | "Your crit chance" in test mode | open | |
+| TS-1 | The tree tooltips' session line reads the displays' log | done | 9674823 |
+| TS-2 | "Your crit chance" in test mode | done | the `TS2-2: ` commit |
 | TS-3 | The Warrior alt's stats | open | |
 | TS-4 | Bloodsail Buccaneers at war | open | |
 | TS-5 | Test mode's windows fade, pinned | open | |

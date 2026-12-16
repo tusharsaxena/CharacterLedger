@@ -9,7 +9,8 @@ local _, NS = ...
 -- clients-§3), called under pcall, a secret answer turned away like a missing one (WoW Forever answers
 -- some stat reads secret while the code is tainted or in combat), so a line it feeds is left out rather
 -- than drawn wrong. In test mode and in a simulation the client's readings belong to the player, not
--- the sample character, so no reader is asked and only the formulas draw.
+-- the sample character, so no reader is asked and only the formulas draw; in test mode the weapon crit row reads the
+-- sample's own stat model (NS.Preview.Stat, TS-2 of docs/test-sim/2026-12-16/).
 --
 -- M.Lines(entry, kind[, alt]) -> { { left, right, tone, rightTone, indent?, note? } }, empty when the setting is
 --   off or the row has nothing to explain. kind: "stat" or "skill" (a weapon line, or Defense). The first line is
@@ -480,10 +481,17 @@ end
 --- under 0% (CL-TIP: a skill under the target's defense printed "-0.1%" as a chance).
 function M.CritChance(crit, delta) return clamp((tonumber(crit) or 0) + (tonumber(delta) or 0)) end
 
---- The character's own crit chance for a weapon `key` (its ranged or melee stat): only the player's, while `live`.
+--- The character's own crit chance for a weapon `key` (its ranged or melee stat): the player's while `live`, the
+--- sample's own stat model in test mode (TS-2 of docs/test-sim/2026-12-16/: its crit and its weapon are one
+--- character's), none for an alt or in a session (the weapon the world's, the stats the player's).
 local function ownCrit(ctx, key)
-    local d = ctx.live and NS.StatData and NS.StatData.Get
-        and NS.StatData:Get(D.WEAPON.RANGED[key] and "rangedCrit" or "meleeCrit")
+    local stat = D.WEAPON.RANGED[key] and "rangedCrit" or "meleeCrit"
+    local d
+    if ctx.live then
+        d = NS.StatData and NS.StatData.Get and NS.StatData:Get(stat)
+    elseif ctx.preview and not ctx.alt then
+        d = NS.Preview.Stat(stat)
+    end
     return d and number(d.value) or nil
 end
 
@@ -551,6 +559,8 @@ end
 --- `kind` "stat" row is the player's own reading (the world answers only the speed; the stat readers are globals,
 --- modules/StatData.lua), so it is explained live: the player's real level and class through NS.SimSeam:Live, and
 --- the client readers (TS-5 of docs/test-sim/2026-12-14/). A weapon or Defense skill row is the world's.
+--- `preview` says test mode draws the sample, whose own stat model the weapon table's crit row reads (TS-2 of
+--- docs/test-sim/2026-12-16/).
 function M.Context(alt, kind)
     if not alt and kind == "stat" and NS.Sim and NS.Sim:IsActive() and not NS.Preview.IsOn() then
         local c = NS.SimSeam:Live(NS.Preview.Character)
@@ -559,7 +569,7 @@ function M.Context(alt, kind)
     local c = NS.Preview.Character()
     local sample = NS.Preview.IsOn() or (NS.IsSimMode and NS.IsSimMode()) or false
     return { level = max(1, tonumber(alt and alt.level or c.level) or 1), class = not alt and c.classFile or nil,
-             live = not (alt or sample) }
+             live = not (alt or sample), preview = NS.Preview.IsOn() }
 end
 
 -- The last answer per entry, kept for one second: a hover redraws the tooltip, the readers stay cheap.
@@ -568,7 +578,8 @@ M.__memo = memo
 
 local function signature(e, kind, ctx)
     return table.concat({ kind, tostring(e.key), tostring(e.value), tostring(e.raw), tostring(e.rank),
-        tostring(e.modifier), ctx.level, tostring(ctx.class), tostring(ctx.live), tostring(ctx.alt ~= nil) }, "|")
+        tostring(e.modifier), ctx.level, tostring(ctx.class), tostring(ctx.live), tostring(ctx.alt ~= nil),
+        tostring(ctx.preview) }, "|")
 end
 
 --- The explanation's heading: the title color one size up, a section (option B draws it on a band, R8-CL2).
