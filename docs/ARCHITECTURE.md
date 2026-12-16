@@ -55,7 +55,7 @@ draws main's `profile.bars` / `profile.icons` while its `surfaces.<s>.linked` is
 `profile.surfaces.<s>` subtree, GitHub issue #1; the title-bar controls `NS.Chrome`, the
 blocks `NS.Blocks`, the rows `NS.Rows`, the detached frames, the merged windows `NS.Groups` and their drags `NS.GroupsSnap`, the
 main window, the secure crafting
-overlays, the click map `NS.Interact`, the row tooltip and its stat and weapon-skill explanations (`NS.StatMeaning`, GitHub issue #20), the trainer popup, `NS.Waypoints` and
+overlays, the click map `NS.Interact`, the row tooltip and its stat and weapon-skill explanations (`NS.StatMeaning`, GitHub issue #20), the profession specializations (`NS.Specs`, GitHub issue #12), the trainer popup, `NS.Waypoints` and
 Character Ledger's own waypoint arrow `NS.WaypointArrow`, an adapter on `LibKa0s-WaypointArrow-1.0`), the
 `/cl probe` report, the skills model (`SkillData`), the bonus breakdown (`Bonuses`), the stats
 model (`StatData`), the trainer lookups (`Trainers`), the skill helpers (`NS.SkillHelpers`,
@@ -63,7 +63,8 @@ model (`StatData`), the trainer lookups (`Trainers`), the skill helpers (`NS.Ski
 Journal window, the alerts (`NS.Alerts`, the rank-cap and weapon-gap toasts), the broker feed
 (`NS.Template`, `NS.Broker`: six feeds, one per family, with `modules/BrokerTooltip.lua`'s Classic lines and `modules/BrokerFolds.lua`'s tooltip-only folds;
 `NS.BrokerPanel`, their tooltip in the main window's style; `NS.Pins`, the pins per feed), test mode's data swap
-(`NS.Preview`), the simulator (`NS.Sim`, `NS.SimHost`) and the diagnostics sections. The six-windows run added the
+(`NS.Preview`), the simulator (`NS.Sim`, `NS.SimHost`), each titled window's fold to its title bar (`NS.WindowFold`, MIN-CL)
+and the diagnostics sections; every window's fade goes through the library's fader (`NS.Fade`, `core/WidgetsSetup.lua`, FF-2). The six-windows run added the
 family registry (`NS.Families`, `defaults/Families.lua`), the window factory (`modules/Window.lua`, one instance
 per family; `NS.MainWindow` is the Professions window's shim), the block providers (`modules/BlockProviders.lua`),
 the tree row model and its addon-side folds (`NS.Tree`, `char.fold`), the detached sub-categories
@@ -119,7 +120,7 @@ the simulator sends `SIM_TICK`. The register, with every sender, payload and con
 
 `/cl` and `/characterledger`, one LibKa0s-Slash-1.0 dispatcher over `NS.COMMANDS` (`settings/Slash.lua`):
 `help`, `config`, `skin`, `show`, `hide`, `toggle`, one verb per family window (`professions`, `skills`, `stats`,
-`currencies`, `reputations`, `statistics`), `journal`, `lock`, `unlock`, `test`, `sim`, `probe`, `enable`, `disable`,
+`currencies`, `reputations`, `statistics`), `journal`, `spec`, `lock`, `unlock`, `test`, `sim`, `probe`, `enable`, `disable`,
 `list`, `get`, `set`, `reset`, `resetall`, `debug`, `diagnostics`, `perf`, `version`. The bare
 command opens the settings panel. While disabled, every verb but the library's live set refuses on
 one line. A report verb (`probe`, `diagnostics`) writes to the debug console, ungated, and prints
@@ -257,14 +258,14 @@ the reputation, currency and Statistics shapes the six-windows run built on Bliz
 
 | Doc | Status | Trigger |
 |---|---|---|
-| `slash-dispatch.md` | Present | `NS.COMMANDS` carries eight or more commands (29 as measured on 2026-11-27) |
+| `slash-dispatch.md` | Present | `NS.COMMANDS` carries eight or more commands (30 as measured on 2026-12-16) |
 | `forever-quirks.md` | Present | Clients includes Forever (forever-quirks-§1); holds the vendored Forever catalog and this addon's assumed-API table |
-| `forever-probes.md` | Present | Clients includes Forever and the port carries unanswered probes (documentation-§3, v2.127.0): one `Result:` line still empty on 2026-12-13, P11 (TomTom by name) (`grep -cE 'Result:\s*$' docs/forever-probes.md`). The `/cl probe` report's fields, and each probe (P1-P14) with what to read and the default it settles |
+| `forever-probes.md` | Present | Clients includes Forever and the port carries unanswered probes (documentation-§3, v2.127.0): two `Result:` lines still empty on 2026-12-16, P11 (TomTom by name) and P15 (the stat and weapon-skill explanations, GitHub issue #20) (`grep -cE 'Result:\s*$' docs/forever-probes.md`). The `/cl probe` report's fields, and each probe (P1-P15) with what to read and the default it settles |
 | `midnight-quirks.md` | Not applicable | Clients is `Forever`; the Retail catalog is carried only where Clients includes Retail (client-quirks-§1) |
 | `debug.md` | Present | The diagnostics dump is a debug surface beyond the default console (debug-logging-§14) |
 | `profiles.md` | Present | The Profiles page ships in the options UI |
 | `perf-analysis/README.md` | Present | The performance harness is wired (`core/PerfSetup.lua`) |
-| `compat-layer.md` | Present | `core/Compat.lua` publishes three or more addon-specific shims (40 functions as measured on 2026-11-29: the skill list, the player, the weapon enchant, the item tooltip, the unit speed, the spell name and icon, the spellbook's trade link, the world positions, TomTom, and the reputation, currency and Statistics lists) |
+| `compat-layer.md` | Present | `core/Compat.lua` publishes three or more addon-specific shims (41 functions as measured on 2026-12-16: the skill list, the player, the weapon enchant, the item tooltip, the unit speed, the spell name and icon, the spellbook's trade link and known spells, the world positions, TomTom, and the reputation, currency and Statistics lists) |
 | `message-bus.md` | Present | More than ten messages: 13 in `NS.MSG` as measured on 2026-11-27 (six on 2026-11-10); the register, split out of `## Message Bus` above |
 | `known-limitations.md` | Present | Known Limitations ran past 60 lines (132 on 2026-11-15) |
 | `taint.md` | Not applicable | Taint Notes is under 60 lines |
@@ -320,9 +321,9 @@ and `docs/investigations/`. Of these, `docs/audits/`,
 
 ### Files over the 1500-line cap
 
-No authored file is over the cap today (as measured on 2026-12-13). The Forever seed generator
+No authored file is over the cap today (as measured on 2026-12-16). The Forever seed generator
 `tools/seeds/seeds.py` was (1584 lines) until GitHub issue #21 peeled its Lua readers into `lua_read.py` and its
-build fetch into `source.py`; the largest of the three is now `seeds.py` (1148, after GitHub issue #12's checks). Five `.lua` files sit in layout-§1's 1000–1500
-band: `tests/test_round6.lua` (1489) closest, then `modules/Journal.lua` (1464), `tests/test_surface_looks.lua`
-(1229), `tests/test_surface_options.lua` (1139) and `modules/Window.lua` (1017). The watch and its planned
+build fetch into `source.py`; the largest of the three is now `seeds.py` (1148, after GitHub issue #12's checks). Six `.lua` files sit in layout-§1's 1000–1500
+band: `modules/Journal.lua` (1493) closest, then `tests/test_round6.lua` (1490), `tests/test_surface_looks.lua`
+(1229), `modules/Window.lua` (1145), `tests/test_surface_options.lua` (1139) and `locales/enUS.lua` (1005). The watch and its planned
 splits are in `module-map.md`, under *File-size watch*.

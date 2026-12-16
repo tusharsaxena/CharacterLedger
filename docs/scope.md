@@ -16,7 +16,13 @@ Character Ledger shows a WoW Forever character's skills and stats as bars the pl
   has a cap, never gold (#7); and the Statistics tab's counters, nested and folding, read only as a category opens;
 - six windows, one per family (Professions, Skills, Character Stats, Currencies, Reputations, Statistics), and six
   LibDataBroker feeds, one per window, each tooltip sectioned and skinned and each feed with up to five pins (#11);
-  alerts, a session log with ETA, an alt overview and gathering helpers.
+  alerts, a session log with ETA, an alt overview and gathering helpers;
+- the profession specializations (Engineering's Gnomish and Goblin, Leatherworking's Dragonscale, Elemental
+  and Tribal, Blacksmithing's Armorsmith and Weaponsmith with the Axe, Hammer and Sword masters), read from the
+  spellbook or set by hand with `/cl spec`, with each one's quest giver and trainers once its gate is reached
+  (GitHub issue #12);
+- in a stat's or weapon skill's tooltip, what the value does in game with this character's numbers, an estimate
+  marked "~" where only a published formula gives it (GitHub issue #20, `tooltips.row.explain`).
 
 Each piece of the window is a setting: bar sizes, fill direction, colors (the skin's or the
 player's), the border and the font, block order, docking, one or two columns, and the window's and

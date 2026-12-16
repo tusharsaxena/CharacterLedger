@@ -9,6 +9,7 @@ position says so beside its TOC line (toc-file-§5).
 |---|---|---|
 | `locales/enUS.lua` | `NS.L` with its key-is-the-string fallback | creates `NS.L`, read at load by DebugLogSetup and every settings file |
 | `locales/enUS_Windows.lua` | the six windows' strings, a topic file of `NS.L` (SMW-02) | after `locales/enUS.lua` |
+| `locales/enUS_StatMeaning.lua` | the stat and weapon-skill explanations' strings (GitHub issue #20): the row tooltip's lines (`modules/StatMeaning.lua`) and their switch on Layout > Character Stats, a topic file of `NS.L` | after `locales/enUS_Windows.lua` |
 | `locales/<locale>.lua` | a translation stub per client locale (deDE, esES, esMX, frFR, itIT, koKR, ptBR, ruRU, zhCN, zhTW), gated on its own `GetLocale()` | fills `NS.L` at load, after every enUS file |
 | `core/Namespace.lua` | folder name, version fallback, `[CL]` chat tag, library-missing sentence | first: every file reads it |
 | `core/Compat.lua` | `NS.Compat`: the skill-list shims, one normalized line record from either return shape, the player, enchant, tooltip and speed reads the simulator answers, the world positions behind the trainer popup's distances (`MapWorldPos`, `PlayerWorldPos`, round 5, R5-15), and the reputation, currency and Statistics lists with `PanelShown` (SMW-08..10) ([compat-layer.md](compat-layer.md)) | conventional: reached at call time |
@@ -285,15 +286,15 @@ mid-drag cancels it (`NS.Groups.StandDown`). Secret or unanswered geometry gives
 
 ## File-size watch
 
-layout-§1's 1000–1500-line on-notice band holds five files as measured on 2026-12-13 (review F-007, then
-GitHub issue #1's two surface suites): `tests/test_round6.lua` (1489), `modules/Journal.lua` (1490),
-`tests/test_surface_looks.lua` (1229), `tests/test_surface_options.lua` (1139) and `modules/Window.lua`
-(1067). None is over
+layout-§1's 1000–1500-line on-notice band holds six files as measured on 2026-12-16 (review F-007, then
+GitHub issue #1's two surface suites): `modules/Journal.lua` (1493), `tests/test_round6.lua` (1490),
+`tests/test_surface_looks.lua` (1229), `modules/Window.lua` (1145), `tests/test_surface_options.lua` (1139) and
+`locales/enUS.lua` (1005). None is over
 the cap ([Files over the 1500-line cap](ARCHITECTURE.md#files-over-the-1500-line-cap)). `modules/Journal.lua`
-is 10 lines short of it (MIN-CL's fold took 26 lines on 2026-12-14): when the next Journal feature lands, split the Alts tab out into
+is 7 lines short of it (MIN-CL's fold took 26 lines on 2026-12-14, R8B-GRIP's grip lock 3 more): when the next Journal feature lands, split the Alts tab out into
 `modules/JournalAlts.lua` along the Log / Alts tab seam, before the feature is added.
 `tests/test_round6.lua` grew to 1481 during the 2026-11-28 remediation (the F-003 helpers), to 1484
-with GitHub issue #1, to 1487 with HB-CL (2026-12-01) and to 1489 by 2026-12-09, and is 11 lines short: before the next case lands in it, split the R6-11 waypoint-arrow cases (its `R6-11` and
+with GitHub issue #1, to 1487 with HB-CL (2026-12-01), to 1489 by 2026-12-09 and to 1490 by 2026-12-16, and is 10 lines short: before the next case lands in it, split the R6-11 waypoint-arrow cases (its `R6-11` and
 `R6-11 review` sections, about 360 lines) out into `tests/test_round6_arrow.lua`, listed after
 `test_round6` in `tests/run.lua`, the way `test_round5` split into its `_style` / `_groups` / `_snap` files.
 `tests/test_surface_looks.lua` (1229) already shed its Bars-page cases into `tests/test_surface_options.lua`

@@ -30,6 +30,7 @@ unnormalized return shape the owner sends back, so it is the one reader outside 
 | `Compat.OpenTradeSkill(skillLineID)` | `C_TradeSkillUI.OpenTradeSkill` under pcall | Opens a profession's window by its skill line; `true` when the client took the call and did not answer `false`, `false` without the API. Unverified on WoW Forever |
 | `Compat.SelectSkillLine(i)` | `Compat.SKILL_SELECTORS` (`C_SkillInfo.SetSelectedSkill`) | Selects line `i` in Character -> Skills; answers the name of the call that ran, or `nil`. `Compat.RefreshSkillsTab` redraws the tab. The 1.12 `SetSelectedSkill` and the `SkillFrame_*` helpers are absent on WoW Forever (`/cl probe`, build 71346) |
 | `Compat.RefreshSkillsTab()` | Forever's `SkillsFrame`, `CharacterFrame`'s right pane and `EventRegistry` | Opens the collapsed detail pane, fires `SkillsFrame.NewSkillLineSelected` and refreshes each entry's highlight after a selection made outside the tab; `false` on a client without `SkillsFrame` |
+| `Compat.SpellKnown(spellID)` | `C_SpellBook.IsSpellKnown`, under pcall | Whether the player knows the spell: a profession specialization's passive (GitHub issue #12, `NS.Specs.Detect`). `true` or `false`; `nil` without the API, on an error or a secret answer (unknown, never "no"). Forever carries neither the bare `IsSpellKnown` nor `IsPlayerSpell`. The simulator answers `false` while a session runs |
 | `Compat.TradeSkillLink(names)` | `C_SpellBook.GetSpellBookItemTradeSkillLink` by slot, with `GetNumSpellBookSkillLines` / `GetSpellBookSkillLineInfo` / `GetSpellBookItemName` | The trade link of the first spellbook spell named one of `names`, scanning past the skill lines' end until `Compat.PAST_LINES` (8) empty slots in a row, stopping at `Compat.MAX_BOOK_SLOT` (1000); `nil` when none is found or without the API |
 | `Compat.NumFactions()` / `FactionDataByIndex(i)` | `C_Reputation.GetNumFactions` / `GetFactionDataByIndex`, under pcall | The listed faction rows' count (only an expanded header's children are listed), `0` without the API; listed row `i` as one FactionData table, or `nil` (SMW-08) |
 | `Compat.FactionDataByID(id)` | `C_Reputation.GetFactionDataByID`, under pcall | One faction by its id, touching no list state; `nil` without the API |
@@ -53,7 +54,7 @@ The two list header toggles (`SetFactionHeaderExpanded`, `SetCurrencyHeaderExpan
 character panel's own list, so the simulator's seam guards them (`core/SimSetup.lua`) and
 `modules/SharedList.lua` is their one caller.
 
-PlayerLevel to SpellName (T5.2) and PlayerName (FB-17) exist for the simulator (preview-mode, H1): `core/SimSetup.lua` wraps the whole
+PlayerLevel to SpellName (T5.2) and PlayerName (FB-17) exist for the simulator (it answers `SpellKnown` too, GitHub issue #12) (preview-mode, H1): `core/SimSetup.lua` wraps the whole
 table at load with LibKa0s-Sim-1.0's seam, and `modules/Simulator.lua` answers each one from its
 simulated world while a session runs. A module reads them as `NS.Compat.Member(...)` at call time,
 never through a captured local, and `tests/test_sim.lua` asserts `seam:Unwrapped()` is empty.
