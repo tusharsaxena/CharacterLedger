@@ -28,8 +28,11 @@ local _, NS = ...
 -- least). The same-level column sits at least RT.COL_W in from the boss column's right edge, further when the widest
 -- boss value needs it, and the tooltip opens wide enough for the widest table row (measured in its fonts before Show).
 --
+-- R9-CL2: a summary line (the weapon table's cap sentence, Defense's crit-immune defense) has a `spacer` above and
+-- below it: a line RT.SPACER_H high, a gap with no rule.
+--
 -- NS.RowTooltip.Lines(entry, kind, openFrom[, alt]) -> { { left, right, tone, rightTone, size?, est?, tail?,
---   section?, cols?, colTone?, hints? } | { bar = true } | { divider = true } }, pure; tones: body, value, muted,
+--   section?, cols?, colTone?, hints? } | { bar = true } | { divider = true } | { spacer = true } }, pure; tones: body, value, muted,
 --   subtle, title, heading, info, footer, emphasis, accent, temp, perm, good, warn, bad (RT.TONES their tokens);
 --   size: the font size's step from the body (RT.SIZES); `cols` a table row's two value columns; `hints` a
 --   one-line hint's { key, action } pairs.
@@ -185,9 +188,12 @@ local function meaningLines(out, notes, e, kind, alt, b)
     for _, l in ipairs(lines) do
         if l.note then
             notes[#notes + 1] = l.left
+        elseif l.spacer then
+            out[#out + 1] = { spacer = true }   -- R9-CL2: the gap around a summary line
         else
             local c = line(out, l.indent and (INDENT .. l.left) or l.left, l.right, l.tone, l.rightTone)
             c.size, c.est, c.tail, c.section, c.cols, c.colTone = l.size, l.est, l.tail, l.section, l.cols, l.colTone
+            c.summary = l.summary
         end
     end
 end
@@ -395,6 +401,7 @@ RT.COL_GAP = 12        -- the least gap between a table row's label and its colu
 RT.TABLE_WIDTH = 360   -- the least width a tooltip with option B's table opens at
 RT.BAND_PAD = 2        -- a heading band's height over its text's: inside the 2 px between two lines (R8B-CL1)
 RT.EDGES = 20          -- the tooltip's own inset on its two sides (10 px each)
+RT.SPACER_H = 4        -- a spacer line's height (R9-CL2): with its own 2 px line gap, 6 px more than two lines' gap
 
 local function toneColor(tone)
     if tone == "temp" then return Bar.PlayerColor("bonusTemp", "cl.bonusTemp", "rowTooltip") end
@@ -428,9 +435,10 @@ local tipBar
 
 function RT.Bar() return tipBar end
 
--- The bar's line, sized to Bars > Main window tooltip row height; back to auto height (0) with
--- the bar, since GameTooltip keeps a font string's height for whoever fills the line next.
-local sizedLine
+-- The lines given a height of their own (the bar's, sized to Bars > Main window tooltip row height; R9-CL2's spacers,
+-- RT.SPACER_H); back to auto height (0) with the bar, since GameTooltip keeps a font string's height for whoever
+-- fills the line next.
+local sizedLines = {}
 
 -- The tooltip's own settings (Bars > Main window tooltip > Size, owner feedback round 4).
 local function tipSettings()
@@ -457,7 +465,10 @@ end
 
 local function hideBar()
     if tipBar then tipBar:Hide() end
-    if sizedLine then sizedLine:SetHeight(0) sizedLine = nil end
+    for i = #sizedLines, 1, -1 do
+        sizedLines[i]:SetHeight(0)
+        sizedLines[i] = nil
+    end
     hideDecor()
 end
 
@@ -581,12 +592,15 @@ local function decorate(marks, width, colX)
     end
 end
 
-local function sizeBarLine(n)
+--- Line `n`'s left font string at `h` high, put back to auto height with the bar (hideBar).
+local function sizeLine(n, h)
     local fs = _G["GameTooltipTextLeft" .. n]
     if not (fs and fs.SetHeight) then return end
-    fs:SetHeight(Bar.TooltipRowHeight("tooltip"))
-    sizedLine = fs
+    fs:SetHeight(h)
+    sizedLines[#sizedLines + 1] = fs
 end
+
+local function sizeBarLine(n) sizeLine(n, Bar.TooltipRowHeight("tooltip")) end
 
 local function placeBar(entry, kind, n)
     local b = ensureBar()
@@ -631,7 +645,7 @@ function RT.ShowEntry(owner, entry, kind, opts)
     local n = 0
     local barAt
     local lines = RT.Lines(entry, kind, opts.openFrom, opts.alt)
-    local steps, marks, hasCols = {}, {}, false
+    local steps, marks, hasCols, spacers = {}, {}, false, {}
     local plainCols = NS.Chrome.TipBlock() == nil
     for _, l in ipairs(lines) do
         n = n + 1
@@ -642,6 +656,9 @@ function RT.ShowEntry(owner, entry, kind, opts)
         elseif l.divider then
             GameTooltip:AddLine(" ")
             marks[#marks + 1] = { n = n, rule = true }
+        elseif l.spacer then   -- R9-CL2: a gap with no rule
+            GameTooltip:AddLine(" ")
+            spacers[#spacers + 1] = n
         else
             addLine(l, plainCols)
             if l.section and lines.styleB then marks[#marks + 1] = { n = n, band = true } end
@@ -652,6 +669,7 @@ function RT.ShowEntry(owner, entry, kind, opts)
         end
     end
     if barAt then sizeBarLine(barAt) end
+    for _, at in ipairs(spacers) do sizeLine(at, RT.SPACER_H) end
     -- Its Font size on this tooltip's lines, and room for its Bar width (px). GameTooltip is
     -- shared: its lines' fonts and its least width go back for the next owner, and the bar goes down,
     -- when it clears or hides (LibKa0s-TooltipBlock's block, through NS.Chrome).

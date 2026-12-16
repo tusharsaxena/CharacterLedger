@@ -549,3 +549,32 @@ test("tooltip fonts R8B-CL1: the LDB tooltip's Classic style after a skill toolt
         end)
     end)
 end)
+
+-- ── R9-CL2: the summary's spacers ─────────────────────────────────────────────────────────────────────────────
+
+-- red under: a spacer drawn as an ordinary line (no height of its own) or with a rule, or its height left on the line
+-- for the next owner
+test("tooltip fonts R9-CL2: the summary's spacers are short lines with no rule", function()
+    withRowTip(12, function(strings)
+        withRegions(function()
+            local RT = NS.RowTooltip
+            local e = { key = "daggers", name = "Daggers", category = "weapon", rank = 50, max = 75, modifier = 0,
+                        learned = true }
+            RT.ShowEntry(M.UIParent, e, "skill", { openFrom = "row" })
+            local lines = RT.Lines(e, "skill", "row")
+            local at, dividers = {}, 0
+            for n, l in ipairs(lines) do
+                if l.spacer then at[#at + 1] = n end
+                if l.divider then dividers = dividers + 1 end
+            end
+            assertEqual(#at, 2, "a spacer above and below the cap sentence")
+            assertTrue(lines[at[1] + 1].summary and at[2] == at[1] + 2, "the cap sentence between them")
+            for _, n in ipairs(at) do
+                assertEqual(strings["Left" .. n]:GetHeight(), RT.SPACER_H, "spacer line " .. n .. " is RT.SPACER_H high")
+            end
+            assertEqual(RT.__decor.rule.used, dividers, "a rule per divider, none for a spacer")
+            M.GameTooltip:Hide()
+            for _, n in ipairs(at) do assertEqual(strings["Left" .. n]:GetHeight(), 0, "the height back for the next owner") end
+        end)
+    end)
+end)

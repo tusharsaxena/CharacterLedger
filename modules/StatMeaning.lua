@@ -24,6 +24,8 @@ local _, NS = ...
 -- the heading `heading` one size up (`size` 1, `section`); a note `footer` one size down (`size` -1). An estimate
 -- carries `est` (the row tooltip draws its "~" muted) and a trailing qualifier `tail` (drawn muted). Reaching the
 -- cap ("At 255, you miss") is `good`.
+-- R9-CL2: a summary line (`summary`, `good`: the weapon table's cap sentence, Defense's "No crits from a +3 boss at
+--   N defense") sits between two `spacer` lines, which the row tooltip draws as a gap with no rule.
 -- M.WeaponTable(entry[, alt]) -> lines: option B's comparison table for a weapon skill (R8-CL2): rows with `cols`
 --   { same-level, +3 boss }, the cap line, then the notes; empty when the setting is off or there is nothing.
 
@@ -165,6 +167,14 @@ local function add(out, left, right, est, tail)
     out.lines[#out.lines + 1] = l
     if est then out.est = true end
     return l
+end
+
+--- A summary line (R9-CL2): one `good` sentence with a spacer above and below it, the gap the owner asked for.
+local function summary(out, text)
+    local s = out.lines
+    s[#s + 1] = { spacer = true }
+    s[#s + 1] = { left = text, tone = "good", summary = true }
+    s[#s + 1] = { spacer = true }
 end
 
 --- A rate under the row before it, on its own indented muted line ("1% crit per | 43.7 Agility").
@@ -340,7 +350,8 @@ function STAT.armor(out, e, ctx)
     ungroup(out)
 end
 
---- The defense lines: what a same-level mob and a +3 boss do against `defense` (the client's model).
+--- The defense lines: what a same-level mob and a +3 boss do against `defense` (the client's model); the crit-immune
+--- defense is the summary line (R9-CL2).
 local function defenseLines(out, defense, level)
     for _, o in ipairs({ 0, 3 }) do
         local d = M.Defense(defense, level, o)
@@ -350,7 +361,7 @@ local function defenseLines(out, defense, level)
         if d.crushing > 0 then add(out, L["Crushing blows"], pct(d.crushing)) end
     end
     ungroup(out)
-    add(out, L["No crits from a +3 boss at"], int(M.CritImmune(level)))
+    summary(out, L["No crits from a +3 boss at %d defense"]:format(floor(M.CritImmune(level) + 0.5)))
 end
 
 function STAT.defense(out, e, ctx) defenseLines(out, e.value, ctx.level) end
@@ -587,7 +598,7 @@ local function comparison(e, ctx)
         local text = ranged and L["At %d skill: boss miss %s"]:format(cap, EST .. pct(a.miss))
             or L["At %d skill: boss miss %s, glancing hits deal %s"]:format(cap, EST .. pct(a.miss),
                 EST .. ("%d%%"):format(floor(a.glanceDamage + 0.5)))
-        out.lines[#out.lines + 1] = { left = text, tone = "good" }
+        summary(out, text)   -- R9-CL2: the green sentence, a gap above and below
         out.est = true
     end
     note(out, L["Before hit from gear and talents."])

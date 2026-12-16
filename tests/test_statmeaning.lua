@@ -266,7 +266,7 @@ test("statmeaning TS-5: in a session a stat row explains at your real level with
         inSession(function()
             assertEqual(NS.Compat.PlayerLevel(), 22, "the world answers level 22")
             local s = text(SM.Lines(stat("defense", 300), "stat"))
-            assertTrue(has(s, "No crits from a +3 boss at | 440"), "the player's level 60: " .. s)
+            assertTrue(has(s, "No crits from a +3 boss at 440 defense"), "the player's level 60: " .. s)
             assertTrue(has(s, "Same-level mob\nMisses you | 5.0%"), s)
             assertTrue(not has(s, "outside test and sim modes"), "live readings: no footer: " .. s)
             assertTrue(has(text(SM.Lines(stat("block", 5), "stat")), "A block stops | 40 damage"), "the reader answers")
@@ -278,7 +278,7 @@ test("statmeaning TS-5: in a session a stat row explains at your real level with
             assertTrue(has(w, "outside test and sim modes"), "and says its readings are not live: " .. w)
             local d = text(SM.Lines({ key = "defense", name = "Defense", category = "defense", rank = 100, max = 110,
                 modifier = 0, learned = true }, "skill"))
-            assertTrue(has(d, "No crits from a +3 boss at | 250"), "the Defense skill row is the world's: " .. d)
+            assertTrue(has(d, "No crits from a +3 boss at 250 defense"), "the Defense skill row is the world's: " .. d)
         end)
     end)
     NS.StatData.Get = realGet
@@ -519,10 +519,12 @@ test("statmeaning R8-CL2: a weapon skill's option B table, the owner's Daggers a
                 ("%d%%"):format(math.floor(y.glanceDamage + 0.5)), "muted", "muted")
             row(10, "Crit chance lost", p(-x.crit), p(-y.crit))
             local cap = SM.Attack(75, 15, 3)
-            assertEqual(lines[11].left, ("At 75 skill: boss miss ~%.1f%%, glancing hits deal ~%d%%"):format(cap.miss,
+            -- R9-CL2: the cap sentence between two spacers
+            assertTrue(lines[11].spacer and lines[13].spacer, "a spacer above and below the cap line")
+            assertEqual(lines[12].left, ("At 75 skill: boss miss ~%.1f%%, glancing hits deal ~%d%%"):format(cap.miss,
                 math.floor(cap.glanceDamage + 0.5)))
-            assertEqual(lines[11].tone, "good", "the cap line: good")
-            assertTrue(lines[12].note and lines[12].left == "Before hit from gear and talents.", "then the notes")
+            assertEqual(lines[12].tone, "good", "the cap line: good")
+            assertTrue(lines[14].note and lines[14].left == "Before hit from gear and talents.", "then the notes")
             local s = drawn(RT.Lines(DAGGERS, "skill", "row"))
             assertTrue(has(s, "What it means\n | Lv 15 | Lv 18 boss\ntarget defense | 75 | 90"), s)
             assertTrue(has(s, "Before hit from gear and talents. ~ estimate"), "the notes on one line: " .. s)
@@ -563,4 +565,19 @@ test("statmeaning R8-CL2: a tree row's click hints, after a divider: a header fo
     local title = quiet[1]
     assertTrue(title.tone == "title" and title.size == 2, "a tree row's name: the title color, two up")
     assertTrue(quiet[2].tone == "body" and quiet[2].rightTone == "value", "Amount: a row's roles")
+end)
+
+-- ── R9-CL2: the summary line's gap ──────────────────────────────────────────────────────────────────────────────
+
+-- red under: Defense's crit-immune defense a plain row, or with no gap around it
+test("statmeaning R9-CL2: Defense's crit-immune defense is the green summary, a spacer above and below", function()
+    withClient({}, { level = 60 }, function()
+        local lines = SM.Lines({ key = "defense", name = "Defense", category = "other", rank = 300, max = 300,
+            modifier = 0, learned = true }, "skill")
+        local at
+        for i, l in ipairs(lines) do if l.summary then at = i end end
+        assertTrue(at and lines[at].left == "No crits from a +3 boss at 440 defense" and lines[at].tone == "good",
+            "the crit-immune defense: the green summary")
+        assertTrue(lines[at - 1].spacer and lines[at + 1].spacer, "a spacer above and below it")
+    end)
 end)

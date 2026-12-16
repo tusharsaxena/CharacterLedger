@@ -422,7 +422,7 @@ Total.
 - bar sizes: Use the skin's border is off by default, so a skin's real style never beats Show border off
 - tooltips: the row tooltip's bar takes Bars > Main window tooltip > Bar width (px); the LDB tooltip widens for its own
 
-### test_tooltip_fonts.lua (16)
+### test_tooltip_fonts.lua (17)
 
 - tooltip fonts: the row tooltip draws every line at its Font size and its role's step, and widens for its bar
 - tooltip fonts CL-TIP: the row tooltip opens at least 310 px wide, or its Bar width's room when that is wider
@@ -440,6 +440,7 @@ Total.
 - tooltip fonts R8B-CL1: every window's every row tooltip: its lines, its bar and no decoration left over
 - tooltip fonts R8B-CL1: an alt cell's weapon tooltip and an unlearned skill's draw every line
 - tooltip fonts R8B-CL1: the LDB tooltip's Classic style after a skill tooltip finds nothing of it left
+- tooltip fonts R9-CL2: the summary's spacers are short lines with no rule
 
 ### test_round2_layout.lua (7)
 
@@ -1363,7 +1364,7 @@ Total.
 - tooltips: without the library a mark's tooltip attaches centered above it, never at a game anchor
 - tooltips: the addon's own Lua names no game tooltip anchor but ANCHOR_NONE (no cursor, no corner offset)
 
-### test_statmeaning.lua (25)
+### test_statmeaning.lua (26)
 
 - statmeaning: the miss and dodge model meets the client's own tables at the weapon cap
 - statmeaning: a +3 boss at 300 skill: 40% glancing at 65% damage, 14% parry, 1.8% less crit
@@ -1390,6 +1391,7 @@ Total.
 - statmeaning R8-CL2: a weapon skill's option B table, the owner's Daggers at level 15
 - statmeaning R8-CL2: only a skill's tooltip is option B; a stat's keeps option A
 - statmeaning R8-CL2: a tree row's click hints, after a divider: a header folds, a leaf links and has a menu
+- statmeaning R9-CL2: Defense's crit-immune defense is the green summary, a spacer above and below
 
 ### test_no_foreverdb.lua (7)
 
@@ -1767,7 +1769,7 @@ Total.
 | test_trainers_tabs.lua | 2 |
 | test_detached_width.lua | 7 |
 | test_bars_sizes.lua | 7 |
-| test_tooltip_fonts.lua | 16 |
+| test_tooltip_fonts.lua | 17 |
 | test_round2_layout.lua | 7 |
 | test_round2_icons.lua | 10 |
 | test_round3.lua | 10 |
@@ -1822,7 +1824,7 @@ Total.
 | test_fade.lua | 13 |
 | test_grip_lock.lua | 8 |
 | test_tooltips.lua | 11 |
-| test_statmeaning.lua | 25 |
+| test_statmeaning.lua | 26 |
 | test_no_foreverdb.lua | 7 |
 | test_skin_defaults.lua | 8 |
 | test_seams.lua | 5 |
@@ -1851,4 +1853,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1381** |
+| **Total** | **1383** |

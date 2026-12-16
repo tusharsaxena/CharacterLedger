@@ -2272,3 +2272,17 @@ bar's lock mark, General → Master controls → *Lock frame*, or the minimap/la
   lock, then General → *Reset all settings* and accept: the lock is off and every grip shows. `/cl help` reads
   "Unlock every window so it can be dragged and resized".
   Result: pass (owner-marked 2026-12-16)
+
+## Owner feedback round 9 (R9-CL, 2026-12-16)
+
+The owner's round-9 tooltip feedback on WoW Forever: the gap around the green summary line (R9-CL2) and the colors of
+the labels and numbers (R9-CL1, [tooltip-colors.md](tooltip-colors.md)). Explain stats and weapon skills on (the
+default).
+
+- **SM-R9CL-1** (R9-CL2, the summary's gap) Hover a weapon skill below its cap (Daggers, or any): the green line "At
+  <cap> skill: boss miss ~X%, glancing hits deal ~Y%" has a clear gap above it (after the crit row) and below it
+  (before the notes' rule), wider than the gap between two table rows, and no rule of its own. Hover Defense (the
+  skill, and the Defense stat in Character Stats): "No crits from a +3 boss at N defense" is one green line (440 at
+  level 60) with the same gap above and below, no longer a label with a number on the right. Then hover a bag item:
+  its lines are their usual height.
+  Result:
