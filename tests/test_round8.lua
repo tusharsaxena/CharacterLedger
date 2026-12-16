@@ -30,6 +30,26 @@ local function header(id)
     return nil
 end
 
+--- `fn` with the windows over a fixture (Blacksmithing, Cooking, Guns, the Hit stat), so their blocks
+--- draw headers: the test boot has no skill or stat of its own. The live models back after.
+local function withHeaders(fn)
+    local function sk(key, name, category, rank, max)
+        return { key = key, name = name, category = category, rank = rank, max = max, modifier = 0,
+                 tempPoints = 0, learned = true }
+    end
+    local skills = { byKey = { blacksmithing = sk("blacksmithing", "Blacksmithing", "primary", 120, 150),
+                               cooking = sk("cooking", "Cooking", "secondary", 60, 75),
+                               guns = sk("guns", "Guns", "weapon", 105, 110) },
+                     order = { primary = { "blacksmithing" }, secondary = { "cooking" }, weapon = { "guns" }, other = {} } }
+    local stats = { base = { { key = "hit", label = "Hit", value = 2, display = "2.0%", pct = 22.2, ref = 9, markers = {} } },
+                    spell = {}, defense = {}, utility = {} }
+    local saved = B8.source
+    B8.source = function() return skills, stats end
+    local ok, err = pcall(fn)
+    B8.source = saved
+    if not ok then error(err, 0) end
+end
+
 local function color(token)
     local r, g, b = NS.Skin.Color(token)
     return ("%.3f,%.3f,%.3f"):format(r or -1, g or -1, b or -1)
@@ -71,7 +91,7 @@ test("round8 header marks: a detached band's marks rest in the main window heade
 end)
 
 test("round8 header marks: a merged window's band and section sub-headers match the main window header", function()
-    withBlocks(function()
+    withBlocks(function() withHeaders(function()
         local b = NS.db.profile.layout.blocks
         b.primary.docked, b.other.docked = false, false
         D8.Refresh()
@@ -90,7 +110,7 @@ test("round8 header marks: a merged window's band and section sub-headers match 
             assertEqual(tintOf(sh[k].icon), tintOf(main[k].icon), k .. ": drawn so")
         end
         assertEqual(sh.split.restToken, "icon.tint", "split, as the window header's detach")
-    end)
+    end) end)
 end)
 
 -- ── R8-4: the LDB tooltip's headers carry no sort or filter mark ─────────────────────────────
@@ -153,7 +173,7 @@ test("round8 ldb tooltip: its headers carry no sort or filter mark, on All or a 
 end)
 
 test("round8 ldb tooltip: the main window's headers keep their sort and filter marks", function()
-    withPanel(function()
+    withPanel(function() withHeaders(function()
         Br.OnEnter(M.UIParent)   -- the panel's headers first: its own pool, never the window's
         W8.Show()
         W8.Refresh(true)
@@ -162,7 +182,7 @@ test("round8 ldb tooltip: the main window's headers keep their sort and filter m
             assertTrue(h.sort:IsShown(), h.id .. ": the sort mark")
             assertTrue(h.filter:IsShown(), h.id .. ": the filter mark")
         end
-    end)
+    end) end)
 end)
 
 -- ── R8-2: an active filter as the filled badge ────────────────────────────────────────────────
@@ -202,7 +222,7 @@ local function assertBadge(mark, where)
 end
 
 test("round8 filter badge: the window header's funnel on a solid square while it narrows, hover readable", function()
-    withBlocks(function()
+    withBlocks(function() withHeaders(function()
         W8.Show()
         W8.Refresh(true)
         local id = W8.Headers()[1].id
@@ -220,7 +240,7 @@ test("round8 filter badge: the window header's funnel on a solid square while it
         assertTrue(NS.SetByPath("layout.blocks." .. id .. ".filter", "all"))
         M.__fireTimers()
         assertPlain(header(id).filter, id .. " back on All")
-    end)
+    end) end)
 end)
 
 test("round8 filter badge: a detached band and a merged sub-header wear the same badge", function()

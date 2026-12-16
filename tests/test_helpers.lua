@@ -53,11 +53,13 @@ end)
 
 test("helpers: FishingNeedHere reads the map ID first, then the zone text", function()
     M.C_Map = M.C_Map or {}
-    local saved = M.C_Map.GetBestMapForUnit
+    local saved, zone = M.C_Map.GetBestMapForUnit, M.__context.zone
     M.C_Map.GetBestMapForUnit = function() return 1434 end
-    assertEqual(NS.SkillHelpers.FishingNeedHere(), 225)
+    local byMap = NS.SkillHelpers.FishingNeedHere()
     M.C_Map.GetBestMapForUnit = function() return nil end
     M.__context.zone = "Feralas"
-    assertEqual(NS.SkillHelpers.FishingNeedHere(), 300)
-    M.C_Map.GetBestMapForUnit = saved
+    local byZone = NS.SkillHelpers.FishingNeedHere()
+    M.C_Map.GetBestMapForUnit, M.__context.zone = saved, zone   -- no later suite stands in Feralas
+    assertEqual(byMap, 225)
+    assertEqual(byZone, 300)
 end)
