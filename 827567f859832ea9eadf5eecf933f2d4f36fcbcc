@@ -1,0 +1,7 @@
+JOBS verify: PASS (CharacterLedger, client forever)
+- JOBS-1..6 reviewed: no assertion or case weakened, skipped or deleted (test_helpers/test_sim/test_no_foreverdb only moved asserts after the restore or wrapped them in pcall); SUITES untouched; no libs/ or tests/_kit/ edits.
+- JOBS-1 addon change is a real bug: Detached/Groups build() left the frame shown, so the first detach/merge skipped NS.Fade.Show's fade-in (and, for Detached with anchor==false, skipped applyPoint).
+- Restores are real and failure-safe: test_probe wrapper restores 7 globals via pcall; withHeaders restores Blocks.source; sim restores GetUnitSpeed; zone restored in test_helpers and test_no_foreverdb.
+- JOBS-5 warm-up draw keeps the empty-dropdown check covering both draws; nit: it routes around the harness ReleaseChildren gap rather than fixing it (kit is read-only).
+- docs/testing.md 'Suite order and --jobs' accurate; CLAUDE.md gate names --jobs auto; test-cases.md/badges unaffected (no cases added); new fixture CRLF in tree, eol=crlf.
+- Matrix (forever): serial, --jobs 2,3,4,5,6,7,8,10,13,16,auto all 1395 passed/0 failed/1 skipped; 123/123 single-suite shards green, sum 1395/0/1; luacheck 0/0 in 232 files. No JOBS-REV needed.
