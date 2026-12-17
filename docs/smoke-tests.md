@@ -2332,26 +2332,26 @@ chance", an alt's stats, "At war"), and test mode's fade has a case. Forever, th
   sample's Stormwind and Ironforge: each reads "This session | +25" in green, never your own gain; Honor Points reads
   "+34" in green, Darkmoon Prize Ticket "-8" in red, and Tarnished Undermine Real has no session line. `/cl test` off:
   your own row's session line shows your gain again.
-  Result:
+  Result: pass (owner-marked 2026-12-17)
 - **SM-TS-18** (TS-2, Forever) `/cl test`, hover the sample's Bows: the weapon table's crit row reads "Your crit
   chance" with about 8.0% against the Lv 22 target and 6.2% against the Lv 25 boss, each on the heat scale (yellow,
   orange), and no "Crit chance lost" row; Daggers reads its own (melee) chance. `/cl test` off, start the fishing
   trip and hover Bows: it reads "Crit chance lost" again.
-  Result:
+  Result: pass (owner-marked 2026-12-17)
 - **SM-TS-19** (TS-3, Forever) `/cl test`, the Journal's Alts tab: on the Defense stats sub-tab the Warrior's Defense
   cell reads 205; hover it: the explanation is at level 41 ("Same-level mob" with Misses you and Crits you, and the
   green "No crits from a +3 boss at 345 defense"). On the Base stats sub-tab its Strength reads 128. The Mage's and
   the Paladin's stat cells are dashes.
-  Result:
+  Result: pass (owner-marked 2026-12-17)
 - **SM-TS-20** (TS-4, Forever) `/cl test`, the Reputations window: hover Bloodsail Buccaneers (Hostile): its tooltip
   says "At war" in red; Darkmoon Faire's does not. `/cl test` off, start the fishing trip and hover the session's
   Bloodsail Buccaneers: "At war" in red there too.
-  Result:
+  Result: pass (owner-marked 2026-12-17)
 - **SM-TS-21** (TS-5, Forever) Fade windows and displays on (the default), the main window and the Journal closed.
   `/cl test`: both fade in, the amber strip with the main window. `/cl test` off: both fade out. Now `/cl test` and,
   while they fade out, `/cl test` again: both fade back in from where they were, never vanishing in between; a last
   `/cl test` off fades both out and leaves them closed.
-  Result:
+  Result: pass (owner-marked 2026-12-17)
 
 ## A first detach or merge fades in (JOBS-1, 2026-12-17)
 
@@ -2361,4 +2361,4 @@ first show skipped the fade-in. Both are now built hidden. Forever, the one clie
 - **SM-JOBS-1** (JOBS-1, Forever) Fade windows and displays on, fade-in at 1 s, after a `/reload`. Detach a block
   for the first time this session: it fades in over about a second, never appearing at once. Then merge two windows
   for the first time: the merged window fades in the same way. Close and reopen each: they still fade.
-  Result:
+  Result: pass (owner-marked 2026-12-17)
