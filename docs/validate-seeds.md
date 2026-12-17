@@ -229,11 +229,13 @@ when `apply`, `evidence` or a hand fix changed one. Commit message:
 
 ```sh
 KA0S_KIT_CLIENT=forever ~/.claude/dev-copilot/bin/ka0s-bounded lua tests/run.lua
+KA0S_KIT_CLIENT=forever ~/.claude/dev-copilot/bin/ka0s-bounded lua tests/run.lua --jobs auto
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .
 python3 -m pytest -q -p no:cacheprovider tools/seeds
 ```
 
-luacheck must report 0 warnings and 0 errors, and both suites 0 failed. The addon is Forever-only,
+luacheck must report 0 warnings and 0 errors, and the suite (serial and at `--jobs auto`, `docs/testing.md`,
+Suite order and `--jobs`) and the seed tests 0 failed. The addon is Forever-only,
 so the headless suite runs under the Forever kit profile alone (`tests/client_pin.lua` pins it).
 
 ## Notes

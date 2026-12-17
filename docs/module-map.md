@@ -219,7 +219,9 @@ HUD display this addon builds shows and hides through `NS.Fade` (`core/WidgetsSe
 with the owner `CharacterLedger`: the six family windows (`W.Show`, `W.Hide`), the Journal (`J.Show`, `J.Hide`),
 the trainer popup (`P.Show`, `P.Hide`), the detached block windows (`modules/Detached.lua` `showFrame`,
 `hideFrame`, `D.StandDown`) and the merged windows (`modules/Groups.lua` `G.Refresh`, `hideFrame`,
-`G.StandDown`). Each one's `IsShown` (and `NS.Groups.Shown`, and the secure overlays' detached-window scan) is the
+`G.StandDown`). A detached or merged window's frame is built hidden (`build()` in each file, JOBS-1), because the
+fader fades in only a hidden frame and the client's `CreateFrame` answers a shown one; without that the first
+detach or merge of a session popped in without its fade. Each one's `IsShown` (and `NS.Groups.Shown`, and the secure overlays' detached-window scan) is the
 LOGICAL state, false from the start of a fade-out, so a toggle's second press reverses a fade and no overlay arms
 over a window on its way out. Master opacity and the Detached windows opacity are the faders' resting alphas
 (`NS.Fade.SetAlpha`), so a fade-in ends at them. A detached or merged window keeps its rows drawn while it fades
