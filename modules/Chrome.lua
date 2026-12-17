@@ -666,6 +666,30 @@ local function plainMarks(frame, spec)
     return hb
 end
 
+-- A minimize spec's words through this addon's locale (its own words kept).
+local function localizeMinimize(m)
+    if type(m) ~= "table" then return end
+    m.tip, m.expandTip = m.tip or NS.L["Minimize window"], m.expandTip or NS.L["Expand window"]
+end
+
+-- Each extra mark's tip, and a library state mark's art snapped to the pixel grid as this module's is
+-- (R5-5): a band stands anywhere it is dropped, and unsnapped 1-texel strokes straddle two pixels.
+local function tipExtras(hb, extras)
+    for _, x in ipairs(extras or {}) do
+        local b = hb.extras[x.key]
+        C.SetTip(b, x.tip)
+        if b and b.icon and stateMark(b) then C.Snap(b.icon) end
+    end
+end
+
+-- Every mark of `hb` at frame level `level`.
+local function raiseMarks(hb, level)
+    for _, b in pairs(hb.extras) do b:SetFrameLevel(level) end   -- a hidden extra has no `right` entry
+    if hb.settings then hb.settings:SetFrameLevel(level) end
+    if hb.minimize then hb.minimize:SetFrameLevel(level) end
+    if hb.close then hb.close:SetFrameLevel(level) end
+end
+
 --- Build `frame`'s title-bar marks. spec = {
 ---   close = fn | false,            the close's click (false: the window has none)
 ---   settings = nil | fn | false,   nil: the launcher's opener; false needs `settingsOptOut`
@@ -692,27 +716,12 @@ function C.TitleMarks(frame, spec)
         settingsTip = spec.settingsTip, extras = spec.extras, companion = spec.companion,
         onLayout = spec.onLayout, minimize = spec.minimize,
     }
-    local m = spec.minimize
-    if type(m) == "table" then   -- the mark's words through this addon's locale
-        m.tip, m.expandTip = m.tip or NS.L["Minimize window"], m.expandTip or NS.L["Expand window"]
-    end
+    localizeMinimize(spec.minimize)
     local hb
     if C.LibraryMarks() then hb = NS.Widgets.HeaderButtons(frame, full) else hb = plainMarks(frame, full) end
     if spec.settingsTip then C.SetTip(hb.settings, spec.settingsTip) end
-    for _, x in ipairs(spec.extras or {}) do
-        local b = hb.extras[x.key]
-        C.SetTip(b, x.tip)
-        -- A library mark's art snapped to the pixel grid as this module's is (R5-5): a band stands
-        -- anywhere it is dropped, and unsnapped 1-texel strokes straddle two pixels.
-        if b and b.icon and stateMark(b) then C.Snap(b.icon) end
-    end
-    if spec.level then
-        local level = frame:GetFrameLevel() + spec.level
-        for _, b in pairs(hb.extras) do b:SetFrameLevel(level) end   -- a hidden extra has no `right` entry
-        if hb.settings then hb.settings:SetFrameLevel(level) end
-        if hb.minimize then hb.minimize:SetFrameLevel(level) end
-        if hb.close then hb.close:SetFrameLevel(level) end
-    end
+    tipExtras(hb, spec.extras)
+    if spec.level then raiseMarks(hb, frame:GetFrameLevel() + spec.level) end
     return hb
 end
 

@@ -280,6 +280,23 @@ local function journalHeightSplit(_, profile)
     if type(mini) == "number" and mini ~= D.miniHeight then bars.journalHeight = mini end
 end
 
+local function specEntryValid(id, how)
+    return NS.Specs.Get(id) and (how == "spell" or how == "manual")
+end
+
+-- One character record's `specs`: a non-table goes, invalid entries go, an emptied map goes.
+local function recordSpecsCleaned(rec)
+    local specs = type(rec) == "table" and rec.specs or nil
+    if specs ~= nil and type(specs) ~= "table" then
+        rec.specs = nil
+    elseif specs then
+        for id, how in pairs(specs) do
+            if not specEntryValid(id, how) then specs[id] = nil end
+        end
+        if next(specs) == nil then rec.specs = nil end
+    end
+end
+
 --- 20 -> 21 (GitHub issue #12): each character's record gains `specs` (modules/Specs.lua), a new optional field:
 --- absent = unknown, so nothing is copied. A stored `specs` that is not a table goes, and inside one every entry
 --- that names no specialization of defaults/Specializations_Forever.lua or whose value is neither "spell" nor
@@ -287,17 +304,7 @@ end
 local function specsCleaned(sv)
     local g = type(sv) == "table" and sv.global
     local chars = type(g) == "table" and g.characters
-    for _, rec in pairs(type(chars) == "table" and chars or {}) do
-        local specs = type(rec) == "table" and rec.specs or nil
-        if specs ~= nil and type(specs) ~= "table" then
-            rec.specs = nil
-        elseif specs then
-            for id, how in pairs(specs) do
-                if not (NS.Specs.Get(id) and (how == "spell" or how == "manual")) then specs[id] = nil end
-            end
-            if next(specs) == nil then rec.specs = nil end
-        end
-    end
+    for _, rec in pairs(type(chars) == "table" and chars or {}) do recordSpecsCleaned(rec) end
 end
 
 --- 21 -> 22 (TB-CL; WowAddonStandards v2.132.0, standalone-windows: a window's title bar is never

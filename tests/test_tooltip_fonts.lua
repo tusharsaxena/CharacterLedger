@@ -440,14 +440,75 @@ end)
 --- Every row of every window (Professions, Skills, Character Stats, Reputations, Currencies, Statistics).
 local FAMILY_IDS = { "professions", "skills", "stats", "reputations", "currencies", "statistics" }
 
+-- checkRowTip's parts, for row tooltip `what` (its decoration pools `D`).
+local function assertLeftTexts(got, what)
+    for i, l in ipairs(got) do
+        assertTrue(type(l.left) == "string" and l.left ~= "", what .. ": line " .. i .. " has a left text")
+    end
+end
+
+local function assertNoStaleDecor(D, what)
+    for name, pool in pairs(D) do
+        for i = pool.used + 1, #pool do
+            assertFalse(pool[i]:IsShown(), what .. ": no stale " .. name .. " " .. i)
+        end
+    end
+end
+
+local function assertBandAndColOnlyStyleB(row, D, what)
+    local styleB = row.kind == "skill" and row.entry.learned ~= false
+    if styleB then return end
+    assertEqual(D.band.used, 0, what .. ": no band")
+    assertEqual(D.col.used, 0, what .. ": no column")
+end
+
+local function assertBarUp(row, bar, what)
+    local lines = NS.RowTooltip.Lines(row.entry, row.kind, NS.Rows.OpenFrom(row))
+    local barAt
+    for n, l in ipairs(lines) do if l.bar then barAt = n end end
+    if not barAt then return end
+    -- the bar up and sized, its line as tall as the bar's row
+    local barLine = _G["GameTooltipTextLeft" .. barAt]
+    assertTrue(bar:IsShown(), what .. ": the bar is up")
+    assertTrue((tonumber(bar.knownWidth) or 0) > 0, what .. ": the bar has a width")
+    assertTrue((tonumber(barLine:GetHeight()) or 0) > 0, what .. ": the bar's line has its height")
+end
+
+local function assertAllDown(D, what)
+    for name, pool in pairs(D) do
+        for i = 1, #pool do assertFalse(pool[i]:IsShown(), what .. ": " .. name .. " down on the hide") end
+    end
+    local RT = NS.RowTooltip
+    assertFalse(RT.Bar() and RT.Bar():IsShown() or false, what .. ": the bar down on the hide")
+end
+
+-- Window `fid`'s row `row`: its tooltip shown over a weapon skill's, checked, hidden and checked down; its
+-- window and kind noted in `seen`. `got` is recordLines' capture.
+local function checkRowTip(fid, row, got, seen)
+    local RT = NS.RowTooltip
+    local D = RT.__decor
+    local what = fid .. " " .. tostring(row.entry.key or row.entry.name)
+    -- a weapon skill first, so the next row's tooltip shows over its band, rules and column
+    RT.ShowEntry(M.UIParent, AXES, "skill", { openFrom = "row" })
+    local bar = RT.Bar()
+    RT.Show(row)
+    local kind = NS.Tree.Kind(row.kind) and "tree" or row.kind
+    seen[fid .. ":" .. kind] = true
+    assertLeftTexts(got, what)
+    assertNoStaleDecor(D, what)
+    assertBandAndColOnlyStyleB(row, D, what)
+    assertBarUp(row, bar, what)
+    M.GameTooltip:Hide()
+    M.__fireTimers()
+    assertAllDown(D, what)
+end
+
 -- red under: a kind whose tooltip hands GameTooltip an empty left line, a skill or stat with no bar (or a bar of no
 -- size), a band or column left up from the tooltip before (a skill's decorations on a stat's or a tree row's),
 -- more decorations shown than the tooltip hung, or anything left up after the hide
 test("tooltip fonts R8B-CL1: every window's every row tooltip: its lines, its bar and no decoration left over", function()
     withRowTip(12, function()
         withRegions(function()
-            local RT = NS.RowTooltip
-            local D = RT.__decor
             local seen, rows = {}, 0
             recordLines(function(got)
                 for _, fid in ipairs(FAMILY_IDS) do
@@ -456,41 +517,7 @@ test("tooltip fonts R8B-CL1: every window's every row tooltip: its lines, its ba
                     for _, row in ipairs(w.Rows()) do
                         if row.entry then
                             rows = rows + 1
-                            local what = fid .. " " .. tostring(row.entry.key or row.entry.name)
-                            -- a weapon skill first, so the next row's tooltip shows over its band, rules and column
-                            RT.ShowEntry(M.UIParent, AXES, "skill", { openFrom = "row" })
-                            local bar = RT.Bar()
-                            RT.Show(row)
-                            local kind = NS.Tree.Kind(row.kind) and "tree" or row.kind
-                            seen[fid .. ":" .. kind] = true
-                            for i, l in ipairs(got) do
-                                assertTrue(type(l.left) == "string" and l.left ~= "", what .. ": line " .. i .. " has a left text")
-                            end
-                            for name, pool in pairs(D) do
-                                for i = pool.used + 1, #pool do
-                                    assertFalse(pool[i]:IsShown(), what .. ": no stale " .. name .. " " .. i)
-                                end
-                            end
-                            local styleB = row.kind == "skill" and row.entry.learned ~= false
-                            if not styleB then
-                                assertEqual(D.band.used, 0, what .. ": no band")
-                                assertEqual(D.col.used, 0, what .. ": no column")
-                            end
-                            local lines = RT.Lines(row.entry, row.kind, NS.Rows.OpenFrom(row))
-                            local barAt
-                            for n, l in ipairs(lines) do if l.bar then barAt = n end end
-                            if barAt then   -- the bar up and sized, its line as tall as the bar's row
-                                local barLine = _G["GameTooltipTextLeft" .. barAt]
-                                assertTrue(bar:IsShown(), what .. ": the bar is up")
-                                assertTrue((tonumber(bar.knownWidth) or 0) > 0, what .. ": the bar has a width")
-                                assertTrue((tonumber(barLine:GetHeight()) or 0) > 0, what .. ": the bar's line has its height")
-                            end
-                            M.GameTooltip:Hide()
-                            M.__fireTimers()
-                            for name, pool in pairs(D) do
-                                for i = 1, #pool do assertFalse(pool[i]:IsShown(), what .. ": " .. name .. " down on the hide") end
-                            end
-                            assertFalse(RT.Bar() and RT.Bar():IsShown() or false, what .. ": the bar down on the hide")
+                            checkRowTip(fid, row, got, seen)
                         end
                     end
                 end

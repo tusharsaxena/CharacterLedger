@@ -449,6 +449,39 @@ local function lineOf(lines, left)
     return nil
 end
 
+-- The R8-CL2 roles test's parts: Agility's lines (`agi`), Armor's (`armor`) and a weapon skill's.
+local function assertAgilityRoles(agi)
+    assertTrue(agi[1].tone == "title" and agi[1].rightTone == "value" and agi[1].size == 2, "the name: title, value, +2")
+    assertTrue(agi[2].tone == "muted" and agi[2].size == -1, "the bar-scale line: muted, one down")
+    local h = lineOf(agi, "What it gives you")
+    assertTrue(h.tone == "heading" and h.size == 1 and h.section, "the heading: the title color, one up")
+    local crit = lineOf(agi, "Crit chance")
+    assertTrue(crit.tone == "you" and crit.rightTone == "value", "a row: the you tint (R9-CL1), value value")
+    local per = lineOf(agi, "1% crit per")
+    assertTrue(per.tone == "muted" and per.rightTone == "muted", "a rate: muted both sides")
+    local click = lineOf(agi, "Click")
+    assertTrue(click.tone == "emphasis" and click.rightTone == "muted" and click.size == -1, "a hint: key emphasis, one down")
+end
+
+local function assertArmorRoles(armor)
+    assertEqual(lineOf(armor, "Physical damage cut").tone, "info", "a group's sub-heading: the info color")
+    local same = lineOf(armor, "Same-level attacker")
+    assertTrue(same.tone == "youSub" and same.rightTone == "body" and same.est,
+        "an indented row: the dimmer you tint (R9-CL1), body, its ~")
+    local note = lineOf(armor, "~ estimate from a published vanilla formula, not yet measured on WoW Forever.")
+    assertTrue(note.tone == "footer" and note.size == -1, "a note: the footer color, one down")
+end
+
+local function assertMacesRoles()
+    local maces = SM.Lines({ key = "maces", name = "Maces", category = "weapon", rank = 240, max = 255, modifier = 0,
+        learned = true }, "skill")
+    local at = lineOf(maces, "At 255, you miss")
+    assertEqual(at.rightTone, "good", "reaching the cap: good")
+    local glance = lineOf(maces, "Glancing white hits")
+    assertTrue(glance.tail and glance.right:sub(-#glance.tail) == glance.tail and glance.tail:find("damage", 1, true),
+        "the glancing row's qualifier, drawn muted: " .. tostring(glance.right))
+end
+
 -- red under: a role reading another token (the name not the title color, a group's sub-heading muted, a note in the
 -- body color), a line off its size step, or the hints' keys not in the emphasis color
 test("statmeaning R8-CL2: option A's roles, each line kind in its token and size", function()
@@ -461,31 +494,9 @@ test("statmeaning R8-CL2: option A's roles, each line kind in its token and size
         local model = NS.StatData.Build({ agility = 242, armor = { 40, 5000 } }, 51)
         local by = {}
         for _, g in pairs(model) do for _, e in ipairs(g) do by[e.key] = e end end
-        local agi = RT.Lines(by.agility, "stat", "row")
-        assertTrue(agi[1].tone == "title" and agi[1].rightTone == "value" and agi[1].size == 2, "the name: title, value, +2")
-        assertTrue(agi[2].tone == "muted" and agi[2].size == -1, "the bar-scale line: muted, one down")
-        local h = lineOf(agi, "What it gives you")
-        assertTrue(h.tone == "heading" and h.size == 1 and h.section, "the heading: the title color, one up")
-        local crit = lineOf(agi, "Crit chance")
-        assertTrue(crit.tone == "you" and crit.rightTone == "value", "a row: the you tint (R9-CL1), value value")
-        local per = lineOf(agi, "1% crit per")
-        assertTrue(per.tone == "muted" and per.rightTone == "muted", "a rate: muted both sides")
-        local click = lineOf(agi, "Click")
-        assertTrue(click.tone == "emphasis" and click.rightTone == "muted" and click.size == -1, "a hint: key emphasis, one down")
-        local armor = RT.Lines(by.armor, "stat", "none")
-        assertEqual(lineOf(armor, "Physical damage cut").tone, "info", "a group's sub-heading: the info color")
-        local same = lineOf(armor, "Same-level attacker")
-        assertTrue(same.tone == "youSub" and same.rightTone == "body" and same.est,
-            "an indented row: the dimmer you tint (R9-CL1), body, its ~")
-        local note = lineOf(armor, "~ estimate from a published vanilla formula, not yet measured on WoW Forever.")
-        assertTrue(note.tone == "footer" and note.size == -1, "a note: the footer color, one down")
-        local maces = SM.Lines({ key = "maces", name = "Maces", category = "weapon", rank = 240, max = 255, modifier = 0,
-            learned = true }, "skill")
-        local at = lineOf(maces, "At 255, you miss")
-        assertEqual(at.rightTone, "good", "reaching the cap: good")
-        local glance = lineOf(maces, "Glancing white hits")
-        assertTrue(glance.tail and glance.right:sub(-#glance.tail) == glance.tail and glance.tail:find("damage", 1, true),
-            "the glancing row's qualifier, drawn muted: " .. tostring(glance.right))
+        assertAgilityRoles(RT.Lines(by.agility, "stat", "row"))
+        assertArmorRoles(RT.Lines(by.armor, "stat", "none"))
+        assertMacesRoles()
     end)
 end)
 

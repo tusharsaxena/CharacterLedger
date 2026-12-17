@@ -64,8 +64,15 @@ end
 
 -- ── the Window tab ───────────────────────────────────────────────────────────────────────────
 
--- red under: no Window tab rows on the General page (settings/General.lua), or no defaults under `general`
-test("fade: the General page carries a Window tab with the three fade rows, on and 0.2 s by default", function()
+-- The Window tab after Master controls, before Skin (Appearance), in the General page's tab order `order`.
+local function assertWindowTabPlace(order)
+    local pos = {}
+    for i, g in ipairs(order) do pos[g] = pos[g] or i end
+    assertTrue(pos.Window and pos.Appearance and pos.Window < pos.Appearance, "after Master controls, before Skin")
+end
+
+-- The General page's rows by path, and its tab groups in order.
+local function generalRows()
     local byPath, order = {}, {}
     for _, row in ipairs(NS.Schema) do
         if row.page == "general" then
@@ -73,6 +80,12 @@ test("fade: the General page carries a Window tab with the three fade rows, on a
             if row.group and order[#order] ~= row.group then order[#order + 1] = row.group end
         end
     end
+    return byPath, order
+end
+
+-- red under: no Window tab rows on the General page (settings/General.lua), or no defaults under `general`
+test("fade: the General page carries a Window tab with the three fade rows, on and 0.2 s by default", function()
+    local byPath, order = generalRows()
     local fade, fin, fout = byPath["general.fade"], byPath["general.fadeIn"], byPath["general.fadeOut"]
     assertTrue(fade and fin and fout, "the three rows")
     assertTrue(fade.group == "Window" and fin.group == "Window" and fout.group == "Window", "on the Window tab")
@@ -83,9 +96,7 @@ test("fade: the General page carries a Window tab with the three fade rows, on a
     assertTrue(fin.min == 0 and fin.max == 1 and fin.step == 0.05, "0 to 1 s in 0.05 s steps")
     local P = NS.defaults.profile.general
     assertTrue(P.fade == true and P.fadeIn == 0.2 and P.fadeOut == 0.2, "the defaults, profile-scoped")
-    local pos = {}
-    for i, g in ipairs(order) do pos[g] = pos[g] or i end
-    assertTrue(pos.Window and pos.Appearance and pos.Window < pos.Appearance, "after Master controls, before Skin")
+    assertWindowTabPlace(order)
 end)
 
 -- red under: no W.RegisterFade for the owner (the library's defaults answer whatever the profile says)

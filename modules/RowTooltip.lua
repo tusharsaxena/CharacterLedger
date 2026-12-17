@@ -585,6 +585,32 @@ end
 --- Hang the decorations `marks` asks for ({ n, rule | band | col = line }) on the shown tooltip, `width` wide at
 --- least: a divider's hairline, option B's heading band, the table's same-level column (prepared by prepareCols,
 --- its right edge `colX` in from the boss column's). Without the block, none.
+-- decorate's three marks. Each answers false when it ran out of textures (decorate then stops).
+local function hangRule(b, tip, m, w)
+    local t = take(decor.rule, function() return tip:CreateTexture(nil, "BORDER") end)
+    if not t then return false end
+    t:SetSize(math.max(1, w - 2 * RT.RULE_INSET), onePixel())
+    paint(t, RT.RULE_TOKEN)
+    if not b:Hang(tip, m.n, t, { point = "LEFT", x = RT.RULE_INSET - 10 }) then t:Hide() end
+    return true
+end
+
+local function hangBand(b, tip, m, w, TB)
+    local t = take(decor.band, function() return tip:CreateTexture(nil, "BORDER") end)
+    if not t then return false end
+    local fs = TB and TB.LeftLine(tip, m.n)
+    local h = fs and plainNumber(fs:GetStringHeight()) or 0
+    t:SetSize(math.max(1, w - 8), (h > 0 and h or 12) + RT.BAND_PAD)
+    paint(t, RT.BAND_TOKEN)
+    if not b:Hang(tip, m.n, t, { point = "LEFT", x = -6 }) then t:Hide() end
+    return true
+end
+
+local function hangCol(b, tip, m, colX)
+    if not b:Hang(tip, m.n, m.fs, { point = "RIGHT", side = "right", x = -(colX or RT.COL_W) }) then m.fs:Hide() end
+    return true
+end
+
 local function decorate(marks, width, colX)
     local b = NS.Chrome.TipBlock()
     if not (b and #marks > 0) then return end
@@ -593,23 +619,11 @@ local function decorate(marks, width, colX)
     if not (w and w > 0) then w = width end
     local TB = LibStub and LibStub("LibKa0s-TooltipBlock-1.0", true)
     for _, m in ipairs(marks) do
-        if m.rule then
-            local t = take(decor.rule, function() return tip:CreateTexture(nil, "BORDER") end)
-            if not t then return end
-            t:SetSize(math.max(1, w - 2 * RT.RULE_INSET), onePixel())
-            paint(t, RT.RULE_TOKEN)
-            if not b:Hang(tip, m.n, t, { point = "LEFT", x = RT.RULE_INSET - 10 }) then t:Hide() end
-        elseif m.band then
-            local t = take(decor.band, function() return tip:CreateTexture(nil, "BORDER") end)
-            if not t then return end
-            local fs = TB and TB.LeftLine(tip, m.n)
-            local h = fs and plainNumber(fs:GetStringHeight()) or 0
-            t:SetSize(math.max(1, w - 8), (h > 0 and h or 12) + RT.BAND_PAD)
-            paint(t, RT.BAND_TOKEN)
-            if not b:Hang(tip, m.n, t, { point = "LEFT", x = -6 }) then t:Hide() end
-        elseif m.col and m.fs then
-            if not b:Hang(tip, m.n, m.fs, { point = "RIGHT", side = "right", x = -(colX or RT.COL_W) }) then m.fs:Hide() end
-        end
+        local ok = true
+        if m.rule then ok = hangRule(b, tip, m, w)
+        elseif m.band then ok = hangBand(b, tip, m, w, TB)
+        elseif m.col and m.fs then ok = hangCol(b, tip, m, colX) end
+        if not ok then return end
     end
 end
 
@@ -645,6 +659,43 @@ local function placeBar(entry, kind, n)
     b:Show()
 end
 
+-- Line `l` of a row tooltip, the `n`th, added to GameTooltip; `acc` collects the bar's line, the marks
+-- decorate hangs, the spacers and whether a table shows (`plainCols`: no block, so no column marks).
+local function addEntryLine(acc, l, n, plainCols, styleB)
+    acc.steps[n] = l.size or 0
+    if l.bar then
+        GameTooltip:AddLine(" ")
+        acc.barAt = n
+    elseif l.divider then
+        GameTooltip:AddLine(" ")
+        acc.marks[#acc.marks + 1] = { n = n, rule = true }
+    elseif l.spacer then   -- R9-CL2: a gap with no rule
+        GameTooltip:AddLine(" ")
+        acc.spacers[#acc.spacers + 1] = n
+    else
+        addLine(l, plainCols)
+        if l.section and styleB then acc.marks[#acc.marks + 1] = { n = n, band = true } end
+        if l.cols then
+            acc.hasCols = true
+            if not plainCols then acc.marks[#acc.marks + 1] = { n = n, col = l } end
+        end
+    end
+end
+
+-- Every line of `lines` added: { barAt, steps, marks, hasCols, spacers }.
+local function addLines(lines, plainCols)
+    local acc = { steps = {}, marks = {}, hasCols = false, spacers = {} }
+    for n, l in ipairs(lines) do addEntryLine(acc, l, n, plainCols, lines.styleB) end
+    return acc
+end
+
+-- The least width (CL-TIP): RT.MIN_WIDTH, or the bar's room when that is wider, so every row tooltip wraps
+-- alike; option B's table its own (R8-CL2), and its measured columns (`colW`, R8B-CL1).
+local function leastWidth(t, barAt, hasCols, colW)
+    return math.max(RT.MIN_WIDTH, barAt and (tonumber(t.barWidth) or 200) + 20 or 0,
+        hasCols and RT.TABLE_WIDTH or 0, colW)
+end
+
 --- Show `row`'s tooltip. A row is a BODY element (standalone-windows, *Tooltip placement*;
 --- LibKa0s#92, AD-92-SM): owned at ANCHOR_NONE, filled, shown, then placed beside its window group
 --- (NS.Chrome.PlaceBeside, the group GroupOf: the main window, the detached or merged HUD, the
@@ -663,32 +714,10 @@ function RT.ShowEntry(owner, entry, kind, opts)
     opts = opts or {}
     hideBar()   -- shown again below only when this row's lines ask for it
     GameTooltip:SetOwner(owner, "ANCHOR_NONE")
-    local n = 0
-    local barAt
     local lines = RT.Lines(entry, kind, opts.openFrom, opts.alt)
-    local steps, marks, hasCols, spacers = {}, {}, false, {}
     local plainCols = NS.Chrome.TipBlock() == nil
-    for _, l in ipairs(lines) do
-        n = n + 1
-        steps[n] = l.size or 0
-        if l.bar then
-            GameTooltip:AddLine(" ")
-            barAt = n
-        elseif l.divider then
-            GameTooltip:AddLine(" ")
-            marks[#marks + 1] = { n = n, rule = true }
-        elseif l.spacer then   -- R9-CL2: a gap with no rule
-            GameTooltip:AddLine(" ")
-            spacers[#spacers + 1] = n
-        else
-            addLine(l, plainCols)
-            if l.section and lines.styleB then marks[#marks + 1] = { n = n, band = true } end
-            if l.cols then
-                hasCols = true
-                if not plainCols then marks[#marks + 1] = { n = n, col = l } end
-            end
-        end
-    end
+    local acc = addLines(lines, plainCols)
+    local barAt, steps, marks, hasCols, spacers = acc.barAt, acc.steps, acc.marks, acc.hasCols, acc.spacers
     if barAt then sizeBarLine(barAt) end
     for _, at in ipairs(spacers) do sizeLine(at, RT.SPACER_H) end
     -- Its Font size on this tooltip's lines, and room for its Bar width (px). GameTooltip is
@@ -702,8 +731,7 @@ function RT.ShowEntry(owner, entry, kind, opts)
     -- R8B-CL1: the table's columns measured in their fonts, so the tooltip opens wide enough for its widest row.
     local colX, colW = RT.COL_W, 0
     if hasCols and not plainCols then colX, colW = prepareCols(marks) end
-    local minW = math.max(RT.MIN_WIDTH, barAt and (tonumber(t.barWidth) or 200) + 20 or 0,
-        hasCols and RT.TABLE_WIDTH or 0, colW)
+    local minW = leastWidth(t, barAt, hasCols, colW)
     NS.Chrome.TipWidth(GameTooltip, minW)
     GameTooltip:Show()
     NS.Chrome.PlaceBeside(GameTooltip, owner, opts.group)

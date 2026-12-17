@@ -554,6 +554,16 @@ function M.On()
     return not (row and row.explain == false)
 end
 
+-- Whether a `kind` row (not an alt's) is the player's own stat reading in a simulation: explained live.
+local function liveStatInSim(alt, kind)
+    return not alt and kind == "stat" and NS.Sim and NS.Sim:IsActive() and not NS.Preview.IsOn()
+end
+
+-- Whether the displays draw a sample: test mode or a simulation.
+local function drawsSample()
+    return NS.Preview.IsOn() or (NS.IsSimMode and NS.IsSimMode()) or false
+end
+
 --- Whose numbers the lines use: `alt` (another character's level), else the displays' character.
 --- `live` says the client's readings are the player's: not in test mode, not in a simulation. In a session a
 --- `kind` "stat" row is the player's own reading (the world answers only the speed; the stat readers are globals,
@@ -562,12 +572,12 @@ end
 --- `preview` says test mode draws the sample, whose own stat model the weapon table's crit row reads (TS-2 of
 --- docs/test-sim/2026-12-16/).
 function M.Context(alt, kind)
-    if not alt and kind == "stat" and NS.Sim and NS.Sim:IsActive() and not NS.Preview.IsOn() then
+    if liveStatInSim(alt, kind) then
         local c = NS.SimSeam:Live(NS.Preview.Character)
         return { level = max(1, tonumber(c.level) or 1), class = c.classFile, live = true }
     end
     local c = NS.Preview.Character()
-    local sample = NS.Preview.IsOn() or (NS.IsSimMode and NS.IsSimMode()) or false
+    local sample = drawsSample()
     return { level = max(1, tonumber(alt and alt.level or c.level) or 1), class = not alt and c.classFile or nil,
              live = not (alt or sample), preview = NS.Preview.IsOn() }
 end
