@@ -233,6 +233,14 @@ function S.WithRole(t, text)
     return role .. DOT .. text
 end
 
+-- One popup group for `spec` (shown, with npcs `base`): its title, and the level note while still barred.
+local function popupGroup(spec, base, map, level)
+    local mine = map[spec.id] ~= nil
+    local low = not mine and (tonumber(level) or 0) < (spec.minLevel or 0)
+    return { title = mine and L["%s (yours)"]:format(spec.name) or spec.name, base = base,
+             note = low and L["Needs level %d."]:format(spec.minLevel) or nil }
+end
+
 --- The trainer popup's specialization groups for learned skill `key` (`entry` its model row, `level` the
 --- character's), for `faction`: one per spec the player holds ("(yours)") or that is open to it (S.Open: the
 --- skill gate reached, the required spec held, no spec of its group held), titled with its name, its quest
@@ -247,12 +255,7 @@ function S.PopupGroups(key, entry, faction, level)
     for _, spec in ipairs(S.Open(map, key, entry.rank)) do show[spec] = true end
     for _, spec in ipairs(S.For(key)) do
         local base = show[spec] and S.NpcsFor(spec, faction) or {}
-        if base[1] then
-            local mine = map[spec.id] ~= nil
-            local low = not mine and (tonumber(level) or 0) < (spec.minLevel or 0)
-            out[#out + 1] = { title = mine and L["%s (yours)"]:format(spec.name) or spec.name, base = base,
-                              note = low and L["Needs level %d."]:format(spec.minLevel) or nil }
-        end
+        if base[1] then out[#out + 1] = popupGroup(spec, base, map, level) end
     end
     return out
 end
@@ -302,6 +305,13 @@ function S.SetManual(id)
     return true, L["Specialization set by hand: %s."]:format(spec.name)
 end
 
+-- Whether hand-set entry `id` (`how` its source) is one `/cl spec clear <word>` removes.
+local function clearMatches(id, how, word)
+    if how ~= "manual" then return false end
+    local _, key = S.Get(id)
+    return id == word or key == word or word == "all"
+end
+
 --- Clear the hand-set specs of a profession (its key or its skill name) or of one spec id. Answers ok, line.
 function S.Clear(word)
     word = tostring(word or ""):lower()
@@ -310,8 +320,7 @@ function S.Clear(word)
     local map = rec and type(rec.specs) == "table" and rec.specs or nil
     local n = 0
     for id, how in pairs(map or {}) do
-        local _, key = S.Get(id)
-        if how == "manual" and (id == word or key == word or word == "all") then map[id], n = nil, n + 1 end
+        if clearMatches(id, how, word) then map[id], n = nil, n + 1 end
     end
     if rec and map and next(map) == nil then rec.specs = nil end
     if n == 0 then return false, L["No hand-set specialization matches '%s'."]:format(word) end

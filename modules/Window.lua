@@ -781,27 +781,17 @@ function Windows.New(fid)
         return x + (w > 0 and w or NS.Chrome.SIZE), f
     end
 
-    --- Lay the title for a frame `fw` wide. Answers "center" or "left" (the suites read it).
-    local function layTitle(fw)
-        local title = frame.title
-        local p, rel = title:GetPoint(1)
-        if titleOnBand == nil or p == "CENTER" then   -- Header's (first build, or a skin switch's replay)
-            titleOnBand = (p == "CENTER" and rel) or false
-        end
-        title:ClearAllPoints()
-        title:SetWidth(0)   -- measure the whole text, not the last pass's bound
-        local tw = measured(title)
-        local reach, mark = markReach()
-        local _, gap = NS.Chrome.HeaderPitch()
-        local word = fold:MarkerShown() and fold:Marker() or nil
-        local tail = word and (MARKER_GAP + (measured(word) or 0)) or 0
-        local room = fw - reach - gap   -- the title's right limit, from the frame's left edge
-        if not mark or (tw and (fw + tw) / 2 + tail <= room) then
-            if titleOnBand then title:SetPoint("CENTER", titleOnBand, "CENTER", 0, 0)
-            else title:SetPoint("TOP", frame, "TOP", 0, -7) end
-            title:SetJustifyH("CENTER")
-            return "center"
-        end
+    -- The title centered: on the Header's band when it has one, else at the frame's top.
+    local function centerTitle(title)
+        if titleOnBand then title:SetPoint("CENTER", titleOnBand, "CENTER", 0, 0)
+        else title:SetPoint("TOP", frame, "TOP", 0, -7) end
+        title:SetJustifyH("CENTER")
+        return "center"
+    end
+
+    -- The title left-aligned, bounded by the right marks (`mark`, `gap`) or, with a fold marker word, sized to
+    -- its text (`tw`) within `room` less the word's `tail`.
+    local function leftTitle(title, tw, mark, gap, word, room, tail)
         if titleOnBand then title:SetPoint("LEFT", titleOnBand, "LEFT", TITLE_INSET, 0)
         else title:SetPoint("TOPLEFT", frame, "TOPLEFT", TITLE_INSET, -7) end
         if word then   -- sized to its text, so the word follows it, never against the marks
@@ -814,17 +804,48 @@ function Windows.New(fid)
         return "left"
     end
 
+    -- The fold marker word shown after the title (nil when none), and the width it takes with its gap.
+    local function markerTail()
+        local word = fold:MarkerShown() and fold:Marker() or nil
+        return word, word and (MARKER_GAP + (measured(word) or 0)) or 0
+    end
+
+    --- Lay the title for a frame `fw` wide. Answers "center" or "left" (the suites read it).
+    local function layTitle(fw)
+        local title = frame.title
+        local p, rel = title:GetPoint(1)
+        if titleOnBand == nil or p == "CENTER" then   -- Header's (first build, or a skin switch's replay)
+            titleOnBand = (p == "CENTER" and rel) or false
+        end
+        title:ClearAllPoints()
+        title:SetWidth(0)   -- measure the whole text, not the last pass's bound
+        local tw = measured(title)
+        local reach, mark = markReach()
+        local _, gap = NS.Chrome.HeaderPitch()
+        local word, tail = markerTail()
+        local room = fw - reach - gap   -- the title's right limit, from the frame's left edge
+        if not mark or (tw and (fw + tw) / 2 + tail <= room) then return centerTitle(title) end
+        return leftTitle(title, tw, mark, gap, word, room, tail)
+    end
+
     --- How the title was last laid: "center" or "left" (R8-CL1; the suites read it).
     function W.TitleLay() return frame and frame.titleLay end
 
     -- Folded, no strip shows and the fold's own marker says the mode after the title (FF-3, WidgetsHeader 6;
     -- preview-mode, *A minimized window keeps a marker*). With no Widgets library (no strip, no marker) the
     -- title says it.
+    -- The mode word the title carries when no strip says it: "Test mode", "Simulation", or nil.
+    local function titleModeWord(test, sim)
+        if test and not frame.strip then return L["Test mode"] end
+        if sim and not frame.simStrip then return L["Simulation"] end
+        return nil
+    end
+
     local function renderTitle(test, sim)
         local folded = fold:Laid()
         if frame.strip then frame.strip:SetShown(test and not folded) end
         if frame.simStrip then frame.simStrip:SetShown(sim and not test and not folded) end
-        local word = (test and not frame.strip and L["Test mode"]) or (sim and not frame.simStrip and L["Simulation"]) or nil
+        local word = titleModeWord(test, sim)
         frame.title:SetText(word and L["%s - %s"]:format(fam.title, word) or fam.title)
         fold:RefreshMarker()
         frame.titleLay = layTitle(sizing and tonumber(frame:GetWidth()) or width())

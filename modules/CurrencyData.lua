@@ -321,6 +321,16 @@ local function amountLines(out, e)
     out[#out + 1] = { bar = true }
 end
 
+-- The "This session" line, from the log the displays read: the sample's in test mode (TS-1 of
+-- docs/test-sim/2026-12-16/), else the live one. None for an alt's row or a zero gain.
+local function sessionLine(out, e, alt)
+    local log = not alt and (NS.Preview and NS.Preview.Log() or NS.SessionLog)
+    local g = log and log.KindGainsFor and log:KindGainsFor(CD.KIND, e.key) or 0
+    if g == 0 then return end
+    out[#out + 1] = { left = L["This session"], right = (g > 0 and "+" or "") .. NS.Tree.Number(g),
+                      tone = "you", rightTone = g > 0 and "good" or "bad" }
+end
+
 -- `alt` (R6-SM-04): another character's snapshot row, from the Journal's Alts tab: no session line, the log
 -- being the player's.
 local function lines(e, alt)
@@ -334,13 +344,7 @@ local function lines(e, alt)
     if type(e.description) == "string" and e.description ~= "" then
         out[#out + 1] = { left = e.description, tone = "muted" }
     end
-    -- The log the displays read: the sample's in test mode (TS-1 of docs/test-sim/2026-12-16/), else the live one.
-    local log = not alt and (NS.Preview and NS.Preview.Log() or NS.SessionLog)
-    local g = log and log.KindGainsFor and log:KindGainsFor(CD.KIND, e.key) or 0
-    if g ~= 0 then
-        out[#out + 1] = { left = L["This session"], right = (g > 0 and "+" or "") .. NS.Tree.Number(g),
-                          tone = "you", rightTone = g > 0 and "good" or "bad" }
-    end
+    sessionLine(out, e, alt)
     return out
 end
 
