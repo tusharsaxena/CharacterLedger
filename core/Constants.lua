@@ -7,6 +7,10 @@ local C = NS.Constants
 -- parent title and the diagnostics markers. Never the TOC ## Title, never the folder name.
 C.BRAND = "Ka0s Character Ledger"
 
+-- The name a window's title bar reads, without the brand word (standalone-windows, *Title text*;
+-- WT-CL, owner ruling 2026-12-18): the debug console's and the perf panel's titles.
+C.BRAND_SHORT = "Character Ledger"
+
 -- A real client font as the last rung, never nil (debug-logging-§2).
 C.FALLBACK_FONT = "Fonts\\FRIZQT__.TTF"
 C.FONT_MONO_NAME = "JetBrains Mono"

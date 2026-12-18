@@ -1287,6 +1287,12 @@ Total.
 - R8-CL1: a skin switch keeps a narrow window's title bounded (Header's replay drops the extra point)
 - R8-CL1: folded in test mode, a bounded title is sized to its text so the mode word follows it
 
+### test_window_titles.lua (3)
+
+- window titles: the short name is the brand without Ka0s
+- window titles: the debug console reads the bare name
+- window titles: the perf panel reads the bare name
+
 ### test_hb_bands.lua (9)
 
 - HB-CL bands draw: the dock marks turned, the chevrons per state, every mark fitted at rest in icon.tint
@@ -1831,6 +1837,7 @@ Total.
 | test_dropdown_selected.lua | 3 |
 | test_window_chrome.lua | 15 |
 | test_header_buttons.lua | 14 |
+| test_window_titles.lua | 3 |
 | test_hb_bands.lua | 9 |
 | test_minimize.lua | 22 |
 | test_fade.lua | 14 |
@@ -1865,4 +1872,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1395** |
+| **Total** | **1398** |

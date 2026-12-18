@@ -23,7 +23,7 @@ end
 NS.Perf = lib:New({
     name      = addonName,
     addonName = addonName,
-    title     = NS.Constants.BRAND,
+    title     = NS.Constants.BRAND_SHORT,   -- the bare name on the title bar (WT-CL)
     slash     = "/cl",
     version   = NS.version,
     sv        = addonName .. "PerfDB",
