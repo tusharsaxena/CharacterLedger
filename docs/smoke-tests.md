@@ -2362,3 +2362,14 @@ first show skipped the fade-in. Both are now built hidden. Forever, the one clie
   for the first time this session: it fades in over about a second, never appearing at once. Then merge two windows
   for the first time: the merged window fades in the same way. Close and reopen each: they still fade.
   Result: pass (owner-marked 2026-12-17)
+
+## Window titles read the bare name (WT-CL, 2026-12-18)
+
+The owner's ruling of 2026-12-18 (Ka0sAddonsCommonTasks `docs/2026-12-18-WINDOW_TITLES/`): a window's title bar
+reads the addon's name without the brand word. The debug console and the perf panel took the brand; every other
+window was already plain. Forever, the one client.
+
+- **SM-WT-1** (WT-CL, Forever) `/cl debug`: the console's title bar reads **Character Ledger — Debug**. Open the perf
+  panel (`/cl perf help` names the verb): its title bar reads **Character Ledger — Perf Run**. Neither says "Ka0s";
+  Settings → AddOns, Options → Keybindings and the minimap button's tooltip still read **Ka0s Character Ledger**.
+  Result:

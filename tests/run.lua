@@ -376,6 +376,7 @@ Kit.run{
         "test_dropdown_selected",
         "test_window_chrome",
         "test_header_buttons",
+        "test_window_titles",
         "test_hb_bands",
         "test_minimize",
         "test_fade",
