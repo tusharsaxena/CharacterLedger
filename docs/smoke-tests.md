@@ -2372,4 +2372,4 @@ window was already plain. Forever, the one client.
 - **SM-WT-1** (WT-CL, Forever) `/cl debug`: the console's title bar reads **Character Ledger — Debug**. Open the perf
   panel (`/cl perf help` names the verb): its title bar reads **Character Ledger — Perf Run**. Neither says "Ka0s";
   Settings → AddOns, Options → Keybindings and the minimap button's tooltip still read **Ka0s Character Ledger**.
-  Result:
+  Result: pass (owner-marked 2026-12-19)
