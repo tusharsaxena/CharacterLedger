@@ -14,6 +14,7 @@
 -- commit that brought each fix gives the figures before it.
 
 local CEIL = {
+    statsUpdated = { bytes = 1136100, api = 193, statApi = 0, frames = 0, widgets = 0, rows = 0 },
     fanoutTreeFold = { bytes = 183800, api = 469, frames = 0, widgets = 0, rows = 11 },
     fanoutCollapse = { bytes = 127000, api = 317, frames = 0, widgets = 0, rows = 5 },
     statsExpandSteps = { bytes = 938300, api = 17, statApi = 1561, frames = 0, widgets = 0, rows = 0, steps = 3 },
@@ -80,6 +81,13 @@ return function(NS, mocks, Bud)
     -- A full relayout (rank 3: re-open, a skin switch) and the same-shape repaint (rank 4: STATISTICS_UPDATED).
     Bud:repaint("statsRelayout", function() win.Refresh(true) end, spec("statsRelayout", { iters = 5, counters = counters }))
     Bud:repaint("statsRepaint", function() win.Refresh() end, spec("statsRepaint", { iters = 5, counters = counters }))
+    -- A Statistics update (the debounced CRITERIA_UPDATE re-read's message) with the Professions window shown
+    -- too: only the window docking the Statistics repaints (F4).
+    NS.Windows.Get("professions").Show()
+    mocks.__fireTimers()
+    Bud:repaint("statsUpdated", function() NS.bus:SendMessage(NS.MSG.STATISTICS_UPDATED) end,
+        spec("statsUpdated", { iters = 5, counters = counters }))
+    NS.Windows.Get("professions").Hide()
     win.Hide()
     mocks.__fireTimers()
     foldAll(true)

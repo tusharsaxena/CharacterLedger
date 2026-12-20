@@ -793,7 +793,8 @@ function Windows.New(fid)
         local n = 0
         for _, s in ipairs(slots) do
             if s.y + s.h > band.top and s.y < band.bottom then
-                NS.Blocks.DressRow(NS.Rows.Acquire(rowPool, s.host, "row", "main"), s.r, s.i, s.host, s.y, 0)
+                local row = NS.Blocks.DressRow(NS.Rows.Acquire(rowPool, s.host, "row", "main"), s.r, s.i, s.host, s.y, 0)
+                row.slot = s
                 n = n + 1
             end
         end
@@ -924,6 +925,24 @@ function Windows.New(fid)
         end
     end
 
+    --- The bound rows drawn again from their slots' entries, no anchor moved (F4: the values-only pass of a
+    --- render, which just handed every slot its fresh entry; no second read of every model, no lookup index).
+    local function revalueBound()
+        for _, row in ipairs(rowPool.active) do
+            local r = row.slot and row.slot.r
+            if r then
+                row.marked = r.marked or nil
+                if r.kind == "skill" then
+                    row:SetSkill(r.entry)
+                elseif NS.Tree.Kind(r.kind) then
+                    row:SetTree(r)
+                else
+                    row:SetStat(r.entry)
+                end
+            end
+        end
+    end
+
     --- Redraw the rows' values in place (a bonus tick, a stat or a rank change): no anchor moves.
     --- Reached from W.Render (already timed) or alone, by Blocks' BONUSES_UPDATED revalue: alone it times
     --- itself under windowRender, so the first Breakdown's gear read after an items invalidation lands in
@@ -963,7 +982,7 @@ function Windows.New(fid)
         local SO = NS.SecureOverlay
         if sig == lastSig then
             refreshSlots(blocks)
-            W.RefreshValues()
+            revalueBound()
         else
             local top = placeSummary(bodyTop())
             local y = layOut(blocks)
@@ -1048,7 +1067,9 @@ function Windows.New(fid)
         local refusal = NS.StoodDownRefusal()
         if refusal then NS.Print(refusal) return false end
         NS.Fade.Show(build())
-        lastSig = nil
+        -- No forced full layout (F4): a change that needs one while hidden (a layout or skin write, a fold)
+        -- already cleared lastSig through W.Refresh(true); otherwise the render's signature finds the same row
+        -- set and draws the values in place.
         NS.bus:SendMessage(NS.MSG.WINDOW_TOGGLED, fid, true)
         W.Render()
         return true

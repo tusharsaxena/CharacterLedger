@@ -197,3 +197,39 @@ test("perf F3: an unscoped layout change (a dock, a skin write) still re-lays ev
         assertEqual(rendered(renders), table.concat(NS.FAMILY_ORDER, ","))
     end)
 end)
+
+-- ── F4: a values-only change repaints only what it touches; a re-open lays nothing ────────────────────
+
+test("perf F4: a tree family's update repaints only its window; a skill update still repaints all six", function()
+    withSixSampleWindows(function(renders)
+        rendered(renders)
+        NS.bus:SendMessage(NS.MSG.STATISTICS_UPDATED)
+        assertEqual(rendered(renders), "statistics")
+        NS.bus:SendMessage(NS.MSG.REPS_UPDATED)
+        assertEqual(rendered(renders), "reputations")
+        NS.bus:SendMessage(NS.MSG.SKILLS_UPDATED)
+        assertEqual(rendered(renders), table.concat(NS.FAMILY_ORDER, ","), "the summary strip reads the skills")
+    end)
+end)
+
+test("perf F4: a re-open with nothing changed lays no row; a layout change while hidden lays them again", function()
+    withSixSampleWindows(function()
+        local W = NS.Windows.Get("stats")
+        local acquire, n = NS.Rows.Acquire, 0
+        NS.Rows.Acquire = function(...) n = n + 1 return acquire(...) end
+        local ok, err = pcall(function()
+            W.Hide()
+            M.__fireTimers()
+            W.Show()
+            assertEqual(n, 0, "nothing changed: the rows are drawn in place")
+            assertTrue(#W.Rows() > 0, "and still shown")
+            W.Hide()
+            NS.bus:SendMessage(NS.MSG.LAYOUT_CHANGED)   -- the five shown windows re-lay now
+            n = 0
+            W.Show()
+            assertEqual(n, #W.Rows(), "a layout change while hidden: every bound row laid again")
+        end)
+        NS.Rows.Acquire = acquire
+        if not ok then error(err, 0) end
+    end)
+end)

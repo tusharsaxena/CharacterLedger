@@ -952,6 +952,28 @@ local function repaint()
     if NS.Detached then NS.Detached.Refresh(false) end   -- data only: no frame is re-anchored
 end
 
+--- Whether family `fid`'s window docks a block drawn from provider `source`.
+local function docksSource(fid, source)
+    for _, id in ipairs(B.DockedIn(fid)) do
+        local d = NS.BlockDefs[id]
+        if d and d.source == source then return true end
+    end
+    return false
+end
+
+-- A tree family's data message (reputations, currencies, statistics: F4 of PL-R-CharacterLedger): only the
+-- windows that dock a block of that source repaint. Every window's summary strip reads the skills and the
+-- character, never a tree model, so SKILLS_UPDATED and STATS_UPDATED still repaint every window (repaint).
+local function repaintSource(source)
+    if NS.IsStoodDown and NS.IsStoodDown() then return end
+    if NS.Windows then
+        for fid, win in NS.Windows.Each() do
+            if docksSource(fid, source) then win.Refresh() end
+        end
+    end
+    if NS.Detached then NS.Detached.Refresh(false) end
+end
+
 -- A layout change (a dock, a collapse, a hidden row) or a skin switch: a full layout even when the
 -- row set did not move, because a values-only pass would leave every bar, header and icon well in
 -- the old skin's colors. A scoped change (F3: a collapse, a tree fold) re-lays only its families' windows.
@@ -991,7 +1013,8 @@ if B.events then
     -- The tree families' models (SMW-08..10): each family's own message, when its data module has landed.
     for _, fam in pairs(NS.Families) do
         local msg = fam.tree and rawget(NS.MSG, fam.message)   -- the catalog raises on an undeclared key
-        if msg then B.events:RegisterMessage(msg, repaint) end
+        local source = fam.source
+        if msg then B.events:RegisterMessage(msg, function() repaintSource(source) end) end
     end
     B.events:RegisterMessage(NS.MSG.SKILL_UP, function(_, _, old, new)
         NS.State.sessionGains = (NS.State.sessionGains or 0) + math.max(0, (new or 0) - (old or 0))

@@ -684,7 +684,7 @@ local function park(row)
     stopAct(row)
     if NS.SecureOverlay and NS.SecureOverlay.Forget then NS.SecureOverlay.Forget(row) end
     row.bar:SetTimer(nil)
-    row.entry, row.kind, row.marked = nil, nil, nil
+    row.entry, row.kind, row.marked, row.slot = nil, nil, nil, nil
     -- A tree row's own look goes with it, so the pool's next skill or stat row starts plain.
     row.tree, row.family, row.treeHeader, row.onFold = nil, nil, nil, nil
     if row.fold then row.fold:Hide() end
