@@ -233,3 +233,33 @@ test("perf F4: a re-open with nothing changed lays no row; a layout change while
         if not ok then error(err, 0) end
     end)
 end)
+
+-- ── F5: the Journal's Alts rows build the columns shown, and grow on a resize ─────────────────────────
+
+test("perf F5: an Alts row builds a cell per column shown, not J.MAX_COLS, and a wider Journal grows them", function()
+    local J = NS.Journal
+    NS.State.testMode = true
+    NS.Preview.Apply(true)
+    local ok, err = pcall(function()
+        J.Show()
+        J.SelectTab("alts")
+        local rows = J.Frame().altsPanel.pool.active
+        assertTrue(#rows > 0, "the sample draws Alts rows")
+        local shown = J.VisibleAltCols()
+        assertTrue(shown < J.MAX_COLS, "fewer columns show than a row could hold: " .. shown)
+        for _, row in ipairs(rows) do assertEqual(#row.cells, shown, "one cell a shown column") end
+        J.Relayout(4000, J.MIN_H)
+        J.Render()
+        for _, row in ipairs(J.Frame().altsPanel.pool.active) do
+            if row:IsShown() then assertEqual(#row.cells, J.MAX_COLS, "grown to the wider count") end
+        end
+    end)
+    J.Relayout()   -- back to the frame's own size
+    J.ClearFilters()
+    J.SelectTab("log")
+    J.Hide()
+    NS.Preview.Apply(false)
+    NS.State.testMode = false
+    M.__fireTimers()
+    if not ok then error(err, 0) end
+end)

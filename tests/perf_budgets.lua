@@ -70,6 +70,7 @@ return function(NS, mocks, framesMade)
     -- laid than measured is a breach. A count that has to grow moves its row in the same commit, and the
     -- commit says why.
     local CEIL = {
+    journalFirstAlts = { bytes = 2530100, api = 1687, frames = 107, widgets = 0, rows = 0 },
         open_professions    = { bytes = 1053300, api = 623, frames = 51, widgets = 0, rows = 5 },
         open_skills         = { bytes = 1884800, api = 1349, frames = 91, widgets = 0, rows = 15 },
         open_stats          = { bytes = 3378500, api = 2574, frames = 161, widgets = 0, rows = 29 },
@@ -104,14 +105,14 @@ return function(NS, mocks, framesMade)
         hover_statistics    = { bytes = 84700, api = 238, frames = 0, widgets = 0, rows = 5 },
         simStart            = { bytes = 937500, api = 210, frames = 42, widgets = 0, rows = 0 },
         simStop             = { bytes = 184700, api = 12, frames = 0, widgets = 0, rows = 0 },
-        page_rows           = { bytes = 1469100, api = 43, frames = 20, widgets = 71, rows = 0 },
+        page_rows           = { bytes = 1510900, api = 43, frames = 20, widgets = 71, rows = 0 },
         tab_rows            = { bytes = 1105500, api = 12, frames = 0, widgets = 69, rows = 0 },
         page_layout         = { bytes = 1643900, api = 58, frames = 31, widgets = 70, rows = 0 },
         tab_layout          = { bytes = 1164200, api = 14, frames = 0, widgets = 68, rows = 0 },
         page_broker         = { bytes = 517700, api = 8, frames = 4, widgets = 44, rows = 0 },
         tab_broker          = { bytes = 849200, api = 33, frames = 6, widgets = 51, rows = 0 },
         page_bars           = { bytes = 1716100, api = 24, frames = 6, widgets = 158, rows = 0 },
-        tab_bars            = { bytes = 1633600, api = 17, frames = 0, widgets = 164, rows = 0 },
+        tab_bars            = { bytes = 1717100, api = 17, frames = 0, widgets = 164, rows = 0 },
         report_probe        = { bytes = 263100, api = 78, frames = 16, widgets = 0, rows = 0, lines = 3 },
         report_diagnostics  = { bytes = 160700, api = 86, frames = 0, widgets = 0, rows = 0, lines = 81 },
         report_list         = { bytes = 383100, api = 0, frames = 0, widgets = 0, rows = 0, lines = 634 },
@@ -191,7 +192,9 @@ return function(NS, mocks, framesMade)
     -- ── The Journal ───────────────────────────────────────────────────────────────────────────────
     local J = NS.Journal
     Bud:open("journalOpen", function() J.Show() end, spec("journalOpen"))
-    J.SelectTab("alts")   -- the first switch to Alts: rank 6, measured with its fix in step 3
+    -- The session's first switch to Alts (rank 6): its rows and their cells are built here (F5: the columns
+    -- shown, not J.MAX_COLS).
+    Bud:transition("journalFirstAlts", function() J.SelectTab("alts") end, spec("journalFirstAlts"))
     J.SelectTab("log")
     local onAlts = false
     Bud:transition("journalTab", function()

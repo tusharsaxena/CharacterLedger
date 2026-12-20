@@ -919,8 +919,8 @@ local function newAltRow(p)
     row.label:SetPoint("LEFT", row, "LEFT", 8, 0)
     row.label:SetWidth(LABEL_W - 12)
     row.label:SetJustifyH("LEFT")
-    row.cells = {}
-    for c = 1, J.MAX_COLS do row.cells[c] = newCell(row, c) end
+    row.cells = {}   -- the columns shown, not J.MAX_COLS (F5); bindAltRow grows them after a resize
+    for c = 1, state.altCols do row.cells[c] = newCell(row, c) end
     return row
 end
 
@@ -999,7 +999,8 @@ local function bindAltRow(p, row, key, name, kind, list, i)
     row:SetPoint("TOPRIGHT", p.header, "BOTTOMRIGHT", 0, -(i - 1) * ALT_ROW_H)
     row.key, row.kind = key, kind
     row.label:SetText(name or key)
-    for c = 1, J.MAX_COLS do
+    for c = 1, max(#row.cells, state.altCols) do
+        row.cells[c] = row.cells[c] or newCell(row, c)
         bindCell(row.cells[c], c <= state.altCols and list[c + state.colOffset] or nil, key, kind, name)
     end
     NS.Skin.ListRow(row, (i % 2 == 0) and "stripe" or "normal")
