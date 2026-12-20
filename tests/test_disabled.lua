@@ -62,6 +62,15 @@ local function bringUp()
     local skinLib = M.LibStub("LibKa0s-Skin-1.0", true)
     local retry = skinLib and skinLib.__euiEventFrame
     if retry then retry:__fire("OnEvent", "PLAYER_LOGIN") end
+    -- The client fires PLAYER_ENTERING_WORLD once at login, before any player can disable the addon.
+    -- The addon registers no frame for it; from LibKa0s v1.137.0 the library's load scheduler makes
+    -- one at file load for every addon, which lets the event go when it fires. It is the library's,
+    -- not this addon's, so it is not a survivor: fire the event at whatever frame still waits on it.
+    for _, r in ipairs(M.__registrations()) do
+        if r.kind == "frame" and r.event == "PLAYER_ENTERING_WORLD" and r.target.__fire then
+            r.target:__fire("OnEvent", "PLAYER_ENTERING_WORLD")
+        end
+    end
     enable()
     NS.db.profile.skin.pickerSeen = true
     NS.addon:OnEnable()

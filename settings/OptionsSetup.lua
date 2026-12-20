@@ -257,6 +257,9 @@ if not lib then
     end
     H.PositionBlock      = function() return {}, function() end end
     H.RefuseInCombat     = function() return false end   -- Options 41 (LibKa0s v1.130.0): no lock to refuse through
+    -- Options 42 / OptionsTabbed 4 (LibKa0s v1.137.0): no kept tabs, so a view switch just runs.
+    H.ViewSwitch         = function(ctx, fn) if type(fn) == "function" then fn(ctx) end end
+    H.ForgetTabs         = function() end
     H.__panels           = function() return {} end
     H.__panelFor         = function() return nil end
     NS.RegisterOptionsPage = function() end
