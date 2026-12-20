@@ -269,6 +269,7 @@ test("testsim TS-5: each test toast's title leads with the TEST tag, and the sta
     end)
     local ok, err = pcall(function()
         NS.ToggleTestMode()
+        M.__fireTimers()   -- its second frame: the Journal, toasts and arrow (F6)
         local head = A.toast:Frame()
         assertTrue(head ~= nil and head:IsShown(), "the test toasts show")
         local frames = {}
@@ -342,6 +343,7 @@ test("testsim TS-5: the sample waypoint arrow carries the amber strip on its top
             return realStrip(parent, opts)
         end)
         NS.ToggleTestMode()
+        M.__fireTimers()   -- its second frame: the Journal, toasts and arrow (F6)
         assertTrue(inst:SampleShown(), "the sample arrow shows")
         local strip = inst:SampleStrip()
         assertTrue(strip ~= nil and strip:IsShown(), "the arrow's own strip shows")
@@ -409,6 +411,7 @@ end)
 local function withTest(fn)
     stopAll()
     NS.ToggleTestMode()
+    M.__fireTimers()   -- its second frame: the Journal, toasts and arrow (F6)
     local ok, err = pcall(fn)
     stopAll()
     if not ok then error(err, 0) end

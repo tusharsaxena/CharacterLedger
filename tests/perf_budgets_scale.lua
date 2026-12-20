@@ -14,6 +14,8 @@
 -- commit that brought each fix gives the figures before it.
 
 local CEIL = {
+    testModeOn = { bytes = 309300, api = 303, frames = 0, widgets = 0, rows = 5 },
+    testModeOnNext = { bytes = 474200, api = 351, frames = 24, widgets = 0, rows = 0 },
     statsUpdated = { bytes = 1136100, api = 193, statApi = 0, frames = 0, widgets = 0, rows = 0 },
     fanoutTreeFold = { bytes = 183800, api = 469, frames = 0, widgets = 0, rows = 11 },
     fanoutCollapse = { bytes = 127000, api = 317, frames = 0, widgets = 0, rows = 5 },
@@ -116,4 +118,19 @@ return function(NS, mocks, Bud)
     NS.Preview.Apply(false)
     NS.State.testMode = false
     mocks.__fireTimers()
+
+    -- ── Turning test mode on (rank 7; performance-§13: a test mode start is a transition) ───────────
+    -- `/cl test`: the sample applied and the Professions window shown in the toggle's frame (testModeOn), the
+    -- Journal, the toasts and the arrow in the next (testModeOnNext, F6). Each iteration starts from off.
+    local function off()
+        if NS.IsTestMode() then NS.ToggleTestMode() end
+        mocks.__fireTimers()
+        NS.Windows.HideAll()
+        NS.Journal.Hide()
+        mocks.__fireTimers()
+    end
+    Bud:transition("testModeOn", function() NS.ToggleTestMode() end, spec("testModeOn", { iters = 3, setup = off }))
+    Bud:transition("testModeOnNext", function() mocks.__fireTimers() end, spec("testModeOnNext", { iters = 3,
+        setup = function() off(); NS.ToggleTestMode() end }))
+    off()
 end

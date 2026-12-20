@@ -263,3 +263,41 @@ test("perf F5: an Alts row builds a cell per column shown, not J.MAX_COLS, and a
     M.__fireTimers()
     if not ok then error(err, 0) end
 end)
+
+-- ── F6: test mode's surfaces come up over two frames ─────────────────────────────────────────────────
+
+local function testOff()
+    if NS.IsTestMode() then NS.ToggleTestMode() end
+    M.__fireTimers()
+    NS.Windows.HideAll()
+    NS.Journal.Hide()
+    M.__fireTimers()
+end
+
+test("perf F6: test mode on shows the window now, and the Journal and toasts in the next frame", function()
+    testOff()
+    local ok, err = pcall(function()
+        NS.ToggleTestMode()
+        assertTrue(NS.MainWindow.IsShown(), "the window in the toggle's frame")
+        assertTrue(not NS.Journal.IsShown(), "not the Journal yet")
+        assertTrue(not (NS.Alerts.toast:Frame() and NS.Alerts.toast:Frame():IsShown()), "nor the toasts")
+        M.__fireTimers()
+        assertTrue(NS.Journal.IsShown(), "the Journal in the next frame")
+        assertTrue(NS.Alerts.toast:Frame():IsShown(), "and the toasts")
+    end)
+    testOff()
+    if not ok then error(err, 0) end
+end)
+
+test("perf F6: test mode turned off before its second frame never shows the Journal", function()
+    testOff()
+    local ok, err = pcall(function()
+        NS.ToggleTestMode()
+        NS.ToggleTestMode()
+        M.__fireTimers()
+        assertTrue(not NS.Journal.IsShown(), "the second frame did nothing")
+        assertTrue(not NS.MainWindow.IsShown(), "and the window test mode opened is down")
+    end)
+    testOff()
+    if not ok then error(err, 0) end
+end)

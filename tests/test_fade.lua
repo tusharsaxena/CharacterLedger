@@ -338,6 +338,7 @@ test("fade 12-16 TS-5: /cl test fades the main window and the Journal in and out
         W.FadeFinish()
         local wins = { { "the main window", MW }, { "the Journal", J } }
         NS.Slash:OnSlash("test")
+        M.__fireTimers()   -- its second frame: the Journal, toasts and arrow (F6)
         assertTrue(NS.IsTestMode(), "test mode on")
         local alpha = {}
         for i, w in ipairs(wins) do
@@ -360,6 +361,7 @@ test("fade 12-16 TS-5: /cl test fades the main window and the Journal in and out
             assertTrue(f:IsShown() and not w[2].IsShown(), w[1] .. ": on screen, logically hidden")
         end
         NS.Slash:OnSlash("test")   -- inside the fade-out
+        M.__fireTimers()   -- the Journal turns back in the second frame (F6)
         for _, w in ipairs(wins) do
             local f = w[2].Frame()
             assertEqual(W.FadeIsFading(f), "in", w[1] .. ": the fade-out reverses")
