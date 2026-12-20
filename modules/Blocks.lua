@@ -820,25 +820,32 @@ end
 --- `marked` draws the row's equipped marker. Answers the y under the last row; each row keeps its own top as `row.layY` (the
 --- main window's ShowAndScrollTo reads it).
 function B.LayRows(entries, host, rowPool, y, styleKey, inset, surface)
-    inset = inset or 0
     for i, r in ipairs(entries) do
-        local row = NS.Rows.Acquire(rowPool, host, styleKey, surface)
-        row:ClearAllPoints()
-        row:SetPoint("TOPLEFT", host, "TOPLEFT", inset, -y)
-        row:SetPoint("TOPRIGHT", host, "TOPRIGHT", -inset, -y)
-        row.layY = y
-        row.marked = r.marked or nil
-        if r.kind == "skill" then
-            row:SetSkill(r.entry)
-        elseif NS.Tree.Kind(r.kind) then
-            row:SetTree(r)
-        else
-            row:SetStat(r.entry)
-        end
-        row:SetStripe(i)
+        local row = B.DressRow(NS.Rows.Acquire(rowPool, host, styleKey, surface), r, i, host, y, inset)
         y = y + row:GetHeight()
     end
     return y
+end
+
+--- Place `row` (acquired) at `y` px down `host`, `inset` px in from both sides, and draw entry `r` on it as
+--- the `i`th row of its block (its stripe). Answers the row. B.LayRows' body, and the family window's
+--- visible-rows binding (modules/Window.lua bindRows, PL-R-CharacterLedger F1).
+function B.DressRow(row, r, i, host, y, inset)
+    inset = inset or 0
+    row:ClearAllPoints()
+    row:SetPoint("TOPLEFT", host, "TOPLEFT", inset, -y)
+    row:SetPoint("TOPRIGHT", host, "TOPRIGHT", -inset, -y)
+    row.layY = y
+    row.marked = r.marked or nil
+    if r.kind == "skill" then
+        row:SetSkill(r.entry)
+    elseif NS.Tree.Kind(r.kind) then
+        row:SetTree(r)
+    else
+        row:SetStat(r.entry)
+    end
+    row:SetStripe(i)
+    return row
 end
 
 --- The fresh entry for a row from the current models (by key), for a values-only refresh: `models` (B.Models'

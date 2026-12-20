@@ -112,6 +112,10 @@ function Windows.New(fid)
     local headerPool, rowPool
     local headers = {}   -- [block id] = the header drawn this pass
     local lastSig        -- the row set the current layout was built for
+    -- Visible rows only (PL-R-CharacterLedger F1): a layout records every row's place in `slots` ({ r, i,
+    -- host, y, h }), and only the slots in the scrolled view plus VIRT_MARGIN of it each side are bound to
+    -- pooled rows; `band` is the span bound ({ top, bottom }), bound again when the view leaves it.
+    local slots, band = {}, nil
 
     local sizing = false   -- the grip is being dragged: only the cheap pass lays the body out
     local fold             -- the minimize mark's fold (MIN-CL, NS.WindowFold), built with the frame
@@ -421,8 +425,10 @@ function Windows.New(fid)
             frame.columns[i] = col
         end
         scroll:HookScript("OnVerticalScroll", function()
+            W.BindRows()   -- the rows the view reaches (F1); none when the band still holds it
             if NS.SecureOverlay then NS.SecureOverlay:Sync() end
         end)
+        scroll:HookScript("OnSizeChanged", function() W.BindRows() end)
         local bar = scroll.ScrollBar or _G[W.SCROLL_NAME .. "ScrollBar"]
         if bar then NS.Skin.ScrollBar(bar) end
         frame.scroll, frame.content = scroll, content
@@ -706,7 +712,11 @@ function Windows.New(fid)
         headers[b.id] = h
         y = y + NS.Blocks.HEADER_H
         if not b.collapsed then
-            y = NS.Blocks.LayRows(b.entries, host, rowPool, y, "row", 0, "main")
+            for i, r in ipairs(b.entries) do   -- each row's place; BindRows draws the ones in view
+                local rh = NS.Rows.HeightFor(r)
+                slots[#slots + 1] = { r = r, i = i, host = host, y = y, h = rh }
+                y = y + rh
+            end
             if b.note then
                 h:SetNote(b.note)
                 y = y + NS.Blocks.NOTE_H
@@ -719,6 +729,7 @@ function Windows.New(fid)
         NS.Blocks.ReleaseHeaders(headerPool)
         NS.Rows.ReleaseAll(rowPool)
         for k in pairs(headers) do headers[k] = nil end
+        slots, band = {}, nil
         local n = columns()
         placeColumns(n, columnWidth())
         local heights = {}
@@ -749,6 +760,48 @@ function Windows.New(fid)
         fitH = math.max(MIN_H, h)
         frame:SetHeight(fitH)
     end
+
+    -- ---------------------------------------------------------------------------------------------
+    -- Visible rows only (PL-R-CharacterLedger F1, the perf audit's ranks 1-4 and 8): the layout knows
+    -- every row's place (`slots`), so only the rows that the scrolled view reaches, plus VIRT_MARGIN of
+    -- the view above and below, are drawn on pooled rows. A scroll inside that band binds nothing; leaving
+    -- it binds the band around the new view again. The library's VirtualList is one flat list of one row
+    -- height; this body is blocks with headers and notes in one or two columns, so it binds its own slots
+    -- (docs/performance.md, Frame budgets).
+    -- ---------------------------------------------------------------------------------------------
+    local VIRT_MARGIN = 0.5   -- of the view's height, bound beyond each edge
+
+    --- The scrolled view: its top (px down the body) and its height. Before the client has laid the scroll
+    --- frame out (or headless), the window's height stands in for the view's.
+    local function view()
+        local s = frame.scroll
+        local top = max(0, tonumber(s:GetVerticalScroll()) or 0)
+        local h = tonumber(s:GetHeight()) or 0
+        if h <= 0 then h = fitH or tonumber(winSettings().maxHeight) or 560 end
+        return top, h
+    end
+
+    --- Bind the rows the view reaches (`force`: again, even inside the band: a new layout). Answers how
+    --- many rows it drew, or nil when the band still held the view.
+    function W.BindRows(force)
+        if not (frame and rowPool) or fold:Laid() then return nil end
+        local top, h = view()
+        if not force and band and top >= band.top and top + h <= band.bottom then return nil end
+        local margin = h * VIRT_MARGIN
+        band = { top = top - margin, bottom = top + h + margin }
+        NS.Rows.ReleaseAll(rowPool)
+        local n = 0
+        for _, s in ipairs(slots) do
+            if s.y + s.h > band.top and s.y < band.bottom then
+                NS.Blocks.DressRow(NS.Rows.Acquire(rowPool, s.host, "row", "main"), s.r, s.i, s.host, s.y, 0)
+                n = n + 1
+            end
+        end
+        return n
+    end
+
+    --- Every row's place this layout, bound or not (the suites read it): { r, i, host, y, h } each.
+    function W.Slots() return slots end
 
     -- ---------------------------------------------------------------------------------------------
     -- The title in its band (R8-CL1, owner feedback round 8): centered over the frame while it clears
@@ -857,6 +910,20 @@ function Windows.New(fid)
         return (test and "T" or "") .. (sim and "S" or "") .. NS.Chrome.TitleBottom(frame)
     end
 
+    --- The same row set with fresh entries (a values-only pass): each slot takes its new entry, so a row
+    --- bound later by a scroll draws the current values, not the last layout's.
+    local function refreshSlots(blocks)
+        local k = 0
+        for _, b in ipairs(blocks) do
+            if not b.collapsed then
+                for _, r in ipairs(b.entries) do
+                    k = k + 1
+                    if slots[k] then slots[k].r = r end
+                end
+            end
+        end
+    end
+
     --- Redraw the rows' values in place (a bonus tick, a stat or a rank change): no anchor moves.
     --- Reached from W.Render (already timed) or alone, by Blocks' BONUSES_UPDATED revalue: alone it times
     --- itself under windowRender, so the first Breakdown's gear read after an items invalidation lands in
@@ -895,11 +962,13 @@ function Windows.New(fid)
         sig = sig .. "|" .. markerSig(test, sim)
         local SO = NS.SecureOverlay
         if sig == lastSig then
+            refreshSlots(blocks)
             W.RefreshValues()
         else
             local top = placeSummary(bodyTop())
             local y = layOut(blocks)
             fit(top, y)
+            W.BindRows(true)
             lastSig = sig
             if SO then SO:Sync() end
         end
@@ -1019,6 +1088,14 @@ function Windows.New(fid)
         return nil
     end
 
+    -- Skill `key`'s place this layout, bound or not (F1: a row out of view has a slot and no row).
+    local function slotFor(key)
+        for _, s in ipairs(slots) do
+            if s.r.kind == "skill" and s.r.entry and s.r.entry.key == key then return s end
+        end
+        return nil
+    end
+
     --- Show the window scrolled so skill `key`'s row is in view: the broker's crafting rows (design
     --- §6.5), which never cast. A collapsed block holding it is expanded first (queued in combat, as
     --- every collapse is). A row in a detached block, or none, still shows the window. Answers whether
@@ -1029,14 +1106,15 @@ function Windows.New(fid)
         if not (W.IsShown() or W.Show()) then return false end
         if fold:Laid() then fold.fold:Set(false) end   -- a folded window opens to show the row
         W.Render()
-        local row = rowFor(key)
-        if not row then return false end
-        local offset = math.max(0, (row.layY or 0) - NS.Blocks.HEADER_H)   -- its block's header stays in view
+        local slot = slotFor(key)
+        if not slot then return false end
+        local offset = math.max(0, slot.y - NS.Blocks.HEADER_H)   -- its block's header stays in view
         local range = tonumber(frame.scroll:GetVerticalScrollRange())
         if range then offset = math.min(offset, math.max(range, 0)) end
         frame.scroll:SetVerticalScroll(offset)
+        W.BindRows()   -- the client's OnVerticalScroll does too; a scroll that did not move fires none
         if NS.SecureOverlay then NS.SecureOverlay:Sync() end   -- the overlays follow the scroll
-        return true
+        return rowFor(key) ~= nil
     end
 
     --- Re-read state after a mode or data change. `relayout` forces the full layout pass (a layout

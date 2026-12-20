@@ -186,6 +186,15 @@ function R.HelperHint(e)
     return fn and fn(e) or nil
 end
 
+--- The height a row drawing entry `r` (an NS.Blocks entry: { kind, entry, ... }) takes, without drawing it:
+--- the profile's Row height, and a skill row's gathering hint line under it (setHint's rule). The family
+--- window lays out every row's place from this and binds only the rows in view (PL-R-CharacterLedger F1).
+function R.HeightFor(r)
+    local h = sizes().rowHeight or 20
+    if r.kind == "skill" and R.HelperHint(r.entry) then h = h + R.HINT_H end
+    return h
+end
+
 local PROGRESS = { { 0.95, "sem.gold" }, { 0.6, "sem.good" }, { 0.3, "sem.warn" }, { 0, "sem.bad" } }
 local LIKELIHOOD = { { 0.95, "sem.neutral" }, { 0.8, "sem.good" }, { 0.5, "sem.statusWarn" }, { 0, "sem.warn" } }
 

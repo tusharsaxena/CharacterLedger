@@ -76,18 +76,18 @@ return function(NS, mocks, framesMade)
         open_currencies     = { bytes = 1027400, api = 548, frames = 55, widgets = 0, rows = 5 },
         open_reputations    = { bytes = 1672700, api = 1024, frames = 91, widgets = 0, rows = 11 },
         open_statistics     = { bytes = 861000, api = 435, frames = 48, widgets = 0, rows = 4 },
-        repaint_professions = { bytes = 114600, api = 298, frames = 0, widgets = 0, rows = 5 },
-        repaint_skills      = { bytes = 267900, api = 724, frames = 0, widgets = 0, rows = 15 },
-        repaint_stats       = { bytes = 503200, api = 1494, frames = 0, widgets = 0, rows = 29 },
-        repaint_currencies  = { bytes = 83600, api = 213, frames = 0, widgets = 0, rows = 5 },
-        repaint_reputations = { bytes = 173400, api = 464, frames = 0, widgets = 0, rows = 11 },
-        repaint_statistics  = { bytes = 58900, api = 133, frames = 0, widgets = 0, rows = 4 },
+        repaint_professions = { bytes = 117000, api = 298, frames = 0, widgets = 0, rows = 5 },
+        repaint_skills      = { bytes = 274200, api = 724, frames = 0, widgets = 0, rows = 15 },
+        repaint_stats       = { bytes = 515400, api = 1494, frames = 0, widgets = 0, rows = 29 },
+        repaint_currencies  = { bytes = 86000, api = 213, frames = 0, widgets = 0, rows = 5 },
+        repaint_reputations = { bytes = 178300, api = 464, frames = 0, widgets = 0, rows = 11 },
+        repaint_statistics  = { bytes = 60800, api = 133, frames = 0, widgets = 0, rows = 4 },
         valuesRepaint       = { bytes = 338600, api = 1140, frames = 0, widgets = 0, rows = 0 },
-        reopen_stats        = { bytes = 503500, api = 1494, frames = 0, widgets = 0, rows = 29 },
+        reopen_stats        = { bytes = 515600, api = 1494, frames = 0, widgets = 0, rows = 29 },
         blockCollapse       = { bytes = 123600, api = 311, frames = 0, widgets = 0, rows = 5 },
         windowFold          = { bytes = 114300, api = 300, frames = 0, widgets = 0, rows = 5 },
         treeFold            = { bytes = 176100, api = 463, frames = 0, widgets = 0, rows = 11 },
-        repsExpandAll       = { bytes = 178800, api = 463, frames = 0, widgets = 0, rows = 11 },
+        repsExpandAll       = { bytes = 183600, api = 463, frames = 0, widgets = 0, rows = 11 },
         journalOpen         = { bytes = 1599900, api = 1275, frames = 87, widgets = 0, rows = 0 },
         journalTab          = { bytes = 178600, api = 298, frames = 0, widgets = 0, rows = 0 },
         journalChip         = { bytes = 311000, api = 622, frames = 1, widgets = 0, rows = 0 },
@@ -296,6 +296,9 @@ return function(NS, mocks, framesMade)
         if D:IsShown() then D:Hide() end
     end
     mocks.__fireTimers()
+
+    -- ── At scale: the audit's over-budget rows, each with its fix (tests/perf_budgets_scale.lua) ─────
+    dofile("tests/perf_budgets_scale.lua")(NS, mocks, Bud)
 
     api.restore()
     return Bud

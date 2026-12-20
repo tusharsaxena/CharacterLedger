@@ -1,0 +1,70 @@
+-- tests/perf_budgets_scale.lua — the frame-budget checks at scale (PL-R-CharacterLedger step 3, the audit's
+-- over-budget rows; Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS/inputs/audit/CharacterLedger.md).
+-- tests/perf_budgets.lua calls it at its end with its own budget run, so every check here prints its one
+-- `budget:` line in the same run and the same summary. Every surface is hidden when it is called and when it
+-- returns.
+--
+-- THE DATA. Invented fixtures only: the Statistics tab at about 1000 rows is tests/fixture_statistics.lua's
+-- fx.large(40, 25) (40 categories of 25 rows), the fixture the statisticsFullRead row of tests/perf.lua reads.
+-- Nothing from a player's SavedVariables, ForeverDB or QuestieDB.
+--
+-- The ceilings are the figures measured with each fix in (2026-12-20, KA0S_KIT_CLIENT=forever) plus about 2%,
+-- as tests/perf_budgets.lua's: bytes and API calls rounded up, the work counts rounded down. `statApi` counts the
+-- five Statistics API calls (the fixture installs them after the kit's call counter wrapped the mocks). The
+-- commit that brought each fix gives the figures before it.
+
+local CEIL = {
+    statsExpandAll = { bytes = 6558500, api = 2370, statApi = 2081, frames = 201, widgets = 0, rows = 41 },
+    statsFold = { bytes = 1872400, api = 963, statApi = 0, frames = 0, widgets = 0, rows = 41 },
+    statsRelayout = { bytes = 1848700, api = 954, statApi = 0, frames = 0, widgets = 0, rows = 41 },
+    statsRepaint = { bytes = 1107200, api = 192, statApi = 0, frames = 0, widgets = 0, rows = 0 },
+}
+
+return function(NS, mocks, Bud)
+    local function spec(name, extra)
+        local s = extra or {}
+        s.ceilings = assert(CEIL[name], "no ceilings for " .. name)
+        return s
+    end
+
+    -- ── The Statistics window at about 1000 rows (ranks 1-4) ─────────────────────────────────────
+    local fx = dofile("tests/fixture_statistics.lua")
+    local spy, restore = fx.install(mocks, fx.large(40, 25))
+    local function statApi()
+        local n = 0
+        for _, c in pairs(spy.calls) do n = n + c end
+        return n
+    end
+    local counters = { statApi = statApi }
+    local SD, Tree = NS.StatisticsData, NS.Tree
+    local win = NS.Windows.Get("statistics")
+    local function foldAll(folded)
+        local store = Tree.Store("statistics")
+        for c = 1, 40 do store[tostring(1000 + c)] = folded end
+    end
+    foldAll(true)
+    SD:Reset()
+    assert(win.Show(), "the Statistics window showed")
+    mocks.__fireTimers()
+    local toggleAll = win.Frame().toggleAllButton
+    local click = toggleAll:GetScript("OnClick")
+    -- Expand all, cold (rank 1): every category folded and never read, then the one control clicked.
+    Bud:transition("statsExpandAll", function() click(toggleAll, "LeftButton") end, spec("statsExpandAll", {
+        iters = 3, counters = counters,
+        setup = function() foldAll(true); SD:Reset(); win.Refresh(true); mocks.__fireTimers() end }))
+    mocks.__fireTimers()
+    -- One category's fold and unfold with the other 39 open (rank 2).
+    local folded = false
+    Bud:transition("statsFold", function()
+        folded = not folded
+        Tree.SetFolded("statistics", "1002", folded)
+    end, spec("statsFold", { iters = 6, counters = counters }))
+    -- A full relayout (rank 3: re-open, a skin switch) and the same-shape repaint (rank 4: STATISTICS_UPDATED).
+    Bud:repaint("statsRelayout", function() win.Refresh(true) end, spec("statsRelayout", { iters = 5, counters = counters }))
+    Bud:repaint("statsRepaint", function() win.Refresh() end, spec("statsRepaint", { iters = 5, counters = counters }))
+    win.Hide()
+    mocks.__fireTimers()
+    foldAll(true)
+    restore()
+    SD:Reset()
+end
