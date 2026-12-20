@@ -234,6 +234,48 @@ test("perf F4: a re-open with nothing changed lays no row; a layout change while
     end)
 end)
 
+test("perf F4 review: a look write made while stood down is laid on the next open after the stand-up", function()
+    -- red under: NS.StandUp's NS.MainWindow.Refresh() without `true` (NS.ApplyLook returns early while
+    -- stood down, and W.Show no longer forces a full layout, so the rows keep the old height's slots).
+    -- A fixed skill source, not test mode: test mode's own stand-down repaint re-lays and hides the gap.
+    local function skill(key, name, rank)
+        return { key = key, name = name, category = "primary", kind = NS.SkillCatalog[key] and NS.SkillCatalog[key].kind,
+                 rank = rank, max = 150, tempPoints = 0, modifier = 0, learned = true }
+    end
+    local skills = { byKey = { tailoring = skill("tailoring", "Tailoring", 146),
+                               skinning = skill("skinning", "Skinning", 122), mining = skill("mining", "Mining", 70) },
+                     order = { primary = { "tailoring", "skinning", "mining" }, secondary = {}, weapon = {}, other = {} } }
+    local stats = { base = {}, spell = {}, defense = {}, utility = {} }
+    local savedSource, saved = NS.Blocks.source, NS.GetSetting("bars.rowHeight")
+    local acquire, n = NS.Rows.Acquire, 0
+    local W = NS.Windows.Get("professions")
+    NS.Blocks.source = function() return skills, stats end
+    local ok, err = pcall(function()
+        W.Show()
+        M.__fireTimers()
+        assertTrue(#W.Rows() >= 3, "the window shows the three rows: " .. #W.Rows())
+        W.Hide()
+        M.__fireTimers()
+        NS.SetByPath("enabled", false)
+        NS.SetByPath("bars.rowHeight", saved + 13)
+        NS.SetByPath("enabled", true)
+        M.__fireTimers()
+        NS.Rows.Acquire = function(...) n = n + 1 return acquire(...) end
+        W.Show()
+        NS.Rows.Acquire = acquire
+        assertEqual(n, #W.Rows(), "the stood-down row height write lays every bound row again")
+        local rows = W.Rows()
+        assertTrue(math.abs(rows[2].layY - rows[1].layY) >= saved + 13,
+            "the rows are placed for the new height: " .. math.abs(rows[2].layY - rows[1].layY))
+    end)
+    NS.Rows.Acquire = acquire
+    NS.Windows.HideAll()
+    NS.Blocks.source = savedSource
+    NS.SetByPath("bars.rowHeight", saved)
+    M.__fireTimers()
+    if not ok then error(err, 0) end
+end)
+
 -- ── F5: the Journal's Alts rows build the columns shown, and grow on a resize ─────────────────────────
 
 test("perf F5: an Alts row builds a cell per column shown, not J.MAX_COLS, and a wider Journal grows them", function()

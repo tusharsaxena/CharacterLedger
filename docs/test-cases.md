@@ -1072,7 +1072,7 @@ Total.
 - statistics: the statisticsRead perf bucket is noted while a capture is on, and nothing while off
 - statistics: a pinned statistic's CRITERIA_UPDATE watch is re-armed on stand-up, windows hidden (F-001)
 
-### test_perf_loads.lua (17)
+### test_perf_loads.lua (18)
 
 - perf F1: a window of 1000 rows binds only the rows its view and margin reach
 - perf F1: a scroll past the band binds the rows of the new view; one inside it binds none
@@ -1083,6 +1083,7 @@ Total.
 - perf F3: an unscoped layout change (a dock, a skin write) still re-lays every shown window
 - perf F4: a tree family's update repaints only its window; a skill update still repaints all six
 - perf F4: a re-open with nothing changed lays no row; a layout change while hidden lays them again
+- perf F4 review: a look write made while stood down is laid on the next open after the stand-up
 - perf F5: an Alts row builds a cell per column shown, not J.MAX_COLS, and a wider Journal grows them
 - perf F6: test mode on shows the window now, and the Journal and toasts in the next frame
 - perf F6: test mode turned off before its second frame never shows the Journal
@@ -1847,7 +1848,7 @@ Total.
 | test_reputations.lua | 15 |
 | test_currencies.lua | 11 |
 | test_statistics.lua | 16 |
-| test_perf_loads.lua | 17 |
+| test_perf_loads.lua | 18 |
 | test_smw_review.lua | 15 |
 | test_r5_feedback.lua | 16 |
 | test_r5_join_resize.lua | 5 |
@@ -1900,4 +1901,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1418** |
+| **Total** | **1419** |

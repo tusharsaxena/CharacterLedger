@@ -23,7 +23,7 @@ under `tests/` and the kit's (`test_eol`, `test_prose`, `test_layout_cap`, `test
 `test_lizard_sighted`, `test_skin_values`, `test_skin_switch`, `test_client_globals`, and since kit
 revision 68 `test_toc_paths`: every `core/`, `modules/` or `settings/` path a TOC comment names exists;
 since kit revision 78 `test_foreverdb_loads`: no addon file loads ForeverDB itself) by
-directory. As measured on 2026-12-20 the suite runs 1418 passed, 0 failed, 1 skipped (1419), the
+directory. As measured on 2026-12-20 the suite runs 1419 passed, 0 failed, 1 skipped (1420), the
 [test-cases.md](test-cases.md) Total.
 `tests/wow_mock.lua` is a thin extender over the kit's base mock. Three suites are named by the
 rules that mandate them: `test_surface_parity` (testing-§8, every degradation stub against a real

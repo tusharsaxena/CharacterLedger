@@ -166,7 +166,9 @@ function NS.StandUp()
     -- SMW-10: a window hidden by the stand-down unregistered CRITERIA_UPDATE (the latch read down), and the Bus
     -- replays only what is still recorded: ask again who shows the Statistics, or holds a pin, now.
     if NS.StatisticsData then NS.StatisticsData:Watch() end
-    if NS.MainWindow then NS.MainWindow.Refresh() end
+    -- A full layout on every window, hidden too (the next open lays it): a look or size write made while
+    -- stood down was never laid, and W.Show draws in place when the row set is the same (F4).
+    if NS.MainWindow then NS.MainWindow.Refresh(true) end
     if NS.Detached then NS.Detached.Refresh() end
     if NS.Broker then NS.Broker.Refresh() end
 end

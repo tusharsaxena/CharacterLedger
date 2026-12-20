@@ -23,7 +23,7 @@ local CEIL = {
     testModeOnNext = { bytes = 474200, api = 351, frames = 24, widgets = 0, rows = 0 },
     statsUpdated = { bytes = 1136100, api = 193, statApi = 0, frames = 0, widgets = 0, rows = 0 },
     fanoutTreeFold = { bytes = 183800, api = 469, frames = 0, widgets = 0, rows = 11 },
-    fanoutCollapse = { bytes = 127000, api = 317, frames = 0, widgets = 0, rows = 5 },
+    fanoutCollapse = { bytes = 131700, api = 317, frames = 0, widgets = 0, rows = 5 },
     statsExpandSteps = { bytes = 938300, api = 17, statApi = 1561, frames = 0, widgets = 0, rows = 0, steps = 3 },
     statsExpandRepaint = { bytes = 1885000, api = 955, statApi = 0, frames = 0, widgets = 0, rows = 41 },
     statsExpandAll = { bytes = 4525400, api = 2371, statApi = 521, frames = 201, widgets = 0, rows = 41 },
