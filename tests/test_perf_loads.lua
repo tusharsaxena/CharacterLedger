@@ -350,3 +350,49 @@ test("perf F7: with logging on, a timed open writes one TIMING line naming it; d
     M.__fireTimers()
     if not ok then error(err, 0) end
 end)
+
+-- ── F8: the Journal's Log re-filters only when the range, the filters or the log moved ──────────────
+
+test("perf F8: SL:ETAs answers, in one walk, what SL:ETA answers key by key", function()
+    local entries = {}
+    local t0 = 1000000
+    local model = { a = { rank = 50, max = 75 }, b = { rank = 10, max = 10 }, c = { rank = 1, max = 300 } }
+    local function add(t, key, old, new, kind) entries[#entries + 1] = { t = t, key = key, old = old, new = new, kind = kind } end
+    add(t0, "a", 40, 41); add(t0 + 60, "a", 41, 43); add(t0 + 90, "b", 9, 10); add(t0 + 120, "b", 9, 10)
+    add(t0 + 150, "c", 1, 1); add(t0 + 200, "a", 43, 50); add(t0 + 210, 77, 5, 9, "reputation")
+    local log = NS.SessionLog.View(entries, t0, function(k) return model[k] end)
+    local keys = { a = true, b = true, c = true, z = true }
+    local all = log:ETAs(keys, t0)
+    for k in pairs(keys) do assertEqual(all[k], log:ETA(k, t0), "the same ETA for " .. k) end
+end)
+
+test("perf F8: a wheel tick re-filters nothing and redraws no side card; a filter or a new entry does", function()
+    local J, JF = NS.Journal, NS.JournalFilters
+    NS.State.testMode = true
+    NS.Preview.Apply(true)
+    local apply, eta = JF.Apply, J.EtaRows
+    local applied, etas = 0, 0
+    JF.Apply = function(...) applied = applied + 1 return apply(...) end
+    J.EtaRows = function(...) etas = etas + 1 return eta(...) end
+    local ok, err = pcall(function()
+        J.Show()
+        J.SelectTab("log")
+        applied, etas = 0, 0
+        local p = J.Frame().logPanel
+        p:GetScript("OnMouseWheel")(p, -1)
+        p:GetScript("OnMouseWheel")(p, 1)
+        assertEqual(applied, 0, "a wheel tick: no filter pass")
+        assertEqual(etas, 0, "and no side card redrawn")
+        JF.Set("kind", "skill")
+        J.Render()
+        assertEqual(applied, 1, "a filter change: one filter pass")
+        assertEqual(etas, 1, "and the side cards again")
+    end)
+    JF.Apply, J.EtaRows = apply, eta
+    J.ClearFilters()
+    J.Hide()
+    NS.Preview.Apply(false)
+    NS.State.testMode = false
+    M.__fireTimers()
+    if not ok then error(err, 0) end
+end)

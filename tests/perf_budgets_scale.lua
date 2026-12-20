@@ -14,6 +14,8 @@
 -- commit that brought each fix gives the figures before it.
 
 local CEIL = {
+    journalWheel2000 = { bytes = 32800, api = 186, frames = 0, widgets = 0, rows = 0 },
+    journalFilter2000 = { bytes = 271600, api = 189, frames = 0, widgets = 0, rows = 0 },
     testModeOn = { bytes = 309300, api = 303, frames = 0, widgets = 0, rows = 5 },
     testModeOnNext = { bytes = 474200, api = 351, frames = 24, widgets = 0, rows = 0 },
     statsUpdated = { bytes = 1136100, api = 193, statApi = 0, frames = 0, widgets = 0, rows = 0 },
@@ -133,4 +135,47 @@ return function(NS, mocks, Bud)
     Bud:transition("testModeOnNext", function() mocks.__fireTimers() end, spec("testModeOnNext", { iters = 3,
         setup = function() off(); NS.ToggleTestMode() end }))
     off()
+
+    -- ── The Journal's Log at keep = 2000 (rank 9): 2000 skill-ups and 2000 reputation changes this session ──
+    -- Invented entries, one every 10 s, over ten catalog skills and ten made-up faction ids; the live log, so the
+    -- player's char.log is put back after.
+    local SL, J = NS.SessionLog, NS.Journal
+    local savedLog, savedKeep = NS.db.char.log, NS.db.profile.journal.keep
+    local skills = {}
+    for key in pairs(NS.SkillCatalog) do skills[#skills + 1] = key end
+    table.sort(skills)
+    local now = mocks.time()
+    local log = {}
+    for i = 1, 4000 do
+        local t = now - (4000 - i) * 10
+        if i % 2 == 0 then
+            log[i] = { t = t, kind = "reputation", key = 900 + i % 10, old = i, new = i + 5, zone = "Zone " .. i % 7 }
+        else
+            log[i] = { t = t, key = skills[i % 10 + 1], old = i % 300, new = i % 300 + 1, zone = "Zone " .. i % 7 }
+        end
+    end
+    NS.db.profile.journal.keep = 2000
+    NS.db.char.log = log
+    SL:NewSession(now - 40000)
+    J.Show()
+    J.SelectTab("log")
+    J.SelectRange("session")
+    local panel = J.Frame().logPanel
+    local wheel = panel:GetScript("OnMouseWheel")
+    local down = false
+    Bud:frame("journalWheel2000", function()
+        down = not down
+        wheel(panel, down and -1 or 1)
+    end, spec("journalWheel2000", { iters = 6 }))
+    local typed = false
+    Bud:repaint("journalFilter2000", function()
+        typed = not typed
+        NS.JournalFilters.Set("kind", typed and "skill" or nil)
+        J.Render()
+    end, spec("journalFilter2000", { iters = 4 }))
+    J.ClearFilters()
+    J.Hide()
+    NS.db.char.log, NS.db.profile.journal.keep = savedLog, savedKeep
+    SL:NewSession(mocks.time())
+    mocks.__fireTimers()
 end
