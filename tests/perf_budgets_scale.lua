@@ -14,6 +14,9 @@
 -- commit that brought each fix gives the figures before it.
 
 local CEIL = {
+    hoverStats1000Wheel = { bytes = 1000, api = 5, statApi = 0, frames = 0, widgets = 0, rows = 0 },
+    hoverStats1000Again = { bytes = 1765400, api = 1323, statApi = 266, frames = 0, widgets = 0, rows = 41 },
+    hoverStats1000 = { bytes = 3466900, api = 2012, statApi = 266, frames = 108, widgets = 0, rows = 41 },
     journalWheel2000 = { bytes = 32800, api = 186, frames = 0, widgets = 0, rows = 0 },
     journalFilter2000 = { bytes = 271600, api = 189, frames = 0, widgets = 0, rows = 0 },
     testModeOn = { bytes = 309300, api = 303, frames = 0, widgets = 0, rows = 5 },
@@ -94,6 +97,25 @@ return function(NS, mocks, Bud)
     NS.Windows.Get("professions").Hide()
     win.Hide()
     mocks.__fireTimers()
+    -- The LDB panel ("window" style) over the Statistics feed with every category open in the tooltip's own
+    -- folds (rank 10): a hover, the same hover again with nothing changed in between (the pointer left and came
+    -- back), and a wheel tick in its body (F9).
+    local tipNodes = NS.Broker.TipNodeStore("statistics")
+    for c = 1, 40 do tipNodes[tostring(1000 + c)] = false end
+    local Br = NS.Broker
+    Bud:frame("hoverStats1000", function() Br.OnEnter(mocks.UIParent, "statistics") end, spec("hoverStats1000", {
+        iters = 3, counters = counters, setup = function() Br.HideTooltip(); NS.bus:SendMessage(NS.MSG.STATISTICS_UPDATED) end }))
+    Bud:frame("hoverStats1000Again", function() Br.OnEnter(mocks.UIParent, "statistics") end, spec("hoverStats1000Again", {
+        iters = 3, counters = counters, setup = function() Br.HideTooltip() end }))
+    Br.OnEnter(mocks.UIParent, "statistics")
+    local list = NS.BrokerPanel.Frame().list
+    local tipWheel, tipDown = list:GetScript("OnMouseWheel"), false
+    Bud:frame("hoverStats1000Wheel", function()
+        tipDown = not tipDown
+        tipWheel(list, tipDown and -1 or 1)
+    end, spec("hoverStats1000Wheel", { iters = 6, counters = counters }))
+    Br.HideTooltip()
+    for k in pairs(tipNodes) do tipNodes[k] = nil end
     foldAll(true)
     restore()
     SD:Reset()

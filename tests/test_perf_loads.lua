@@ -396,3 +396,37 @@ test("perf F8: a wheel tick re-filters nothing and redraws no side card; a filte
     M.__fireTimers()
     if not ok then error(err, 0) end
 end)
+
+-- ── F9: the LDB panel binds only the rows its view reaches ──────────────────────────────────────────
+
+test("perf F9: the LDB panel over 1000 rows binds only the rows in view, and a scroll binds the new view's", function()
+    withBigStatistics(function()
+        local B, P = NS.Broker, NS.BrokerPanel
+        local tipNodes = B.TipNodeStore("statistics")
+        for c = 1, 40 do tipNodes[tostring(1000 + c)] = false end
+        local ok, err = pcall(function()
+            B.OnEnter(M.UIParent, "statistics")
+            assertEqual(B.Tip(), P.Frame(), "the panel style")
+            local slots = P.Slots()
+            assertTrue(#slots >= 1000, "every row has its place: " .. #slots)
+            local bound = #P.Rows()
+            assertTrue(bound > 0 and bound <= 60, "about one view and a half bound, not all: " .. bound)
+            for _, row in ipairs(P.Rows()) do
+                assertEqual(row.baseH, row.slot.h, "a bound row as tall as its slot (no hint on a statistic)")
+                assertEqual(row.openFrom, "none", "dressed as the panel's (no click hint)")
+            end
+            local first = P.Rows()[1]
+            P.SetScroll(40)
+            assertEqual(P.Rows()[1], first, "a wheel tick inside the band binds nothing new")
+            local _, most = P.Scroll()
+            P.SetScroll(most)
+            local last = false
+            for _, row in ipairs(P.Rows()) do last = last or row.slot == slots[#slots] end
+            assertTrue(last, "scrolled to the end, the last row is bound")
+            assertTrue(#P.Rows() <= 60, "and still only the view's rows")
+        end)
+        B.HideTooltip()
+        for k in pairs(tipNodes) do tipNodes[k] = nil end
+        if not ok then error(err, 0) end
+    end)
+end)

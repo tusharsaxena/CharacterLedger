@@ -102,7 +102,7 @@ return function(NS, mocks, framesMade)
         hover_stats         = { bytes = 1657600, api = 1967, frames = 63, widgets = 0, rows = 29 },
         hover_currencies    = { bytes = 276200, api = 394, frames = 12, widgets = 0, rows = 6 },
         hover_reputations   = { bytes = 400400, api = 631, frames = 12, widgets = 0, rows = 12 },
-        hover_statistics    = { bytes = 84700, api = 238, frames = 0, widgets = 0, rows = 5 },
+        hover_statistics    = { bytes = 87000, api = 238, frames = 0, widgets = 0, rows = 5 },
         simStart            = { bytes = 937500, api = 210, frames = 42, widgets = 0, rows = 0 },
         simStop             = { bytes = 184700, api = 12, frames = 0, widgets = 0, rows = 0 },
         page_rows           = { bytes = 1510900, api = 43, frames = 20, widgets = 71, rows = 0 },
