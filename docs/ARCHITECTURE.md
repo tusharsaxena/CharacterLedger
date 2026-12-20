@@ -74,6 +74,15 @@ column filters (`NS.JournalFilters`, R5-SM-11), the shared-collapse reader
 `settings/` holds the schema,
 the slash table and the settings pages.
 
+Drawing at scale (PL-R-CharacterLedger, the perf/loads run of 2026-12-19; [performance.md](performance.md)): the
+family windows and the LDB panel lay every row's place as a slot and bind pooled rows only to the slots within
+half a view above and below the scroll (`W.BindRows`, the panel's own binding); the Statistics read is stepped
+over frames past `SD.STEP_ROWS` rows (LibKa0s-Stepper-1.0), a queued category showing one "Loading..." row;
+`LAYOUT_CHANGED` carries a family scope, so a fold or a collapse re-lays only the windows showing that family;
+the Journal Log caches its filtered rows; and `modules/OpenTimers.lua` runs every window's open, the Journal's
+open and tab switch and the trainer popup's open under LibKa0s-DebugLog-1.0's open timer (`/cl diagnostics`
+lists them in its `timing` section).
+
 Window chrome (the title band and test strip, the title-bar marks, the footers), the colors written
 onto `GameTooltip` and the detached and merged windows' style and snap drags are in `module-map.md`
 too, under *Window chrome*, and so is the file-size watch.
@@ -112,7 +121,8 @@ Every row, default and migration, and each piece of named state with its one own
 Every message in `NS.MSG` is declared once in `core/Bus.lua` as `NS.MSG.<KEY>` through
 LibKa0s-Bus-1.0's strict catalog. Data modules send the model messages (skills, stats, bonuses, and the reputations,
 currencies and statistics trees) and the change messages (`SKILL_UP`, `REP_CHANGED`,
-`CURRENCY_CHANGED`); `Blocks` sends `LAYOUT_CHANGED`; the windows and feed tooltips say when they show;
+`CURRENCY_CHANGED`); `Blocks` sends `LAYOUT_CHANGED` (with a family scope for a fold or a collapse, none for a
+dock or a layout setting); the windows and feed tooltips say when they show;
 the simulator sends `SIM_TICK`. The register, with every sender, payload and consumer, is
 [message-bus.md](message-bus.md).
 

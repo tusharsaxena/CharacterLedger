@@ -2373,3 +2373,59 @@ window was already plain. Forever, the one client.
   panel (`/cl perf help` names the verb): its title bar reads **Character Ledger — Perf Run**. Neither says "Ka0s";
   Settings → AddOns, Options → Keybindings and the minimap button's tooltip still read **Ka0s Character Ledger**.
   Result: pass (owner-marked 2026-12-19)
+
+## Perf and loads (PL-R-CharacterLedger, 2026-12-20)
+
+The perf/loads run (Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`): the windows and the LDB panel draw
+only the rows in view, the Statistics read is stepped, a fold re-lays only its window, and every open is timed.
+Forever, the one client. These rows are new; [performance.md](performance.md) has the figures.
+
+- **SM-PL-1** (F1, Forever) Open the Statistics window and click Expand all (every category open). Scroll from the
+  top to the bottom with the wheel, then drag the scroll bar back to the top: every row is drawn wherever the view
+  stops, no blank gap, no row drawn twice, the stripes alternating. Resize the window taller: the rows the new height
+  reaches are drawn at once.
+  Result:
+- **SM-PL-2** (F1, Forever) With the Statistics window scrolled to the middle, a statistic changes (kill a creature
+  or loot an item that counts in a shown category): the shown rows take their new values; scroll to a row that was
+  off-screen when it changed: it shows the new value too.
+  Result:
+- **SM-PL-3** (F2, Forever) After a `/reload`, open the Statistics window with every category folded, then click
+  Expand all. The window draws at once; the categories further down show one "Loading..." row each, replaced by
+  their statistics over the next few frames, with no hitch. A "Loading..." row has no pin entry in its right-click
+  menu and its tooltip shows the category's name only.
+  Result:
+- **SM-PL-4** (F3, Forever) Open all six windows. Fold and unfold a reputation header in the Reputations window, and
+  collapse and expand a block in the Professions window: each change shows at once in its own window and the other
+  windows do not flicker or jump their scroll position.
+  Result:
+- **SM-PL-5** (F4, Forever) Open the Character Stats window, close it, and open it again with nothing changed: it
+  reopens at once, rows in place. Close it, change a layout setting (for example a block's order on the Layout
+  page), open it again: the new layout shows.
+  Result:
+- **SM-PL-6** (F5, Forever) Open the Journal's Alts tab with three or more stored characters: every character
+  column shows its cells. Widen the Journal until more columns fit: the new columns fill their cells with no empty
+  column.
+  Result:
+- **SM-PL-7** (F6, Forever) Windows and the Journal closed. `/cl test`: the main window shows with its amber strip,
+  then the Journal, test mode's toasts and the arrow appear a moment later. `/cl test` off: all of them close.
+  `/cl test` and at once `/cl test` again: no Journal or toast is left behind.
+  Result:
+- **SM-PL-8** (F7, Forever) `/cl debug` on. Open a family window, then the Journal, then switch Journal tabs: the
+  debug console writes one `[TIMING]` line for each, naming it (for example "statistics window", "journal",
+  "journal tab"), the first of each marked as the session's first. `/cl diagnostics`: the report ends with a timing
+  section listing each label's count and its first, last and largest milliseconds.
+  Result:
+- **SM-PL-9** (F7, Forever) With `/cl debug` on, do something that takes the client a long frame (open the
+  Statistics window cold right after a `/reload`, or a loading screen): a long-frame line names the last timed open
+  if a frame ran past 100 ms. With `/cl debug` off, no such line is written.
+  Result:
+- **SM-PL-10** (F8, Forever) With a long Log (a farming session, or `/cl test`), open the Journal's Log tab. Scroll
+  it with the wheel: smooth, the summary and ETA cards unchanged. Set a Type filter, then a Name filter, then clear
+  them: the rows, the summary and the ETA card follow each change at once. Gain a skill-up while the Log shows: the
+  new row and the summary appear.
+  Result:
+- **SM-PL-11** (F9, Forever) The LDB tooltip in the Main window style on the Statistics feed, with many categories
+  open in it. Hover the feed: the tooltip shows at once. Scroll its body to the end with the wheel and back: every
+  row is drawn, no gap. Fold a category from its header: it folds where it stands. Leave and hover again: the
+  tooltip shows the same rows.
+  Result:

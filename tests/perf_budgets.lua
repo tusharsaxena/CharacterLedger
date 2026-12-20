@@ -19,14 +19,17 @@
 -- `/cl test` without its surfaces, so the windows' first opens stay first opens. Nothing is copied from a
 -- player's SavedVariables, and nothing from ForeverDB or QuestieDB.
 --
--- WHAT IS NOT HERE YET. The audit (inputs/audit/CharacterLedger.md of the bundle) measured these over
--- budget, and the kit cannot mark a check as expected-over, so each arrives with its fix in
--- PL-R-CharacterLedger's step 3: the Statistics window at about 1000 rows (Expand all cold, one category
--- fold, a full relayout and a same-shape repaint; ranks 1-4), the LAYOUT_CHANGED fan-out with all six
--- windows shown (rank 5), the Journal's first switch to Alts (rank 6, done untimed below so the later
--- switches can be measured), turning test mode on (rank 7: a transition under performance-§13, 16 ms),
--- the Journal Log at keep = 2000 (rank 9) and the LDB panel hover over a feed with many unfolded rows
--- (rank 10; the hovers below are the sample's). Nothing is stepped yet.
+-- WHAT IS NOT HERE YET. Nothing the audit (inputs/audit/CharacterLedger.md of the bundle) measured over budget.
+-- PL-R-CharacterLedger's step 3 brought each over-budget row with its fix, as checks in
+-- tests/perf_budgets_scale.lua, called at the end of this file in the same run: the Statistics window at about
+-- 1000 rows (ranks 1-4: statsExpandAll, the stepped statsExpandSteps and its statsExpandRepaint, statsFold,
+-- statsRelayout, statsRepaint, statsUpdated), the LAYOUT_CHANGED fan-out with all six windows shown (rank 5:
+-- fanoutTreeFold, fanoutCollapse), turning test mode on (rank 7: testModeOn, testModeOnNext), the Journal Log at
+-- keep = 2000 (rank 9: journalWheel2000, journalFilter2000) and the LDB panel over 1000 open rows (rank 10:
+-- hoverStats1000, hoverStats1000Again, hoverStats1000Wheel). The Journal's first switch to Alts (rank 6) is
+-- journalFirstAlts below. Still owed, and recorded in docs/performance.md: the audit's one-pass-a-frame coalescing
+-- of LAYOUT_CHANGED (F3), per-provider generation counters (F4), an idle pre-warm of the Alts tab (F5) and the
+-- LDB panel's dirty flag (F9). Only the Statistics read is stepped (statsExpandSteps).
 
 local PB = dofile("tests/_kit/perf_budget.lua")
 

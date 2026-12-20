@@ -23,7 +23,7 @@ under `tests/` and the kit's (`test_eol`, `test_prose`, `test_layout_cap`, `test
 `test_lizard_sighted`, `test_skin_values`, `test_skin_switch`, `test_client_globals`, and since kit
 revision 68 `test_toc_paths`: every `core/`, `modules/` or `settings/` path a TOC comment names exists;
 since kit revision 78 `test_foreverdb_loads`: no addon file loads ForeverDB itself) by
-directory. As measured on 2026-12-20 the suite runs 1401 passed, 0 failed, 1 skipped (1402), the
+directory. As measured on 2026-12-20 the suite runs 1418 passed, 0 failed, 1 skipped (1419), the
 [test-cases.md](test-cases.md) Total.
 `tests/wow_mock.lua` is a thin extender over the kit's base mock. Three suites are named by the
 rules that mandate them: `test_surface_parity` (testing-§8, every degradation stub against a real
@@ -81,7 +81,11 @@ feed's own Classic tooltip dressed with lines, below), `tests/fixture_icon_widge
 `tests/fixture_statistics.lua` (SMW-10: the Statistics tab in Forever's shapes with counted calls, a small tree and a
 1000-row one, read by `tests/test_statistics.lua` and the `statisticsFullRead` / `statisticsRefresh` scenarios of
 `tests/perf.lua`). `tests/perf_budgets.lua` is `tests/perf.lua`'s frame-budget half (performance-§13; its ceilings and
-what it measures are in [performance.md](performance.md), *Frame budgets*).
+what it measures are in [performance.md](performance.md), *Frame budgets*); it ends by calling
+`tests/perf_budgets_scale.lua`, the checks at scale (the Statistics window and the LDB panel at about 1000 rows,
+the six-window `LAYOUT_CHANGED` fan-out, test mode's start, the Journal Log at keep = 2000), with its own ceilings.
+`tests/test_perf_loads.lua` holds the behavior cases of the perf/loads fixes F1-F9 (PL-R-CharacterLedger), one or
+two each, on the same invented fixtures.
 
 Several kit suites read `git ls-files`, so a new file must be staged before it is checked.
 
