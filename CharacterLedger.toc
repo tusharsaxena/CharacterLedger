@@ -216,6 +216,10 @@ modules\JournalFilters.lua
 modules\Journal.lua
 # SMW-08: the tree families' Alts sub-tabs; registers with NS.Journal at FILE SCOPE, so it follows modules\Journal.lua.
 modules\AltsTrees.lua
+# PL-R-CharacterLedger F7: the open and transition timers (LibKa0s-DebugLog-1.0 OpenTimer) around the family
+# windows', the Journal's and the trainer popup's Show; wraps NS.Windows, NS.MainWindow, NS.Journal and
+# NS.TrainerPopup at FILE SCOPE, so it follows modules\MainWindow.lua, modules\Journal.lua and modules\TrainerPopup.lua.
+modules\OpenTimers.lua
 # T4.2: subscribes to SKILL_UP / SKILLS_UPDATED on its own bus target at FILE SCOPE (after core\Bus.lua);
 # reads NS.SkillData, NS.Trainers and the settings at CALL time.
 modules\Alerts.lua

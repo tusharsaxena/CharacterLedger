@@ -301,3 +301,52 @@ test("perf F6: test mode turned off before its second frame never shows the Jour
     testOff()
     if not ok then error(err, 0) end
 end)
+
+-- ── F7: every window's open, the Journal's open and tab switch are timed ─────────────────────────────
+
+local function timing(label)
+    for _, t in ipairs(NS.DebugLog:Timings()) do if t.label == label then return t end end
+    return nil
+end
+
+test("perf F7: a window's show, the Journal's show and its tab switch each count under their open timer", function()
+    local W, J = NS.Windows.Get("currencies"), NS.Journal
+    local before = timing("currencies window")
+    local n0 = before and before.count or 0
+    W.Show()
+    W.Hide()
+    W.Show()
+    W.Hide()
+    assertEqual(timing("currencies window").count, n0 + 2, "two shows, two timed opens")
+    local j0 = timing("journal") and timing("journal").count or 0
+    local t0 = timing("journal tab") and timing("journal tab").count or 0
+    J.Show()
+    J.SelectTab("alts")
+    J.SelectTab("log")
+    J.Hide()
+    assertEqual(timing("journal").count, j0 + 1)
+    assertEqual(timing("journal tab").count, t0 + 2)
+    M.__fireTimers()
+end)
+
+test("perf F7: with logging on, a timed open writes one TIMING line naming it; diagnostics list the counts", function()
+    local D = NS.DebugLog
+    local was = NS.State.debug
+    D:SetEnabled(true)
+    local ok, err = pcall(function()
+        local n = #D.buffer
+        NS.Windows.Get("skills").Show()
+        local found
+        for i = n + 1, #D.buffer do
+            if tostring(D.buffer[i]):find("skills window", 1, true) then found = D.buffer[i] end
+        end
+        assertTrue(found ~= nil, "a TIMING line for the skills window")
+        local names = {}
+        for _, sec in ipairs(NS.Diagnostics.Sections()) do names[#names + 1] = sec[1] end
+        assertEqual(names[#names], "timing", "the diagnostics end with the timing section")
+    end)
+    NS.Windows.Get("skills").Hide()
+    D:SetEnabled(was)
+    M.__fireTimers()
+    if not ok then error(err, 0) end
+end)

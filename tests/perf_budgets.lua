@@ -96,7 +96,7 @@ return function(NS, mocks, framesMade)
         journalRange        = { bytes = 36300, api = 186, frames = 0, widgets = 0, rows = 0 },
         journalColumnFilter = { bytes = 36300, api = 186, frames = 0, widgets = 0, rows = 0 },
         trainerOpen         = { bytes = 240100, api = 108, frames = 13, widgets = 0, rows = 0 },
-        trainerReopen       = { bytes = 7500, api = 18, frames = 0, widgets = 0, rows = 0 },
+        trainerReopen       = { bytes = 8800, api = 21, frames = 0, widgets = 0, rows = 0 },
         hover_professions   = { bytes = 1137600, api = 827, frames = 59, widgets = 0, rows = 8 },
         hover_skills        = { bytes = 798800, api = 991, frames = 28, widgets = 0, rows = 15 },
         hover_stats         = { bytes = 1657600, api = 1967, frames = 63, widgets = 0, rows = 29 },
@@ -114,7 +114,7 @@ return function(NS, mocks, framesMade)
         page_bars           = { bytes = 1716100, api = 24, frames = 6, widgets = 158, rows = 0 },
         tab_bars            = { bytes = 1717100, api = 17, frames = 0, widgets = 164, rows = 0 },
         report_probe        = { bytes = 263100, api = 78, frames = 16, widgets = 0, rows = 0, lines = 3 },
-        report_diagnostics  = { bytes = 160700, api = 86, frames = 0, widgets = 0, rows = 0, lines = 81 },
+        report_diagnostics  = { bytes = 186600, api = 96, frames = 1, widgets = 0, rows = 0, lines = 90 },
         report_list         = { bytes = 383100, api = 0, frames = 0, widgets = 0, rows = 0, lines = 634 },
     }
     local function spec(name, extra)

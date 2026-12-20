@@ -141,6 +141,10 @@ NS.DebugLog = lib:New({
     },
 })
 
+-- performance-§13 (PL-R-CharacterLedger F7): a frame over LONG_FRAME_MS (100 ms) writes one "long frame" line
+-- naming the last timed open (modules/OpenTimers.lua). Its one OnUpdate runs only while logging is on.
+if NS.DebugLog.WatchLongFrames then NS.DebugLog:WatchLongFrames(true) end
+
 NS.Debug         = NS.DebugLog.Debug
 NS.DebugOnce     = NS.DebugLog.DebugOnce
 NS.DebugChanged  = NS.DebugLog.DebugChanged

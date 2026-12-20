@@ -207,5 +207,7 @@ function NS.Diagnostics.Sections()
         { "layout",   layout },
         { "sim",      sim },
         { "rejected", rejected },
+        -- performance-§13 (F7): each timed open and transition this session (modules/OpenTimers.lua).
+        { "timing",   NS.DebugLog and NS.DebugLog.TimingSection or function(out) out:add(TAG, "no open timer") end },
     }
 end
