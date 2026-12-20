@@ -15,6 +15,9 @@ marked as such rather than listed as a requirement.
 - **Nothing else.** Every library is vendored under `libs/` and committed (library-stack), so the
   player installs no separate library addon. `## OptionalDeps:` names the vendored libs for load
   ordering, not as things to download.
+- **Large data: none.** The addon loads no large data addon (documentation-§7, performance-§14): it
+  reads no ForeverDB or ForeverDB_Full, and the TOC and `.pkgmeta` name neither
+  (`tests/test_no_foreverdb.lua`).
 - **Optional: EllesmereUI.** A third-party addon, not required and not vendored. `## OptionalDeps:`
   also names it so it loads first when installed; with it present, the General page's Skin source
   can take this addon's look from EllesmereUI instead of a Ka0s skin (`core/SkinSetup.lua`).
