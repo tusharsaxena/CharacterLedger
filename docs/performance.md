@@ -42,6 +42,38 @@ The offline scenarios (`tests/perf.lua`, outside the gate) time each bucket's pa
 with capture off and on; `api/iter` counts the client's global functions (and `C_*` members) called
 per iteration, frame methods excluded.
 
+## Frame budgets
+
+`tests/perf.lua` runs the frame-budget checks of performance-§13 first, from `tests/perf_budgets.lua`, on a session
+where no window has been built, through the kit's `tests/_kit/perf_budget.lua`. Each prints one `budget:` line and
+the run exits 1 on any breach (a release check, never a commit gate). Wall clock is judged against the owner's
+budgets times the kit's factor (2): first open 50 ms, a transition or repaint 16 ms, any other frame 16 ms. The
+deterministic figures are judged strictly against ceilings, the figures measured on 2026-12-20 plus about 2%:
+bytes, client API calls, frames created, AceGUI widgets made, rows laid (`NS.Rows.Acquire` calls) and, for the
+report verbs, console lines written. The data is test mode's sample character (`defaults/Preview_Forever.lua`)
+drawn without test mode's surfaces, so the first opens stay first.
+
+What is measured:
+
+- **Windows:** the first open of each of the six family windows, a full repaint of each, the values-only repaint,
+  the Character Stats window's re-open; a block's collapse, the window's fold to its title bar, a reputation
+  header's fold and the Reputations window's Expand / Collapse all; the Journal's first open, its Log and Alts
+  tab switch, its Alts chips, a wheel tick, the range picker and a column filter; the trainer popup's first open
+  and re-open; an LDB hover of each feed in the panel style; the simulator's start and stop.
+- **Settings pages of the addon's own building:** Rows (each tab a boxed list, `settings/BoxList.lua`), Layout (the
+  Block order list), Broker (the Pins tab) and Bars (the bar text's preset and Custom rows): each page's first draw
+  and a tab switch.
+- **Report verbs:** `/cl probe`, `/cl diagnostics` and `/cl list` (it walks the profile's settings). `/cl list`
+  writes about 620 chat lines in its one frame, past `REPORT_SYNC_LINES` (100); it is the library's settings
+  list, written to chat by the report-routing ruling.
+
+Not measured yet: the rows the perf audit of 2026-12-19 found over budget (Ka0sAddonsCommonTasks
+`docs/2026-12-19-PERF_LOADS_WINDOWS/inputs/audit/CharacterLedger.md`): the Statistics window at about 1000 rows
+(Expand all, one category fold, a full relayout, a same-shape repaint), the `LAYOUT_CHANGED` fan-out with all six
+windows shown, the Journal's first switch to Alts, turning test mode on (a transition, 16 ms), the Journal Log at
+keep = 2000 and the LDB panel over a feed with many unfolded rows. The kit cannot mark a check as expected over, so
+each arrives with its fix.
+
 ## Capture
 
 `/cl perf` prints the workflow. A capture holds the latch's `perf` hold: the addon stands down

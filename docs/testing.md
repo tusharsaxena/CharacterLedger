@@ -80,7 +80,8 @@ windows seen as one, for the cases written before the split), `tests/fixture_ldb
 feed's own Classic tooltip dressed with lines, below), `tests/fixture_icon_widget.lua` and
 `tests/fixture_statistics.lua` (SMW-10: the Statistics tab in Forever's shapes with counted calls, a small tree and a
 1000-row one, read by `tests/test_statistics.lua` and the `statisticsFullRead` / `statisticsRefresh` scenarios of
-`tests/perf.lua`).
+`tests/perf.lua`). `tests/perf_budgets.lua` is `tests/perf.lua`'s frame-budget half (performance-§13; its ceilings and
+what it measures are in [performance.md](performance.md), *Frame budgets*).
 
 Several kit suites read `git ls-files`, so a new file must be staged before it is checked.
 

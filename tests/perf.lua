@@ -21,11 +21,27 @@ do
 end
 
 local mocks, NS = buildMocks(), {}
+-- Frames created, counted at the source: wrapped BEFORE the load, so a file that caches
+-- `local CreateFrame = CreateFrame` caches the counted one (the frame-budget checks' `frames`).
+local framesMade = 0
+do
+    local create = mocks.CreateFrame
+    mocks.CreateFrame = function(...)
+        framesMade = framesMade + 1
+        return create(...)
+    end
+end
 Loader.loadAll(Loader.xmlFiles("libs/LibKa0s/LibKa0s.xml"), NS, mocks)
 Loader.loadAll(Loader.tocFiles("CharacterLedger.toc"), NS, mocks)
 NS.addon:OnInitialize()
 NS.db.profile.skin.pickerSeen = true
 NS.addon:OnEnable()
+mocks.__fireTimers()
+
+-- The frame budgets (performance-§13) run first, on a session where no window has been built yet, so
+-- each first open is a first open. They leave every surface hidden; the scenarios below then show the
+-- Professions window as before.
+local budgets = dofile("tests/perf_budgets.lua")(NS, mocks, function() return framesMade end)
 NS.MainWindow.Show()
 
 -- api/iter: calls of the client's global functions (and C_* namespace members) per iteration,
@@ -45,14 +61,20 @@ end
 -- One uncounted call first: what a path allocates once (a capture's bucket record on its first Note, a
 -- cache filled on first use) is not a per-iteration cost, and left in it shows as a fraction of a byte
 -- per iteration that hides whether the gated bracket allocates (review F-002, M2).
+-- bytes/iter is GROSS, the collector stopped for the loop (PL-R-CharacterLedger, 2026-12-20): a net heap
+-- move depends on how often the incremental collector runs, which depends on the heap the run already holds,
+-- so the same path read 209 KB with nothing built and 956 KB after the frame-budget run had built every
+-- surface. Stopped, the figure is what the path allocates, whatever ran before it.
 local function measure(name, iters, fn)
     fn()
     collectgarbage("collect")
+    collectgarbage("stop")
     local kb0, t0 = collectgarbage("count"), os.clock()
     apiCalls = 0
     for _ = 1, iters do fn() end
     local ms = (os.clock() - t0) * 1000 / iters
     local bytes = math.max(0, (collectgarbage("count") - kb0) * 1024 / iters)
+    collectgarbage("restart")
     return { name = name, iters = iters, ms = ms, api = apiCalls / iters, bytes = bytes }
 end
 
@@ -190,6 +212,9 @@ for _, k in ipairs(skipped) do print(("%-22s %s"):format(k.name, k.why)) end
 print("")
 if tabInstructions then print(tabInstructions); print("") end
 print("timings are for orientation only — compare scenarios within a run, never across machines")
+
+-- The frame-budget run's summary line; any breach exits 1 here, after the table above printed.
+budgets:finish()
 
 if opts.out then
     local parts = {}
