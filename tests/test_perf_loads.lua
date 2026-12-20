@@ -134,3 +134,66 @@ test("perf F2: a loading row is never pinnable, and a reset drops the queue", fu
         M.__fireTimers()
     end)
 end)
+
+-- ── F3: a fold or a collapse re-lays only the window holding it ───────────────────────────────────────
+
+local function withSixSampleWindows(fn)
+    NS.State.testMode = true
+    NS.Preview.Apply(true)
+    local renders, saved = {}, {}
+    local ok, err = pcall(function()
+        for _, fid in ipairs(NS.FAMILY_ORDER) do
+            local W = NS.Windows.Get(fid)
+            W.Show()
+            saved[fid] = W.Render
+            renders[fid] = 0
+            W.Render = function(...) renders[fid] = renders[fid] + 1 return saved[fid](...) end
+        end
+        M.__fireTimers()
+        fn(renders)
+    end)
+    for fid, f in pairs(saved) do NS.Windows.Get(fid).Render = f end
+    NS.Windows.HideAll()
+    NS.Preview.Apply(false)
+    NS.State.testMode = false
+    M.__fireTimers()
+    if not ok then error(err, 0) end
+end
+
+local function rendered(renders)
+    local out = {}
+    for _, fid in ipairs(NS.FAMILY_ORDER) do if renders[fid] > 0 then out[#out + 1] = fid end end
+    for fid in pairs(renders) do renders[fid] = 0 end
+    return table.concat(out, ",")
+end
+
+test("perf F3: a tree fold, a block collapse and a window's Expand all re-lay only that window", function()
+    withSixSampleWindows(function(renders)
+        local header
+        for _, row in ipairs(NS.Windows.Get("reputations").Rows()) do
+            if row.entry and row.entry.nodeKey ~= nil then header = header or row end
+        end
+        rendered(renders)
+        NS.Tree.Toggle(header.family, header.entry.nodeKey)
+        assertEqual(rendered(renders), "reputations", "a reputation fold")
+        NS.Tree.Toggle(header.family, header.entry.nodeKey)
+        rendered(renders)
+        NS.Blocks:SetCollapsed("primary", true)
+        assertEqual(rendered(renders), "professions", "a block collapse")
+        NS.Blocks:SetCollapsed("primary", false)
+        rendered(renders)
+        local toggle = NS.Windows.Get("stats").Frame().toggleAllButton
+        toggle:GetScript("OnClick")(toggle, "LeftButton")
+        assertEqual(rendered(renders), "stats", "Collapse all, one bracket")
+        toggle:GetScript("OnClick")(toggle, "LeftButton")
+        rendered(renders)
+    end)
+end)
+
+test("perf F3: an unscoped layout change (a dock, a skin write) still re-lays every shown window", function()
+    withSixSampleWindows(function(renders)
+        rendered(renders)
+        NS.bus:SendMessage(NS.MSG.LAYOUT_CHANGED)
+        assertEqual(rendered(renders), table.concat(NS.FAMILY_ORDER, ","))
+    end)
+end)

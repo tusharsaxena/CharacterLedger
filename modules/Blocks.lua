@@ -145,10 +145,33 @@ function B.Undocked() return pick(false) end
 
 -- While B:SetAllCollapsed writes, the collapses stay quiet: one click, one LAYOUT_CHANGED.
 local bulk = false
+-- The scope the bulk's writes add up to (F3): nil none yet, false every surface, else { [family] = true }.
+local bulkScope
 
-function B.Changed()
-    if bulk then return end
-    if NS.bus and NS.MSG then NS.bus:SendMessage(NS.MSG.LAYOUT_CHANGED) end
+--- A layout change. `scope` (PL-R-CharacterLedger F3), when given, is { [family] = true }: only those
+--- families' windows hold what moved (a block's collapse, a tree header's fold), so only they re-lay; nil is
+--- every surface (a dock, a detach, a look or skin write). The detached frames re-lay either way.
+function B.Changed(scope)
+    if bulk then
+        if scope == nil then
+            bulkScope = false
+        elseif bulkScope ~= false then
+            bulkScope = bulkScope or {}
+            for fid in pairs(scope) do bulkScope[fid] = true end
+        end
+        return
+    end
+    if NS.bus and NS.MSG then NS.bus:SendMessage(NS.MSG.LAYOUT_CHANGED, scope) end
+end
+
+--- The scope (B.Changed's) of blocks `ids`: the families whose windows dock them.
+function B.ScopeOf(ids)
+    local scope = {}
+    for _, id in ipairs(ids) do
+        local d = NS.BlockDefs[id]
+        if d and d.family then scope[d.family] = true end
+    end
+    return scope
 end
 
 --- Run `fn` now, or after combat (NS.SecureOverlay's queue, T3.3): a dock, detach or collapse moves
@@ -183,7 +206,7 @@ function B.StoreCollapsed(id, collapsed)
     if not s then return false end
     lastRan = whenSafe("collapse:" .. id, function()
         s.collapsed = collapsed and true or false
-        B.Changed()
+        B.Changed(B.ScopeOf({ id }))   -- only the window docking it re-lays (F3)
     end)
     return lastRan
 end
@@ -289,13 +312,14 @@ end
 -- LAYOUT_CHANGED is sent once, after.
 local function bracket(verb, write)
     local S = NS.SchemaRuntime
-    bulk = true
+    bulk, bulkScope = true, nil
     local ok, err = pcall(function()
         if S and S.BulkRun then S.BulkRun(verb, "layout.blocks", write) else write() end
     end)
-    bulk = false
+    local scope = bulkScope
+    bulk, bulkScope = false, nil
     if not ok then error(err, 0) end
-    B.Changed()
+    B.Changed(scope or nil)   -- the writes' families; every surface when one was unscoped or none wrote
 end
 
 --- Collapse (true) or expand (false) the blocks `ids`, each through the seam (SetAllCollapsed's
@@ -930,10 +954,17 @@ end
 
 -- A layout change (a dock, a collapse, a hidden row) or a skin switch: a full layout even when the
 -- row set did not move, because a values-only pass would leave every bar, header and icon well in
--- the old skin's colors.
-local function relayout()
+-- the old skin's colors. A scoped change (F3: a collapse, a tree fold) re-lays only its families' windows.
+local function relayout(_, scope)
     if NS.IsStoodDown and NS.IsStoodDown() then return end
-    if NS.MainWindow then NS.MainWindow.Refresh(true) end
+    if type(scope) == "table" and NS.Windows then
+        for fid in pairs(scope) do
+            local win = NS.Windows.Get(fid)
+            if win then win.Refresh(true) end
+        end
+    elseif NS.MainWindow then
+        NS.MainWindow.Refresh(true)
+    end
     if NS.Detached then NS.Detached.Refresh() end
     -- The in-game check that a look write reached the bars (/cl debug): the bar height drawn now.
     if NS.State.debug then

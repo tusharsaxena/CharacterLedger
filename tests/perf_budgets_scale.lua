@@ -14,6 +14,8 @@
 -- commit that brought each fix gives the figures before it.
 
 local CEIL = {
+    fanoutTreeFold = { bytes = 183800, api = 469, frames = 0, widgets = 0, rows = 11 },
+    fanoutCollapse = { bytes = 127000, api = 317, frames = 0, widgets = 0, rows = 5 },
     statsExpandSteps = { bytes = 938300, api = 17, statApi = 1561, frames = 0, widgets = 0, rows = 0, steps = 3 },
     statsExpandRepaint = { bytes = 1885000, api = 955, statApi = 0, frames = 0, widgets = 0, rows = 41 },
     statsExpandAll = { bytes = 4525400, api = 2371, statApi = 521, frames = 201, widgets = 0, rows = 41 },
@@ -83,4 +85,27 @@ return function(NS, mocks, Bud)
     foldAll(true)
     restore()
     SD:Reset()
+
+    -- ── The LAYOUT_CHANGED fan-out: a fold or a collapse with all six sample windows shown (rank 5) ───
+    NS.State.testMode = true
+    NS.Preview.Apply(true)
+    for _, fid in ipairs(NS.FAMILY_ORDER) do NS.Windows.Get(fid).Show() end
+    mocks.__fireTimers()
+    local header
+    for _, row in ipairs(NS.Windows.Get("reputations").Rows()) do
+        if row.entry and row.entry.nodeKey ~= nil then header = header or row end
+    end
+    assert(header, "the sample's Reputations window has a tree header")
+    local family, nodeKey = header.family, header.entry.nodeKey
+    Bud:transition("fanoutTreeFold", function() Tree.Toggle(family, nodeKey) end, spec("fanoutTreeFold", { iters = 6 }))
+    local collapsed = false
+    Bud:transition("fanoutCollapse", function()
+        collapsed = not collapsed
+        NS.Blocks:SetCollapsed("primary", collapsed)
+    end, spec("fanoutCollapse", { iters = 6 }))
+    NS.Blocks:SetCollapsed("primary", false)
+    NS.Windows.HideAll()
+    NS.Preview.Apply(false)
+    NS.State.testMode = false
+    mocks.__fireTimers()
 end

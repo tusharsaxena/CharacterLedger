@@ -40,9 +40,11 @@ test("round2 layout: the window is wide enough for its body and the scroll bar's
         local width, found
         rawset(f, "SetWidth", function(_, v) width = v end)
         rawset(f.scroll, "SetPoint", function(_, point, _, _, x) if point == "BOTTOMRIGHT" then found = x end end)
-        NS.Blocks:SetCollapsed("weapon", true)   -- a new row set: a full layout runs
+        -- A new row set in the frame's own window (the Professions one: a collapse re-lays only the window
+        -- docking the block, PL-R-CharacterLedger F3): a full layout runs.
+        NS.Blocks:SetCollapsed("secondary", true)
         M.__fireTimers()
-        NS.Blocks:SetCollapsed("weapon", false)
+        NS.Blocks:SetCollapsed("secondary", false)
         M.__fireTimers()
         rawset(f, "SetWidth", nil)
         rawset(f.scroll, "SetPoint", nil)

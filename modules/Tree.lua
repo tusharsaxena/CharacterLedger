@@ -87,8 +87,10 @@ function Tree.IsFolded(family, key, store)
     return v == true
 end
 
-local function changed()
-    if NS.Blocks and NS.Blocks.Changed then NS.Blocks.Changed() end
+-- A fold moves only `family`'s window (F3: a scoped LAYOUT_CHANGED); a fold in the LDB tooltip's own store
+-- moves no window at all, but its block may show detached, which re-lays either way.
+local function changed(family)
+    if NS.Blocks and NS.Blocks.Changed then NS.Blocks.Changed(family and { [family] = true } or nil) end
 end
 
 --- Stores node `key`'s fold; a keyless node is never stored. Sends LAYOUT_CHANGED (the window redraws).
@@ -97,7 +99,7 @@ function Tree.SetFolded(family, key, folded, store)
     local s = store or Tree.Store(family)
     s[tostring(key)] = folded and true or false
     NS.Debug("Click", "%s %s in %s", folded and "folded" or "opened", tostring(key), family)
-    changed()
+    changed(family)
     return folded and true or false
 end
 
@@ -113,7 +115,7 @@ function Tree.SetAll(family, entries, folded, store)
     for _, e in ipairs(entries or {}) do
         if e.header and e.nodeKey ~= nil then s[tostring(e.nodeKey)] = folded and true or false end
     end
-    changed()
+    changed(family)
 end
 
 --- The rows `entries` shows under `family`'s folds, in order: each { entry, depth, indent, header,
