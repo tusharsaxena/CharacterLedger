@@ -114,7 +114,7 @@ do
     local open = {}
     for c = 1, 40 do open[tostring(1000 + c)] = false end
     NS.db.char.fold = { statistics = open }
-    rows[#rows + 1] = measure("statisticsFullRead", 50, function() SD:Reset(); SD:Open() end)
+    rows[#rows + 1] = measure("statisticsFullRead", 50, function() SD:Reset(); SD:Open(); SD:Finish() end)
     -- As if the window showed (SD.OnScreen), without its redraw on each STATISTICS_UPDATED in the measure.
     local onScreen = SD.OnScreen
     SD.OnScreen = function() return true end

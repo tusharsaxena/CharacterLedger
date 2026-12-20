@@ -1,6 +1,6 @@
 -- tests/test_perf_loads.lua — the perf audit's fixes (PL-R-CharacterLedger step 3 of Ka0sAddonsCommonTasks
 -- docs/2026-12-19-PERF_LOADS_WINDOWS; the audit's fix list F1-F9 in its inputs/audit/CharacterLedger.md). Each
--- case pins the behaviour a fix brought; tests/perf_budgets_scale.lua holds its cost.
+-- case pins the behavior a fix brought; tests/perf_budgets_scale.lua holds its cost.
 local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
@@ -20,8 +20,10 @@ local function withBigStatistics(fn)
     local W = NS.Windows.Get("statistics")
     local ok, err = pcall(function()
         assertTrue(W.Show(), "the Statistics window showed")
+        SD:Finish()   -- F2's stepped read, done now: the F1 cases want every row laid out
         fn(W, spy)
     end)
+    W.Frame().scroll.GetVerticalScroll = nil   -- a case's stand-in scroll, never left behind
     NS.Windows.HideAll()
     restore()
     NS.db.char.fold, NS.db.char.pins = savedFold, savedPins
@@ -80,5 +82,55 @@ test("perf F1: a values-only pass gives the unbound rows their new values, drawn
         scroll.GetVerticalScroll = nil
         assertTrue(drawn ~= nil, "the row is bound once scrolled to")
         assertEqual(SD.ValueText(drawn.entry), "424,242", "and draws the new value")
+    end)
+end)
+
+-- ── F2: a big unfold reads SD.STEP_ROWS rows now and steps the rest ──────────────────────────────────
+
+local function loadingSlots(W)
+    local n = 0
+    for _, s in ipairs(W.Slots()) do if s.r.entry and s.r.entry.loading then n = n + 1 end end
+    return n
+end
+
+test("perf F2: Expand all over 1000 rows reads a step's rows at once and the rest a step a frame", function()
+    withBigStatistics(function(W, spy)
+        local store = NS.Tree.Store("statistics")
+        for c = 1, 40 do store[tostring(1000 + c)] = true end
+        SD:Reset()
+        W.Refresh(true)
+        M.__fireTimers()
+        local before = spy.calls.GetStatistic or 0
+        local toggle = W.Frame().toggleAllButton
+        toggle:GetScript("OnClick")(toggle, "LeftButton")
+        local read = (spy.calls.GetStatistic or 0) - before
+        assertTrue(read >= SD.STEP_ROWS and read < SD.STEP_ROWS + 25, "one step's rows read in the click: " .. read)
+        local queued = #SD:Pending()
+        assertEqual(queued, 30, "the other 30 categories wait")
+        assertEqual(loadingSlots(W), 30, "each waiting category shows one loading row")
+        local frames = 0
+        repeat M.__fireTimers(); frames = frames + 1 until #SD:Pending() == 0 or frames > 10
+        assertEqual(frames, 3, "three steps of 250 rows")
+        M.__fireTimers()   -- the one repaint after the last step
+        assertEqual(loadingSlots(W), 0, "no loading row once every category is read")
+        assertTrue(#W.Slots() >= 1040, "every row laid out: " .. #W.Slots())
+    end)
+end)
+
+test("perf F2: a loading row is never pinnable, and a reset drops the queue", function()
+    withBigStatistics(function(W)
+        local store = NS.Tree.Store("statistics")
+        for c = 1, 40 do store[tostring(1000 + c)] = true end
+        SD:Reset()
+        W.Refresh(true)
+        local toggle = W.Frame().toggleAllButton
+        toggle:GetScript("OnClick")(toggle, "LeftButton")
+        local loading
+        for _, s in ipairs(W.Slots()) do if s.r.entry.loading then loading = s.r.entry break end end
+        assertTrue(loading ~= nil, "a loading row is laid")
+        assertEqual(NS.Tree.Kind(SD.KIND).pinnable(loading), false)
+        SD:Reset()
+        assertEqual(#SD:Pending(), 0, "the reset dropped the queue")
+        M.__fireTimers()
     end)
 end)

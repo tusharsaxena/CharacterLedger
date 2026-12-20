@@ -30,9 +30,16 @@ local _, NS = ...
 -- nothing live; a simulation reads through the seam (core/SimSetup.lua) from its own world, on state of its own
 -- (SD:Adopt), and the stop puts the live state back.
 --
+-- STEPPED UNFOLDS (PL-R-CharacterLedger F2, the perf audit's rank 1). An unfold or Expand all that opens more
+-- than SD.STEP_ROWS rows reads the first SD.STEP_ROWS of them in the caller's frame and queues the rest: each
+-- queued category shows one loading row under its header (`loading = true`) until a LibKa0s-Stepper-1.0 run
+-- reads it, SD.STEP_ROWS rows a step, one step a frame, paused in combat. The rows read in the caller's frame
+-- draw at once (partial data first); the rest arrive together in one STATISTICS_UPDATED repaint in the frame
+-- after the last step, so no step carries a repaint. Without the library every row reads at once, as before.
+--
 -- NS.StatisticsData:Model() / :Get(key) / :Use([silent]) / :Open([store]) / :Refresh() / :Watch() /
---   :IsWatching() / :Reset() / :Adopt(state) / .BuildTree(list) (pure) / .Build(list) (pure) / .Display(quantity)
---   / .ValueText(e) / .Live(m)
+--   :IsWatching() / :Reset() / :Adopt(state) / :Pending() / :Finish() / .BuildTree(list) (pure) / .Build(list)
+--   (pure) / .Display(quantity) / .ValueText(e) / .Live(m)
 
 NS.StatisticsData = {}
 local SD = NS.StatisticsData
@@ -42,6 +49,10 @@ local Perf = NS.Perf
 SD.FAMILY, SD.KIND, SD.BLOCK = "statistics", "statistic", "statistics"
 SD.DEBOUNCE = 1   -- seconds: one re-read per burst of CRITERIA_UPDATE (the spec)
 SD.EVENT = "CRITERIA_UPDATE"
+-- Rows read in one frame (F2): the caller's frame, then each step of the stepped read. A count, not a clock, so
+-- the split is the same on every machine; 250 rows (two client calls each, the name cached after its first) sits
+-- well inside the 5 ms step budget in game. The suites lower it.
+SD.STEP_ROWS = 250
 
 local function emptyModel() return { order = {}, byKey = {}, complete = true, built = false } end
 
@@ -50,6 +61,8 @@ local cats, catById = {}, {}       -- the category tree, in the tab's order (dep
 local rows, readAt, stale = {}, {}, {}   -- categoryID -> its row entries / read / read but folded since
 local names = {}                   -- statID -> name, for the session
 local watching, timer, tipUp = false, nil, false
+local pending, queue = {}, {}      -- F2: categoryID -> true while queued / the queued categories, in order
+local stepper                      -- the LibKa0s-Stepper-1.0 run that reads the queue (made on first need)
 
 --- The model, or nil before the first use and while the client lists no category.
 function SD:Model() return (model.built and #model.order > 0) and model or nil end
@@ -71,6 +84,8 @@ function SD:Reset()
     model, cats, catById = emptyModel(), {}, {}
     rows, readAt, stale, names = {}, {}, {}, {}
     watching, timer, tipUp = false, nil, false
+    if stepper then stepper:Cancel() end
+    pending, queue = {}, {}
 end
 
 -- ---------------------------------------------------------------------------------------------
@@ -156,11 +171,23 @@ local function headerEntry(c)
 end
 
 -- The model's order again from the tree and the rows read, in place (a block holding the model sees it).
+-- A queued category's one loading row (F2): no value, never pinned, gone once its rows are read.
+local function loadingEntry(c)
+    local W = NS.Widgets
+    local words = W and type(W.LOADING_STRINGS) == "table" and rawget(W.LOADING_STRINGS, "LOADING") or L["Loading..."]
+    return { key = "c:" .. tostring(c.id) .. ":loading", categoryID = c.id, name = words, category = c.name,
+             family = SD.FAMILY, depth = c.depth + 1, header = false, loading = true, text = "" }
+end
+
 local function rebuild()
     local order, byKey = {}, {}
     for _, c in ipairs(cats) do
         local h = c.entry
         order[#order + 1], byKey[h.key] = h, h
+        if pending[c.id] then
+            local e = loadingEntry(c)
+            order[#order + 1], byKey[e.key] = e, e
+        end
         for _, e in ipairs(rows[c.id] or {}) do order[#order + 1], byKey[e.key] = e, e end
     end
     model.order, model.byKey = order, byKey
@@ -194,6 +221,8 @@ function SD:Adopt(state)
                   names = names }
     if timer and NS.addon then NS.addon:CancelTimer(timer) end
     timer = nil
+    if stepper then stepper:Cancel() end
+    pending, queue = {}, {}   -- a queue is the state it was made for: the next unfold queues again
     state = state or {}
     model, cats, catById = state.model or emptyModel(), state.cats or {}, state.catById or {}
     rows, readAt, stale, names = state.rows or {}, state.readAt or {}, state.stale or {}, state.names or {}
@@ -293,18 +322,77 @@ end
 --- given) read: a category never read, or read and folded since, or read while nothing watched since, reads
 --- now. No message: the caller is laying the rows. Also starts watching CRITERIA_UPDATE when a surface now
 --- shows the Statistics (SD:Watch).
+-- The stepped read's one step (F2): queued categories, in the tab's order, until SD.STEP_ROWS rows are read.
+-- Answers true when the queue is empty. `quiet` publishes nothing (the caller's frame: its render draws them).
+local function drain(quiet, all)
+    local n, changed = 0, false
+    while queue[1] and (all or n < SD.STEP_ROWS) do
+        local c = table.remove(queue, 1)
+        if pending[c.id] then
+            pending[c.id] = nil
+            n = n + #readCategory(c)
+            changed = true
+        end
+    end
+    if changed then
+        rebuild()
+        if not quiet then publish() end
+    end
+    return queue[1] == nil
+end
+
+local function stepRun()
+    if stepper then return stepper end
+    local lib = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
+    if not lib then return nil end
+    stepper = lib:New({
+        name = "statisticsRead",
+        -- Reads only: the rows arrive in one repaint, in the frame after the last read (its own frame's
+        -- budget, never stacked on a step's), the loading rows showing meanwhile.
+        step = function()
+            local done = drain(true)
+            if done and NS.addon then NS.addon:ScheduleTimer(publish, 0) elseif done then publish() end
+            return done
+        end,
+        lifecycle = NS.Lifecycle,
+        debug = function(tag, msg) NS.Debug(tag, "%s", msg) end,
+    })
+    return stepper
+end
+
+--- The categories queued for the stepped read (F2), in order: their ids (the suites and the probe).
+function SD:Pending()
+    local out = {}
+    for _, c in ipairs(queue) do if pending[c.id] then out[#out + 1] = c.id end end
+    return out
+end
+
+--- Read every queued category now, in the caller's frame, and publish (the suites, tests/perf.lua).
+function SD:Finish()
+    if stepper then stepper:Cancel() end
+    drain(false, true)
+end
+
 function SD:Open(store)
     SD:Use(true)
     if not watching then markAllStale() end   -- a surface laid before its toggle message, or no watch at all
     local t0 = Perf.on and debugprofilestop()
-    local n = 0
-    for id, c in pairs(openUnder(store)) do
-        if not readAt[id] or stale[id] then
-            readCategory(c)
-            n = n + 1
+    local todo, open = {}, openUnder(store)
+    for _, c in ipairs(cats) do   -- the tab's order, so the rows in view first read first
+        local id = c.id
+        if open[id] and (not readAt[id] or stale[id]) and not pending[id] then todo[#todo + 1] = c end
+    end
+    local n, budget = 0, stepRun() and SD.STEP_ROWS or math.huge
+    for _, c in ipairs(todo) do
+        if n < budget then
+            n = n + #readCategory(c)
+        else
+            pending[c.id] = true
+            queue[#queue + 1] = c
         end
     end
-    if n > 0 then rebuild() end
+    if #todo > 0 then rebuild() end
+    if queue[1] then stepper:Start() end
     -- The observed parent (performance-§3): the render bucket this read ran inside, or false at top level.
     if t0 then Perf.Note("statisticsRead", debugprofilestop() - t0, NS.Blocks.RenderBucket() or false) end
     SD:Watch()
@@ -425,7 +513,7 @@ end
 
 local function lines(e)
     local out = { { left = e.name, tone = "title", size = 2 } }   -- R8-CL2: the name, two sizes up
-    if e.header then return out end
+    if e.header or e.loading then return out end
     -- R9-CL1: the character's own count, its label in the `you` tint; a count has no good or bad, so no heat.
     out[#out + 1] = { left = L["Value"], right = SD.ValueText(e), tone = "you", rightTone = "value" }
     if e.category then out[#out + 1] = { left = L["Category"], right = e.category, tone = "body", rightTone = "value" } end
@@ -440,5 +528,5 @@ NS.Tree.RegisterKind(SD.KIND, {
     pinText = function(e) return ("%s %s"):format(e.name, SD.ValueText(e)) end,
     linkText = function(e) return ("[%s: %s]"):format(e.name, SD.ValueText(e)) end,
     icon = function() return nil end,
-    pinnable = function(e) return not e.header end,
+    pinnable = function(e) return not (e.header or e.loading) end,
 })

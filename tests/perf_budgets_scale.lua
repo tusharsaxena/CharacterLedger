@@ -14,7 +14,9 @@
 -- commit that brought each fix gives the figures before it.
 
 local CEIL = {
-    statsExpandAll = { bytes = 6558500, api = 2370, statApi = 2081, frames = 201, widgets = 0, rows = 41 },
+    statsExpandSteps = { bytes = 938300, api = 17, statApi = 1561, frames = 0, widgets = 0, rows = 0, steps = 3 },
+    statsExpandRepaint = { bytes = 1885000, api = 955, statApi = 0, frames = 0, widgets = 0, rows = 41 },
+    statsExpandAll = { bytes = 4525400, api = 2371, statApi = 521, frames = 201, widgets = 0, rows = 41 },
     statsFold = { bytes = 1872400, api = 963, statApi = 0, frames = 0, widgets = 0, rows = 41 },
     statsRelayout = { bytes = 1848700, api = 954, statApi = 0, frames = 0, widgets = 0, rows = 41 },
     statsRepaint = { bytes = 1107200, api = 192, statApi = 0, frames = 0, widgets = 0, rows = 0 },
@@ -48,10 +50,24 @@ return function(NS, mocks, Bud)
     mocks.__fireTimers()
     local toggleAll = win.Frame().toggleAllButton
     local click = toggleAll:GetScript("OnClick")
-    -- Expand all, cold (rank 1): every category folded and never read, then the one control clicked.
+    -- Expand all, cold (rank 1): every category folded and never read, then the one control clicked. The click's
+    -- frame reads SD.STEP_ROWS rows (F2) and queues the rest; statsExpandSteps is the stepped read of the rest,
+    -- one __fireTimers a frame, each step's STATISTICS_UPDATED repaint included.
+    local function cold() foldAll(true); SD:Reset(); win.Refresh(true); mocks.__fireTimers() end
     Bud:transition("statsExpandAll", function() click(toggleAll, "LeftButton") end, spec("statsExpandAll", {
-        iters = 3, counters = counters,
-        setup = function() foldAll(true); SD:Reset(); win.Refresh(true); mocks.__fireTimers() end }))
+        iters = 3, counters = counters, setup = function() cold(); SD:Finish() end }))
+    SD:Finish()
+    local function steps()
+        repeat mocks.__fireTimers() until #SD:Pending() == 0
+    end
+    Bud:stepped("statsExpandSteps", function()
+        mocks.__fireTimers()
+        return #SD:Pending() == 0
+    end, spec("statsExpandSteps", { counters = counters,
+        start = function() cold(); click(toggleAll, "LeftButton") end }))
+    -- The one repaint that draws the rows the steps read, in the frame after the last step.
+    Bud:repaint("statsExpandRepaint", function() mocks.__fireTimers() end, spec("statsExpandRepaint", {
+        iters = 3, counters = counters, setup = function() cold(); click(toggleAll, "LeftButton"); steps() end }))
     mocks.__fireTimers()
     -- One category's fold and unfold with the other 39 open (rank 2).
     local folded = false

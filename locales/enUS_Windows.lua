@@ -88,6 +88,9 @@ L["A toast when a currency with a cap reaches it, once per currency per session.
 
 -- Statistics (modules/StatisticsData.lua, SMW-10): the character panel's Statistics tab.
 L["No statistics to show yet."] = true
+-- A Statistics category queued for the stepped read (modules/StatisticsData.lua, F2) when the library
+-- publishes no words of its own.
+L["Loading..."] = true
 L["Value"] = true
 L["Category"] = true
 
