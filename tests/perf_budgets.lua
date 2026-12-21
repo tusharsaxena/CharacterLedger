@@ -88,9 +88,14 @@ return function(NS, mocks, framesMade)
         repaint_statistics  = { bytes = 60800, api = 133, frames = 0, widgets = 0, rows = 4 },
         valuesRepaint       = { bytes = 338600, api = 1140, frames = 0, widgets = 0, rows = 0 },
         reopen_stats        = { bytes = 179700, api = 548, frames = 0, widgets = 0, rows = 0 },
-        blockCollapse       = { bytes = 123600, api = 311, frames = 0, widgets = 0, rows = 5 },
-        windowFold          = { bytes = 114300, api = 300, frames = 0, widgets = 0, rows = 5 },
-        treeFold            = { bytes = 176100, api = 463, frames = 0, widgets = 0, rows = 11 },
+        -- blockCollapse, windowFold and treeFold bytes moved at the LibKa0s v1.138.0 re-vendor
+        -- (IR-RV-CharacterLedger): WidgetsHeader minor 8 (LibKa0s#140) keeps the fold's mode word's room
+        -- after the bounded title on every lay, +224, +448 and +224 bytes a fold (123433 -> 123657,
+        -- 114285 -> 114733, 176093 -> 176317, measured with the old WidgetsHeader swapped back); API calls,
+        -- rows and frames unchanged. Ceilings: the new figures rounded up to the next 100.
+        blockCollapse       = { bytes = 123700, api = 311, frames = 0, widgets = 0, rows = 5 },
+        windowFold          = { bytes = 114800, api = 300, frames = 0, widgets = 0, rows = 5 },
+        treeFold            = { bytes = 176400, api = 463, frames = 0, widgets = 0, rows = 11 },
         repsExpandAll       = { bytes = 183600, api = 463, frames = 0, widgets = 0, rows = 11 },
         journalOpen         = { bytes = 1599900, api = 1275, frames = 87, widgets = 0, rows = 0 },
         journalTab          = { bytes = 178600, api = 298, frames = 0, widgets = 0, rows = 0 },

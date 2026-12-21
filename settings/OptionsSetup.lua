@@ -260,6 +260,7 @@ if not lib then
     -- Options 42 / OptionsTabbed 4 (LibKa0s v1.137.0): no kept tabs, so a view switch just runs.
     H.ViewSwitch         = function(ctx, fn) if type(fn) == "function" then fn(ctx) end end
     H.ForgetTabs         = function() end
+    H.KeepProbe          = function() end   -- OptionsTabbed 5 (LibKa0s v1.138.0): no kept body to probe
     H.__panels           = function() return {} end
     H.__panelFor         = function() return nil end
     NS.RegisterOptionsPage = function() end
