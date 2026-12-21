@@ -407,8 +407,7 @@ end
 
 local function renderLogRows(p, log, from)
     Pool.ReleaseAll(p.pool)
-    local list = JF.Apply(log:Since(from), filterCtx())   -- the column filters on top of the range (R5-SM-11)
-    p.filtered = list
+    local list = JF.Filtered(p, log, from, filterCtx)   -- the column filters on the range (R5-SM-11), cached (F8)
     local n = #list
     state.logOffset = clamp(state.logOffset, 0, max(n - state.logRows, 0))
     local shown, first = 0, n - state.logOffset
@@ -435,9 +434,8 @@ function J.EtaRows(from, list)
         for _, e in ipairs(list) do if not e.kind then byKey[e.key] = true end end
     end
     local out = {}
-    for key in pairs(byKey) do
-        local sec = log:ETA(key, from)
-        if sec and sec > 0 then out[#out + 1] = { key = key, sec = sec } end
+    for key, sec in pairs(log:ETAs(byKey, from)) do   -- one walk of the log for every key (F8)
+        if sec > 0 then out[#out + 1] = { key = key, sec = sec } end
     end
     table.sort(out, function(a, b)
         if a.sec ~= b.sec then return a.sec < b.sec end
@@ -687,7 +685,8 @@ local function renderLog(p)
     if p.range then p.range:SelectValue(range) end
     renderLogRows(p, SL, from)
     paintHeaderFilters(p)
-    renderSide(p, SL, range, from, now)
+    -- F8: a wheel tick moves no card: drawn again when the rows, the range, the minute or the skills moved.
+    if JF.Changed(p, "sideKey", p.filterCache, range, floor(now / 60), NS.SkillData:Model()) then renderSide(p, SL, range, from, now) end
 end
 
 -- ── Alts ─────────────────────────────────────────────────────────────────────────────────────
@@ -919,8 +918,8 @@ local function newAltRow(p)
     row.label:SetPoint("LEFT", row, "LEFT", 8, 0)
     row.label:SetWidth(LABEL_W - 12)
     row.label:SetJustifyH("LEFT")
-    row.cells = {}
-    for c = 1, J.MAX_COLS do row.cells[c] = newCell(row, c) end
+    row.cells = {}   -- the columns shown, not J.MAX_COLS (F5); bindAltRow grows them after a resize
+    for c = 1, state.altCols do row.cells[c] = newCell(row, c) end
     return row
 end
 
@@ -999,7 +998,8 @@ local function bindAltRow(p, row, key, name, kind, list, i)
     row:SetPoint("TOPRIGHT", p.header, "BOTTOMRIGHT", 0, -(i - 1) * ALT_ROW_H)
     row.key, row.kind = key, kind
     row.label:SetText(name or key)
-    for c = 1, J.MAX_COLS do
+    for c = 1, max(#row.cells, state.altCols) do
+        row.cells[c] = row.cells[c] or newCell(row, c)
         bindCell(row.cells[c], c <= state.altCols and list[c + state.colOffset] or nil, key, kind, name)
     end
     NS.Skin.ListRow(row, (i % 2 == 0) and "stripe" or "normal")

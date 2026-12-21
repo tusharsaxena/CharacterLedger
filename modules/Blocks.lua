@@ -145,10 +145,33 @@ function B.Undocked() return pick(false) end
 
 -- While B:SetAllCollapsed writes, the collapses stay quiet: one click, one LAYOUT_CHANGED.
 local bulk = false
+-- The scope the bulk's writes add up to (F3): nil none yet, false every surface, else { [family] = true }.
+local bulkScope
 
-function B.Changed()
-    if bulk then return end
-    if NS.bus and NS.MSG then NS.bus:SendMessage(NS.MSG.LAYOUT_CHANGED) end
+--- A layout change. `scope` (PL-R-CharacterLedger F3), when given, is { [family] = true }: only those
+--- families' windows hold what moved (a block's collapse, a tree header's fold), so only they re-lay; nil is
+--- every surface (a dock, a detach, a look or skin write). The detached frames re-lay either way.
+function B.Changed(scope)
+    if bulk then
+        if scope == nil then
+            bulkScope = false
+        elseif bulkScope ~= false then
+            bulkScope = bulkScope or {}
+            for fid in pairs(scope) do bulkScope[fid] = true end
+        end
+        return
+    end
+    if NS.bus and NS.MSG then NS.bus:SendMessage(NS.MSG.LAYOUT_CHANGED, scope) end
+end
+
+--- The scope (B.Changed's) of blocks `ids`: the families whose windows dock them.
+function B.ScopeOf(ids)
+    local scope = {}
+    for _, id in ipairs(ids) do
+        local d = NS.BlockDefs[id]
+        if d and d.family then scope[d.family] = true end
+    end
+    return scope
 end
 
 --- Run `fn` now, or after combat (NS.SecureOverlay's queue, T3.3): a dock, detach or collapse moves
@@ -183,7 +206,7 @@ function B.StoreCollapsed(id, collapsed)
     if not s then return false end
     lastRan = whenSafe("collapse:" .. id, function()
         s.collapsed = collapsed and true or false
-        B.Changed()
+        B.Changed(B.ScopeOf({ id }))   -- only the window docking it re-lays (F3)
     end)
     return lastRan
 end
@@ -289,13 +312,14 @@ end
 -- LAYOUT_CHANGED is sent once, after.
 local function bracket(verb, write)
     local S = NS.SchemaRuntime
-    bulk = true
+    bulk, bulkScope = true, nil
     local ok, err = pcall(function()
         if S and S.BulkRun then S.BulkRun(verb, "layout.blocks", write) else write() end
     end)
-    bulk = false
+    local scope = bulkScope
+    bulk, bulkScope = false, nil
     if not ok then error(err, 0) end
-    B.Changed()
+    B.Changed(scope or nil)   -- the writes' families; every surface when one was unscoped or none wrote
 end
 
 --- Collapse (true) or expand (false) the blocks `ids`, each through the seam (SetAllCollapsed's
@@ -820,25 +844,32 @@ end
 --- `marked` draws the row's equipped marker. Answers the y under the last row; each row keeps its own top as `row.layY` (the
 --- main window's ShowAndScrollTo reads it).
 function B.LayRows(entries, host, rowPool, y, styleKey, inset, surface)
-    inset = inset or 0
     for i, r in ipairs(entries) do
-        local row = NS.Rows.Acquire(rowPool, host, styleKey, surface)
-        row:ClearAllPoints()
-        row:SetPoint("TOPLEFT", host, "TOPLEFT", inset, -y)
-        row:SetPoint("TOPRIGHT", host, "TOPRIGHT", -inset, -y)
-        row.layY = y
-        row.marked = r.marked or nil
-        if r.kind == "skill" then
-            row:SetSkill(r.entry)
-        elseif NS.Tree.Kind(r.kind) then
-            row:SetTree(r)
-        else
-            row:SetStat(r.entry)
-        end
-        row:SetStripe(i)
+        local row = B.DressRow(NS.Rows.Acquire(rowPool, host, styleKey, surface), r, i, host, y, inset)
         y = y + row:GetHeight()
     end
     return y
+end
+
+--- Place `row` (acquired) at `y` px down `host`, `inset` px in from both sides, and draw entry `r` on it as
+--- the `i`th row of its block (its stripe). Answers the row. B.LayRows' body, and the family window's
+--- visible-rows binding (modules/Window.lua bindRows, PL-R-CharacterLedger F1).
+function B.DressRow(row, r, i, host, y, inset)
+    inset = inset or 0
+    row:ClearAllPoints()
+    row:SetPoint("TOPLEFT", host, "TOPLEFT", inset, -y)
+    row:SetPoint("TOPRIGHT", host, "TOPRIGHT", -inset, -y)
+    row.layY = y
+    row.marked = r.marked or nil
+    if r.kind == "skill" then
+        row:SetSkill(r.entry)
+    elseif NS.Tree.Kind(r.kind) then
+        row:SetTree(r)
+    else
+        row:SetStat(r.entry)
+    end
+    row:SetStripe(i)
+    return row
 end
 
 --- The fresh entry for a row from the current models (by key), for a values-only refresh: `models` (B.Models'
@@ -921,12 +952,41 @@ local function repaint()
     if NS.Detached then NS.Detached.Refresh(false) end   -- data only: no frame is re-anchored
 end
 
+--- Whether family `fid`'s window docks a block drawn from provider `source`.
+local function docksSource(fid, source)
+    for _, id in ipairs(B.DockedIn(fid)) do
+        local d = NS.BlockDefs[id]
+        if d and d.source == source then return true end
+    end
+    return false
+end
+
+-- A tree family's data message (reputations, currencies, statistics: F4 of PL-R-CharacterLedger): only the
+-- windows that dock a block of that source repaint. Every window's summary strip reads the skills and the
+-- character, never a tree model, so SKILLS_UPDATED and STATS_UPDATED still repaint every window (repaint).
+local function repaintSource(source)
+    if NS.IsStoodDown and NS.IsStoodDown() then return end
+    if NS.Windows then
+        for fid, win in NS.Windows.Each() do
+            if docksSource(fid, source) then win.Refresh() end
+        end
+    end
+    if NS.Detached then NS.Detached.Refresh(false) end
+end
+
 -- A layout change (a dock, a collapse, a hidden row) or a skin switch: a full layout even when the
 -- row set did not move, because a values-only pass would leave every bar, header and icon well in
--- the old skin's colors.
-local function relayout()
+-- the old skin's colors. A scoped change (F3: a collapse, a tree fold) re-lays only its families' windows.
+local function relayout(_, scope)
     if NS.IsStoodDown and NS.IsStoodDown() then return end
-    if NS.MainWindow then NS.MainWindow.Refresh(true) end
+    if type(scope) == "table" and NS.Windows then
+        for fid in pairs(scope) do
+            local win = NS.Windows.Get(fid)
+            if win then win.Refresh(true) end
+        end
+    elseif NS.MainWindow then
+        NS.MainWindow.Refresh(true)
+    end
     if NS.Detached then NS.Detached.Refresh() end
     -- The in-game check that a look write reached the bars (/cl debug): the bar height drawn now.
     if NS.State.debug then
@@ -953,7 +1013,8 @@ if B.events then
     -- The tree families' models (SMW-08..10): each family's own message, when its data module has landed.
     for _, fam in pairs(NS.Families) do
         local msg = fam.tree and rawget(NS.MSG, fam.message)   -- the catalog raises on an undeclared key
-        if msg then B.events:RegisterMessage(msg, repaint) end
+        local source = fam.source
+        if msg then B.events:RegisterMessage(msg, function() repaintSource(source) end) end
     end
     B.events:RegisterMessage(NS.MSG.SKILL_UP, function(_, _, old, new)
         NS.State.sessionGains = (NS.State.sessionGains or 0) + math.max(0, (new or 0) - (old or 0))

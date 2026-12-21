@@ -217,6 +217,33 @@ local function newLog(store, start, entryOf)
         return remaining / (gained / elapsed)
     end
 
+    --- SL:ETA for every key of `keys` ({ [key] = anything }) in ONE walk of the log since `from` (PL-R-CharacterLedger
+    --- F8: the Journal's ETA card walked the log once a key). Answers { [key] = seconds } for the keys with an ETA.
+    function SL:ETAs(keys, from)
+        local first, last, gained, count = {}, {}, {}, {}
+        for _, e in ipairs(entriesSince(from)) do
+            local k = e.key
+            if keys[k] ~= nil then
+                count[k] = (count[k] or 0) + 1
+                if count[k] == 1 then first[k] = e else gained[k] = (gained[k] or 0) + points(e) end
+                last[k] = e
+            end
+        end
+        local out = {}
+        for k, n in pairs(count) do
+            local entry = n >= 2 and entryOf(k)
+            if entry and entry.max then
+                local remaining, elapsed = entry.max - entry.rank, last[k].t - first[k].t
+                if remaining <= 0 then
+                    out[k] = 0
+                elseif (gained[k] or 0) > 0 and elapsed > 0 then
+                    out[k] = remaining / (gained[k] / elapsed)
+                end
+            end
+        end
+        return out
+    end
+
     return SL
 end
 

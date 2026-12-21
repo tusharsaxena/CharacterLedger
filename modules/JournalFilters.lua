@@ -41,6 +41,7 @@ local CHANGE_LABEL = { gain = L["Gains"], loss = L["Losses"], standing = L["Stan
 -- The filters in force, session-only: date, time, kind, name, change, zone (nil each: no filter). Session-only,
 -- so the Type column (R6-SM-02) took the kind over from Name with nothing saved to migrate.
 local filters = {}
+local gen = 0   -- moves on every change of the filters: the Journal's cached filtered Log keys on it (F8)
 -- The kind of the name filter in force (the Name menu knows it): a type picked drops a name of another, and the
 -- summary counts a name's own kind with no type picked.
 local nameKind
@@ -50,14 +51,45 @@ function JF.Get(key) return filters[key] end
 --- Set filter `key` to `value` (nil clears it). Answers whether it changed.
 function JF.Set(key, value)
     if filters[key] == value then return false end
-    filters[key] = value
+    filters[key], gen = value, gen + 1
     if key == "name" then nameKind = nil end   -- set from outside the Name menu, its kind is not known
     return true
 end
 
 function JF.Clear()
     for k in pairs(filters) do filters[k] = nil end
-    nameKind = nil
+    nameKind, gen = nil, gen + 1
+end
+
+--- How many times the filters changed this session (F8's cache key).
+function JF.Generation() return gen end
+
+--- The Log's rows since `from` narrowed by the filters in force (JF.Apply), cached on `p` (PL-R-CharacterLedger F8):
+--- filtered again only when the log, its entries, the range, the filters or the day moved, so a wheel tick
+--- re-binds rows and walks nothing. The cache holds the tables it compares (never their printed addresses, which
+--- a freed table's successor can reuse). `ctx()` answers JF.Apply's context. Sets and answers p.filtered.
+function JF.Filtered(p, log, from, ctx)
+    local all, c, today = log:Entries(), p.filterCache, date("%Y%m%d")
+    if not (c and c.log == log and c.all == all and c.n == #all and c.last == all[#all] and c.from == from
+            and c.gen == gen and c.day == today) then
+        c = { log = log, all = all, n = #all, last = all[#all], from = from, gen = gen, day = today,
+              list = JF.Apply(log:Since(from), ctx()) }
+        p.filterCache = c
+    end
+    p.filtered = c.list
+    return c.list
+end
+
+--- Whether the values `...` differ from those last stored on `holder[field]` (compared by identity), storing them.
+function JF.Changed(holder, field, ...)
+    local prev, n = holder[field], select("#", ...)
+    if prev and prev.n == n then
+        local same = true
+        for i = 1, n do if prev[i] ~= select(i, ...) then same = false break end end
+        if same then return false end
+    end
+    holder[field] = { n = n, ... }
+    return true
 end
 
 -- The filter keys each column's header owns: Type the kind, Name the name (R6-SM-02).
@@ -213,7 +245,7 @@ function MENUS.type(_, ctx)
         row.color = JF.KindColor(k)   -- as its cells (R6-SM-03); the library golds it while selected
         local onClick = row.onClick
         row.onClick = function()
-            if filters.name ~= nil and nameKind ~= k then filters.name, nameKind = nil, nil end
+            if filters.name ~= nil and nameKind ~= k then filters.name, nameKind, gen = nil, nil, gen + 1 end
             onClick()
         end
         rows[#rows + 1] = row
@@ -226,7 +258,7 @@ local function nameRadio(n, k, ctx)
     return { value = n, label = n, radio = true,
              selected = function() return filters.name == n end,
              onClick = function()
-                 filters.name, nameKind = n, k
+                 filters.name, nameKind, gen = n, k, gen + 1
                  if ctx.onChange then ctx.onChange() end
              end }
 end

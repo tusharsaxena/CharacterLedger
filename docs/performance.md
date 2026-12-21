@@ -42,6 +42,84 @@ The offline scenarios (`tests/perf.lua`, outside the gate) time each bucket's pa
 with capture off and on; `api/iter` counts the client's global functions (and `C_*` members) called
 per iteration, frame methods excluded.
 
+## Frame budgets
+
+`tests/perf.lua` runs the frame-budget checks of performance-§13 first, from `tests/perf_budgets.lua`, on a session
+where no window has been built, through the kit's `tests/_kit/perf_budget.lua`. Each prints one `budget:` line and
+the run exits 1 on any breach (a release check, never a commit gate). Wall clock is judged against the owner's
+budgets times the kit's factor (2): first open 50 ms, a transition or repaint 16 ms, any other frame 16 ms. The
+deterministic figures are judged strictly against ceilings, the figures measured on 2026-12-20 plus about 2%:
+bytes, client API calls, frames created, AceGUI widgets made, rows laid (`NS.Rows.Acquire` calls) and, for the
+report verbs, console lines written. The data is test mode's sample character (`defaults/Preview_Forever.lua`)
+drawn without test mode's surfaces, so the first opens stay first.
+
+What is measured:
+
+- **Windows:** the first open of each of the six family windows, a full repaint of each, the values-only repaint,
+  the Character Stats window's re-open; a block's collapse, the window's fold to its title bar, a reputation
+  header's fold and the Reputations window's Expand / Collapse all; the Journal's first open, its Log and Alts
+  tab switch, its first switch to Alts, its Alts chips, a wheel tick, the range picker and a column filter; the trainer popup's first open
+  and re-open; an LDB hover of each feed in the panel style; the simulator's start and stop.
+- **Settings pages of the addon's own building:** Rows (each tab a boxed list, `settings/BoxList.lua`), Layout (the
+  Block order list), Broker (the Pins tab) and Bars (the bar text's preset and Custom rows): each page's first draw
+  and a tab switch.
+- **Report verbs:** `/cl probe`, `/cl diagnostics` and `/cl list` (it walks the profile's settings). `/cl list`
+  writes about 620 chat lines in its one frame, past `REPORT_SYNC_LINES` (100); it is the library's settings
+  list, written to chat by the report-routing ruling.
+
+At scale (`tests/perf_budgets_scale.lua`, called at the end of `tests/perf_budgets.lua` in the same run): the rows
+the perf audit of 2026-12-19 found over budget (Ka0sAddonsCommonTasks
+`docs/2026-12-19-PERF_LOADS_WINDOWS/inputs/audit/CharacterLedger.md`), each arriving with its fix, on invented
+fixtures only:
+
+- **The Statistics window at about 1000 rows** (`tests/fixture_statistics.lua`'s `fx.large(40, 25)`): Expand all
+  cold, the stepped read of the rest, the repaint after its last step, one category's fold, a full relayout, the
+  same-shape repaint and a `STATISTICS_UPDATED` with the Professions window shown too. `statApi` counts the
+  Statistics API calls.
+- **The `LAYOUT_CHANGED` fan-out** with all six sample windows shown: a tree fold and a block collapse.
+- **Turning test mode on:** the toggle's frame and the next one.
+- **The Journal Log at keep = 2000** (2000 invented skill-ups and 2000 reputation changes this session): a wheel
+  tick and a Type filter on and off.
+- **The LDB panel over the Statistics feed with 1000 open rows:** a hover, the same hover again, a wheel tick.
+
+The fixes (PL-R-CharacterLedger step 3, one commit each, the before and after figures in each commit):
+
+| Item | Fix | Mock before → after |
+| --- | --- | --- |
+| F1 | The family window lays every row's place as a slot and binds rows only within half a view above and below the scroll (`W.BindRows`, `W.Slots`); a scroll past the band binds the new view's | Expand all 610 ms, 118 MB, 1040 rows → 25 ms, 6.4 MB, 41 rows; a fold 194 ms → 10-12 ms |
+| F2 | The Statistics read is stepped (LibKa0s-Stepper-1.0, `SD.STEP_ROWS` 250 rows a step, `NS.Lifecycle`); a category still queued shows one "Loading..." row; one repaint after the last step | the click's frame 2040 → 510 statistic reads; steps 1.4-2.3 ms |
+| F3 | `LAYOUT_CHANGED` carries a scope (`{ [family] = true }`): a fold, a collapse or a window's Expand all re-lays only the windows showing that family; an unscoped change still re-lays every one | a tree fold with six windows 31.6 ms, 69 rows → 3.3-4.6 ms, 11 rows |
+| F4 | A tree family's update repaints only the windows docking its source; a re-open with nothing changed lays no row | Character Stats re-open 505 KB, 29 rows → 176 KB, 0 rows |
+| F5 | An Alts row builds a cell per column shown, not `J.MAX_COLS`; a wider Journal grows them | first Alts switch 27.1 ms, 4.55 MB, 201 frames → 8-18 ms, 2.48 MB, 105 frames |
+| F6 | Test mode on shows the window in the toggle's frame, and the Journal, the toasts and the arrow in the next | the toggle's frame 5.5 ms, 24 frames → 3.2 ms, 0 frames |
+| F7 | Every family window's open, the Journal's open and tab switch and the trainer popup's open run under the library's open timer (`modules/OpenTimers.lua`); `/cl diagnostics` has a `timing` section; the long-frame watch is on | each open adds two clock reads |
+| F8 | The Journal Log caches its filtered rows (`JF.Filtered`) and redraws its side cards only when what they show moved; the ETA card reads every key in one walk (`SL:ETAs`) | a wheel tick at keep = 2000: 6.9 ms, 205 KB → 1.2-2.0 ms, 32 KB |
+| F9 | The LDB panel binds rows only within its view's band (`P.Slots`), as F1 | a hover over 1000 rows 518 ms, 118 MB, 6280 frames → 18-27 ms, 3.4 MB, 106 frames |
+
+Owed, each with its reason (the audit asked for more than landed):
+
+- **F3, one layout pass a frame.** The audit asked for the `LAYOUT_CHANGED` passes of one frame to coalesce into
+  one. The scope alone took the fan-out under budget; a deferred pass would move every fold's redraw a frame later
+  and change what the suites and the player see in the click's frame, so it waits for its own change.
+- **F4, per-provider generation counters.** The audit asked each block provider to carry a generation, so a
+  repaint skips the blocks whose provider did not move. The repaint now goes only to the windows docking the
+  family that moved, which took it under budget; the counters would touch every provider and are left out.
+- **F5, an idle pre-warm of the Alts tab.** Building the Alts rows ahead of the first switch, while nothing else
+  runs, was not done: the first switch fits its 16 ms budget with the column-count fix, and a pre-warm would build
+  frames the player may never look at.
+- **F9, the LDB panel's dirty flag.** The audit asked for no rebuild on a re-hover when nothing changed. No message
+  covers every input of the panel (settings writes, pins, skin and look changes reach it without one), so a skipped
+  fill could show a stale tooltip. With the rows bound to the view, the re-hover fits the frame budget without it
+  (`hoverStats1000Again`, 13.8-17.0 ms on the mock).
+
+The login, `PLAYER_ENTERING_WORLD` and combat-end frames (performance-§13, §14) run nothing unasked: the
+reputation and currency reads that `PLAYER_ENTERING_WORLD` asks for are debounced to a later frame and refused in
+combat (they run as combat ends); the Statistics feed reads at login only for a pinned statistic; the Alts snapshot
+is debounced (`A.DEBOUNCE`, 2 s) and writes the current character's record alone. No login timer walks the
+SavedVariables, so none needs a combat gate. The addon loads no large data (DEPENDENCIES.md, Runtime), so
+`/cl diagnostics` has no load to time; its `timing` section lists each timed open's count, first, last and largest
+milliseconds, and `/cl debug` writes one `[TIMING]` line per open.
+
 ## Capture
 
 `/cl perf` prints the workflow. A capture holds the latch's `perf` hold: the addon stands down
@@ -65,6 +143,9 @@ armed only while its surface is up or its gesture lasts, and taken down with it:
   feed until the tooltip hides;
 - the layout's one-shot coalescing pass (`modules/Chrome.lua`), one OnUpdate that clears itself on the
   next frame.
+- the long-frame watch (LibKa0s-DebugLog-1.0's `WatchLongFrames`, per frame) while `/cl debug` logging is on:
+  a frame over 100 ms writes one line naming the last timed open;
+- the Statistics stepped read (LibKa0s-Stepper-1.0, one step a frame) while categories are queued.
 In-game captures live in [perf-analysis/README.md](perf-analysis/README.md). The first,
 [20261210-122441](perf-analysis/20261210-122441/ANALYSIS.md) (WoW Forever, 0.1.0), measured the background
 data path only (no window or detached block shown): 0.393 ms/s, almost all `bonusRefresh` at ~4.5 ms a call,

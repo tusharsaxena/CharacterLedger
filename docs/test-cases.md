@@ -1072,6 +1072,27 @@ Total.
 - statistics: the statisticsRead perf bucket is noted while a capture is on, and nothing while off
 - statistics: a pinned statistic's CRITERIA_UPDATE watch is re-armed on stand-up, windows hidden (F-001)
 
+### test_perf_loads.lua (18)
+
+- perf F1: a window of 1000 rows binds only the rows its view and margin reach
+- perf F1: a scroll past the band binds the rows of the new view; one inside it binds none
+- perf F1: a values-only pass gives the unbound rows their new values, drawn when scrolled to
+- perf F2: Expand all over 1000 rows reads a step's rows at once and the rest a step a frame
+- perf F2: a loading row is never pinnable, and a reset drops the queue
+- perf F3: a tree fold, a block collapse and a window's Expand all re-lay only that window
+- perf F3: an unscoped layout change (a dock, a skin write) still re-lays every shown window
+- perf F4: a tree family's update repaints only its window; a skill update still repaints all six
+- perf F4: a re-open with nothing changed lays no row; a layout change while hidden lays them again
+- perf F4 review: a look write made while stood down is laid on the next open after the stand-up
+- perf F5: an Alts row builds a cell per column shown, not J.MAX_COLS, and a wider Journal grows them
+- perf F6: test mode on shows the window now, and the Journal and toasts in the next frame
+- perf F6: test mode turned off before its second frame never shows the Journal
+- perf F7: a window's show, the Journal's show and its tab switch each count under their open timer
+- perf F7: with logging on, a timed open writes one TIMING line naming it; diagnostics list the counts
+- perf F8: SL:ETAs answers, in one walk, what SL:ETA answers key by key
+- perf F8: a wheel tick re-filters nothing and redraws no side card; a filter or a new entry does
+- perf F9: the LDB panel over 1000 rows binds only the rows in view, and a scroll binds the new view's
+
 ### test_smw_review.lua (15)
 
 - smw-rev: a currency with no cap is pinnable from its row's menu; a header is not
@@ -1627,7 +1648,7 @@ Total.
 
 - diagnostics: the report carries this addon's ten sections and raises in none
 - diagnostics: stood down, the state section says so and reads nothing else
-- diagnostics: the section list is identity, settings, state, skin, the four domain sections, sim, rejected
+- diagnostics: the section list is identity, settings, state, skin, the four domain sections, sim, rejected, timing
 - diagnostics: model counts the skills by category and learned state, the stats and the stores
 - diagnostics: probe summarizes the skill API and the probed globals without expanding a header
 - diagnostics: bonuses lists each skill's modifier and the cached sources, collecting none
@@ -1752,6 +1773,12 @@ Total.
 - toc paths: every core/modules/settings path a TOC comment names exists
 - toc paths: the check is falsifiable, a planted stale path fails and a live one passes
 
+### test_foreverdb_loads.lua (3)
+
+- foreverdb loads: no addon code loads ForeverDB, ForeverDB_Full or ForeverDB_Locales itself
+- foreverdb loads: every allowlist row has a path, a reason and a load to excuse
+- foreverdb loads: the check is falsifiable, a planted load is flagged and a comment is not
+
 ## Totals
 
 | Suite | Cases |
@@ -1821,6 +1848,7 @@ Total.
 | test_reputations.lua | 15 |
 | test_currencies.lua | 11 |
 | test_statistics.lua | 16 |
+| test_perf_loads.lua | 18 |
 | test_smw_review.lua | 15 |
 | test_r5_feedback.lua | 16 |
 | test_r5_join_resize.lua | 5 |
@@ -1871,5 +1899,6 @@ Total.
 | test_skin_switch.lua | 33 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
+| test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1398** |
+| **Total** | **1419** |

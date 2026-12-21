@@ -12,6 +12,11 @@ local addonName, NS = ...
 -- the tooltip's own Width and Height (tooltips.ldb.width / .height, the window's default size to
 -- start). The footer keeps the feed's click hints.
 --
+-- ONLY THE ROWS IN VIEW ARE DRAWN (PL-R-CharacterLedger F9, as the family window's F1). A fill places every row
+-- as a slot ({ r, i, host, y, h }, NS.Rows.HeightFor) and binds pooled rows to the slots within half a view above
+-- and below the scroll offset; a wheel tick or a scroll-bar drag past that band binds the new view's rows. A
+-- Statistics feed of 1000 open rows draws about 40. P.Slots() answers every place.
+--
 -- ONLY THE FOLD TAKES A CLICK (the owner's ask, SMW-07). A click anywhere on a block header, or on a tree
 -- header's row, folds or unfolds that section in the tooltip alone (R5-SM-02, the owner's round 5: the whole
 -- header row is the hit area; NS.Broker.ToggleTipFold / ToggleTipNode, tooltips.ldb.folds; the window's
@@ -21,7 +26,7 @@ local addonName, NS = ...
 --
 -- Shown, hidden and kept up by NS.Broker's showing machinery (OnEnter / OnLeave / HideTooltip):
 -- NS.Broker.Tip() answers this frame in this style. P.Frame() / P.Fill([keepScroll]) / P.Scroll() /
--- P.SetScroll(n) / P.Rows() / P.Headers() / P.Width() / P.ContentWidth() / P.MaxHeight().
+-- P.SetScroll(n) / P.Rows() / P.Slots() / P.Headers() / P.Width() / P.ContentWidth() / P.MaxHeight().
 
 NS.BrokerPanel = {}
 local P = NS.BrokerPanel
@@ -42,6 +47,10 @@ local LINE_H = 12   -- a line's height when the client answers none
 
 local frame, headerPool, rowPool
 local state = { offset = 0, maxOffset = 0 }
+-- Every row's place in the body this fill, bound or not ({ r, i, host, y, h } each), and the band of the body
+-- the bound rows cover (PL-R-CharacterLedger F9: only the rows the view reaches are drawn, as the family window's).
+local slots, band = {}, nil
+local VIRT_MARGIN = 0.5   -- the band reaches half a view above and below it
 
 local function settings()
     local t = NS.db and NS.db.profile.tooltips
@@ -157,7 +166,36 @@ end
 -- The frame
 -- ---------------------------------------------------------------------------------------------
 
---- Scroll the body to `offset` units, clamped to what it overflows by.
+local function hideRowTips()
+    if not (rowPool and NS.RowTooltip) then return end
+    for _, row in ipairs(rowPool.active) do NS.RowTooltip.Hide(row) end
+end
+
+--- Bind the rows the view reaches (`force`: again, even inside the band: a new fill). Answers how many rows it
+--- drew, or nil when the band still held the view (F9: a wheel tick inside the band draws nothing).
+local function bindRows(force)
+    if not (frame and rowPool) then return nil end
+    local top = state.offset or 0
+    local h = tonumber(frame.list:GetHeight()) or 0
+    if h <= 0 then h = P.MaxHeight() end
+    if not force and band and top >= band.top and top + h <= band.bottom then return nil end
+    local margin = h * VIRT_MARGIN
+    band = { top = top - margin, bottom = top + h + margin }
+    hideRowTips()
+    NS.Rows.ReleaseAll(rowPool)   -- each released row forgotten by the overlay (NS.Rows park)
+    local n = 0
+    for _, sl in ipairs(slots) do
+        if sl.y + sl.h > band.top and sl.y < band.bottom then
+            local row = NS.Blocks.DressRow(NS.Rows.Acquire(rowPool, sl.host, "row", "broker"), sl.r, sl.i, sl.host, sl.y, 0)
+            dressRow(row)
+            row.slot = sl
+            n = n + 1
+        end
+    end
+    return n
+end
+
+--- Scroll the body to `offset` units, clamped to what it overflows by; the rows the view now reaches are bound.
 function P.SetScroll(offset)
     local most = state.maxOffset or 0
     offset = math.floor(math.max(0, math.min(tonumber(offset) or 0, most)) + 0.5)
@@ -165,8 +203,12 @@ function P.SetScroll(offset)
     if frame then
         frame.list:SetVerticalScroll(offset)
         if frame.scrollBar then frame.scrollBar:Sync(most, offset) end
+        bindRows(false)
     end
 end
+
+--- Every row's place this fill, bound or not (the suites read it): { r, i, host, y, h } each.
+function P.Slots() return slots end
 
 --- The body's scroll offset (units) and its most (0 when everything fits).
 function P.Scroll() return state.offset, state.maxOffset or 0 end
@@ -174,11 +216,10 @@ function P.Scroll() return state.offset, state.maxOffset or 0 end
 local function release()
     if headerPool then NS.Blocks.ReleaseHeaders(headerPool) end
     if rowPool then
-        for _, row in ipairs(rowPool.active) do
-            if NS.RowTooltip then NS.RowTooltip.Hide(row) end
-        end
+        hideRowTips()
         NS.Rows.ReleaseAll(rowPool)   -- each released row forgotten by the overlay (NS.Rows park)
     end
+    slots, band = {}, nil
 end
 
 --- The panel hid: its rows go.
@@ -264,6 +305,17 @@ local function layoutGap()
     return tonumber(l.blockGap) or 0
 end
 
+--- `entries` from `y` down `host` as slots (F9: placed, not drawn; bindRows draws the ones in view). Answers
+--- the y under them.
+local function addSlots(entries, host, y)
+    for i, r in ipairs(entries) do
+        local h = NS.Rows.HeightFor(r)
+        slots[#slots + 1] = { r = r, i = i, host = host, y = y, h = h }
+        y = y + h
+    end
+    return y
+end
+
 --- Block `id` from `y` down in the body: its header (the tooltip's own fold, SMW-07), then, open, its
 --- rows and an emptied filter's muted line. Answers the y under it, or `y` for a block with nothing.
 local function blockEntries(id, skills, stats, models)
@@ -285,7 +337,7 @@ local function layBlock(id, skills, stats, y, models)
     stillHeader(h)
     y = y + NS.Blocks.HEADER_H
     if not collapsed then
-        y = NS.Blocks.LayRows(entries, host, rowPool, y, "row", 0, "broker")
+        y = addSlots(entries, host, y)
         if note then
             h:SetNote(note)
             y = y + NS.Blocks.NOTE_H
@@ -315,7 +367,7 @@ local function layPins(y)
     h:SetPoint("TOPRIGHT", host, "TOPRIGHT", 0, -y)
     h:SetLabel(L["Pinned"])
     h:EnableMouse(false)
-    y = NS.Blocks.LayRows(pins, host, rowPool, y + NS.Blocks.HEADER_H, "row", 0, "broker")
+    y = addSlots(pins, host, y + NS.Blocks.HEADER_H)
     return y + layoutGap()
 end
 
@@ -335,7 +387,6 @@ local function layBody()
     for _, id in ipairs(B.ShownBlocks()) do
         if models[NS.BlockDefs[id].source] then y = layBlock(id, skills, stats, y, models) end
     end
-    for _, row in ipairs(rowPool.active) do dressRow(row) end
     if y > 0 then return y end
     -- The feed's family has a model and nothing showed, or has none yet (SMW-05: each feed's own line).
     local fid = B.Feed()
@@ -367,6 +418,7 @@ local function fit(y, keepScroll)
     frame.footer:ClearAllPoints()
     frame.footer:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, -(top + 1 + viewH + 4))
     frame:SetHeight(top + 1 + viewH + footerH + 4)
+    band = nil   -- a new body: the scroll below binds the rows in view (F9)
     P.SetScroll(keepScroll and state.offset or 0)   -- clamped to the new overflow
 end
 

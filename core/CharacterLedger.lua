@@ -22,13 +22,26 @@ function NS.IsTestMode() return NS.State.testMode == true end
 -- down and hides each window test mode opened, leaving one the player had open. Nothing is stored.
 local openedForTest   -- { window = bool, journal = bool }: which windows test mode put up
 
+-- Spread over two frames (PL-R-CharacterLedger F6; performance-§13: a test mode start is a transition,
+-- 16 ms): the window in the toggle's frame, the Journal, the toasts and the arrow in the next. The second
+-- step does nothing when test mode ended (or restarted) before it ran.
+local function later(token, fn)
+    local function run()
+        if openedForTest == token and NS.IsTestMode() then fn() end
+    end
+    if NS.addon and NS.addon.ScheduleTimer then NS.addon:ScheduleTimer(run, 0) else run() end
+end
+
 local function showTestSurfaces()
     local W, J = NS.MainWindow, NS.Journal
-    openedForTest = { window = W and not W.IsShown(), journal = J and not J.IsShown() }
-    if openedForTest.window then W.Show() end
-    if openedForTest.journal then J.Show() end
-    if NS.Alerts then NS.Alerts.ShowTestToasts() end
-    if NS.WaypointArrow then NS.WaypointArrow.ShowTest() end   -- R6-11: the arrow on a sample trainer
+    local opened = { window = W and not W.IsShown(), journal = J and not J.IsShown() }
+    openedForTest = opened
+    if opened.window then W.Show() end
+    later(opened, function()
+        if opened.journal then J.Show() end
+        if NS.Alerts then NS.Alerts.ShowTestToasts() end
+        if NS.WaypointArrow then NS.WaypointArrow.ShowTest() end   -- R6-11: the arrow on a sample trainer
+    end)
 end
 
 local function hideTestSurfaces()
@@ -153,7 +166,9 @@ function NS.StandUp()
     -- SMW-10: a window hidden by the stand-down unregistered CRITERIA_UPDATE (the latch read down), and the Bus
     -- replays only what is still recorded: ask again who shows the Statistics, or holds a pin, now.
     if NS.StatisticsData then NS.StatisticsData:Watch() end
-    if NS.MainWindow then NS.MainWindow.Refresh() end
+    -- A full layout on every window, hidden too (the next open lays it): a look or size write made while
+    -- stood down was never laid, and W.Show draws in place when the row set is the same (F4).
+    if NS.MainWindow then NS.MainWindow.Refresh(true) end
     if NS.Detached then NS.Detached.Refresh() end
     if NS.Broker then NS.Broker.Refresh() end
 end

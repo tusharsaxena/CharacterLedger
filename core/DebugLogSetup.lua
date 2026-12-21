@@ -69,6 +69,15 @@ if not lib then
         Serialize       = function(_, v)
             return { NS.SafeToString(type(v) == "table" and "<table>" or v) }
         end,
+        -- CancelReport (DebugLog minor 26): a no-op answering 0, since the library-absent report
+        -- goes to chat in one go. The timing members (DebugLogTiming 1, LibKa0s v1.137.0): a timer
+        -- whose Done does nothing, no kept counts, and a diagnostics section that prints nothing.
+        CancelReport    = function() return 0 end,
+        OpenTimer       = function() return { Done = noop } end,
+        TimingNote      = noop,
+        TimingSection   = noop,
+        Timings         = function() return {} end,
+        WatchLongFrames = noop,
         DebugVerb       = function(self, rest)
             local word = (((rest or ""):match("^%s*(%S*)")) or ""):lower()
             if word == "diagnostics" then diagnosticsAbsent() return true end
@@ -131,6 +140,10 @@ NS.DebugLog = lib:New({
         REPORT_WRITTEN = NS.L["%s: %d lines written to the debug console. Use Copy to share it."],
     },
 })
+
+-- performance-§13 (PL-R-CharacterLedger F7): a frame over LONG_FRAME_MS (100 ms) writes one "long frame" line
+-- naming the last timed open (modules/OpenTimers.lua). Its one OnUpdate runs only while logging is on.
+if NS.DebugLog.WatchLongFrames then NS.DebugLog:WatchLongFrames(true) end
 
 NS.Debug         = NS.DebugLog.Debug
 NS.DebugOnce     = NS.DebugLog.DebugOnce

@@ -309,6 +309,7 @@ test("statistics: about 1000 rows read once each at two calls a row; a re-read c
         NS.Windows.Get("statistics").Show()
         windowRows()
         NS.Tree.SetAll("statistics", SD:Model().order, false)
+        SD:Finish()   -- the stepped read (PL-R-CharacterLedger F2) done now: every row once
         windowRows()
         assertEqual(calls(spy, "GetStatistic"), 1000)
         assertEqual(calls(spy, "GetAchievementInfo"), 1000)
