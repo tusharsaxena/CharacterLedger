@@ -1,0 +1,9 @@
+IR-R-CharacterLedger review fixes (80a815b). Lenses: correctness (waypoint provider resolution), player-facing text, ruling traceability, doc drift, comment accuracy.
+1 Waypoints.lua resolve(): "arrow" fell to TomTom via WA.Resolve when no pin - CONFIRMED (Resolve('arrow',true,false)='tomtom', contradicting header and tooltip). Fixed: TomTom passed as absent for 'arrow'; test flipped to expect chat/noprovider, red first.
+2 enUS 'Show waypoints with is Chat only' - CONFIRMED (player-facing BLOCKED_TEXT.chat). Fixed: 'is set to Chat only'; new popup blockedText test, red first.
+3 BoxList #161 stays on ReorderList - NOT A DEFECT: lead's #161 call in OWNER_DECISIONS explicitly allows a site that cannot keep behaviour to stay with the reason recorded; reason is recorded.
+4 README Arrow source - CONFIRMED. Fixed lines 19 and 90 (version-history row left as history).
+5 settings-panel/data-flow/known-limitations/scope stale names - CONFIRMED. Fixed.
+6 forever-quirks.md addon section + .luacheckrc Compat.TomTom - CONFIRMED. Fixed to LibKa0s-WaypointArrow-1.0 TomTomLoaded.
+7 Rows.lua paintIcon '0.07 crop' - CONFIRMED. Fixed to 0.08.
+Gate: forever suite 1429 passed/0 failed/1 skipped; luacheck 0/0; perf.lua exit 0; files under 1500. Smoke IR-CL-8 added, Result blank.
