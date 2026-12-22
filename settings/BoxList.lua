@@ -23,6 +23,15 @@ local addonName, NS = ...
 -- ("CharacterLedgerListHeading", a section heading; "CharacterLedgerListCaption", a column's caption,
 -- centered over it). Nothing is drawn on AceGUI's pooled frames: the box and the handle are the
 -- library's, given back by Cancel.
+--
+-- Stays on ReorderList, not the pooled ReorderPool (LibKa0s#161; IR-R-CharacterLedger, the lead's call: a
+-- site that cannot keep its behavior stays, with the reason recorded). Every row here is AceGUI widgets the
+-- options page's Flow layout places inside its own scroll: the label widget above and AceGUI Icon action
+-- marks with the skin's tint and their tooltips, with List.Header lines (a section heading, column captions)
+-- between rows of the same list on the Rows page. ReorderPool owns plain frames of its own at one stride in a
+-- frame of its own, so it would take headings out of the lists and rebuild every row and mark outside AceGUI:
+-- a new look, not the same one pooled. The one list that reorders (Block order) holds one row a block. The
+-- addon reads no `.dragging`, so IsDragging has nothing to replace.
 
 local List = {}
 NS.OptionsList = List

@@ -167,7 +167,9 @@ The Block order list sits under All windows > Block order: the rows `layout.bloc
 `skipRender` and declare the heading, and the page's `afterSubgroup["Block order"]` hook draws the note
 and the list (until the 2026-12-09 rework it was a host tab of its own): one boxed row per block in `NS.Blocks.Ordered()` on `NS.OptionsList`
 (`settings/BoxList.lua`, ConsumableMaster's Priority list look: a 28 px box, a 4 px gap, the `segment`
-handle), dragged through LibKa0s-Widgets-1.0's `ReorderList` (options-ui-§18); a drop calls
+handle), dragged through LibKa0s-Widgets-1.0's `ReorderList` (options-ui-§18; it stays on `ReorderList`, not
+the pooled `ReorderPool` of LibKa0s#161, because its rows are AceGUI widgets in the page's Flow layout with
+heading lines between them, reason in `settings/BoxList.lua`'s header); a drop calls
 `NS.Blocks:Move(from, to)`, and the row's eye writes `layout.blocks.<id>.shown`. The Rows page's tabs,
 one per block with rows, are host tabs keyed by their group the same way (see [Rows](#rows)). The note
 above each list, and the one above the Broker page's Pins lists, is `H.TextRow(ctx, text, { gapBelow = true })`:
