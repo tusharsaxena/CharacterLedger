@@ -1,0 +1,6 @@
+FU-CL-REV review of FU-CL-BOX. Lenses: correctness (AceGUI release lifecycle vs the tab-strip path), doc drift, test coverage.
+F1 (medium, BoxList.lua:403) CONFIRMED: strip click (selectTab -> ClearScroll -> render) skips beforeRender; pool left on the released holder. Reproduced red via the strip button OnClick.
+F2 (high, same defect as F1) CONFIRMED (duplicate). Fix: holder OnRelease parks its list when it is still the list's holder; tests test_boxlist_pool (3 cases); docs/settings-panel.md corrected; smoke FU-CL-REV-1.
+F3 (low, Layout.lua:8) CONFIRMED: header named ReorderList; fixed.
+F4 (low, tests/run.lua:269) NOT A DEFECT: pooled and standalone marks share paintMark/S.Mark (tracked, replayed on skin switch); no failure constructible.
+Gate: 1438/0/1 Forever, luacheck 0/0, perf 0 over.
