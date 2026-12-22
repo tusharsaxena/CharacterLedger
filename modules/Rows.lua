@@ -254,7 +254,7 @@ local function placeName(row, shown)
 end
 
 --- The icon well: the entry's icon, gray while unlearned, sized, cropped and edged as its surface's Icon rows
---- says (by default 16 px, the 0.07 crop and a 1 px border in the row's color, FB-14).
+--- says (by default 16 px, the 0.08 crop and a 1 px border in the row's color, FB-14).
 local function paintIcon(row, color, kind, key, learned, tex)
     local h = row.baseH or sizes().rowHeight or 20
     local st = R.IconStyle(color or NS.SkinColor("cl.barFill"), h, row.surface)

@@ -237,15 +237,19 @@ test("R8-CL3: Arrow source on Character Ledger's arrow with TomTom loaded: the n
     end)
 end)
 
--- LibKa0s#141 moved this case: the shared Resolve has the arrow fall to TomTom where the arrow cannot draw
--- (it was chat under R8-CL3), and to chat only with neither.
-test("#141: Character Ledger's arrow with no native pin API falls to TomTom when loaded, else chat", function()
+-- LibKa0s#141 kept R8-CL3's rule (review fix, IR-R-CharacterLedger): Character Ledger's arrow never calls
+-- TomTom, even where the native pin cannot draw; the library's Resolve would hand that case to TomTom,
+-- so the addon resolves "arrow" as if TomTom were absent. Red under: resolve() passing TomTomLoaded()
+-- through for "arrow".
+test("#141: Character Ledger's arrow with no native pin API goes to chat, never TomTom", function()
     withRealTomTom(function(t, rec)
         NS.db.profile.waypoints.provider = "arrow"
         M.C_Map.SetUserWaypoint = nil
-        assertEqual(Wp:Blocked(t), nil, "TomTom can place it")
-        assertEqual(Wp:Set(t), "tomtom")
-        assertEqual(rec.tomtom, 1)
+        assertFalse(Wp:UsesTomTom(), "TomTom is never the provider")
+        assertEqual(Wp:Method(t), "chat", "no pin, and TomTom is not called")
+        assertEqual(Wp:Blocked(t), "noprovider", "Set waypoint is disabled")
+        assertEqual(Wp:Set(t), "chat")
+        assertEqual(rec.tomtom, 0, "TomTom's AddWaypoint is never called")
     end)
     withTomTomShaped(function(t, rec)
         rawset(_G, "TomTom", nil)

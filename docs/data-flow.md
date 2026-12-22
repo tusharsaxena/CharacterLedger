@@ -183,8 +183,9 @@ The README's `## How the bars work` is the player-facing version of this page.
   detached block, or an unknown key, still shows the window. An unlearned broker row opens
   `NS.TrainerPopup.Show(key)`. Neither path touches a secure frame (design §6.5).
 - A left-click on a cap toast hands its trainer to `NS.Waypoints:Set`: a TomTom waypoint when the
-  real TomTom is loaded (`NS.Compat.TomTom`, told by name; AF-SM-TOMTOM) and Arrow source
-  (`waypoints.provider`, R8-CL3) is TomTom, the default, the native user waypoint,
+  real TomTom is loaded (`LibKa0s-WaypointArrow-1.0`'s `TomTomLoaded`, told by name; AF-SM-TOMTOM)
+  and Show waypoints with (`waypoints.provider`, LibKa0s#141's shared list) is Automatic, the default,
+  or TomTom; else the native user waypoint (Character Ledger's arrow never calls TomTom, R8-CL3),
   else the directions in chat; a trainer without coordinates always goes to chat. With Show Character
   Ledger's arrow on, the native pin is set unsuper-tracked and `NS.WaypointArrow.Show(trainer)`
   points at it (round 6, R6-11); off, the pin is super-tracked and the client's arrow points.

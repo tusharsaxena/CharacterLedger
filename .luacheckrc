@@ -40,7 +40,7 @@ read_globals = {
   "C_SpellBook",                 -- a profession's trade link (core/Compat.lua TradeSkillLink)
   "ChatEdit_InsertLink", "ChatFrame_OpenChat", "IsShiftKeyDown",
   "UiMapPoint", "C_SuperTrack",
-  -- AF-SM-TOMTOM: the real TomTom addon, told by name (core/Compat.lua Compat.TomTom)
+  -- AF-SM-TOMTOM: the real TomTom addon, told by name (LibKa0s-WaypointArrow-1.0's TomTomLoaded; the suites mock it)
   "TomTom",
   -- round 5, R5-15: the map point a world position is read for (core/Compat.lua MapWorldPos)
   "CreateVector2D",

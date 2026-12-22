@@ -54,10 +54,12 @@ end
 function Wp:Provider() return setting("waypoints.provider", "auto") end
 
 --- Who shows the next waypoint, given whether the native pin can draw: "tomtom", "arrow" or "chat"
---- (the library's Resolve; without the library the pin, else chat).
+--- (the library's Resolve; without the library the pin, else chat). Character Ledger's arrow never
+--- calls TomTom (R8-CL3, kept through #141): the library's Resolve would hand "arrow" to TomTom where
+--- the pin cannot draw, so "arrow" resolves as if TomTom were absent, and that case prints to chat.
 local function resolve(pinReady)
     local WA, choice = arrowLib(), Wp:Provider()
-    if WA then return WA.Resolve(choice, WA.TomTomLoaded(), pinReady) end
+    if WA then return WA.Resolve(choice, choice ~= "arrow" and WA.TomTomLoaded(), pinReady) end
     if choice ~= "chat" and pinReady then return "arrow" end
     return "chat"
 end
@@ -76,7 +78,7 @@ end
 
 --- Why a Set for `t` could only print to chat (owner feedback round 6, R6-6: the trainer popup's
 --- Set waypoint button is disabled then): "nocoords" (the data has no coordinates for it),
---- "chat" (Show waypoints with is Chat only) or "noprovider" (no native pin on this client, and no
+--- "chat" (Show waypoints with set to Chat only) or "noprovider" (no native pin on this client, and no
 --- TomTom to use); nil when a Set would place a waypoint.
 function Wp:Blocked(t)
     if not (t and hasCoords(t)) then return "nocoords" end

@@ -2474,3 +2474,9 @@ the one client. The Block order list stays on ReorderList (#161, reason in `sett
   Fold and unfold a category mid-scroll, and switch skin: the rows redraw in place. Hover and click a row far down:
   its tooltip and its action work.
   Result:
+- **IR-CL-8** (review fixes) Show waypoints with on Chat only: open a trainer popup and hover the disabled Set
+  waypoint button: the tooltip reads "Show waypoints with is set to Chat only (Trainers and Waypoints page); Print to
+  chat gives directions." With TomTom installed and Show waypoints with on Character Ledger's arrow, Set waypoint
+  never puts a TomTom waypoint up, on any map (where the map takes no pin, the button is disabled and Print to chat
+  gives directions). The README's feature list and FAQ name Show waypoints with, not Arrow source.
+  Result:

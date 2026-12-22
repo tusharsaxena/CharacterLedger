@@ -555,7 +555,7 @@ end
 -- Why the Set waypoint button is disabled, by NS.Waypoints:Blocked's answer (R6-6).
 local BLOCKED_TEXT = {
     nocoords = L["No map coordinates for this trainer yet; Print to chat gives directions."],
-    chat = L["Show waypoints with is Chat only (Trainers and Waypoints page); Print to chat gives directions."],
+    chat = L["Show waypoints with is set to Chat only (Trainers and Waypoints page); Print to chat gives directions."],
     noprovider = L["No map pin on this client and no TomTom to use; Print to chat gives directions."],
 }
 

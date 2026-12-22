@@ -752,7 +752,7 @@ Total.
 - af tomtom: TomTom loaded but no native pin API still places a waypoint
 - af tomtom: the library's TomTomLoaded answers the real addon only, by name
 - R8-CL3: Arrow source on Character Ledger's arrow with TomTom loaded: the native pin and our arrow, no TomTom call
-- #141: Character Ledger's arrow with no native pin API falls to TomTom when loaded, else chat
+- #141: Character Ledger's arrow with no native pin API goes to chat, never TomTom
 - R8-CL3: Arrow source on TomTom without TomTom loaded: the native pin and Character Ledger's arrow
 - #141: schemaVersion 23 folds Waypoint method and Arrow source into the shared provider
 - #141: Chat only never calls TomTom or sets a pin; a native pin's line names Character Ledger's arrow
@@ -1439,10 +1439,11 @@ Total.
 - statmeaning R9-CL1: a stat's explanation, your rows in the you tint and its chances on the heat scale
 - statmeaning R9-CL1: the tones read CL skin tokens at the owner's colors
 
-### test_no_foreverdb.lua (7)
+### test_no_foreverdb.lua (8)
 
 - characterization: Fishing 150/150's row tooltip names the next rank and its book seller, then the hint
 - characterization: a trainer record with no position shows no coordinates and blocks the waypoint
+- #141: Show waypoints with on Chat only: the disabled Set waypoint button says so in plain words
 - characterization: every shipped trainer record has a map position
 - no ForeverDB: no addon Lua file outside libs/ and tests/_kit/ reads ForeverDB
 - no ForeverDB: the TOC and .pkgmeta name no ForeverDB dependency, and the module is gone
@@ -1885,7 +1886,7 @@ Total.
 | test_grip_lock.lua | 8 |
 | test_tooltips.lua | 11 |
 | test_statmeaning.lua | 31 |
-| test_no_foreverdb.lua | 7 |
+| test_no_foreverdb.lua | 8 |
 | test_skin_defaults.lua | 8 |
 | test_seams.lua | 5 |
 | test_m5_seams.lua | 7 |
@@ -1914,4 +1915,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1428** |
+| **Total** | **1429** |
