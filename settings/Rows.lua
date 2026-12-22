@@ -218,7 +218,7 @@ function Rows.Render(ctx, id)
     local scroll = H.EnsureScroll(ctx)
     if not (scroll and g) then return end
     H.TextRow(ctx, L["The first eye hides a row from the window and the detached blocks, the second from the LDB tooltip; a dimmed eye is hidden there. A row hidden from both is dimmed. A heading's eyes show its group's hidden rows again."], { gapBelow = true })   -- the row gap under the note (LibKa0s#127)
-    local list = NS.OptionsList.Begin(ctx, { actionWidth = Rows.COLUMN_W, labelWidth = Rows.LABEL_W })
+    local list = NS.OptionsList.Begin(ctx, { key = "rows", actionWidth = Rows.COLUMN_W, labelWidth = Rows.LABEL_W })
     local eye = NS.Icon and NS.Icon("eye")
     NS.OptionsList.Header(scroll, list, { text = "", columns = { { text = L["Window"] }, { text = L["LDB tooltip"] } } })
     NS.OptionsList.Header(scroll, list, { text = g.title, heading = true, columns = {

@@ -94,12 +94,9 @@ local function withTextureIcons(fn)
     if not ok then error(err, 0) end
 end
 
-local function eyeRow(AceGUI, dimmed)
-    local scroll = AceGUI:Create("SimpleGroup")
-    local _, _, marks = NS.OptionsList.Row(scroll, nil, { text = "Leatherworking", actions = {
-        { image = NS.Icon("eye"), title = "Window", dimmed = dimmed },
-    } })
-    return marks[1]
+-- One row's eye: the mark a pooled row of the list wears (FU-CL-BOX: NS.OptionsList.Mark paints it).
+local function eyeRow(_, dimmed)
+    return NS.OptionsList.Mark({ image = NS.Icon("eye"), title = "Window", dimmed = dimmed })
 end
 
 test("skin defaults: a list row's eye takes the skin's icon tint with the Scope cleared, the dim as alpha only (SD-SK-SM.1)", function()

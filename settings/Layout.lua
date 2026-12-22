@@ -301,7 +301,7 @@ NS.RegisterSchemaRows(rows)
 -- (options-ui-§18), drawn as ConsumableMaster's Priority list is (settings/BoxList.lua, feedback
 -- round 2): the handle, the block's name, and an eye that shows or hides it (Show this block, on its
 -- window's tab). The order rows declare the heading; the page's afterSubgroup hook draws the rest. The
--- controller is canceled before anything is drawn (the page's beforeRender).
+-- page's pooled list (FU-CL-BOX) is parked before anything is drawn (the page's beforeRender).
 -- ---------------------------------------------------------------------------------------------
 local Order = {}
 NS.OptionsBlockOrder = Order
@@ -320,6 +320,7 @@ function Order.Render(ctx)
     if not scroll then return end
     H.TextRow(ctx, L["Drag a block by its handle to move it. The eye shows or hides it; a hidden block keeps its place."], { gapBelow = true })   -- the row gap under the note (LibKa0s#127)
     local list = NS.OptionsList.Begin(ctx, {
+        key = "order",
         onMove = function(from, to)
             if B:Move(from, to) then H.RefreshPanel(ctx, true) end
         end,

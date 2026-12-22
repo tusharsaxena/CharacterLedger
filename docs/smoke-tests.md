@@ -2480,3 +2480,32 @@ the one client. The Block order list stays on ReorderList (#161, reason in `sett
   never puts a TomTom waypoint up, on any map (where the map takes no pin, the button is disabled and Print to chat
   gives directions). The README's feature list and FAQ name Show waypoints with, not Arrow source.
   Result:
+
+## Boxed lists on the pooled reorder list (FU-CL-BOX, 2026-12-22)
+
+The owner's call C6 (Ka0sAddonsCommonTasks `docs/2026-12-22-IR_FOLLOWUPS/`): the Rows page, Layout > All windows >
+Block order and Broker > Pins move from ReorderList onto LibKa0s v1.139.0's pooled reorder list, each keeping its
+rows as drawn. Nothing on screen should differ from the build before; compare against a screenshot taken before if
+you have one. Forever, the one client.
+
+- **FU-CL-BOX-1** (Rows) Settings > Rows, each tab in turn: the caption line (Window, LDB tooltip) over its two
+  columns, the block's heading with its two eyes, then one box per skill or stat: icon, name, two eyes, 28 px boxes
+  with a 4 px gap, the names and eyes where they were. Click a row's window eye, then its tooltip eye: each dims, and
+  with both the box dims and the name and icon mute. A heading's eye shows that group's hidden rows again. Hover an
+  eye: its tooltip names that row ("Hide Axes"), also after switching tabs and back.
+  Result:
+- **FU-CL-BOX-2** (Block order) Layout > All windows > Block order: one box per block with its handle. Drag a block
+  by its handle: the ghost and the insertion line show, and the drop moves it (the window follows). The eye hides a
+  block: its box and name dim and it keeps its place; the eye shows it again.
+  Result:
+- **FU-CL-BOX-3** (Pins) Pin a few rows in two feeds (a row's menu, Pin). Broker > Pins: each feed's heading (indented
+  to the handle where the feed has pins), its pins with handles, and "Nothing pinned." in a dimmed box with no handle
+  for a feed with none. Drag a pin past its feed's end and over its heading: the line stops at its feed's ends and the
+  drop never lands in another feed. Unpin removes it and the tab redraws.
+  Result:
+- **FU-CL-BOX-4** (re-render and size) Switch between the Rows tabs, to another settings page (Bars, another addon's
+  page) and back, several times: no row, box or handle is left on another page or doubled on these. Widen and narrow
+  the settings window: the names and eyes keep their columns. Switch skin, and toggle the skin's Ignore settings
+  panel: the eyes retint, the boxes follow the skin and a dimmed eye stays dimmed. `/reload` with the panel open and
+  open these pages again: no Lua error.
+  Result:

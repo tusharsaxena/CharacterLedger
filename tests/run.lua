@@ -266,11 +266,10 @@ Kit.skinSwitch = {
         { name = "a settings list row's eye marks", scope = "panel", build = function()
             local uninstall, AceGUI = installIcon(NS, mocks)
             boxList.uninstall, boxList.AceGUI = uninstall, AceGUI
-            boxList.scroll = AceGUI:Create("SimpleGroup")
-            local _, _, marks = NS.OptionsList.Row(boxList.scroll, nil, { text = "Leatherworking", actions = {
-                { image = NS.Icon("eye"), title = "Window" },
-                { image = NS.Icon("eye"), title = "LDB tooltip", dimmed = true },
-            } })
+            local marks = {
+                NS.OptionsList.Mark({ image = NS.Icon("eye"), title = "Window" }),
+                NS.OptionsList.Mark({ image = NS.Icon("eye"), title = "LDB tooltip", dimmed = true }),
+            }
             boxList.marks = marks
             return marks[1].frame, marks[2].frame
         end, reset = function()
@@ -354,6 +353,7 @@ Kit.run{
         "test_broker",
         "test_feeds",
         "test_pins",
+        "test_boxlist_pool",
         "test_ldb_tooltip",
         "test_reputations",
         "test_currencies",

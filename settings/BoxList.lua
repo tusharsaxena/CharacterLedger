@@ -1,42 +1,48 @@
 local addonName, NS = ...
--- settings/BoxList.lua — the boxed list row the Rows page and the Layout page's Block order share
+-- settings/BoxList.lua — the boxed list the Rows page, the Layout page's Block order and Broker > Pins share
 -- (feedback round 2, after ConsumableMaster's Priority list): one bounded box per row (LibKa0s-Widgets-1.0's
--- ReorderList row box, options-ui-§18), a drag handle on the left when the list reorders, the entry's
--- icon and name vertically centered, and square action marks on the right.
+-- row box, options-ui-§18), a drag handle on the left where the list reorders, the entry's icon and name
+-- vertically centered, and square action marks on the right; unboxed heading and caption lines over them.
 --
--- NS.OptionsList.Begin(ctx, opts) -> list | nil   a list's controller; opts = { onMove = fn(from, to) | nil,
+-- NS.OptionsList.Begin(ctx, opts) -> list | nil   a render's list; opts = { key = name (one pooled list per
+--   page and key, kept for the session: "rows", "order", "pins"), onMove = fn(from, to, fromSpec, toSpec) | nil
+--   (data indexes: headings take none; the specs are the dragged and the target Row specs),
 --   actionWidth = px | nil (each action column's width, ACTION_W by default),
---   labelWidth = 0..1 | nil (the name's relative width when the row has actions),
---   alongside = true | nil (a further flat list in the same render: the earlier ones are kept) }
--- NS.OptionsList.Row(scroll, list, spec) -> row, label, marks   spec = { text, icon, dimmed, actions = { action... } }
---   action = { image, title, tooltip, dimmed, onClick }
--- NS.OptionsList.Header(scroll, list, spec) -> row, label, cells   an unboxed line over the rows, its
---   cells in the same columns as the rows' actions (round 5, R5-13): spec = { text, heading, columns =
---   { cell... } }, a cell an action (it has `image`) or a caption { text }; `heading` draws
---   the text as a section heading, else the line is the column captions' own.
+--   labelWidth = 0..1 | nil (the name's relative width when the row has actions) }
+-- NS.OptionsList.Row(scroll, list, spec) -> entry    spec = { text, icon, dimmed, reorders, actions = { action... } }
+--   action = { image, title, tooltip, dimmed, onClick }; `reorders` (default: the list's) false draws the
+--   row with the lead and no handle in a list that drags (Pins' "Nothing pinned.")
+-- NS.OptionsList.Header(scroll, list, spec) -> entry  an unboxed line over the rows, its cells in the same
+--   columns as the rows' actions (round 5, R5-13): spec = { text, heading, reorders, columns = { cell... } },
+--   a cell an action (it has `image`) or a caption { text }; `heading` draws the text as a section heading,
+--   else the line is the column captions' own. A heading splits the list: a drag stays in its section.
+-- NS.OptionsList.Finish(list, scroll)               the list onto a holder in `scroll`, bound
 -- NS.OptionsList.Cancel(ctx)                        before anything is drawn (the page's beforeRender):
---   cancels every controller the render began
+--   parks every list the page holds, so the holder can go back to AceGUI's pool
+-- NS.OptionsList.Mark(action, width) -> Icon        one painted action mark (the suites' and the rows' own)
+-- NS.OptionsList.For(ctx, key), .Shown(list), .Layout(list, width), .HandleGutter()   reads the suites use
 --
--- The row's name and icon are one AceGUI widget of this addon's own ("CharacterLedgerListLabel": a fixed
--- row-high frame, the icon and the text centered on it), because AceGUI's Label hangs its text from
--- the top of a row and Flow gives a row no vertical alignment. A header's text is one of two more
--- ("CharacterLedgerListHeading", a section heading; "CharacterLedgerListCaption", a column's caption,
--- centered over it). Nothing is drawn on AceGUI's pooled frames: the box and the handle are the
--- library's, given back by Cancel.
---
--- Stays on ReorderList, not the pooled ReorderPool (LibKa0s#161; IR-R-CharacterLedger, the lead's call: a
--- site that cannot keep its behavior stays, with the reason recorded). Every row here is AceGUI widgets the
--- options page's Flow layout places inside its own scroll: the label widget above and AceGUI Icon action
--- marks with the skin's tint and their tooltips, with List.Header lines (a section heading, column captions)
--- between rows of the same list on the Rows page. ReorderPool owns plain frames of its own at one stride in a
--- frame of its own, so it would take headings out of the lists and rebuild every row and mark outside AceGUI:
--- a new look, not the same one pooled. The one list that reorders (Block order) holds one row a block. The
--- addon reads no `.dragging`, so IsDragging has nothing to replace.
+-- FU-CL-BOX (Ka0sAddonsCommonTasks docs/2026-12-22-IR_FOLLOWUPS, the owner's call C6, option A: the same
+-- rows, pooled). Each list is one LibKa0s ReorderPool (WidgetsReorderPool 2) kept per page and key, built
+-- once and bound again on every render: its kinds are `caption` and `head` (fixed: no box, no handle,
+-- never a drop target, and a heading splits the list into sections, which keeps a pin inside its feed),
+-- `row` and `bare` (a row with no action, Pins' "Nothing pinned."). A row holds this addon's own AceGUI
+-- widgets, acquired once and parented to the pooled row by frame only, never AddChild'd to the page, so
+-- the page's ReleaseChildren never takes them: the label ("CharacterLedgerListLabel": a fixed row-high
+-- frame, the icon and the text centered on it, since AceGUI's Label hangs its text from the top and Flow
+-- gives a row no vertical alignment), a header's text ("CharacterLedgerListHeading", a section heading;
+-- "CharacterLedgerListCaption", a column's caption) and AceGUI Icon marks with the skin's tint and their
+-- tooltips. They sit where the page's Flow row put them: the lead (8 px, or the 30 px handle gutter where
+-- the row drags), the name at the list's relative width of the row, then one action column per mark; the
+-- row's width comes in through the holder's layout. Rows are 28 px a stride of 32 apart, and the holder
+-- keeps the last row's 4 px gap, so the page measures what the rows and their spacers did.
+-- Before, it stayed on ReorderList (LibKa0s#161, IR-R-CharacterLedger) for its AceGUI rows and its heading
+-- lines; v1.139.0's kinds and host widgets carry both.
 
 local List = {}
 NS.OptionsList = List
 
--- ROW_H is the box's height, ROW_GAP the spacer after it, STRIDE what the drop arithmetic runs on.
+-- ROW_H is the box's height, ROW_GAP the gap under it, STRIDE one row top to the next.
 -- The same trio, for the same reason, as ConsumableMaster's Priority list (settings/Category.lua).
 List.ROW_H, List.ROW_GAP = 28, 4
 List.STRIDE = List.ROW_H + List.ROW_GAP
@@ -45,6 +51,7 @@ List.ICON = 18
 
 local WIDGET, WIDGET_VERSION = "CharacterLedgerListLabel", 1
 local HEADING, CAPTION, TEXT_VERSION = "CharacterLedgerListHeading", "CharacterLedgerListCaption", 1
+local LAYOUT = "CharacterLedgerBoxList"
 
 --- The label's image: `path` on `tex`, game icon art cropped through the library (skinning-§11) and a
 --- glyph drawn whole, hidden for none.
@@ -57,7 +64,7 @@ local function aceGUI() return NS.AceGUI or (LibStub and LibStub("AceGUI-3.0", t
 
 local function widgets()
     local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
-    return W and W.ReorderList and W or nil
+    return W and W.ReorderPool and W or nil
 end
 
 -- ---------------------------------------------------------------------------------------------
@@ -153,115 +160,69 @@ registerText(HEADING, "GameFontNormal", "LEFT", "heading")
 registerText(CAPTION, "GameFontNormalSmall", "CENTER", "muted")
 
 -- ---------------------------------------------------------------------------------------------
--- The list
+-- The marks
 -- ---------------------------------------------------------------------------------------------
-
-function List.Cancel(ctx)
-    if not ctx then return end
-    for _, list in ipairs(ctx.clLists or {}) do list:Cancel() end
-    ctx.clLists = nil
-end
-
---- A controller: it boxes every row, and with `opts.onMove` gives each a drag handle. One per render,
---- unless `opts.alongside`: a page whose sections are separate data lists with a heading between them
---- (Broker > Pins, one per feed) draws one flat list per section, since the library's drop arithmetic
---- runs on one uniform stride and a heading inside a list would break it (options-ui-§18; GAPS G-40).
---- Each flat list's ends are its section's ends, so no row is dragged across sections. Every controller
---- the render began is kept on `ctx.clLists`, and Cancel gives back all of them.
-function List.Begin(ctx, opts)
-    opts = opts or {}
-    if not opts.alongside then List.Cancel(ctx) end
-    local W = widgets()
-    if not W then return nil end
-    local list = W.ReorderList({
-        stride = List.STRIDE, owner = addonName,
-        handleIcon = opts.onMove and NS.Icon and NS.Icon("segment") or nil,
-        handleTooltip = opts.onMove and NS.L["Drag to reorder"] or nil,
-        onMove = opts.onMove or function() end,
-    })
-    list.clReorders = opts.onMove ~= nil
-    list.clActionW, list.clLabelW = opts.actionWidth, opts.labelWidth
-    ctx.clLists = ctx.clLists or {}
-    ctx.clLists[#ctx.clLists + 1] = list
-    return list
-end
-
-local function handleGutter()
-    local W = widgets()
-    local box = W and W.ROW_BOX
-    return (box and box.HANDLE_W) or List.HANDLE_W_FALLBACK
-end
-
---- A fixed slot: the handle's gutter, or a lead space, and what holds the row ROW_H tall.
-local function slot(AceGUI, row, width)
-    local s = AceGUI:Create("SimpleGroup")
-    s:SetLayout(nil)
-    s:SetWidth(width)
-    s:SetHeight(List.ROW_H)
-    row:AddChild(s)
-end
 
 -- The client's white under an action mark: what Ignore settings panel and a release give back.
 local function stockMark(tex) tex:SetVertexColor(1, 1, 1, 1) end
 
+-- The marks whose release already gives their alpha back (once an acquire: the chain is spent there).
+local armed = setmetatable({}, { __mode = "k" })
+
 --- The mark's tint and its dim (SD-SK-SM.1): the skin's icon.tint through S.Mark on the settings
 --- panel (`panel = true`: the client's white while the Scope ignores the panel, live both ways), and
 --- the dim as alpha only, so it survives the tint. S.Mark gives the tint back when AceGUI releases
---- the pooled Icon; the alpha goes back to full there too, so a dimmed mark never leaks into the
---- next page that borrows the widget.
+--- the Icon; the alpha goes back to full there too, so a dimmed mark never leaks into the next page
+--- that borrows the widget. A kept mark is painted again on every bind, its release armed once.
 local function paintMark(b, dimmed)
     local tex = b.image
     if not (type(tex) == "table" and tex.SetVertexColor) then return end
     NS.Skin.Mark(tex, { panel = true, widget = b, stock = stockMark })
     if tex.SetAlpha then tex:SetAlpha(dimmed and 0.35 or 1) end
+    if armed[b] then return end
     local Skin = LibStub and LibStub("LibKa0s-Skin-1.0", true)
     if Skin and type(Skin.OnRelease) == "function" and tex.SetAlpha then
-        Skin:OnRelease(b, function() tex:SetAlpha(1) end)
+        armed[b] = true
+        Skin:OnRelease(b, function()
+            armed[b] = nil
+            tex:SetAlpha(1)
+        end)
     end
 end
 
-local function action(AceGUI, row, a, width)
+local function newMark(AceGUI, width)
     local b = AceGUI:Create("Icon")
-    b:SetImage(a.image)
     b:SetImageSize(16, 16)
     b:SetWidth(width or List.ACTION_W)
     b:SetHeight(List.ROW_H)
-    paintMark(b, a.dimmed)
-    if a.onClick then b:SetCallback("OnClick", function() a.onClick() end) end
-    if NS.Helpers.AttachTooltip then NS.Helpers.AttachTooltip(b, a.title, a.tooltip) end
-    row:AddChild(b)
     return b
 end
 
---- One boxed row in `scroll`: [handle | lead] [icon + name] [actions...], then the gap. Answers the
---- row group, its label and its action marks (the suites read them; nothing is stored on a widget,
---- since AceGUI pools them).
-function List.Row(scroll, list, spec)
+--- Dress mark `b` for action `a`: its art, tint, dim and tooltip (the click reads the row's action).
+local function dressMark(b, a)
+    b:SetImage(a.image)
+    paintMark(b, a.dimmed)
+    if NS.Helpers.AttachTooltip then NS.Helpers.AttachTooltip(b, a.title, a.tooltip) end
+end
+
+--- One painted action mark, not on any row: `a` as a row's action, `width` its column.
+function List.Mark(a, width)
     local AceGUI = aceGUI()
-    if not (AceGUI and scroll) then return nil end
-    local row = AceGUI:Create("SimpleGroup")
-    row:SetLayout("Flow")
-    row:SetFullWidth(true)
-    row:SetHeight(List.ROW_H)
-    local reorders = list and list.clReorders
-    slot(AceGUI, row, reorders and handleGutter() or List.LEAD_W)
-    local label = AceGUI:Create(WIDGET)
-    label:SetText(spec.text)
-    label:SetImage(spec.icon)
-    local muted = spec.dimmed and NS.SkinColor("cl.muted")
-    if muted then label:SetColor(muted[1], muted[2], muted[3]) end
-    local actions = spec.actions or {}
-    label:SetRelativeWidth(List.LabelWidth(list, #actions))
-    row:AddChild(label)
-    local marks = {}
-    for _, a in ipairs(actions) do marks[#marks + 1] = action(AceGUI, row, a, list and list.clActionW) end
-    scroll:AddChild(row)
-    if list then
-        list:AddRow(row.frame, { ghostText = spec.text, height = List.ROW_H, dimmed = spec.dimmed,
-                                 draggable = reorders })
-    end
-    if NS.Helpers.AddSpacer then NS.Helpers.AddSpacer(scroll, List.ROW_GAP) end
-    return row, label, marks
+    if not AceGUI then return nil end
+    local b = newMark(AceGUI, width)
+    dressMark(b, a)
+    if a.onClick then b:SetCallback("OnClick", function() a.onClick() end) end
+    return b
+end
+
+-- ---------------------------------------------------------------------------------------------
+-- The pooled row: the host's widgets on the library's row
+-- ---------------------------------------------------------------------------------------------
+
+function List.HandleGutter()
+    local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
+    local box = W and W.ROW_BOX
+    return (box and box.HANDLE_W) or List.HANDLE_W_FALLBACK
 end
 
 --- The name's relative width in a row of `n` actions: the list's own (Begin's labelWidth), or the
@@ -272,41 +233,258 @@ function List.LabelWidth(list, n)
     return list and list.clReorders and 0.78 or 0.84
 end
 
---- One unboxed line in `scroll`, laid as a row is (the lead, the text at the name's width, then one
---- cell per column at the action's width), so its cells sit over the rows' marks. Not a list row:
---- it takes no box and no drag.
-function List.Header(scroll, list, spec)
-    local AceGUI = aceGUI()
-    if not (AceGUI and scroll) then return nil end
-    local row = AceGUI:Create("SimpleGroup")
-    row:SetLayout("Flow")
-    row:SetFullWidth(true)
-    row:SetHeight(List.ROW_H)
-    slot(AceGUI, row, list and list.clReorders and handleGutter() or List.LEAD_W)
-    local label = AceGUI:Create(spec.heading and HEADING or CAPTION)
-    label:SetText(spec.text)
-    local columns = spec.columns or {}
-    label:SetRelativeWidth(List.LabelWidth(list, #columns))
-    row:AddChild(label)
-    local width = list and list.clActionW or List.ACTION_W
-    local cells = {}
-    for _, c in ipairs(columns) do
-        if c.image then
-            cells[#cells + 1] = action(AceGUI, row, c, width)
-        else
-            local cap = AceGUI:Create(CAPTION)
-            cap:SetText(c.text)
-            cap:SetWidth(width)
-            row:AddChild(cap)
-            cells[#cells + 1] = cap
-        end
-    end
-    scroll:AddChild(row)
-    if NS.Helpers.AddSpacer then NS.Helpers.AddSpacer(scroll, List.ROW_GAP) end
-    return row, label, cells
+local LABEL_TYPE = { caption = CAPTION, head = HEADING, row = WIDGET, bare = WIDGET }
+
+local function adopt(row, w)
+    local f = w.frame
+    f:SetParent(row)
+    f:Show()
 end
 
---- Close a render's list on its scroll content (the library lays the boxes and handles there).
+--- Place `w` on `row` at `x`, `width` wide: the spot the page's Flow row gave it.
+local function place(row, w, x, width)
+    local f = w.frame
+    f:ClearAllPoints()
+    f:SetPoint("TOPLEFT", row, "TOPLEFT", x, 0)
+    w:SetWidth(width)
+end
+
+--- Lay a bound row out at the list's width (pushed in by the holder's layout; the row's own until then).
+local function layOut(row)
+    local r = row.cl
+    local e = r and r.entry
+    if not e then return end
+    local list = e.list
+    local width = list.width or row:GetWidth() or 0
+    local lead = e.reorders and List.HandleGutter() or List.LEAD_W
+    local nameW = width * List.LabelWidth(list, #r.cells)
+    r.lead = lead
+    place(row, r.label, lead, nameW)
+    local aw, x = list.clActionW or List.ACTION_W, lead + nameW
+    for _, c in ipairs(r.cells) do
+        place(row, c, x, aw)
+        x = x + aw
+    end
+end
+
+local function releaseCells(r)
+    for i = #r.cells, 1, -1 do
+        r.cells[i]:Release()
+        r.cells[i] = nil
+    end
+    r.sig = ""
+end
+
+--- The cell types a line of `cols` needs: "m" a mark, "c" a caption.
+local function sigOf(cols)
+    local s = ""
+    for _, c in ipairs(cols) do s = s .. (c.image and "m" or "c") end
+    return s
+end
+
+local function buildCells(AceGUI, row, r, sig)
+    for j = 1, #sig do
+        local w
+        if sig:sub(j, j) == "m" then
+            w = newMark(AceGUI)
+            w:SetCallback("OnClick", function()
+                local a = r.cols and r.cols[j]
+                if a and a.onClick then a.onClick() end
+            end)
+        else
+            w = AceGUI:Create(CAPTION)
+        end
+        adopt(row, w)
+        r.cells[j] = w
+    end
+    r.sig = sig
+end
+
+--- A kind's `create`: the row's text widget, once; its cells come with its first bind.
+local function create(kindName)
+    return function(row)
+        local AceGUI = aceGUI()
+        if not AceGUI then return end
+        local label = AceGUI:Create(LABEL_TYPE[kindName])
+        adopt(row, label)
+        row.cl = { kind = kindName, label = label, cells = {}, sig = "" }
+    end
+end
+
+--- A kind's `release`: every widget the row acquired, back to AceGUI.
+local function release(row)
+    local r = row.cl
+    if not r then return end
+    releaseCells(r)
+    r.label:Release()
+    row.cl = nil
+end
+
+local function bindText(r, spec)
+    r.label:SetText(spec.text)
+    if r.kind ~= "row" and r.kind ~= "bare" then return end
+    r.label:SetImage(spec.icon)
+    local muted = spec.dimmed and NS.SkinColor("cl.muted")
+    if muted then r.label:SetColor(muted[1], muted[2], muted[3]) else r.label:SetColor() end
+end
+
+--- A kind's `bind`, for list `list`: entry `i`'s text, icon, marks and place; a row answers its box's
+--- dim, its handle and the drag ghost's text.
+local function binder(list)
+    return function(row, i)
+        local e, r = list.entries[i], row.cl
+        if not (e and r) then return nil end
+        r.entry, r.cols = e, e.cols
+        local sig = sigOf(e.cols)
+        if r.sig ~= sig then
+            releaseCells(r)
+            buildCells(aceGUI(), row, r, sig)
+        end
+        bindText(r, e.spec)
+        for j, c in ipairs(e.cols) do
+            if c.image then dressMark(r.cells[j], c) else r.cells[j]:SetText(c.text) end
+        end
+        layOut(row)
+        if e.fixed then return nil end
+        return { ghostText = e.spec.text, dimmed = e.spec.dimmed, draggable = e.reorders }
+    end
+end
+
+-- ---------------------------------------------------------------------------------------------
+-- The list
+-- ---------------------------------------------------------------------------------------------
+
+-- Each holder's content frame and the list on it: the holder's layout pushes its width to the rows.
+local onContent = setmetatable({}, { __mode = "k" })
+
+--- Lay every bound row of `list` out at `width` (the holder's layout calls it; the suites too).
+function List.Layout(list, width)
+    if not (list and list.pool) then return end
+    list.width = width
+    for _, row in ipairs(list.pool.frames) do
+        if row.index then layOut(row) end
+    end
+end
+
+local function registerLayout(AceGUI)
+    if List.__layout or not (AceGUI and AceGUI.RegisterLayout) then return end
+    List.__layout = true
+    AceGUI:RegisterLayout(LAYOUT, function(content)
+        local list = onContent[content]
+        if list then List.Layout(list, content.width or content:GetWidth() or 0) end
+    end)
+end
+
+local function newPool(W, list, parent)
+    local bind = binder(list)
+    local function kind(name, fixed)
+        return { fixed = fixed, height = List.ROW_H, create = create(name), bind = bind, release = release }
+    end
+    return W.ReorderPool(parent, {
+        owner = addonName, stride = List.STRIDE, rowHeight = List.ROW_H,
+        count = function() return #list.entries end,
+        kinds = { caption = kind("caption", true), head = kind("head", true), row = kind("row"), bare = kind("bare") },
+        kindOf = function(i) local e = list.entries[i]; return e and e.kind or "row" end,
+        handleIcon = NS.Icon and NS.Icon("segment") or nil,
+        handleTooltip = NS.L["Drag to reorder"],
+        onMove = function(from, to)
+            if list.onMove then list.onMove(from, to, list.data[from], list.data[to]) end
+        end,
+    })
+end
+
+--- The list a page keeps under `key`, or nil before its first render.
+function List.For(ctx, key)
+    return ctx and ctx.clPools and ctx.clPools[key or "list"] or nil
+end
+
+--- Park every list the page holds: off its holder (which AceGUI takes back next) onto the library's
+--- attic, a drag in flight ended, every row and widget kept for the next render.
+function List.Cancel(ctx)
+    if not (ctx and ctx.clPools) then return end
+    for _, list in pairs(ctx.clPools) do
+        if list.pool then list.pool:Park() end
+        if list.holder then onContent[list.holder.content or list.holder.frame] = nil end
+        list.holder = nil
+    end
+end
+
+--- A render's list: the page's list under `opts.key`, emptied for this render's entries.
+function List.Begin(ctx, opts)
+    opts = opts or {}
+    if not (ctx and widgets()) then return nil end
+    ctx.clPools = ctx.clPools or {}
+    local key = opts.key or "list"
+    local list = ctx.clPools[key] or { key = key }
+    ctx.clPools[key] = list
+    list.entries, list.data = {}, {}
+    list.onMove = opts.onMove
+    list.clReorders = opts.onMove ~= nil
+    list.clActionW, list.clLabelW = opts.actionWidth, opts.labelWidth
+    return list
+end
+
+local function reordersOf(list, spec)
+    if spec.reorders ~= nil then return spec.reorders and list.clReorders end
+    return list.clReorders
+end
+
+--- One boxed row: [handle | lead] [icon + name] [actions...]. Answers its entry.
+function List.Row(_, list, spec)
+    if not list then return nil end
+    local cols = spec.actions or {}
+    local e = { list = list, spec = spec, cols = cols, kind = #cols > 0 and "row" or "bare",
+                reorders = reordersOf(list, spec) }
+    list.entries[#list.entries + 1] = e
+    list.data[#list.data + 1] = spec
+    return e
+end
+
+--- One unboxed line, laid as a row is (the lead, the text at the name's width, then one cell per
+--- column at the action's width), so its cells sit over the rows' marks. A fixed row: no box, no
+--- drag, never a drop target.
+function List.Header(_, list, spec)
+    if not list then return nil end
+    local e = { list = list, spec = spec, cols = spec.columns or {}, fixed = true,
+                kind = spec.heading and "head" or "caption", reorders = reordersOf(list, spec) }
+    list.entries[#list.entries + 1] = e
+    return e
+end
+
+--- The render's entries onto a holder in `scroll`: the kept list attached and bound, the holder as tall
+--- as the rows and the last row's gap.
 function List.Finish(list, scroll)
-    if list and scroll then list:Finish(scroll.content or scroll.frame) end
+    local AceGUI, W = aceGUI(), widgets()
+    if not (list and scroll and AceGUI and W) then return end
+    registerLayout(AceGUI)
+    local holder = AceGUI:Create("SimpleGroup")
+    holder:SetFullWidth(true)
+    holder:SetLayout(LAYOUT)
+    if holder.SetAutoAdjustHeight then holder:SetAutoAdjustHeight(false) end
+    scroll:AddChild(holder)
+    local parent = holder.content or holder.frame
+    onContent[parent] = list
+    list.holder = holder
+    if list.pool then
+        list.pool:Attach(parent)
+        list.pool:Refresh()
+    else
+        list.pool = newPool(W, list, parent)
+    end
+    local h = list.pool:Height()
+    holder:SetHeight(h > 0 and h + List.ROW_GAP or 0)
+    list.renders = (list.renders or 0) + 1
+end
+
+--- The rows `list` shows, top to bottom: { kind, row, label, cells, lead } each (the suites read them).
+function List.Shown(list)
+    local out = {}
+    if not (list and list.pool) then return out end
+    for _, row in ipairs(list.pool.frames) do
+        local r = row.cl
+        if row.index and r then
+            out[#out + 1] = { kind = r.kind, row = row, label = r.label, cells = r.cells, lead = r.lead }
+        end
+    end
+    return out
 end

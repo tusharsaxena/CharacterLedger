@@ -231,9 +231,11 @@ test("pins: in test mode the feeds draw the sample's pins, and this character's 
     end)
 end)
 
-test("pins: Broker > Pins draws one flat drag list per feed; a drag in one moves no other feed (SF-2, G-40)", function()
-    -- red under: one list for every feed (a drop past a feed's end lands in the next feed's rows), the
-    -- chevrons kept beside the handle, or a Cancel that gives back only the last feed's list.
+test("pins: Broker > Pins draws one pooled list, a heading per feed; a drag in one moves no other feed (SF-2, FU-CL-BOX)", function()
+    -- red under: a heading as a drop target (a drop past a feed's end lands in the next feed's rows), a
+    -- heading boxed or handled, the "Nothing pinned." line draggable, or a drop reaching another feed.
+    -- FU-CL-BOX (C6): one ReorderPool whose `fixed` heading rows split it into the feeds, where six flat
+    -- ReorderList controllers did it before.
     withPins(function()
         Pins.Toggle("professions", "cooking")
         Pins.Toggle("professions", "skinning")
@@ -248,21 +250,40 @@ test("pins: Broker > Pins draws one flat drag list per feed; a drag in one moves
         local ok, err = pcall(function()
             assertTrue(NS.Helpers.SelectTab("broker", NS.OptionsBrokerPins.KEY), "the Pins tab")
             M.__fireTimers()
-            local ctx = NS.OptionsBrokerPins.ctx
-            local lists = ctx and ctx.clLists or {}
-            assertEqual(#lists, #NS.FAMILY_ORDER, "one list per feed")
+            local List = NS.OptionsList
+            local list = List.For(NS.OptionsBrokerPins.ctx, "pins")
+            assertTrue(list ~= nil and list.pool ~= nil, "one pooled list")
+            local rl = list.pool
             local model = NS.OptionsBrokerPins.Model()
-            for i, feed in ipairs(model) do
-                local list = lists[i]
-                assertEqual(#list.rows, math.max(#feed.pins, 1), feed.family .. ": the feed's rows alone")
-                assertEqual(list.boundary, nil, feed.family .. ": a flat list, no boundary")
-                assertEqual(list.clReorders, #feed.pins > 0, feed.family .. ": a drag list only with pins")
-            end
             assertEqual(model[1].family, "professions")
-            local marks = 0
-            for _, l in ipairs(lists) do marks = marks + #l.handles end
-            assertEqual(marks, 4, "a handle on each of the four pins")
-            lists[1].onMove(3, 1)   -- the drop the library reports for Mining dragged to the top
+            local shown = List.Shown(list)
+            local i, handles = 0, 0
+            for _, feed in ipairs(model) do
+                i = i + 1
+                local h = shown[i]
+                assertEqual(h.kind, "head", feed.family .. ": its heading")
+                assertEqual(h.label.text, feed.title)
+                assertTrue(h.row.box == nil and h.row.handle == nil, feed.family .. ": no box, no handle")
+                assertEqual(h.lead, #feed.pins > 0 and List.HandleGutter() or List.LEAD_W, feed.family .. ": its lead")
+                if #feed.pins == 0 then
+                    i = i + 1
+                    assertEqual(shown[i].kind, "bare")
+                    assertEqual(shown[i].label.text, NS.L["Nothing pinned."])
+                    assertFalse(shown[i].row.handle:IsShown(), feed.family .. ": Nothing pinned. does not drag")
+                    assertEqual(shown[i].row.box.__fillColor, rl.boxColors.FILL_DIM, "its box dimmed")
+                end
+                for _, p in ipairs(feed.pins) do
+                    i = i + 1
+                    assertEqual(shown[i].label.text, ("%d. %s"):format(p.index, p.label))
+                    if shown[i].row.handle:IsShown() then handles = handles + 1 end
+                end
+            end
+            assertEqual(#shown, i, "the headings, the pins and the empty lines, nothing else")
+            assertEqual(handles, 4, "a handle on each of the four pins")
+            -- Mining is list index 4 (the heading, then three pins): a drag stays inside its feed.
+            assertEqual(rl.__clamp(4, #shown), 4, "never past its feed's end")
+            assertEqual(rl.__clamp(4, 1), 2, "nor over its heading")
+            rl.onMove(4, 2)   -- the drop the library reports for Mining dragged to the top
             M.__fireTimers()
             assertEqual(table.concat(Pins.Stored("professions"), ","), "mining,cooking,skinning", "moved in its feed")
             for fid, was in pairs(before) do
@@ -270,9 +291,8 @@ test("pins: Broker > Pins draws one flat drag list per feed; a drag in one moves
                     assertEqual(table.concat(Pins.Stored(fid), ","), was, fid .. ": untouched")
                 end
             end
-            local old = NS.OptionsBrokerPins.ctx.clLists
-            NS.OptionsList.Cancel(NS.OptionsBrokerPins.ctx)
-            for i, l in ipairs(old) do assertTrue(l.dead, "Cancel gives back list " .. i) end
+            List.Cancel(NS.OptionsBrokerPins.ctx)
+            assertTrue(rl.parent == nil, "Cancel parks the list off its holder")
         end)
         panel:Hide()
         panel:__fire("OnHide")

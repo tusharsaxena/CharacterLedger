@@ -85,8 +85,12 @@ test("settings rework: All windows draws Spacing and clicks, then Block order's 
         local w = list[i]
         if not w.__released then
             if w.type == "Heading" then heads[#heads + 1] = w.text end
-            if w.type == "CharacterLedgerListLabel" then labels = labels + 1 end
         end
+    end
+    -- FU-CL-BOX: the rows are the page's pooled list's, bound again by this render, not created by it.
+    local order = NS.OptionsList.For(NS.Helpers.__panelFor("layout"), "order")
+    for _, s in ipairs(NS.OptionsList.Shown(order)) do
+        if s.label.type == "CharacterLedgerListLabel" then labels = labels + 1 end
     end
     panel:Hide()
     panel:__fire("OnHide")
