@@ -128,7 +128,7 @@ it runs the same checks over `defaults/Specializations_Forever.lua`'s NPCs (`Pro
 #12) into the run's `specializations.md`, never into the provenance file
 (the modules: `io`, `questiedb`, `cmangos`, `pfquest`, `checks`, `era`, `report`; tests in
 `tests/test_trainer_probe.lua`; what it checks and the licensing rule: [trainer-provenance.md](trainer-provenance.md)).
-`libs/` and `tests/_kit/` are vendored from LibKa0s v1.138.0 (the root `CLAUDE.md` provenance line) and never
+`libs/` and `tests/_kit/` are vendored from LibKa0s v1.139.1 (the root `CLAUDE.md` provenance line) and never
 edited.
 
 ## Window chrome
@@ -289,15 +289,15 @@ mid-drag cancels it (`NS.Groups.StandDown`). Secret or unanswered geometry gives
 
 ## File-size watch
 
-layout-§1's 1000–1500-line on-notice band holds six files as measured on 2026-12-16 (review F-007, then
-GitHub issue #1's two surface suites): `modules/Journal.lua` (1493), `tests/test_round6.lua` (1490),
-`tests/test_surface_looks.lua` (1229), `modules/Window.lua` (1145), `tests/test_surface_options.lua` (1139) and
-`locales/enUS.lua` (1005). None is over
+layout-§1's 1000–1500-line on-notice band holds seven files as measured on 2026-12-23 (review F-007, then
+GitHub issue #1's two surface suites): `modules/Journal.lua` (1493), `tests/test_round6.lua` (1491),
+`tests/test_surface_looks.lua` (1229), `modules/Window.lua` (1281), `tests/test_surface_options.lua` (1139),
+`modules/Blocks.lua` (1022) and `locales/enUS.lua` (1005). None is over
 the cap ([Files over the 1500-line cap](ARCHITECTURE.md#files-over-the-1500-line-cap)). `modules/Journal.lua`
 is 7 lines short of it (MIN-CL's fold took 26 lines on 2026-12-14, R8B-GRIP's grip lock 3 more): when the next Journal feature lands, split the Alts tab out into
 `modules/JournalAlts.lua` along the Log / Alts tab seam, before the feature is added.
 `tests/test_round6.lua` grew to 1481 during the 2026-11-28 remediation (the F-003 helpers), to 1484
-with GitHub issue #1, to 1487 with HB-CL (2026-12-01), to 1489 by 2026-12-09 and to 1490 by 2026-12-16, and is 10 lines short: before the next case lands in it, split the R6-11 waypoint-arrow cases (its `R6-11` and
+with GitHub issue #1, to 1487 with HB-CL (2026-12-01), to 1489 by 2026-12-09, to 1490 by 2026-12-16 and to 1491 by 2026-12-23, and is 9 lines short: before the next case lands in it, split the R6-11 waypoint-arrow cases (its `R6-11` and
 `R6-11 review` sections, about 360 lines) out into `tests/test_round6_arrow.lua`, listed after
 `test_round6` in `tests/run.lua`, the way `test_round5` split into its `_style` / `_groups` / `_snap` files.
 `tests/test_surface_looks.lua` (1229) already shed its Bars-page cases into `tests/test_surface_options.lua`
