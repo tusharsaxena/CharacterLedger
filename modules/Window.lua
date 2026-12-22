@@ -113,9 +113,13 @@ function Windows.New(fid)
     local headers = {}   -- [block id] = the header drawn this pass
     local lastSig        -- the row set the current layout was built for
     -- Visible rows only (PL-R-CharacterLedger F1): a layout records every row's place in `slots` ({ r, i,
-    -- host, y, h }), and only the slots in the scrolled view plus VIRT_MARGIN of it each side are bound to
-    -- pooled rows; `band` is the span bound ({ top, bottom }), bound again when the view leaves it.
-    local slots, band = {}, nil
+    -- host, y, h, pre }), and only the slots in the scrolled view plus VIRT_MARGIN of it each side are bound
+    -- to pooled rows, by one LibKa0s VirtualBand a column (LibKa0s#162, `bands`) over the window's own scroll
+    -- frame: `colItems[i]` is column i's slots, the band's entries; `bound` the rows painted now (W.Rows).
+    local slots = {}
+    local bands, colItems, colBottom, bound = {}, {}, {}, {}
+    local boundPool = { active = bound }   -- NS.Rows.RefreshValues' shape over the bound rows
+    local relaid = false                  -- a layout's slots not yet handed to the bands
 
     local sizing = false   -- the grip is being dragged: only the cheap pass lays the body out
     local fold             -- the minimize mark's fold (MIN-CL, NS.WindowFold), built with the frame
@@ -701,7 +705,7 @@ function Windows.New(fid)
         return best
     end
 
-    local function layBlock(b, host, y)
+    local function layBlock(b, host, y, ci)
         local h = NS.Blocks.AcquireHeader(headerPool, host)
         h:ClearAllPoints()
         h:SetPoint("TOPLEFT", host, "TOPLEFT", 0, -y)
@@ -710,9 +714,15 @@ function Windows.New(fid)
         headers[b.id] = h
         y = y + NS.Blocks.HEADER_H
         if not b.collapsed then
+            local items = colItems[ci]
             for i, r in ipairs(b.entries) do   -- each row's place; BindRows draws the ones in view
                 local rh = NS.Rows.HeightFor(r)
-                slots[#slots + 1] = { r = r, i = i, host = host, y = y, h = rh }
+                -- `pre`: the header, note and gap above the row since its column's last row, so the band's
+                -- arithmetic (the sum of pre + h) lands each row at its own `y`.
+                local s = { r = r, i = i, host = host, y = y, h = rh, pre = y - (colBottom[ci] or 0) }
+                slots[#slots + 1] = s
+                items[#items + 1] = s
+                colBottom[ci] = y + rh
                 y = y + rh
             end
             if b.note then
@@ -725,16 +735,21 @@ function Windows.New(fid)
 
     local function layOut(blocks)
         NS.Blocks.ReleaseHeaders(headerPool)
-        NS.Rows.ReleaseAll(rowPool)
+        W.ReleaseRows()
         for k in pairs(headers) do headers[k] = nil end
-        slots, band = {}, nil
+        slots, relaid = {}, true
+        for i = 1, #frame.columns do
+            colItems[i] = colItems[i] or {}
+            for k = #colItems[i], 1, -1 do colItems[i][k] = nil end
+            colBottom[i] = nil
+        end
         local n = columns()
         placeColumns(n, columnWidth())
         local heights = {}
         for i = 1, n do heights[i] = 0 end
         for _, b in ipairs(blocks) do
             local i = shortest(heights)
-            heights[i] = layBlock(b, frame.columns[i], heights[i])
+            heights[i] = layBlock(b, frame.columns[i], heights[i], i)
         end
         local y = math.max(unpack(heights))
         for i = 1, n do frame.columns[i]:SetHeight(math.max(heights[i], 1)) end
@@ -763,9 +778,12 @@ function Windows.New(fid)
     -- Visible rows only (PL-R-CharacterLedger F1, the perf audit's ranks 1-4 and 8): the layout knows
     -- every row's place (`slots`), so only the rows that the scrolled view reaches, plus VIRT_MARGIN of
     -- the view above and below, are drawn on pooled rows. A scroll inside that band binds nothing; leaving
-    -- it binds the band around the new view again. The library's VirtualList is one flat list of one row
-    -- height; this body is blocks with headers and notes in one or two columns, so it binds its own slots
-    -- (docs/performance.md, Frame budgets).
+    -- it binds the band around the new view again (docs/performance.md, Frame budgets). The band is
+    -- LibKa0s-Widgets-1.0's VirtualBand (LibKa0s#162, the owner's R17), one a column over the window's own
+    -- scroll frame: its entries are the column's slots (a row's height plus the header, note and gap above
+    -- it), its frames this window's pooled rows (NS.Rows), each dressed at its slot's own `y`. It does not
+    -- watch the scroll itself: the scroll hooks call W.BindRows, which a folded window refuses. Without the
+    -- library every slot is drawn.
     -- ---------------------------------------------------------------------------------------------
     local VIRT_MARGIN = 0.5   -- of the view's height, bound beyond each edge
 
@@ -779,25 +797,90 @@ function Windows.New(fid)
         return top, h
     end
 
+    local function viewHeight() return select(2, view()) end
+    local function overscan(h) return h * VIRT_MARGIN end
+    local function rowKindOf() return "row" end
+    local ROW_KIND = {
+        height = function(s) return s.pre + s.h end,
+        make = function(content)   -- dressed by its acquire, so its first bind dresses it no further
+            local row = NS.Rows.Acquire(rowPool, content, "row", "main")
+            row.clFresh = true
+            return row
+        end,
+        place = function() end,   -- the bind anchors the row at its slot's own y
+        bind = function(row, s)
+            if row.clFresh then row.clFresh = nil else NS.Rows.Restyle(row, s.host, "row", "main") end
+            NS.Blocks.DressRow(row, s.r, s.i, s.host, s.y, 0)
+            row.slot = s
+        end,
+        release = function(row) NS.Rows.Park(row) end,
+    }
+
+    --- Column `i`'s band, made on first need; nil without the library's VirtualBand.
+    local function bandFor(i)
+        if bands[i] then return bands[i] end
+        local Wd = NS.Widgets
+        if not (Wd and type(Wd.VirtualBand) == "function") then return nil end
+        bands[i] = Wd.VirtualBand(frame.scroll, { kinds = { row = ROW_KIND }, content = frame.columns[i],
+            kindOf = rowKindOf, overscan = overscan, viewport = viewHeight, sizeContent = false, watch = false })
+        return bands[i]
+    end
+
+    --- `bound` rebuilt from the bands' painted rows (no table made). Answers how many.
+    local function collectBound()
+        local n = 0
+        for _, b in ipairs(bands) do
+            for _, row in ipairs(b:Pool("row").active) do
+                n = n + 1
+                bound[n] = row
+            end
+        end
+        for k = #bound, n + 1, -1 do bound[k] = nil end
+        return n
+    end
+
+    --- Without the library: every slot on a pooled row, as the window drew before F1.
+    local function bindAll()
+        NS.Rows.ReleaseAll(rowPool)
+        for k = #bound, 1, -1 do bound[k] = nil end
+        for _, s in ipairs(slots) do
+            local row = NS.Blocks.DressRow(NS.Rows.Acquire(rowPool, s.host, "row", "main"), s.r, s.i, s.host, s.y, 0)
+            row.slot = s
+            bound[#bound + 1] = row
+        end
+        relaid = false
+        return #bound
+    end
+
+    --- Every bound row back to its pool (a new layout, before its slots are handed over).
+    function W.ReleaseRows()
+        for _, b in ipairs(bands) do b:Release() end
+        if not bandFor(1) then NS.Rows.ReleaseAll(rowPool) end
+        for k = #bound, 1, -1 do bound[k] = nil end
+    end
+
     --- Bind the rows the view reaches (`force`: again, even inside the band: a new layout). Answers how
     --- many rows it drew, or nil when the band still held the view.
     function W.BindRows(force)
         if not (frame and rowPool) or fold:Laid() then return nil end
-        local top, h = view()
-        if not force and band and top >= band.top and top + h <= band.bottom then return nil end
-        local margin = h * VIRT_MARGIN
-        band = { top = top - margin, bottom = top + h + margin }
-        NS.Rows.ReleaseAll(rowPool)
-        local n = 0
-        for _, s in ipairs(slots) do
-            if s.y + s.h > band.top and s.y < band.bottom then
-                local row = NS.Blocks.DressRow(NS.Rows.Acquire(rowPool, s.host, "row", "main"), s.r, s.i, s.host, s.y, 0)
-                row.slot = s
-                n = n + 1
+        if not bandFor(1) then return bindAll() end
+        local drew = false
+        for i = 1, #frame.columns do
+            local b = bandFor(i)
+            if relaid then
+                b:SetItems(colItems[i] or {}, 0)
+                drew = true
+            elseif b:Redraw(force) ~= nil then
+                drew = true
             end
         end
-        return n
+        relaid = false
+        local n = collectBound()
+        return drew and n or nil
     end
+
+    --- The bands (the suites read them): one LibKa0s VirtualBand a column, or none without the library.
+    function W.Bands() return bands end
 
     --- Every row's place this layout, bound or not (the suites read it): { r, i, host, y, h } each.
     function W.Slots() return slots end
@@ -861,7 +944,7 @@ function Windows.New(fid)
     --- The bound rows drawn again from their slots' entries, no anchor moved (F4: the values-only pass of a
     --- render, which just handed every slot its fresh entry; no second read of every model, no lookup index).
     local function revalueBound()
-        for _, row in ipairs(rowPool.active) do
+        for _, row in ipairs(bound) do
             local r = row.slot and row.slot.r
             if r then
                 row.marked = r.marked or nil
@@ -884,7 +967,7 @@ function Windows.New(fid)
         if not (frame and frame:IsShown()) then return end
         local t0 = Perf.on and not NS.Blocks.RenderBucket() and debugprofilestop()
         local outer = t0 and NS.Blocks.SetRenderBucket("windowRender")
-        NS.Rows.RefreshValues(rowPool, NS.Blocks.Lookup(NS.Blocks.Data()))
+        NS.Rows.RefreshValues(boundPool, NS.Blocks.Lookup(NS.Blocks.Data()))
         if t0 then
             NS.Blocks.SetRenderBucket(outer)
             Perf.Note("windowRender", debugprofilestop() - t0)
@@ -952,7 +1035,7 @@ function Windows.New(fid)
     end
 
     --- The rows drawn this pass (the suites and the overlay sync read them).
-    function W.Rows() return rowPool and rowPool.active or {} end
+    function W.Rows() return bound end
     function W.Headers() return headerPool and headerPool.active or {} end
 
     --- The header drawn for block `id` this pass, or nil.

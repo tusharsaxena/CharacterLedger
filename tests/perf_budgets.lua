@@ -79,8 +79,11 @@ return function(NS, mocks, framesMade)
         open_stats          = { bytes = 3378500, api = 2574, frames = 161, widgets = 0, rows = 29 },
         open_currencies     = { bytes = 1027400, api = 548, frames = 55, widgets = 0, rows = 5 },
         open_reputations    = { bytes = 1672700, api = 1024, frames = 91, widgets = 0, rows = 11 },
-        open_statistics     = { bytes = 861000, api = 435, frames = 48, widgets = 0, rows = 4 },
-        repaint_professions = { bytes = 117000, api = 298, frames = 0, widgets = 0, rows = 5 },
+        -- open_statistics and repaint_professions bytes moved at IR-R-CharacterLedger's #162 (the window's rows on
+        -- LibKa0s VirtualBand, one a column): 851978 -> 865402 and 114879 -> 117407, the band's own layout
+        -- arrays and per-layout bookkeeping; API calls, rows drawn and frames unchanged. The new figures rounded up.
+        open_statistics     = { bytes = 865500, api = 435, frames = 48, widgets = 0, rows = 4 },
+        repaint_professions = { bytes = 117500, api = 298, frames = 0, widgets = 0, rows = 5 },
         repaint_skills      = { bytes = 274200, api = 724, frames = 0, widgets = 0, rows = 15 },
         repaint_stats       = { bytes = 515400, api = 1494, frames = 0, widgets = 0, rows = 29 },
         repaint_currencies  = { bytes = 86000, api = 213, frames = 0, widgets = 0, rows = 5 },
@@ -93,9 +96,12 @@ return function(NS, mocks, framesMade)
         -- after the bounded title on every lay, +224, +448 and +224 bytes a fold (123433 -> 123657,
         -- 114285 -> 114733, 176093 -> 176317, measured with the old WidgetsHeader swapped back); API calls,
         -- rows and frames unchanged. Ceilings: the new figures rounded up to the next 100.
-        blockCollapse       = { bytes = 123700, api = 311, frames = 0, widgets = 0, rows = 5 },
-        windowFold          = { bytes = 114800, api = 300, frames = 0, widgets = 0, rows = 5 },
-        treeFold            = { bytes = 176400, api = 463, frames = 0, widgets = 0, rows = 11 },
+        -- #162 (IR-R-CharacterLedger, the rows on two VirtualBands) moved them again: 123657 -> 125577,
+        -- 114733 -> 118077 and 176317 -> 179373 bytes a fold; API calls and frames unchanged (rows now reads 0:
+        -- a band hands a pooled row back without an NS.Rows acquire).
+        blockCollapse       = { bytes = 125600, api = 311, frames = 0, widgets = 0, rows = 5 },
+        windowFold          = { bytes = 118100, api = 300, frames = 0, widgets = 0, rows = 5 },
+        treeFold            = { bytes = 179400, api = 463, frames = 0, widgets = 0, rows = 11 },
         repsExpandAll       = { bytes = 183600, api = 463, frames = 0, widgets = 0, rows = 11 },
         journalOpen         = { bytes = 1599900, api = 1275, frames = 87, widgets = 0, rows = 0 },
         journalTab          = { bytes = 178600, api = 298, frames = 0, widgets = 0, rows = 0 },

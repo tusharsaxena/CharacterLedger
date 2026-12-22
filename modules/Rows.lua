@@ -661,6 +661,14 @@ function R.NewPool() return NS.Pool.New() end
 function R.Acquire(pool, parent, styleKey, surface)
     surface = surface or NS.Look.KIND_SURFACE[styleKey] or "main"
     local row = NS.Pool.Acquire(pool, function() return build(parent, styleKey, surface) end)
+    return R.Restyle(row, parent, styleKey, surface)
+end
+
+--- R.Acquire's per-acquire dressing alone, for a row a pool other than NS.Pool hands out again (the family
+--- window's LibKa0s VirtualBand, LibKa0s#162): parented to `parent`, its surface, bar style, icon backing,
+--- row height and marks set again, shown. Answers the row.
+function R.Restyle(row, parent, styleKey, surface)
+    surface = surface or NS.Look.KIND_SURFACE[styleKey] or "main"
     -- Stamped on every acquire, so a pooled row never keeps the surface it was last drawn on.
     row.surface = surface
     row:SetParent(parent)
@@ -695,6 +703,10 @@ local function park(row)
 end
 
 function R.ReleaseAll(pool) NS.Pool.ReleaseAll(pool, park) end
+
+--- One row given back by a pool other than NS.Pool (the family window's VirtualBand): what ReleaseAll does to
+--- each row, its entry, timer, overlay and anchors dropped.
+R.Park = park
 
 --- Redraw every active row of `pool` from its entry's CURRENT values (no anchor moves): a bonus
 --- tick, a skill-up in combat. `lookup(row)` answers the fresh entry, or nil to keep the old one.
