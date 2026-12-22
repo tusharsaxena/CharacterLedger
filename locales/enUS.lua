@@ -412,7 +412,7 @@ L["Your next rank: %s (%d)"] = true
 L["Set waypoint"] = true
 L["Print to chat"] = true
 L["No map coordinates for this trainer yet; Print to chat gives directions."] = true
-L["Waypoint method is Chat only (Trainers and Waypoints page); Print to chat gives directions."] = true
+L["Show waypoints with is Chat only (Trainers and Waypoints page); Print to chat gives directions."] = true
 L["No map pin on this client and no TomTom to use; Print to chat gives directions."] = true
 L["Train: %s (%s)"] = true
 L["Trainers for your faction (%s) who train %s to %s (%d):"] = true
@@ -421,8 +421,9 @@ L["%s (%d)"] = true
 L["Learn: %s"] = true
 L["Trainers for your faction (%s) who teach %s:"] = true
 L["No trainer for your faction is recorded for this skill."] = true
-L["Waypoint set (TomTom): %s"] = true
-L["Map pin set: %s"] = true
+-- The shared chat line (LibKa0s#141): title, zone, x, y, who shows it.
+L["Waypoint set: %s (%s, %.1f, %.1f), shown by %s."] = true
+L["the map pin"] = true
 
 -- ---- T4.1: the broker feed (modules/Broker.lua) ----
 L["+%d this session"] = true
@@ -669,15 +670,14 @@ L["Block width (px)"] = true
 L["Width of the block's own frame while it is detached. Dragging the frame's corner grip sets it. In a merged window every column takes its widest block's width."] = true
 L["Sample: Character Ledger's arrow is off"] = true
 L["Sample: TomTom's arrow points to real waypoints"] = true
-L["Waypoint method"] = true
-L["Where a trainer's waypoint goes: Map pin places one on the map (a TomTom waypoint instead when Arrow source is TomTom and TomTom is loaded), Chat only writes the directions. A trainer with no coordinates, or a client with no map pin and no TomTom to use, is always written to chat."] = true
-L["Map pin"] = true
--- R8-CL3 (owner feedback round 8): which arrow points, TomTom's or this addon's (waypoints.provider).
-L["Arrow source"] = true
+-- Show waypoints with (waypoints.provider), the shared list of LibKa0s#141; Map pin is the library-absent row's.
+L["Show waypoints with"] = true
+L["Who shows a trainer's waypoint. Automatic: a TomTom waypoint and TomTom's arrow when TomTom is installed, otherwise a map pin and Character Ledger's arrow. TomTom: the same, kept as your pick. Character Ledger's arrow: a map pin and Character Ledger's own arrow, even with TomTom installed. Chat only writes the directions. A trainer with no coordinates, or a client with no map pin and no TomTom to use, is always written to chat."] = true
+L["Automatic"] = true
 L["TomTom"] = true
 L["Character Ledger's arrow"] = true
-L["Which arrow points to a trainer's waypoint. TomTom: a TomTom waypoint and TomTom's arrow when TomTom is installed, otherwise Character Ledger's arrow. Character Ledger's arrow: a map pin and Character Ledger's own arrow, even with TomTom installed."] = true
 L["Chat only"] = true
+L["Map pin"] = true
 L["Say where in chat"] = true
 L["Print a chat line naming the trainer when a waypoint is set."] = true
 -- Feedback round 2, FB-11: the trainer popup's name color (settings/Trainers.lua).
@@ -874,7 +874,7 @@ L["Nothing to show in this tooltip."] = true
 
 -- ---- Round 6, R6-11: Character Ledger's waypoint arrow (modules/WaypointArrow.lua, settings/Trainers.lua) ----
 L["Show Character Ledger's arrow"] = true
-L["A map pin comes with Character Ledger's own arrow, pointing the way with the distance under it, and the game's own arrow stays off. Off: the game's arrow points to the map pin. When Arrow source is TomTom and TomTom is loaded, TomTom's arrow points and this one stays hidden."] = true
+L["A map pin comes with Character Ledger's own arrow, pointing the way with the distance under it, and the game's own arrow stays off. Off: the game's arrow points to the map pin. When TomTom shows waypoints (Show waypoints with on Automatic or TomTom, and TomTom loaded), TomTom's arrow points and this one stays hidden."] = true
 L["Arrow scale"] = true
 -- Round 8, R8-5: the arrow's settings block, LibKa0s-WaypointArrow-1.0's SettingsRows (its
 -- SETTINGS_STRINGS, handed back through settings/Trainers.lua so a translation reaches them).

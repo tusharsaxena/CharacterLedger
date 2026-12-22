@@ -527,7 +527,7 @@ local function withTrainerPopup(key, opts, fn)
     TP.Hide()
     M.C_Map, M.UiMapPoint = saved.C_Map, saved.UiMapPoint
     M.UnitFactionGroup = savedFaction
-    NS.SetByPath("waypoints.method", NS.defaults.profile.waypoints.method)
+    NS.SetByPath("waypoints.provider", NS.defaults.profile.waypoints.provider)
     if not ok then error(err, 0) end
 end
 
@@ -572,9 +572,9 @@ test("round6 waypoint: a trainer without coordinates disables the button and its
         assertTrue(ok, tostring(err))
     end)
     withTrainerPopup("fistWeapons", { native = true }, function(f)
-        NS.SetByPath("waypoints.method", "chat")
+        NS.SetByPath("waypoints.provider", "chat")
         TP.Select(1)
-        assertFalse(f.waypoint:IsEnabled(), "Waypoint method Chat only: disabled")
+        assertFalse(f.waypoint:IsEnabled(), "Show waypoints with on Chat only: disabled")
         assertTrue(tipText(f.waypoint):find("Chat only", 1, true) ~= nil, "its tooltip names the setting")
     end)
     withTrainerPopup("fistWeapons", {}, function(f)

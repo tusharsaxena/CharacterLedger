@@ -3,7 +3,7 @@ local _, NS = ...
 -- feedback round 8, R8-5; the arrow itself was round 6's R6-11). A trainer's native map pin
 -- (NS.Waypoints) is not super-tracked, so the client's own arrow stays away, and the library's
 -- small movable frame points the way instead, with the distance under it. With the real TomTom
--- loaded and Arrow source on TomTom (the default, R8-CL3), NS.Waypoints places TomTom's waypoint and
+-- loaded and Show waypoints with on Automatic (the default) or TomTom (LibKa0s#141), NS.Waypoints places TomTom's waypoint and
 -- hides this arrow (AF-SM-TOMTOM). This file is the thin
 -- adapter: the trainer it points at, the settings paths it is configured from, test mode's sample,
 -- the profile reload, the native pin it clears and watches, the tooltip and the right-click menu's
@@ -309,8 +309,8 @@ end
 -- the preview stands in for, so it never claims to be the arrow a real waypoint shows.
 local function sampleLabel(t)
     if profile().arrow == false then return L["Sample: Character Ledger's arrow is off"] end
-    -- Arrow source on TomTom with TomTom loaded (R8-CL3): a real waypoint shows TomTom's arrow, not this.
-    if NS.Waypoints and NS.Waypoints:TomTom() then return L["Sample: TomTom's arrow points to real waypoints"] end
+    -- Show waypoints with resolving to TomTom (TomTom loaded; LibKa0s#141): a real waypoint shows TomTom's arrow.
+    if NS.Waypoints and NS.Waypoints:UsesTomTom() then return L["Sample: TomTom's arrow points to real waypoints"] end
     return t.name
 end
 

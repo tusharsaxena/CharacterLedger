@@ -27,7 +27,7 @@ local _, NS = ...
 --
 -- Round 6, R6-6: the Set waypoint button always reads "Set waypoint" (no provider in brackets) and
 -- the "Waypoint order" footer is gone, the window shorter by it. When the selected trainer's
--- waypoint could only go to chat (no coordinates in the data, Waypoint method Chat only, or no
+-- waypoint could only go to chat (no coordinates in the data, Show waypoints with on Chat only, or no
 -- provider: NS.Waypoints:Blocked) the button is disabled, in the skin's disabled look, and its
 -- tooltip says why; Print to chat still gives the directions.
 --
@@ -555,7 +555,7 @@ end
 -- Why the Set waypoint button is disabled, by NS.Waypoints:Blocked's answer (R6-6).
 local BLOCKED_TEXT = {
     nocoords = L["No map coordinates for this trainer yet; Print to chat gives directions."],
-    chat = L["Waypoint method is Chat only (Trainers and Waypoints page); Print to chat gives directions."],
+    chat = L["Show waypoints with is Chat only (Trainers and Waypoints page); Print to chat gives directions."],
     noprovider = L["No map pin on this client and no TomTom to use; Print to chat gives directions."],
 }
 

@@ -222,14 +222,11 @@ NS.defaults = {
         },
         -- T5.1 the Trainers and Waypoints page (modules/Waypoints.lua, modules/TrainerPopup.lua).
         waypoints = {
-            -- "auto" (TomTom's waypoint when the real TomTom is loaded, AF-SM-TOMTOM; else the map
-            -- pin, else chat) | "chat". Round 7, R7-7: no TomTom choice; schemaVersion 11 folded a
-            -- stored "tomtom" or "native" into "auto".
-            method   = "auto",
-            -- R8-CL3 (owner feedback round 8): "tomtom" (TomTom's waypoint and arrow when the real TomTom is
-            -- loaded, else the pin and Character Ledger's arrow: the AF-SM-TOMTOM rule) | "arrow" (the pin
-            -- and Character Ledger's arrow even with TomTom loaded). No migration: the default is the old rule.
-            provider = "tomtom",
+            -- Who shows a waypoint, the shared list (LibKa0s#141, the owner's R14): "auto" (TomTom's waypoint
+            -- when the real TomTom is loaded, AF-SM-TOMTOM; else the map pin, else chat) | "tomtom" | "arrow"
+            -- (the map pin and Character Ledger's arrow even with TomTom loaded) | "chat". schemaVersion 23
+            -- folded round 8's `method` and `provider` (R8-CL3) into it.
+            provider = "auto",
             announce = true,     -- say in chat where a waypoint was set
             -- Round 6, R6-11: the native pin comes with Character Ledger's own arrow
             -- (modules/WaypointArrow.lua) and is not super-tracked; off, the client's arrow again.

@@ -9,16 +9,20 @@ local _, NS = ...
 --
 -- TomTom (AF-SM-TOMTOM, owner img-19, 2026-11-19): with TomTom loaded, the native pin left nothing,
 -- because TomTom takes the client's user waypoint over and clears it, and Character Ledger's arrow
--- follows the pin away. So the real TomTom, told by its folder name (NS.Compat.TomTom; round 7's
--- R7-7 dropped TomTom over another addon answering TomTom's API, which this still ignores), gets the
--- waypoint and its arrow points; ours stays hidden. A TomTom that raises falls back to the pin.
+-- follows the pin away. So the real TomTom, told by its folder name (round 7's R7-7 dropped TomTom over
+-- another addon answering TomTom's API, which this still ignores), gets the waypoint and its arrow
+-- points; ours stays hidden. A TomTom that raises falls back to the pin.
 --
--- The provider (R8-CL3, owner feedback round 8, waypoints.provider): "tomtom", the default, is the rule
--- above; "arrow" is the native pin and Character Ledger's arrow even with TomTom loaded, and TomTom is
--- never called.
+-- Who shows it (LibKa0s#141, the owner's R14; IR-R-CharacterLedger): the shared list of
+-- LibKa0s-WaypointArrow-1.0 (WaypointArrowProvider.lua), one setting, `waypoints.provider`: "auto"
+-- (the default: TomTom when it is loaded, else the pin), "tomtom", "arrow" (the native pin and Character
+-- Ledger's arrow, even with TomTom loaded: TomTom is never called) or "chat". The library tells TomTom by
+-- its folder name, hands it the waypoint and writes the one shared chat line; "the arrow" stays this
+-- addon's native map pin and its own arrow. schemaVersion 23 folded the old `waypoints.method` and
+-- `waypoints.provider` into it (MigrateProvider "CharacterLedger"). Without the library: the pin, else chat.
 --
 -- NS.Waypoints:Set(trainer) -> "tomtom"|"native"|"chat"; :Method(trainer); :Blocked(trainer);
--- :Print(trainer); :Directions(trainer)
+-- :UsesTomTom(); :Print(trainer); :Directions(trainer)
 
 NS.Waypoints = {}
 local Wp = NS.Waypoints
@@ -41,32 +45,43 @@ local function setting(path, fallback)
     return v
 end
 
---- The real TomTom's table when a waypoint goes to it: Arrow source (waypoints.provider) is TomTom
---- and TomTom is loaded (R8-CL3); else nil, so Character Ledger's arrow points.
-function Wp:TomTom()
-    if setting("waypoints.provider", "tomtom") ~= "tomtom" then return nil end
-    return NS.Compat.TomTom()
+local function arrowLib()
+    local WA = LibStub and LibStub("LibKa0s-WaypointArrow-1.0", true)
+    return WA and type(WA.Resolve) == "function" and WA or nil
 end
 
---- Which a Set would use for `t`, without setting anything. The preference (waypoints.method):
---- "auto" is TomTom when Arrow source is TomTom and the real addon is loaded, else the map pin, else
---- chat; "chat" always prints.
-function Wp:Method(t)
-    local pref = setting("waypoints.method", "auto")
-    if pref == "chat" or not (t and hasCoords(t)) then return "chat" end
-    if Wp:TomTom() then return "tomtom" end
-    if nativeReady(t) then return "native" end
+--- The player's choice on the shared list (waypoints.provider), "auto" by default.
+function Wp:Provider() return setting("waypoints.provider", "auto") end
+
+--- Who shows the next waypoint, given whether the native pin can draw: "tomtom", "arrow" or "chat"
+--- (the library's Resolve; without the library the pin, else chat).
+local function resolve(pinReady)
+    local WA, choice = arrowLib(), Wp:Provider()
+    if WA then return WA.Resolve(choice, WA.TomTomLoaded(), pinReady) end
+    if choice ~= "chat" and pinReady then return "arrow" end
     return "chat"
+end
+
+--- Whether a waypoint set now goes to TomTom (the choice resolves to it and the real TomTom is loaded);
+--- the arrow's test-mode label reads it.
+function Wp:UsesTomTom() return resolve(true) == "tomtom" end
+
+--- Which a Set would use for `t`, without setting anything: "tomtom", "native" (the map pin) or "chat".
+function Wp:Method(t)
+    if not (t and hasCoords(t)) then return "chat" end
+    local how = resolve(nativeReady(t))
+    if how == "arrow" then return "native" end
+    return how
 end
 
 --- Why a Set for `t` could only print to chat (owner feedback round 6, R6-6: the trainer popup's
 --- Set waypoint button is disabled then): "nocoords" (the data has no coordinates for it),
---- "chat" (Waypoint method is Chat only) or "noprovider" (no native pin on this client, and no TomTom
---- to use); nil when a Set would place a waypoint.
+--- "chat" (Show waypoints with is Chat only) or "noprovider" (no native pin on this client, and no
+--- TomTom to use); nil when a Set would place a waypoint.
 function Wp:Blocked(t)
     if not (t and hasCoords(t)) then return "nocoords" end
     if Wp:Method(t) ~= "chat" then return nil end
-    if setting("waypoints.method", "auto") == "chat" then return "chat" end
+    if Wp:Provider() == "chat" then return "chat" end
     return "noprovider"
 end
 
@@ -74,8 +89,20 @@ end
 -- shows waypoint unverified - if it comes up, or a user reports it, ill fix it then"). The probe's
 -- per-record provenance (verified, unverified) stays in the data for the probe and the suites.
 
-local function announce(line)
-    if setting("waypoints.announce", true) ~= false then NS.Print(line) end
+--- The one shared chat line (WaypointArrowProvider's SetLine): "Waypoint set: Woo Ping (Stormwind, 50.0,
+--- 50.0), shown by TomTom.", when Say where in chat is on. `how` is "tomtom" or "native".
+local function announce(t, how)
+    if setting("waypoints.announce", true) == false then return end
+    local WA = arrowLib()
+    local label
+    if how == "tomtom" then label = L["TomTom"]
+    elseif NS.WaypointArrow and NS.WaypointArrow.Wanted() then label = L["Character Ledger's arrow"]
+    else label = L["the map pin"] end
+    local where = NS.Rows.Place(t)
+    if t.subzone and t.subzone ~= where then where = where .. ", " .. t.subzone end
+    local spec = { mapID = t.mapID, x = t.x / 100, y = t.y / 100, title = t.name, zone = where }
+    local line = WA and WA.SetLine(spec, label, L["Waypoint set: %s (%s, %.1f, %.1f), shown by %s."])
+    NS.Print(line or Wp:Directions(t))
 end
 
 --- "Buliwyf Stonehand: Ironforge, The Military Ward (62.2, 89.6)".
@@ -93,13 +120,13 @@ end
 
 function Wp:Print(t) NS.Print(Wp:Directions(t)) end
 
--- TomTom's waypoint, its own arrow pointing (x, y as 0..1 fractions). Answers whether it was placed.
+-- TomTom's waypoint, its own arrow pointing (the library's AddTomTomWaypoint: x, y as 0..1 fractions,
+-- under pcall). Answers whether it was placed.
 local function viaTomTom(t)
-    local tt = Wp:TomTom()
-    if not tt then return false end
-    return (pcall(tt.AddWaypoint, tt, t.mapID, t.x / 100, t.y / 100, {
-        title = t.name, from = L["Character Ledger"], persistent = false, minimap = true, world = true,
-    }))
+    local WA = arrowLib()
+    if not WA then return false end
+    return WA.AddTomTomWaypoint({ mapID = t.mapID, x = t.x / 100, y = t.y / 100, title = t.name,
+        persistent = false, minimap = true, world = true }, L["Character Ledger"])
 end
 
 -- The native pin, super-tracked (the client's own arrow) unless Character Ledger's arrow points the way
@@ -126,7 +153,7 @@ function Wp:Set(t)
     if method == "tomtom" then
         if viaTomTom(t) then
             if NS.WaypointArrow then NS.WaypointArrow.Hide() end   -- TomTom's arrow points now
-            announce(L["Waypoint set (TomTom): %s"]:format(Wp:Directions(t)))
+            announce(t, "tomtom")
             return "tomtom"
         end
         method = nativeReady(t) and "native" or "chat"
@@ -134,7 +161,7 @@ function Wp:Set(t)
     local own = arrowWanted()
     if method == "native" and viaNative(t, own) then
         if own then NS.WaypointArrow.Show(t) end
-        announce(L["Map pin set: %s"]:format(Wp:Directions(t)))
+        announce(t, "native")
         return "native"
     end
     Wp:Print(t)

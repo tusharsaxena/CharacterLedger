@@ -3,7 +3,7 @@ local addonName, NS = ...
 -- The defaults tree is defaults/Profile.lua's NS.defaults, read at InitDB time.
 
 -- The runner's target: the highest step's `to`.
-NS.SCHEMA_VERSION = 22
+NS.SCHEMA_VERSION = 23
 
 --- 1 -> 2 (feedback round 1, FB-3): one Rows show for skill and stat rows. A stored
 --- `stats.display` moves to `bars.rowDisplay` and the old key goes. Only a value other than the
@@ -317,6 +317,28 @@ local function titleBandRetired(_, profile)
     if type(detached) == "table" then detached.titleBand = nil end
 end
 
+--- 22 -> 23 (IR-R-CharacterLedger, LibKa0s#141, the owner's R14): who shows a waypoint is the shared list
+--- (auto | tomtom | arrow | chat) in one setting, `waypoints.provider`. Round 8's two fold into it through the
+--- library's MigrateProvider("CharacterLedger"): a stored `method` "chat" is Chat only whatever the provider;
+--- else a stored `provider` "tomtom" or "arrow" keeps its value; nothing stored writes nothing (the default
+--- "auto" is the old default's rule). `method` goes, whatever it holds. Without the library the same map, here.
+local function waypointProviderShared(_, profile)
+    local w = type(profile) == "table" and rawget(profile, "waypoints")
+    if type(w) ~= "table" then return end
+    local old = { provider = rawget(w, "provider"), method = rawget(w, "method") }
+    local WA = LibStub and LibStub("LibKa0s-WaypointArrow-1.0", true)
+    local v
+    if WA and type(WA.MigrateProvider) == "function" then
+        v = WA.MigrateProvider(old, "CharacterLedger")
+    elseif old.method == "chat" then
+        v = "chat"
+    elseif old.provider ~= nil then
+        v = (old.provider == "tomtom" or old.provider == "arrow") and old.provider or "auto"
+    end
+    if v ~= nil then w.provider = v end
+    w.method = nil
+end
+
 -- Each step is idempotent against a fresh default profile. A profile-scoped step sets
 -- `perProfile = true` and runs for every stored profile. A step is handed (sv, profile, from): `from`
 -- is the stamp the run started at (0 on a fresh install).
@@ -343,6 +365,7 @@ local STEPS = {
     { to = 20, run = journalHeightSplit, perProfile = true },
     { to = 21, run = specsCleaned },
     { to = 22, run = titleBandRetired, perProfile = true },
+    { to = 23, run = waypointProviderShared, perProfile = true },
 }
 
 function NS:InitDB()

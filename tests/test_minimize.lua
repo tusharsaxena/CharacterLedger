@@ -408,8 +408,8 @@ test("TB-CL: schemaVersion 22 drops a stored Title band, whatever it holds", fun
     local saved = NS.db.global.schemaVersion
     NS.db.global.schemaVersion = 21
     NS:RunMigrations()
-    assertEqual(NS.SCHEMA_VERSION, 22, "the ladder ends at 22")
-    assertEqual(NS.db.global.schemaVersion, 22, "the runner reaches step 22")
+    assertTrue(NS.SCHEMA_VERSION >= 22, "the ladder reaches 22")
+    assertEqual(NS.db.global.schemaVersion, NS.SCHEMA_VERSION, "the runner reaches the ladder's end")
     assertTrue(sv.profiles["TB-Never"].layout.detached.titleBand == nil, "never goes: the band shows")
     assertEqual(sv.profiles["TB-Never"].layout.detached.scale, 1.5, "the rest of the style stays")
     assertTrue(sv.profiles["TB-Hover"].layout.detached.titleBand == nil, "hover goes")

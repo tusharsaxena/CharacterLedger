@@ -145,16 +145,16 @@ test("options: a hidden block leaves the window and the detached frames", functi
     NS.SetByPath("layout.blocks.other.shown", true)
 end)
 
-test("options: the waypoint method preference decides the provider", function()
+test("options: Show waypoints with decides the provider", function()
     local Wp = NS.Waypoints
     local t = { name = "Woo Ping", city = "Stormwind", mapID = 1453, x = 57.1, y = 57.7 }
     local saved = { C_Map = M.C_Map, UiMapPoint = M.UiMapPoint }
     M.C_Map = { SetUserWaypoint = function() end, CanSetUserWaypointOnMap = function() return true end }
     M.UiMapPoint = { CreateFromCoordinates = function(id, x, y) return { id = id, x = x, y = y } end }
     assertEqual(Wp:Method(t), "native", "auto is the map pin")
-    NS.SetByPath("waypoints.method", "chat")
+    NS.SetByPath("waypoints.provider", "chat")
     assertEqual(Wp:Method(t), "chat", "chat only")
-    NS.SetByPath("waypoints.method", "auto")
+    NS.SetByPath("waypoints.provider", "auto")
     M.C_Map, M.UiMapPoint = saved.C_Map, saved.UiMapPoint
 end)
 
@@ -284,8 +284,10 @@ test("options: the library-absent load keeps every hand-written row; the compose
     -- (tooltips.row.explain, hand-written): +1 in both counts, the delta unmoved.
     -- R8-CL3 (owner feedback round 8): Trainers and Waypoints > Map pin and chat's Arrow source
     -- (waypoints.provider, hand-written): +1 in both counts, the delta unmoved.
-    assertEqual(full, 619, "the full schema (R8-CL3: Arrow source; FF-2: the Window tab's three fade rows; TB-CL: no Title band row; round 2: Show all trainers; FB-SM-04: eight Block width rows; 2026-11-25: no Mark unverified trainers row; SMW-04: six rows per family window in place of the one window's six; SMW-05: a template pair per feed in place of the one; SMW-07: no LDB Open a row from; SMW-08: the Reputations block's seven Layout rows, no sort or filter, and its tooltip section switch; SMW-09: the Currencies block's eight and the Currency cap alert; SMW-10: the Statistics block's eight; #1 S7b: the four surface tabs; #1 S7c: their four Source tab pickers; the 2026-12-09 rework: the LDB Size note; v2.129.0 options-ui-§22: the LDB Classic note; #20: Explain stats and weapon skills)")
-    assertEqual(degraded, 445, "the library-absent schema (R8-CL3: Arrow source; TB-CL: no Title band row; SMW-04: six rows per family window; SMW-05: a template pair per feed; SMW-07: no LDB Open a row from; SMW-08: the Reputations block's eight; SMW-09: the Currencies block's eight and the Currency cap alert; SMW-10: the Statistics block's eight; #1 S7b: the four surface tabs' hand-written rows; #1 S7c: their four Source tab pickers; the 2026-12-09 rework: the LDB Size note; v2.129.0 options-ui-§22: the LDB Classic note; #20: Explain stats and weapon skills)")
+    -- LibKa0s#141 (IR-R-CharacterLedger): Waypoint method and Arrow source fold into one Show waypoints
+    -- with row (the library's ProviderRow, hand-written without it): -1 in both counts, the delta unmoved.
+    assertEqual(full, 618, "the full schema (R8-CL3: Arrow source; FF-2: the Window tab's three fade rows; TB-CL: no Title band row; round 2: Show all trainers; FB-SM-04: eight Block width rows; 2026-11-25: no Mark unverified trainers row; SMW-04: six rows per family window in place of the one window's six; SMW-05: a template pair per feed in place of the one; SMW-07: no LDB Open a row from; SMW-08: the Reputations block's seven Layout rows, no sort or filter, and its tooltip section switch; SMW-09: the Currencies block's eight and the Currency cap alert; SMW-10: the Statistics block's eight; #1 S7b: the four surface tabs; #1 S7c: their four Source tab pickers; the 2026-12-09 rework: the LDB Size note; v2.129.0 options-ui-§22: the LDB Classic note; #20: Explain stats and weapon skills)")
+    assertEqual(degraded, 444, "the library-absent schema (R8-CL3: Arrow source; TB-CL: no Title band row; SMW-04: six rows per family window; SMW-05: a template pair per feed; SMW-07: no LDB Open a row from; SMW-08: the Reputations block's eight; SMW-09: the Currencies block's eight and the Currency cap alert; SMW-10: the Statistics block's eight; #1 S7b: the four surface tabs' hand-written rows; #1 S7c: their four Source tab pickers; the 2026-12-09 rework: the LDB Size note; v2.129.0 options-ui-§22: the LDB Classic note; #20: Explain stats and weapon skills)")
     assertEqual(full - degraded, 174, "the Window tab's fade rows (3, FF-2), Master controls (8, Sim mode among them), the Bars blocks (25, and 25 on Detached windows and LDB tooltip each, 16 on Main window tooltip and Journal each), the icon border block (8, and 8 on Detached windows and LDB tooltip each), the trainer name color (3), the detached background and border (9) and the waypoint arrow's blocks (20)")
 end)
 
