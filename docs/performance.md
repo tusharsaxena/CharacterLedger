@@ -96,6 +96,16 @@ The fixes (PL-R-CharacterLedger step 3, one commit each, the before and after fi
 | F8 | The Journal Log caches its filtered rows (`JF.Filtered`) and redraws its side cards only when what they show moved; the ETA card reads every key in one walk (`SL:ETAs`) | a wheel tick at keep = 2000: 6.9 ms, 205 KB → 1.2-2.0 ms, 32 KB |
 | F9 | The LDB panel binds rows only within its view's band (`P.Slots`), as F1 | a hover over 1000 rows 518 ms, 118 MB, 6280 frames → 18-27 ms, 3.4 MB, 106 frames |
 
+F1's band is the library's since IR-R-CharacterLedger (LibKa0s#162, 2026-12-22): one LibKa0s-Widgets-1.0
+`VirtualBand` a column over the window's own scroll frame, its entries the column's slots (a row's height plus the
+header, note and gap above it, `pre`), its frames the window's pooled rows (`NS.Rows.Acquire` on make,
+`NS.Rows.Restyle` on a later bind, `NS.Rows.Park` on release), the same half-view margin. `W.BindRows` and
+`W.Slots` keep their answers. The band's own layout arrays cost 0.3-2.9 % more bytes a layout (open_statistics
+851978 → 865402, repaint_professions 114879 → 117407, blockCollapse 123657 → 125577, windowFold 114733 → 118077,
+treeFold 176317 → 179373), and those five ceilings in `tests/perf_budgets.lua` rose with the figures noted; API
+calls, rows drawn and frames did not move. A row's icon crop (0.08, LibKa0s `CropIcon` with `IconFloor`, the same
+commit series) is drawn by `CropIcon` directly, not `SetIcon`, so the draw keeps its byte figures.
+
 Owed, each with its reason (the audit asked for more than landed):
 
 - **F3, one layout pass a frame.** The audit asked for the `LAYOUT_CHANGED` passes of one frame to coalesce into

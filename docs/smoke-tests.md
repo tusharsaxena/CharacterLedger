@@ -2429,3 +2429,48 @@ Forever, the one client. These rows are new; [performance.md](performance.md) ha
   row is drawn, no gap. Fold a category from its header: it folds where it stands. Leave and hover again: the
   tooltip shows the same rows.
   Result:
+
+## Item Search redesign rollout (IR-R-CharacterLedger, 2026-12-22)
+
+The LibKa0s v1.138.0 adoption run (Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`): the 0.08 icon crop
+through the library, the family window titles bounded by the library (#140), the shared waypoint list (#141), the
+row tooltip on the library's role table (#142) and the window's rows on the library's VirtualBand (#162). Forever,
+the one client. The Block order list stays on ReorderList (#161, reason in `settings/BoxList.lua`).
+
+- **IR-CL-1** (icon crop) Open the Professions and Character Stats windows: every row icon shows its art with no
+  baked-in border at the edge, a touch tighter than before. Trigger a rank-cap toast (`/cl test`): its icon is cropped
+  the same. In the options, Layout > Rows and Broker > Pins lists: each row's label icon is cropped the same; the
+  summary strip's class icon is unchanged.
+  Result:
+- **IR-CL-2** (zoom floor) Bars > Main window > Icon: the Icon zoom slider starts at 8 and its help reads "8 is the
+  least". A profile that had zoom 7 shows 8 and draws the icons as at 8. Raise it to 20: the icons zoom in; back to
+  8: as before.
+  Result:
+- **IR-CL-3** (#140 titles) Open each of the six windows at its default width: the title sits centered between the
+  marks, unclipped. Narrow a window with the resize grip until the title cannot fit centered: it moves left of the
+  marks, then ends in "..." without ever running under the lock, journal, Expand all, minimize, settings or close
+  marks. Widen it again: the title comes back centered. Fold a window to its title bar: the title still reads whole
+  or truncates cleanly beside the marks.
+  Result:
+- **IR-CL-4** (#141 setting) Trainers and Waypoints: the row reads "Show waypoints with" with Automatic, TomTom,
+  Character Ledger's arrow and Chat only, Automatic the default. A profile that had Chat only before keeps Chat only;
+  one that had Arrow source set to Character Ledger's arrow keeps Character Ledger's arrow; any other profile reads
+  Automatic.
+  Result:
+- **IR-CL-5** (#141 behavior) Without TomTom, Automatic: a trainer's Set waypoint puts the map pin and Character
+  Ledger's arrow up, and chat reads "Waypoint set: <trainer> (<zone>, x, y), shown by Character Ledger's arrow." (or
+  "the map pin" with the arrow off). Chat only: Set waypoint is disabled with the why-tooltip and Print to chat gives
+  directions. With TomTom installed: Automatic and TomTom put a TomTom waypoint up and the line ends "shown by
+  TomTom."; Character Ledger's arrow uses the pin and our arrow.
+  Result:
+- **IR-CL-6** (#142 tooltip) Hover a skill row, a stat row and a weapon-skill row: the tooltip looks as before (the
+  name two sizes up, hairline dividers under the head and between groups, a skill's section headings on their band,
+  notes and click hints in their colors). Hover another row and back, then the LDB feed: no divider or band is left
+  behind, and the default GameTooltip (an item, a unit) shows no hairline or band.
+  Result:
+- **IR-CL-7** (#162 scroll) The Statistics window with every category unfolded (Expand all): scroll top to bottom
+  with the wheel and by dragging the bar: every row is drawn, none blank, none doubled, none overlapping a header,
+  each block's header and note in place. In the two-column layout (a wide window), both columns fill as you scroll.
+  Fold and unfold a category mid-scroll, and switch skin: the rows redraw in place. Hover and click a row far down:
+  its tooltip and its action work.
+  Result:

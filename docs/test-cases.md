@@ -36,7 +36,7 @@ Total.
 - options: a hidden skill has a row that un-hides it
 - options: the per-block rows go through NS.Blocks (detach, dock, collapse, order)
 - options: a hidden block leaves the window and the detached frames
-- options: the waypoint method preference decides the provider
+- options: Show waypoints with decides the provider
 - options: an unverified trainer's directions carry no mark (the owner, 2026-11-25)
 - options: the bar text template and the timer and marker switches reach the bar
 - options: the flat color mode draws the Bar color, or the skin's while its companion is on
@@ -422,7 +422,7 @@ Total.
 - bar sizes: Use the skin's border is off by default, so a skin's real style never beats Show border off
 - tooltips: the row tooltip's bar takes Bars > Main window tooltip > Bar width (px); the LDB tooltip widens for its own
 
-### test_tooltip_fonts.lua (18)
+### test_tooltip_fonts.lua (19)
 
 - tooltip fonts: the row tooltip draws every line at its Font size and its role's step, and widens for its bar
 - tooltip fonts CL-TIP: the row tooltip opens at least 310 px wide, or its Bar width's room when that is wider
@@ -442,6 +442,7 @@ Total.
 - tooltip fonts R8B-CL1: the LDB tooltip's Classic style after a skill tooltip finds nothing of it left
 - tooltip fonts R9-CL2: the summary's spacers are short lines with no rule
 - tooltip fonts R9-CL1: the table's same-level column is drawn in its own tone
+- tooltip fonts #142: the size steps and the role tones are the library's role table
 
 ### test_round2_layout.lua (7)
 
@@ -465,6 +466,15 @@ Total.
 - round2 icons: Pin to the Professions broker redraws the feed at once
 - round2 header: the detach mark wears the marks' rest color at rest and the hot color under the pointer
 - round2 hammer: the action mark lights up while the pointer is on it, as the detach mark does
+
+### test_icon_crop.lua (6)
+
+- icon crop: the library's crop reaches the addon as NS.ICON_CROP, CropIcon, SetIcon and IconFloor
+- icon crop: Icon zoom defaults to 8 % and its slider starts at 8 %
+- icon crop: a row's icon draws at 0.08 by default, a stored 5 % floored to 8 %, 20 % standing
+- icon crop: the toast's skill icon is cropped 0.08 through the library
+- icon crop: a boxed list's label crops game icon art and draws a glyph whole
+- icon crop: the summary line's class icon from the class sheet crops inside its sub-rect
 
 ### test_round3.lua (10)
 
@@ -728,23 +738,24 @@ Total.
 - surface looks (e): a copy is one redraw; Cancel writes nothing; the LDB copy closes the LDB tooltip
 - surface looks (e): Copy settings is refused in combat, at the click and at the accept
 
-### test_round7.lua (37)
+### test_round7.lua (38)
 
 - round7 no TomTom: a TomTom-shaped global is ignored; the native pin and Character Ledger's arrow always
 - round7 no TomTom: the arrow off super-tracks the pin (the client's arrow)
 - round7 no TomTom: /cl test shows the sample arrow while the arrow setting is on
-- round7 no TomTom: Waypoint method offers the map pin and chat only, no TomTom label
+- #141: Show waypoints with is the shared list, Automatic by default, Character Ledger's arrow named
 - round7 no TomTom: schemaVersion 11 folds a stored tomtom or native method into auto
 - af tomtom: the real TomTom loaded places a TomTom waypoint and no arrow of ours
 - af tomtom: the announce line names TomTom
 - af tomtom: TomTom's AddWaypoint raising falls back to the native pin and our arrow
 - af tomtom: TomTom absent keeps the native pin and our arrow; Chat only still prints
 - af tomtom: TomTom loaded but no native pin API still places a waypoint
-- af tomtom: Compat.TomTom answers the real addon only, by name
+- af tomtom: the library's TomTomLoaded answers the real addon only, by name
 - R8-CL3: Arrow source on Character Ledger's arrow with TomTom loaded: the native pin and our arrow, no TomTom call
-- R8-CL3: Arrow source on Character Ledger's arrow, no native pin API: chat, and TomTom still not called
+- #141: Character Ledger's arrow with no native pin API falls to TomTom when loaded, else chat
 - R8-CL3: Arrow source on TomTom without TomTom loaded: the native pin and Character Ledger's arrow
-- R8-CL3: the Arrow source row, TomTom by default, right after Waypoint method
+- #141: schemaVersion 23 folds Waypoint method and Arrow source into the shared provider
+- #141: Chat only never calls TomTom or sets a pin; a native pin's line names Character Ledger's arrow
 - round7 icon border: Use the row's color is off on a new profile, so the skin's icon border draws
 - round7 icon border: schemaVersion 12 keeps the row's color on every profile stored before
 - round7 header meta: no block header carries a line beside its title, Base and Combat included
@@ -1072,11 +1083,12 @@ Total.
 - statistics: the statisticsRead perf bucket is noted while a capture is on, and nothing while off
 - statistics: a pinned statistic's CRITERIA_UPDATE watch is re-armed on stand-up, windows hidden (F-001)
 
-### test_perf_loads.lua (18)
+### test_perf_loads.lua (19)
 
 - perf F1: a window of 1000 rows binds only the rows its view and margin reach
 - perf F1: a scroll past the band binds the rows of the new view; one inside it binds none
 - perf F1: a values-only pass gives the unbound rows their new values, drawn when scrolled to
+- perf #162: each column's rows are a LibKa0s VirtualBand's entries, the bound rows its painted frames
 - perf F2: Expand all over 1000 rows reads a step's rows at once and the rest a step a frame
 - perf F2: a loading row is never pinnable, and a reset drops the queue
 - perf F3: a tree fold, a block collapse and a window's Expand all re-lay only that window
@@ -1814,9 +1826,10 @@ Total.
 | test_trainers_tabs.lua | 2 |
 | test_detached_width.lua | 7 |
 | test_bars_sizes.lua | 7 |
-| test_tooltip_fonts.lua | 18 |
+| test_tooltip_fonts.lua | 19 |
 | test_round2_layout.lua | 7 |
 | test_round2_icons.lua | 10 |
+| test_icon_crop.lua | 6 |
 | test_round3.lua | 10 |
 | test_round5.lua | 11 |
 | test_round5_style.lua | 8 |
@@ -1827,7 +1840,7 @@ Total.
 | test_trainer_tiers.lua | 3 |
 | test_surface_looks.lua | 38 |
 | test_surface_options.lua | 32 |
-| test_round7.lua | 37 |
+| test_round7.lua | 38 |
 | test_round8.lua | 22 |
 | test_round9.lua | 14 |
 | test_sr1.lua | 10 |
@@ -1848,7 +1861,7 @@ Total.
 | test_reputations.lua | 15 |
 | test_currencies.lua | 11 |
 | test_statistics.lua | 16 |
-| test_perf_loads.lua | 18 |
+| test_perf_loads.lua | 19 |
 | test_smw_review.lua | 15 |
 | test_r5_feedback.lua | 16 |
 | test_r5_join_resize.lua | 5 |
@@ -1901,4 +1914,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1419** |
+| **Total** | **1428** |

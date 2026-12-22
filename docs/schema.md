@@ -19,7 +19,7 @@ it rename the global `SkillMasterDB` to `CharacterLedgerDB` (and `SkillMasterPer
 ```
 CharacterLedgerDB
   global
-    schemaVersion = 0            -- default 0; the runner raises it to NS.SCHEMA_VERSION (22)
+    schemaVersion = 0            -- default 0; the runner raises it to NS.SCHEMA_VERSION (23)
     minimap = { hide = false }   -- LibDBIcon's own table (launcher-§3); LibDBIcon adds minimapPos
     characters = {}              -- the alt snapshots (modules/Alts.lua), keyed "<realm>-<name>" from
                                  -- AceDB 40's db.keys: "<ruleset>-<First Surname>" (forever-quirks-§4);
@@ -128,7 +128,9 @@ CharacterLedgerDB
                                  -- header's "<name>#<depth>", a Statistics categoryID
     }
     icons = {                    -- Bars > Main window > Icon, Icon border (feedback round 2): the rows' in-game icons
-      show = true, size = 16, zoom = 7,   -- zoom: the % cropped from each side of the art
+      show = true, size = 16, zoom = 8,   -- zoom: the % cropped from each side of the art; 8 (LibKa0s
+                                          -- ICON_CROP 0.08) is the least: a stored lower zoom is drawn
+                                          -- at 8 (IconFloor), the slider starts there (IR-R-CharacterLedger)
       border = true, borderStyle = "Solid", borderSize = 1, borderColor, useClassColorBorder,
       borderStyleFromSkin = true,         -- the style and thickness follow the skin's icon border
       borderColorFromRow = false,         -- the row's own color (a meaning color: no skin companion);
@@ -234,14 +236,13 @@ CharacterLedgerDB
                                  -- point and size ({ w, h }, the resize grip): drag state, written
                                  -- only by modules/Journal.lua; minimized: folded to its title bar
                                  -- (MIN-CL), written only by modules/Journal.lua, no row; keep and filter: the Journal page
-    waypoints = { method = "auto", announce = true,    -- method: "auto" (the map pin, else chat) | "chat";
-                                                       -- schemaVersion 11 folded a stored "tomtom"
-                                                       -- or "native" into "auto" (R7-7, no TomTom)
-                  provider = "tomtom",                 -- R8-CL3, Arrow source: "tomtom" (TomTom's
-                                                       -- waypoint when the real TomTom is loaded, else
-                                                       -- the pin and our arrow) | "arrow" (the pin and
-                                                       -- our arrow always); no migration (the default
-                                                       -- is the old rule)
+    waypoints = { announce = true,
+                  provider = "auto",                   -- LibKa0s#141, Show waypoints with: the shared
+                                                       -- list (LibKa0s-WaypointArrow-1.0 PROVIDERS):
+                                                       -- "auto" (TomTom when loaded, else the map pin
+                                                       -- and our arrow, else chat) | "tomtom" | "arrow"
+                                                       -- (the pin and our arrow) | "chat"; schemaVersion
+                                                       -- 23 carried method and R8-CL3's provider over
                   arrow = true, arrowScale = 1,        -- Character Ledger's own arrow (R6-11);
                                                        -- scale 0.5 .. 2
                   arrowStyle = "raised",               -- R8-5, LibKa0s-WaypointArrow-1.0's block:
@@ -469,6 +470,7 @@ Detached windows style through `NS.Detached.ApplyStyle`.
 | 18 → 19 | `logRowsKept`, every character | a Log row per reputation or currency change (R5-SM-10), with `oldReaction` and `newReaction` when a standing moved (new optional fields): every stored row of every character's `char.<key>.log` is kept, a merged session row from before as it was; a change row with no name names its key, and an amount stored as text reads back as a number |
 | 19 → 20 | `journalHeightSplit`, per profile | the Journal's Alts bars get their own height (GitHub issue #1), `bars.journalHeight`, whose default is `bars.miniHeight`'s; `miniHeight` stays the LDB tooltip's. A copy, not a move: a stored `miniHeight` other than its default is copied to `journalHeight`, unless a `journalHeight` other than its default is already stored (the guard compares to the default, never to presence, so a stored default is no choice); both literals are read from the defaults tree; a fresh profile passes through |
 | 20 → 21 | `specsCleaned`, global | each character's record gains `specs` (GitHub issue #12), a new optional field: nothing is copied; a stored `specs` that is not a table goes, and inside one every entry that names no specialization of `defaults/Specializations_Forever.lua` or whose value is neither `"spell"` nor `"manual"` goes; an emptied one goes |
+| 22 → 23 | `waypointProviderShared`, per profile | one shared waypoint list (LibKa0s#141, the owner's R14): `waypoints.provider` takes the library's words (`auto`, `tomtom`, `arrow`, `chat`) through `LibKa0s-WaypointArrow-1.0`'s `MigrateProvider(old, "CharacterLedger")` (an inline copy of its mapping without the library): a stored `method = "chat"` becomes `provider = "chat"`, R8-CL3's stored `"tomtom"` or `"arrow"` stays, any other stored provider answers `"auto"`, and nothing stored keeps the default `"auto"`; `waypoints.method` goes |
 | 21 → 22 | `titleBandRetired`, per profile | a window's title bar is never player-hideable (TB-CL, owner ruling D3; standalone-windows v2.132.0): Layout > Detached windows' Title band is retired, so a stored `layout.detached.titleBand` (`"always"`, `"hover"` or `"never"`) goes, whatever it holds, and every detached and merged window shows its band |
 
 No step for the minimize mark's folded state (MIN-CL): `windows.<family>.minimized` and `journal.minimized` are
