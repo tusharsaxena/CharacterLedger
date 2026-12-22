@@ -87,8 +87,12 @@ local function heading(out, text)
     return l
 end
 
--- The size steps (R8-CL2): the name two up, a heading one up, the kind line, notes and hints one down.
-RT.SIZES = { title = 2, heading = 1, small = -1 }
+-- The size steps (R8-CL2): the name two up, a heading one up, the kind line, notes and hints one down. Since
+-- LibKa0s#142 (the owner's R16) the steps and the line roles are the library's (LibKa0s-TooltipBlock-1.0's
+-- SIZES and ROLES, which were this tooltip's): read from it, with the same values here without it.
+local TBL = LibStub and LibStub("LibKa0s-TooltipBlock-1.0", true)
+local ROLES = TBL and type(TBL.ROLES) == "table" and TBL.ROLES or nil
+RT.SIZES = TBL and type(TBL.SIZES) == "table" and TBL.SIZES or { title = 2, heading = 1, body = 0, small = -1 }
 
 -- ---------------------------------------------------------------------------------------------
 -- Skill lines
@@ -394,11 +398,19 @@ end
 
 -- A line's tone and its token. Lines on the stock GameTooltip read the gtip family, drawn for its
 -- dark backing (the owner's U-7, skinning-§7); the good, warn and bad tones are meaning colors and
--- keep their semantic tokens, and a group's sub-heading is the info color (R8-CL2).
+-- keep their semantic tokens, and a group's sub-heading is the info color (R8-CL2). The tones the line
+-- roles name are read off the library's role table (LibKa0s#142): a row's label and value, a heading, a group,
+-- an indented row, a rate's muted label, a note and a hint's key.
+local function role(name, side, fallback)
+    local r = ROLES and ROLES[name]
+    return r and r[side] or fallback
+end
 local TONES = {
-    body = "gtip.body", value = "gtip.value", muted = "gtip.muted", subtle = "gtip.subtle",
-    title = "gtip.title", heading = "gtip.title", accent = "gtip.title", info = "sem.info",
-    footer = "gtip.footer", emphasis = "gtip.emphasis",
+    body = role("row", "token", "gtip.body"), value = role("row", "value", "gtip.value"),
+    muted = role("rate", "token", "gtip.muted"), subtle = role("subrow", "token", "gtip.subtle"),
+    title = role("heading", "token", "gtip.title"), heading = role("heading", "token", "gtip.title"),
+    accent = "gtip.title", info = role("group", "token", "sem.info"),
+    footer = role("note", "token", "gtip.footer"), emphasis = role("hint-key", "token", "gtip.emphasis"),
     -- R9-CL1: the meaning colors on the heat scale (the same colors as the semantic tokens' Ka0s Default), the
     -- label tints and the five heat steps, all CL tokens a skin can restate (core/SkinSetup.lua).
     good = "cl.heat1", warn = "cl.heat4", bad = "cl.heat5",
@@ -408,13 +420,15 @@ local TONES = {
 RT.TONES = TONES
 
 -- The rules' and the bands' tokens (R8-CL2): a divider is a hairline in the tooltip's line color, option B's
--- section heading sits on the block header's band.
+-- section heading sits on the block header's band. Drawn by the library's block:Rule and block:Band (LibKa0s#142),
+-- several per tooltip, with these constant opts (8 in for a rule, the library's 4 for a band, as before).
 RT.RULE_TOKEN, RT.BAND_TOKEN = "gtip.line", "cl.headerBg"
 RT.RULE_INSET = 8      -- a rule's inset from each edge of the tooltip (as LibKa0s-TooltipBlock's separator)
+local RULE_OPTS = { token = RT.RULE_TOKEN, inset = RT.RULE_INSET }
+local BAND_OPTS = { token = RT.BAND_TOKEN }
 RT.COL_W = 72          -- option B's table: the same-level column's right edge, at least this far in from the boss column's
 RT.COL_GAP = 12        -- the least gap between a table row's label and its columns, and between the two columns (R8B-CL1)
 RT.TABLE_WIDTH = 360   -- the least width a tooltip with option B's table opens at
-RT.BAND_PAD = 2        -- a heading band's height over its text's: inside the 2 px between two lines (R8B-CL1)
 RT.EDGES = 20          -- the tooltip's own inset on its two sides (10 px each)
 RT.SPACER_H = 4        -- a spacer line's height (R9-CL2): with its own 2 px line gap, 6 px more than two lines' gap
 
@@ -471,16 +485,21 @@ end
 --- not only with the tooltip: SetOwner on a shown GameTooltip clears it (OnTooltipCleared) without
 --- hiding it, and a bar hidden by OnHide alone stayed on screen over whatever the tooltip showed next,
 --- the broker feed's rows among them (feedback round 2, FB-9). NS.Chrome.MarkTip runs it on either.
--- The rules, bands and table columns hung on GameTooltip's lines (R8-CL2), the host's own regions, reused: hung
--- through LibKa0s-TooltipBlock's Hang, so the tooltip's clear marks them stale and the library's sweep hides them;
--- hideBar hides them at once too.
-local decor = { rule = { used = 0 }, band = { used = 0 }, col = { used = 0 } }
+-- The table columns hung on GameTooltip's lines (R8-CL2), the host's own font strings, reused: hung through
+-- LibKa0s-TooltipBlock's Hang, so the tooltip's clear marks them stale and the library's sweep hides them; hideBar
+-- hides them at once too, and takes the block's rules and bands (LibKa0s#142) down at once as well.
+local decor = { col = { used = 0 } }
 RT.__decor = decor
 
 local function hideDecor()
     for _, pool in pairs(decor) do
         for i = 1, #pool do pool[i]:Hide() end
         pool.used = 0
+    end
+    local b = NS.Chrome.TipBlock()
+    if b and type(b.DropRules) == "function" then
+        b:DropRules(GameTooltip)
+        b:DropBands(GameTooltip)
     end
 end
 
@@ -538,18 +557,6 @@ local function take(pool, make)
     return r
 end
 
-local function onePixel()
-    local core = LibStub and LibStub("LibKa0s-Core-1.0", true)
-    local fn = core and (core.PixelSize or core.__PixelSize)
-    local px = type(fn) == "function" and plainNumber(fn(GameTooltip, 1)) or nil
-    return (px and px > 0) and px or 1
-end
-
-local function paint(tex, token)
-    local c = NS.SkinColor(token)
-    if c then tex:SetColorTexture(c[1], c[2], c[3], c[4] or 1) end
-end
-
 local function measured(fs)
     return fs and fs.GetStringWidth and plainNumber(fs:GetStringWidth()) or 0
 end
@@ -585,45 +592,26 @@ end
 --- Hang the decorations `marks` asks for ({ n, rule | band | col = line }) on the shown tooltip, `width` wide at
 --- least: a divider's hairline, option B's heading band, the table's same-level column (prepared by prepareCols,
 --- its right edge `colX` in from the boss column's). Without the block, none.
--- decorate's three marks. Each answers false when it ran out of textures (decorate then stops).
-local function hangRule(b, tip, m, w)
-    local t = take(decor.rule, function() return tip:CreateTexture(nil, "BORDER") end)
-    if not t then return false end
-    t:SetSize(math.max(1, w - 2 * RT.RULE_INSET), onePixel())
-    paint(t, RT.RULE_TOKEN)
-    if not b:Hang(tip, m.n, t, { point = "LEFT", x = RT.RULE_INSET - 10 }) then t:Hide() end
-    return true
-end
-
-local function hangBand(b, tip, m, w, TB)
-    local t = take(decor.band, function() return tip:CreateTexture(nil, "BORDER") end)
-    if not t then return false end
-    local fs = TB and TB.LeftLine(tip, m.n)
-    local h = fs and plainNumber(fs:GetStringHeight()) or 0
-    t:SetSize(math.max(1, w - 8), (h > 0 and h or 12) + RT.BAND_PAD)
-    paint(t, RT.BAND_TOKEN)
-    if not b:Hang(tip, m.n, t, { point = "LEFT", x = -6 }) then t:Hide() end
-    return true
-end
-
+-- decorate's marks: a rule and a band are the block's own (LibKa0s#142), a column is hung. hangCol answers false
+-- when it ran out of font strings (decorate then stops).
 local function hangCol(b, tip, m, colX)
     if not b:Hang(tip, m.n, m.fs, { point = "RIGHT", side = "right", x = -(colX or RT.COL_W) }) then m.fs:Hide() end
     return true
 end
 
-local function decorate(marks, width, colX)
+local function decorate(marks, colX)
     local b = NS.Chrome.TipBlock()
     if not (b and #marks > 0) then return end
     local tip = GameTooltip
-    local w = plainNumber(tip:GetWidth())
-    if not (w and w > 0) then w = width end
-    local TB = LibStub and LibStub("LibKa0s-TooltipBlock-1.0", true)
+    local roles = type(b.Rule) == "function"
     for _, m in ipairs(marks) do
-        local ok = true
-        if m.rule then ok = hangRule(b, tip, m, w)
-        elseif m.band then ok = hangBand(b, tip, m, w, TB)
-        elseif m.col and m.fs then ok = hangCol(b, tip, m, colX) end
-        if not ok then return end
+        if m.rule then
+            if roles then b:Rule(tip, m.n, RULE_OPTS) end
+        elseif m.band then
+            if roles then b:Band(tip, m.n, BAND_OPTS) end
+        elseif m.col and m.fs and not hangCol(b, tip, m, colX) then
+            return
+        end
     end
 end
 
@@ -736,7 +724,7 @@ function RT.ShowEntry(owner, entry, kind, opts)
     GameTooltip:Show()
     NS.Chrome.PlaceBeside(GameTooltip, owner, opts.group)
     if barAt then placeBar(entry, kind, barAt) end
-    decorate(marks, minW, colX)
+    decorate(marks, colX)
 end
 
 function RT.Hide(row)
