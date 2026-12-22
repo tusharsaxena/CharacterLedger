@@ -77,13 +77,22 @@ return function(NS, mocks, framesMade)
         open_professions    = { bytes = 1053300, api = 623, frames = 51, widgets = 0, rows = 5 },
         open_skills         = { bytes = 1884800, api = 1349, frames = 91, widgets = 0, rows = 15 },
         open_stats          = { bytes = 3378500, api = 2574, frames = 161, widgets = 0, rows = 29 },
-        open_currencies     = { bytes = 1027400, api = 548, frames = 55, widgets = 0, rows = 5 },
+        -- open_currencies, open_statistics and repaint_professions bytes moved at FU-CL-BOX (settings/BoxList.lua on
+        -- the pooled list): +144 bytes each (1027762 -> 1027906, 866794 -> 866938, 117407 -> 117551), the same
+        -- shift in every scenario that runs before the settings pages, with no API call, row or frame moved; the
+        -- windows draw nothing of BoxList's. Ceilings: the new figures rounded up to the next 100.
+        open_currencies     = { bytes = 1028000, api = 548, frames = 55, widgets = 0, rows = 5 },
         open_reputations    = { bytes = 1672700, api = 1024, frames = 91, widgets = 0, rows = 11 },
         -- open_statistics and repaint_professions bytes moved at IR-R-CharacterLedger's #162 (the window's rows on
         -- LibKa0s VirtualBand, one a column): 851978 -> 865402 and 114879 -> 117407, the band's own layout
         -- arrays and per-layout bookkeeping; API calls, rows drawn and frames unchanged. The new figures rounded up.
-        open_statistics     = { bytes = 865500, api = 435, frames = 48, widgets = 0, rows = 4 },
-        repaint_professions = { bytes = 117500, api = 298, frames = 0, widgets = 0, rows = 5 },
+        -- open_currencies, open_statistics, windowFold and treeFold bytes moved at the LibKa0s v1.139.0
+        -- re-vendor (FU-RV-CharacterLedger): WidgetsVirtualBand minor 2 lays out or draws under a pass guard and
+        -- queues what is asked inside it, +1392, +1392, +144 and +144 bytes (1026370 -> 1027762,
+        -- 865402 -> 866794, 118077 -> 118221, 179373 -> 179517); API calls, rows and frames unchanged.
+        -- Ceilings: the new figures rounded up to the next 100.
+        open_statistics     = { bytes = 867000, api = 435, frames = 48, widgets = 0, rows = 4 },
+        repaint_professions = { bytes = 117600, api = 298, frames = 0, widgets = 0, rows = 5 },
         repaint_skills      = { bytes = 274200, api = 724, frames = 0, widgets = 0, rows = 15 },
         repaint_stats       = { bytes = 515400, api = 1494, frames = 0, widgets = 0, rows = 29 },
         repaint_currencies  = { bytes = 86000, api = 213, frames = 0, widgets = 0, rows = 5 },
@@ -100,8 +109,8 @@ return function(NS, mocks, framesMade)
         -- 114733 -> 118077 and 176317 -> 179373 bytes a fold; API calls and frames unchanged (rows now reads 0:
         -- a band hands a pooled row back without an NS.Rows acquire).
         blockCollapse       = { bytes = 125600, api = 311, frames = 0, widgets = 0, rows = 5 },
-        windowFold          = { bytes = 118100, api = 300, frames = 0, widgets = 0, rows = 5 },
-        treeFold            = { bytes = 179400, api = 463, frames = 0, widgets = 0, rows = 11 },
+        windowFold          = { bytes = 118300, api = 300, frames = 0, widgets = 0, rows = 5 },
+        treeFold            = { bytes = 179600, api = 463, frames = 0, widgets = 0, rows = 11 },
         repsExpandAll       = { bytes = 183600, api = 463, frames = 0, widgets = 0, rows = 11 },
         journalOpen         = { bytes = 1599900, api = 1275, frames = 87, widgets = 0, rows = 0 },
         journalTab          = { bytes = 178600, api = 298, frames = 0, widgets = 0, rows = 0 },
@@ -119,12 +128,20 @@ return function(NS, mocks, framesMade)
         hover_statistics    = { bytes = 87000, api = 238, frames = 0, widgets = 0, rows = 5 },
         simStart            = { bytes = 937500, api = 210, frames = 42, widgets = 0, rows = 0 },
         simStop             = { bytes = 184700, api = 12, frames = 0, widgets = 0, rows = 0 },
-        page_rows           = { bytes = 1510900, api = 43, frames = 20, widgets = 71, rows = 0 },
-        tab_rows            = { bytes = 1105500, api = 12, frames = 0, widgets = 69, rows = 0 },
-        page_layout         = { bytes = 1643900, api = 58, frames = 31, widgets = 70, rows = 0 },
-        tab_layout          = { bytes = 1164200, api = 14, frames = 0, widgets = 68, rows = 0 },
+        -- The settings pages' boxed lists moved onto LibKa0s's pooled reorder list at FU-CL-BOX (the owner's call
+        -- C6): each list's rows, their boxes and handles and their AceGUI widgets are made once and bound again.
+        -- A first open now makes the pool's frames (a row, its box and its handle each) and fewer widgets; a tab
+        -- switch or a repaint makes none of either. Measured: page_rows 1482289 -> 1425815 bytes, api 42 -> 65,
+        -- frames 20 -> 41, widgets 70 -> 38; tab_rows 1083706 -> 150562, api 11 -> 2, widgets 68 -> 3;
+        -- page_layout 1611707 -> 1474647, api 56 -> 70, frames 31 -> 43, widgets 69 -> 37; tab_layout
+        -- 1138162 -> 405643, api 13 -> 2, widgets 67 -> 37; tab_broker (the Pins tab's first draw) 848857 ->
+        -- 717242, api 32 -> 53, frames 6 -> 25, widgets 50 -> 42. Ceilings by the rule above.
+        page_rows           = { bytes = 1454400, api = 67, frames = 41, widgets = 38, rows = 0 },
+        tab_rows            = { bytes = 153600, api = 3, frames = 0, widgets = 3, rows = 0 },
+        page_layout         = { bytes = 1504200, api = 72, frames = 43, widgets = 37, rows = 0 },
+        tab_layout          = { bytes = 413800, api = 3, frames = 0, widgets = 37, rows = 0 },
         page_broker         = { bytes = 517700, api = 8, frames = 4, widgets = 44, rows = 0 },
-        tab_broker          = { bytes = 849200, api = 33, frames = 6, widgets = 51, rows = 0 },
+        tab_broker          = { bytes = 731600, api = 55, frames = 25, widgets = 42, rows = 0 },
         page_bars           = { bytes = 1716100, api = 24, frames = 6, widgets = 158, rows = 0 },
         tab_bars            = { bytes = 1717100, api = 17, frames = 0, widgets = 164, rows = 0 },
         report_probe        = { bytes = 263100, api = 78, frames = 16, widgets = 0, rows = 0, lines = 3 },

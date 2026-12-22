@@ -332,9 +332,10 @@ and `docs/investigations/`. Of these, `docs/audits/`,
 
 ### Files over the 1500-line cap
 
-No authored file is over the cap today (as measured on 2026-12-16). The Forever seed generator
+No authored file is over the cap today (as measured on 2026-12-23). The Forever seed generator
 `tools/seeds/seeds.py` was (1584 lines) until GitHub issue #21 peeled its Lua readers into `lua_read.py` and its
-build fetch into `source.py`; the largest of the three is now `seeds.py` (1148, after GitHub issue #12's checks). Six `.lua` files sit in layout-§1's 1000–1500
-band: `modules/Journal.lua` (1493) closest, then `tests/test_round6.lua` (1490), `tests/test_surface_looks.lua`
-(1229), `modules/Window.lua` (1145), `tests/test_surface_options.lua` (1139) and `locales/enUS.lua` (1005). The watch and its planned
+build fetch into `source.py`; the largest of the three is now `seeds.py` (1148, after GitHub issue #12's checks). Seven `.lua` files sit in layout-§1's 1000–1500
+band: `modules/Journal.lua` (1493) closest, then `tests/test_round6.lua` (1491), `modules/Window.lua` (1281),
+`tests/test_surface_looks.lua` (1229), `tests/test_surface_options.lua` (1139), `modules/Blocks.lua` (1022) and
+`locales/enUS.lua` (1005). The watch and its planned
 splits are in `module-map.md`, under *File-size watch*.

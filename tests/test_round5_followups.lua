@@ -455,42 +455,48 @@ end)
 
 -- ── R5-11..R5-13: the Rows page ─────────────────────────────────────────────────────────────
 
-local function aceGUI() return M.__libs["AceGUI-3.0"] end
-
-local function createdOf(from, wtype)
-    local out = {}
-    local list = aceGUI().__created
-    for i = from + 1, #list do
-        local w = list[i]
-        if w.type == wtype and not w.__released then out[#out + 1] = w end
-    end
-    return out
+-- FU-CL-BOX: the Rows page's list is pooled (settings/BoxList.lua), its widgets built once and bound
+-- again, so "drawn since" reads as "rendered since": `from` is the list's render count, and what the
+-- list shows now is what the render after `from` drew (nothing when it has not rendered since).
+local function rowsList()
+    local ctx = NS.OptionsRows.ctx
+    return ctx and NS.OptionsList.For(ctx, "rows")
 end
 
--- Every live widget drawn after `from` of the given types, in creation order.
+local function renders()
+    local l = rowsList()
+    return l and l.renders or 0
+end
+
+-- Every widget the list shows of the given types, row by row (its text, then its cells), once the
+-- page rendered after `from`.
 local function drawn(from, types)
     local out = {}
-    local list = aceGUI().__created
-    for i = from + 1, #list do
-        local w = list[i]
-        if types[w.type] and not w.__released then out[#out + 1] = w end
+    if renders() <= from then return out end
+    for _, s in ipairs(NS.OptionsList.Shown(rowsList())) do
+        if types[s.label.type] then out[#out + 1] = s.label end
+        for _, c in ipairs(s.cells) do
+            if types[c.type] then out[#out + 1] = c end
+        end
     end
     return out
 end
+
+local function createdOf(from, wtype) return drawn(from, { [wtype] = true }) end
 
 -- Show the Rows page, on block `id`'s tab when given (round 9: one tab per block; the first,
 -- Primary, otherwise).
 local function showRowsPage(id)
     local panel = M.__subcategories[NS.L["Rows"]]
     assertTrue(panel ~= nil, "the Rows page is registered")
-    local from = #aceGUI().__created
+    local from = renders()
     panel:Show()
     panel:__fire("OnShow")
     M.__fireTimers()
     if id then
         local ctx = NS.OptionsRows.ctx
         ctx.activeTab = NS.OptionsRows.TabKey(id)
-        from = #aceGUI().__created
+        from = renders()
         NS.Helpers.RefreshPanel(ctx, true)
         M.__fireTimers()
     end
@@ -631,7 +637,7 @@ test("round5 rows: a group heading's eyes show that group's hidden rows again, o
     local ok, err = pcall(function()
         local showWin = weaponMarks(from)
         assertTrue(showWin ~= nil and showWin.type == "Icon", "the Weapon Skills heading's window eye")
-        from = #aceGUI().__created
+        from = renders()
         showWin.callbacks.OnClick()
         M.__fireTimers()
         assertTrue(NS.db.profile.skills.hidden.axes == nil and NS.db.profile.skills.hidden.bows == nil, "both shown")
@@ -724,11 +730,11 @@ test("round5 review: a hide written elsewhere while the Rows page is on screen r
     clearHidden()
     local panel = showRowsPage("weapon")
     local ok, err = pcall(function()
-        local from = #aceGUI().__created
+        local from = renders()
         NS.SetByPath("skills.hidden.axes", true)   -- the row menu's Hide, `/cl set`
         M.__fireTimers()
         assertTrue(#headingsSince(from) > 0, "the shown page drew again")
-        from = #aceGUI().__created
+        from = renders()
         NS.SetByPath("skills.hidden.bows", true)
         M.__fireTimers()
         local seq = drawn(from, { CharacterLedgerListHeading = true, Icon = true })
@@ -737,10 +743,10 @@ test("round5 review: a hide written elsewhere while the Rows page is on screen r
             if w.type == "CharacterLedgerListHeading" and w.text == NS.BlockDefs.weapon.title then showWin = seq[i + 1] end
         end
         assertTrue(showWin ~= nil, "the Weapon Skills heading's window eye")
-        from = #aceGUI().__created
+        from = renders()
         showWin.callbacks.OnClick()
         M.__fireTimers()
-        assertEqual(#headingsSince(from), 1, "one render for the whole show-all")
+        assertEqual(renders() - from, 1, "one render for the whole show-all")
     end)
     clearHidden()
     hidePanel(panel)

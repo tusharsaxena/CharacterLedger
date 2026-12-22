@@ -124,16 +124,6 @@ end)
 
 -- ── the boxed lists ─────────────────────────────────────────────────────────────────────────
 
-local function created(from, wtype)
-    local out = {}
-    local list = aceGUI().__created
-    for i = from + 1, #list do
-        local w = list[i]
-        if w.type == wtype and not w.__released then out[#out + 1] = w end
-    end
-    return out
-end
-
 local function showTab(page, name, tab)
     local panel = M.__subcategories[name]
     panel:Show()
@@ -152,14 +142,14 @@ end
 
 test("round2 layout: Layout > All windows > Block order draws one boxed row per block in order, its eye showing or hiding it", function()
     -- The settings rework of 2026-12-09: the list left its own tab for the All windows tab's Block order subsection.
-    local panel, from = showTab("layout", "Layout", NS.L["All windows"])
-    local labels = created(from, "CharacterLedgerListLabel")
+    -- FU-CL-BOX: the rows are the page's pooled list's (settings/BoxList.lua), read as it shows them.
+    local panel = showTab("layout", "Layout", NS.L["All windows"])
+    local shown = NS.OptionsList.Shown(NS.OptionsList.For(NS.Helpers.__panelFor("layout"), "order"))
     local ordered = B.Ordered()
-    assertEqual(#labels, #ordered, "one row per block")
-    for i, id in ipairs(ordered) do assertEqual(labels[i].text, NS.BlockDefs[id].title, "row " .. i) end
-    local eyes = created(from, "Icon")
+    assertEqual(#shown, #ordered, "one row per block")
+    for i, id in ipairs(ordered) do assertEqual(shown[i].label.text, NS.BlockDefs[id].title, "row " .. i) end
     local first = ordered[1]
-    eyes[1].callbacks.OnClick()
+    shown[1].cells[1].callbacks.OnClick()
     M.__fireTimers()
     assertFalse(B.Settings(first).shown, "the eye hides the block")
     NS.SetByPath("layout.blocks." .. first .. ".shown", true)

@@ -93,13 +93,13 @@ title led by the TEST tag and a session's by SIM (`ModeTag`, LibKa0s v1.130.0); 
 | `settings/Schema.lua` | the schema and the single write seam (LibKa0s-Schema-1.0) | before Slash, OptionsSetup and the pages |
 | `settings/Slash.lua` | `NS.COMMANDS` and the dispatcher (LibKa0s-Slash-1.0) | before the landing spec reads it |
 | `settings/OptionsSetup.lua` | the panel descriptor, `NS.Helpers` (LibKa0s-Options-1.0), `NS.Live`, `NS.TemplateRows` (a template's presets dropdown and its Custom box) | before every page file |
-| `settings/BoxList.lua` | `NS.OptionsList`: the boxed list row (ConsumableMaster's Priority list look) the Rows page, Block order and Broker > Pins draw (one controller per render, or several flat ones with `alongside`, every one kept on `ctx.clLists` and canceled together), with any number of action columns (`actionWidth`, `labelWidth`) and an unboxed `Header` line over them; its own AceGUI widgets (`CharacterLedgerListLabel`, `CharacterLedgerListHeading`, `CharacterLedgerListCaption`) | after OptionsSetup; read at render time |
+| `settings/BoxList.lua` | `NS.OptionsList`: the boxed list row (ConsumableMaster's Priority list look) the Rows page, Block order and Broker > Pins draw, each list one LibKa0s `ReorderPool` kept per page and key on `ctx.clPools` (FU-CL-BOX: `caption` and `head` fixed rows, `row` and `bare` boxed rows; the rows' AceGUI widgets built once, parented by frame, bound again each render; parked by `Cancel` before every render), with any number of action columns (`actionWidth`, `labelWidth`) and an unboxed `Header` line over them; its own AceGUI widgets (`CharacterLedgerListLabel`, `CharacterLedgerListHeading`, `CharacterLedgerListCaption`) | after OptionsSetup; read at render time |
 | `settings/General.lua` | landing spec, Master controls, Skin and Keybindings tabs | first page registered |
 | `settings/Layout.lua` | the Layout page, one tab per window (the 2026-12-09 rework): All windows (Block spacing and Open a row from, `layout.openFrom`, round 8, R8-1; then the Block order drag list on `NS.OptionsList`, drawn by the page's `afterSubgroup` hook: handle, name, an eye for Show this block; `NS.OptionsBlockOrder`), each family window's Window rows and per-block rows, the gathering hints and Show unlearned skills (`skills.*`), Detached windows | after General |
 | `settings/Bars.lua` | the Bars page: one tab per surface (Main window, Detached windows, Main window tooltip, LDB tooltip, Journal; GitHub issue #1), the two tooltips' bar widths and font sizes in their Size (`tooltips.row.*`, `tooltips.ldb.*`), `NS.GateOnLink` (a surface tab's rows dimmed while its Link to Main window is on), and each surface tab's Copy settings from | after Layout |
 | `settings/Skills.lua` | `NS.SortedSkillKeys`, the catalog in the window's order; registers no page (the Skills page retired in the 2026-12-09 rework) | after Bars |
 | `settings/Rows.lua` | the Rows page (round 5, R5-13, `NS.OptionsRows`): the window's and the LDB tooltip's Hide rows for every catalog skill and stat, the four whole-set rows, drawn as boxed rows with two eyes one tab per block (round 9: `tabs`, `TabKey`, `Group`, `Render(ctx, id)`); every hide write redraws it, a bracketed batch once on the next frame | after Skills |
-| `settings/BrokerPins.lua` | `NS.OptionsBrokerPins`: the Broker page's Pins tab (SMW-06): each feed's pins in the family order, one flat drag list per feed (`settings/BoxList.lua`, `alongside`; the drop calls `NS.Pins.Move` for that feed alone, SF-2), each pin with an unpin mark | before Broker, which reads it at file scope |
+| `settings/BrokerPins.lua` | `NS.OptionsBrokerPins`: the Broker page's Pins tab (SMW-06): each feed's pins in the family order, one pooled list whose feed headings split it (`settings/BoxList.lua`; a drag stays in its feed and the drop calls `NS.Pins.Move` for that feed alone, SF-2, FU-CL-BOX), each pin with an unpin mark | before Broker, which reads it at file scope |
 | `settings/Broker.lua` | the Broker page: each of the six feeds' text template and the skill-up flash (Feed), the LDB tooltip's Style and size (Tooltip style, Apply skin to the tooltip, Width, Height) and each feed's section switches, one per block of its family (Tooltip), and the Pins tab (`settings/BrokerPins.lua`) | after Rows |
 | `settings/Alerts.lua` | the Alerts page | after Broker |
 | `settings/Journal.lua` | the Journal page: log length, the Log's range, the Alts sub-tab on open | after Alerts |
@@ -128,7 +128,7 @@ it runs the same checks over `defaults/Specializations_Forever.lua`'s NPCs (`Pro
 #12) into the run's `specializations.md`, never into the provenance file
 (the modules: `io`, `questiedb`, `cmangos`, `pfquest`, `checks`, `era`, `report`; tests in
 `tests/test_trainer_probe.lua`; what it checks and the licensing rule: [trainer-provenance.md](trainer-provenance.md)).
-`libs/` and `tests/_kit/` are vendored from LibKa0s v1.138.0 (the root `CLAUDE.md` provenance line) and never
+`libs/` and `tests/_kit/` are vendored from LibKa0s v1.139.1 (the root `CLAUDE.md` provenance line) and never
 edited.
 
 ## Window chrome
@@ -289,15 +289,15 @@ mid-drag cancels it (`NS.Groups.StandDown`). Secret or unanswered geometry gives
 
 ## File-size watch
 
-layout-§1's 1000–1500-line on-notice band holds six files as measured on 2026-12-16 (review F-007, then
-GitHub issue #1's two surface suites): `modules/Journal.lua` (1493), `tests/test_round6.lua` (1490),
-`tests/test_surface_looks.lua` (1229), `modules/Window.lua` (1145), `tests/test_surface_options.lua` (1139) and
-`locales/enUS.lua` (1005). None is over
+layout-§1's 1000–1500-line on-notice band holds seven files as measured on 2026-12-23 (review F-007, then
+GitHub issue #1's two surface suites): `modules/Journal.lua` (1493), `tests/test_round6.lua` (1491),
+`tests/test_surface_looks.lua` (1229), `modules/Window.lua` (1281), `tests/test_surface_options.lua` (1139),
+`modules/Blocks.lua` (1022) and `locales/enUS.lua` (1005). None is over
 the cap ([Files over the 1500-line cap](ARCHITECTURE.md#files-over-the-1500-line-cap)). `modules/Journal.lua`
 is 7 lines short of it (MIN-CL's fold took 26 lines on 2026-12-14, R8B-GRIP's grip lock 3 more): when the next Journal feature lands, split the Alts tab out into
 `modules/JournalAlts.lua` along the Log / Alts tab seam, before the feature is added.
 `tests/test_round6.lua` grew to 1481 during the 2026-11-28 remediation (the F-003 helpers), to 1484
-with GitHub issue #1, to 1487 with HB-CL (2026-12-01), to 1489 by 2026-12-09 and to 1490 by 2026-12-16, and is 10 lines short: before the next case lands in it, split the R6-11 waypoint-arrow cases (its `R6-11` and
+with GitHub issue #1, to 1487 with HB-CL (2026-12-01), to 1489 by 2026-12-09, to 1490 by 2026-12-16 and to 1491 by 2026-12-23, and is 9 lines short: before the next case lands in it, split the R6-11 waypoint-arrow cases (its `R6-11` and
 `R6-11 review` sections, about 360 lines) out into `tests/test_round6_arrow.lua`, listed after
 `test_round6` in `tests/run.lua`, the way `test_round5` split into its `_style` / `_groups` / `_snap` files.
 `tests/test_surface_looks.lua` (1229) already shed its Bars-page cases into `tests/test_surface_options.lua`
