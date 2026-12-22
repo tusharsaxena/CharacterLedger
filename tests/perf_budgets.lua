@@ -77,12 +77,17 @@ return function(NS, mocks, framesMade)
         open_professions    = { bytes = 1053300, api = 623, frames = 51, widgets = 0, rows = 5 },
         open_skills         = { bytes = 1884800, api = 1349, frames = 91, widgets = 0, rows = 15 },
         open_stats          = { bytes = 3378500, api = 2574, frames = 161, widgets = 0, rows = 29 },
-        open_currencies     = { bytes = 1027400, api = 548, frames = 55, widgets = 0, rows = 5 },
+        open_currencies     = { bytes = 1027800, api = 548, frames = 55, widgets = 0, rows = 5 },
         open_reputations    = { bytes = 1672700, api = 1024, frames = 91, widgets = 0, rows = 11 },
         -- open_statistics and repaint_professions bytes moved at IR-R-CharacterLedger's #162 (the window's rows on
         -- LibKa0s VirtualBand, one a column): 851978 -> 865402 and 114879 -> 117407, the band's own layout
         -- arrays and per-layout bookkeeping; API calls, rows drawn and frames unchanged. The new figures rounded up.
-        open_statistics     = { bytes = 865500, api = 435, frames = 48, widgets = 0, rows = 4 },
+        -- open_currencies, open_statistics, windowFold and treeFold bytes moved at the LibKa0s v1.139.0
+        -- re-vendor (FU-RV-CharacterLedger): WidgetsVirtualBand minor 2 lays out or draws under a pass guard and
+        -- queues what is asked inside it, +1392, +1392, +144 and +144 bytes (1026370 -> 1027762,
+        -- 865402 -> 866794, 118077 -> 118221, 179373 -> 179517); API calls, rows and frames unchanged.
+        -- Ceilings: the new figures rounded up to the next 100.
+        open_statistics     = { bytes = 866800, api = 435, frames = 48, widgets = 0, rows = 4 },
         repaint_professions = { bytes = 117500, api = 298, frames = 0, widgets = 0, rows = 5 },
         repaint_skills      = { bytes = 274200, api = 724, frames = 0, widgets = 0, rows = 15 },
         repaint_stats       = { bytes = 515400, api = 1494, frames = 0, widgets = 0, rows = 29 },
@@ -100,8 +105,8 @@ return function(NS, mocks, framesMade)
         -- 114733 -> 118077 and 176317 -> 179373 bytes a fold; API calls and frames unchanged (rows now reads 0:
         -- a band hands a pooled row back without an NS.Rows acquire).
         blockCollapse       = { bytes = 125600, api = 311, frames = 0, widgets = 0, rows = 5 },
-        windowFold          = { bytes = 118100, api = 300, frames = 0, widgets = 0, rows = 5 },
-        treeFold            = { bytes = 179400, api = 463, frames = 0, widgets = 0, rows = 11 },
+        windowFold          = { bytes = 118300, api = 300, frames = 0, widgets = 0, rows = 5 },
+        treeFold            = { bytes = 179600, api = 463, frames = 0, widgets = 0, rows = 11 },
         repsExpandAll       = { bytes = 183600, api = 463, frames = 0, widgets = 0, rows = 11 },
         journalOpen         = { bytes = 1599900, api = 1275, frames = 87, widgets = 0, rows = 0 },
         journalTab          = { bytes = 178600, api = 298, frames = 0, widgets = 0, rows = 0 },

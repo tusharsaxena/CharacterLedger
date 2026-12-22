@@ -261,6 +261,11 @@ if not lib then
     H.ViewSwitch         = function(ctx, fn) if type(fn) == "function" then fn(ctx) end end
     H.ForgetTabs         = function() end
     H.KeepProbe          = function() end   -- OptionsTabbed 5 (LibKa0s v1.138.0): no kept body to probe
+    -- OptionsTabbed 6 (LibKa0s v1.139.0): no kept body, so nothing is hung on one and a later fill just runs.
+    H.KeepOwn            = function() return false end
+    H.KeepDefer          = function()
+        return function(fn) if type(fn) == "function" then fn() end return true end, function() end, false
+    end
     H.__panels           = function() return {} end
     H.__panelFor         = function() return nil end
     NS.RegisterOptionsPage = function() end
