@@ -658,7 +658,8 @@ function Windows.New(fid)
             tex:SetTexCoord(0, 1, 0, 1)
         elseif spec then
             tex:SetTexture(spec.file)
-            tex:SetTexCoord(unpack(spec.coords))
+            -- A class sheet's piece is game icon art: cropped inside its sub-rect (skinning-§11).
+            NS.CropIcon(tex, nil, spec.coords)
         end
     end
 

@@ -37,6 +37,13 @@ List.ICON = 18
 local WIDGET, WIDGET_VERSION = "CharacterLedgerListLabel", 1
 local HEADING, CAPTION, TEXT_VERSION = "CharacterLedgerListHeading", "CharacterLedgerListCaption", 1
 
+--- The label's image: `path` on `tex`, game icon art cropped through the library (skinning-§11) and a
+--- glyph drawn whole, hidden for none.
+function List.PaintImage(tex, path)
+    if path ~= nil then NS.SetIcon(tex, path) else tex:SetTexture(nil) end
+    tex:SetShown(path ~= nil)
+end
+
 local function aceGUI() return NS.AceGUI or (LibStub and LibStub("AceGUI-3.0", true)) end
 
 local function widgets()
@@ -64,8 +71,7 @@ local function registerLabel()
         end,
         SetText = function(self, text) self.label:SetText(text or "") end,
         SetImage = function(self, path)
-            self.image:SetTexture(path)
-            self.image:SetShown(path ~= nil)
+            List.PaintImage(self.image, path)
             self.label:ClearAllPoints()
             if path then
                 self.label:SetPoint("LEFT", self.image, "RIGHT", 6, 0)
@@ -92,7 +98,6 @@ local function registerLabel()
         local image = frame:CreateTexture(nil, "ARTWORK")
         image:SetSize(List.ICON, List.ICON)
         image:SetPoint("LEFT", frame, "LEFT", 4, 0)
-        image:SetTexCoord(0.07, 0.93, 0.07, 0.93)   -- the 1.x icon art's baked-in border off
         local label = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         label:SetJustifyH("LEFT")
         label:SetJustifyV("MIDDLE")

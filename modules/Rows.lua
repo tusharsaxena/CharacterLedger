@@ -48,9 +48,6 @@ R.PIN_W, R.PIN_GAP = 10, 2
 -- Pure helpers
 -- ---------------------------------------------------------------------------------------------
 
--- The standard icon trim: the 1.x icon art's baked-in border cut off (left, right, top, bottom).
-R.ICON_TRIM = { 0.07, 0.93, 0.07, 0.93 }
-
 local statIcons, statIconsFor   -- key -> icon, built once per NS.STAT_DEFS table
 
 local function statIcon(key)
@@ -140,7 +137,7 @@ end
 function R.IconStyle(rowColor, rowH, surface)
     local p, S = NS.Look.Icons(surface), NS.Skin
     local size = math.min(tonumber(p.size) or R.ICON, rowH or math.huge)
-    local crop = math.max(0, math.min(tonumber(p.zoom) or 7, 30)) / 100
+    local crop = math.max(0, math.min(tonumber(p.zoom) or NS.ICON_CROP * 100, 30)) / 100
     local follow = p.borderStyleFromSkin ~= false
     local style = S.Resolve("icon.borderStyle", p.borderStyle or "Solid", follow) or p.borderStyle or "Solid"
     local edge = tonumber(S.Resolve("icon.borderSize", tonumber(p.borderSize) or 1, follow)) or 1
@@ -273,8 +270,11 @@ local function paintIcon(row, color, kind, key, learned, tex)
     row.icon:ClearAllPoints()
     row.icon:SetPoint("TOPLEFT", f, "TOPLEFT", inset, -inset)
     row.icon:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -inset, inset)
+    -- Always game icon art (R.Icon: a spell texture or an Interface\Icons\ path; a currency's file id),
+    -- cropped through the library with the zoom floored at ICON_CROP (skinning-§11, R11): a stored zoom
+    -- under 8 % still draws at 8 %, one over it stands. CropIcon, not SetIcon: no per-draw path test.
     row.icon:SetTexture(tex or R.Icon(kind, key))
-    row.icon:SetTexCoord(st.crop, 1 - st.crop, st.crop, 1 - st.crop)
+    NS.CropIcon(row.icon, NS.IconFloor(st.crop))
     row.icon:SetDesaturated(learned == false)
 end
 

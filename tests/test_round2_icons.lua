@@ -83,7 +83,7 @@ end)
 
 test("round2 icons: the Main window tab's Icon and Icon border rows, their defaults the old fixed look", function()
     local P = NS.defaults.profile.icons
-    assertTrue(P.show and P.size == 16 and P.zoom == 7 and P.border and P.borderSize == 1, "16 px, 7 % crop, 1 px edge")
+    assertTrue(P.show and P.size == 16 and P.zoom == 8 and P.border and P.borderSize == 1, "16 px, 8 % crop (R11), 1 px edge")
     assertEqual(P.borderColorFromRow, false, "the row's own color is off on a new profile (round 7, R7-2)")
     for _, path in ipairs({ "icons.show", "icons.size", "icons.zoom", "icons.border", "icons.borderStyle",
                             "icons.borderSize", "icons.borderColor", "icons.borderColorFromRow",
@@ -102,7 +102,7 @@ test("round2 icons: size, zoom, border and its color reach the drawn icon; off h
         local row = windowRow("leatherworking")
         local st = R.IconStyle(R.FillColor(row.entry), 20)
         assertEqual(st.size, 16)
-        assertNear(st.crop, 0.07, 1e-9)
+        assertNear(st.crop, 0.08, 1e-9)
         assertTrue(st.border ~= nil and math.abs(st.border[1] - R.FillColor(row.entry)[1]) < 1e-9, "the row's color")
         set("icons.size", 24)
         set("icons.zoom", 20)
