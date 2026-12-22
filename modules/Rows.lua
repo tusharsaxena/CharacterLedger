@@ -48,9 +48,6 @@ R.PIN_W, R.PIN_GAP = 10, 2
 -- Pure helpers
 -- ---------------------------------------------------------------------------------------------
 
--- The standard icon trim: the 1.x icon art's baked-in border cut off (left, right, top, bottom).
-R.ICON_TRIM = { 0.07, 0.93, 0.07, 0.93 }
-
 local statIcons, statIconsFor   -- key -> icon, built once per NS.STAT_DEFS table
 
 local function statIcon(key)
@@ -140,7 +137,7 @@ end
 function R.IconStyle(rowColor, rowH, surface)
     local p, S = NS.Look.Icons(surface), NS.Skin
     local size = math.min(tonumber(p.size) or R.ICON, rowH or math.huge)
-    local crop = math.max(0, math.min(tonumber(p.zoom) or 7, 30)) / 100
+    local crop = math.max(0, math.min(tonumber(p.zoom) or NS.ICON_CROP * 100, 30)) / 100
     local follow = p.borderStyleFromSkin ~= false
     local style = S.Resolve("icon.borderStyle", p.borderStyle or "Solid", follow) or p.borderStyle or "Solid"
     local edge = tonumber(S.Resolve("icon.borderSize", tonumber(p.borderSize) or 1, follow)) or 1
@@ -257,7 +254,7 @@ local function placeName(row, shown)
 end
 
 --- The icon well: the entry's icon, gray while unlearned, sized, cropped and edged as its surface's Icon rows
---- says (by default 16 px, the 0.07 crop and a 1 px border in the row's color, FB-14).
+--- says (by default 16 px, the 0.08 crop and a 1 px border in the row's color, FB-14).
 local function paintIcon(row, color, kind, key, learned, tex)
     local h = row.baseH or sizes().rowHeight or 20
     local st = R.IconStyle(color or NS.SkinColor("cl.barFill"), h, row.surface)
@@ -273,8 +270,11 @@ local function paintIcon(row, color, kind, key, learned, tex)
     row.icon:ClearAllPoints()
     row.icon:SetPoint("TOPLEFT", f, "TOPLEFT", inset, -inset)
     row.icon:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -inset, inset)
+    -- Always game icon art (R.Icon: a spell texture or an Interface\Icons\ path; a currency's file id),
+    -- cropped through the library with the zoom floored at ICON_CROP (skinning-§11, R11): a stored zoom
+    -- under 8 % still draws at 8 %, one over it stands. CropIcon, not SetIcon: no per-draw path test.
     row.icon:SetTexture(tex or R.Icon(kind, key))
-    row.icon:SetTexCoord(st.crop, 1 - st.crop, st.crop, 1 - st.crop)
+    NS.CropIcon(row.icon, NS.IconFloor(st.crop))
     row.icon:SetDesaturated(learned == false)
 end
 
@@ -661,6 +661,14 @@ function R.NewPool() return NS.Pool.New() end
 function R.Acquire(pool, parent, styleKey, surface)
     surface = surface or NS.Look.KIND_SURFACE[styleKey] or "main"
     local row = NS.Pool.Acquire(pool, function() return build(parent, styleKey, surface) end)
+    return R.Restyle(row, parent, styleKey, surface)
+end
+
+--- R.Acquire's per-acquire dressing alone, for a row a pool other than NS.Pool hands out again (the family
+--- window's LibKa0s VirtualBand, LibKa0s#162): parented to `parent`, its surface, bar style, icon backing,
+--- row height and marks set again, shown. Answers the row.
+function R.Restyle(row, parent, styleKey, surface)
+    surface = surface or NS.Look.KIND_SURFACE[styleKey] or "main"
     -- Stamped on every acquire, so a pooled row never keeps the surface it was last drawn on.
     row.surface = surface
     row:SetParent(parent)
@@ -695,6 +703,10 @@ local function park(row)
 end
 
 function R.ReleaseAll(pool) NS.Pool.ReleaseAll(pool, park) end
+
+--- One row given back by a pool other than NS.Pool (the family window's VirtualBand): what ReleaseAll does to
+--- each row, its entry, timer, overlay and anchors dropped.
+R.Park = park
 
 --- Redraw every active row of `pool` from its entry's CURRENT values (no anchor moves): a bonus
 --- tick, a skill-up in combat. `lookup(row)` answers the fresh entry, or nil to keep the old one.

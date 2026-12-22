@@ -249,8 +249,12 @@ end)
 -- ── R8-CL1 (owner feedback round 8): a family window's title never runs under its marks ─────────────
 -- red under: modules/Window.lua anchoring the title once, by NS.Skin.Header's CENTER (which never bounds
 -- the far edge), with word wrap on: a narrow window's title ran under the lock and the journal marks.
+-- Since IR-R-CharacterLedger (LibKa0s#140) the bounding is the library's (SkinPaintTitle, laid against
+-- the band's width): the mock gives the band no width of its own, so the cases give it the window's.
 
---- Family window `fid` at Window width `w` (one column) with a title `tw` px wide, `fn(W, f)`; then as before.
+local bandWidth   -- the title band's width the library lays against (withTitle; a grip drag moves it)
+
+--- Family window `fid` at Window width `w` (one column) with a title `tw` px wide, `fn(W, f, band)`; then as before.
 local function withTitle(fid, w, tw, fn)
     local s = NS.db.profile.windows[fid]
     local savedW, savedC = s.width, s.columns
@@ -258,9 +262,13 @@ local function withTitle(fid, w, tw, fn)
     local Win = NS.Windows.Get(fid)
     Win.Show()
     local f = Win.Frame()
+    local _, band = f.title:GetPoint(1)
+    bandWidth = w
+    rawset(band, "GetWidth", function() return bandWidth end)
     f.title.GetUnboundedStringWidth = function() return tw end
     Win.Refresh(true)
-    local ok, err = pcall(fn, Win, f)
+    local ok, err = pcall(fn, Win, f, band)
+    rawset(band, "GetWidth", nil)
     f.title.GetUnboundedStringWidth = nil
     if Win.IsFolded() then Win.Fold().fold:Set(false) end
     s.minimized = false
@@ -287,8 +295,9 @@ test("R8-CL1: a narrow family window lays its title from the left, one line, bou
         local pts = pointsOf(f.title)
         assertTrue(pts.LEFT ~= nil or pts.TOPLEFT ~= nil, "a left point")
         assertTrue(pts.RIGHT ~= nil, "and a right point")
-        assertTrue(pts.RIGHT[1] == f.lockButton and pts.RIGHT[2] == "LEFT", "to the leftmost mark's left edge (the lock)")
-        assertTrue(pts.RIGHT[3] < 0, "a gap short of it")
+        assertTrue(pts.RIGHT[2] == "RIGHT", "on the band's right edge")
+        -- Clear of every right mark (lock, journal, toggle all, fold, settings, close), a gap short of them.
+        assertTrue(-pts.RIGHT[3] > 6 * NS.Chrome.SIZE, "short of the marks: " .. tostring(pts.RIGHT[3]))
         assertEqual(f.title:GetJustifyH(), "LEFT", "left-justified")
         assertTrue(not f.title:CanWordWrap(), "one line, truncated")
     end)
@@ -298,7 +307,7 @@ test("R8-CL1: a wide family window keeps its title centered", function()
     withTitle("professions", 700, 200, function(Win, f)
         assertEqual(Win.TitleLay(), "center", "centered")
         local pts = pointsOf(f.title)
-        assertTrue(pts.RIGHT == nil and pts.LEFT == nil, "one centering point, no bound")
+        assertTrue(pts.LEFT ~= nil and pts.RIGHT ~= nil and pts.LEFT[3] == -pts.RIGHT[3], "bounded symmetrically, so centered on the band")
         assertEqual(f.title:GetJustifyH(), "CENTER", "center-justified")
     end)
 end)
@@ -308,8 +317,10 @@ test("R8-CL1: a window resized narrow by the grip relays its title as it goes, a
         assertEqual(Win.TitleLay(), "center", "centered to begin with")
         local grip = f.resizeGrip
         grip:__fire("OnMouseDown", "LeftButton")
+        bandWidth = 330
         Win.Relayout(330)
         assertEqual(Win.TitleLay(), "left", "dragged narrow: from the left")
+        bandWidth = 710
         Win.Relayout(710)
         assertEqual(Win.TitleLay(), "center", "dragged wide: centered again")
         grip:__fire("OnMouseUp", "LeftButton")
@@ -336,7 +347,7 @@ test("R8-CL1: a skin switch keeps a narrow window's title bounded (Header's repl
 end)
 
 test("R8-CL1: folded in test mode, a bounded title is sized to its text so the mode word follows it", function()
-    withTitle("professions", 320, 100, function(Win, f)
+    withTitle("professions", 320, 80, function(Win, f)
         if not NS.IsTestMode() then NS.ToggleTestMode() end
         M.__fireTimers()
         click(f.minimizeButton)
@@ -347,7 +358,7 @@ test("R8-CL1: folded in test mode, a bounded title is sized to its text so the m
         assertEqual(Win.TitleLay(), "left", "title and word together do not clear the marks centered")
         local pts = pointsOf(f.title)
         assertTrue(pts.RIGHT == nil, "no right bound: the word would sit against the marks")
-        assertEqual(f.title:GetWidth(), 100, "the title's own width, so the word sits right after its text")
+        assertEqual(f.title:GetWidth(), 80, "the title's own width, so the word sits right after its text")
         local wp = pointsOf(word).LEFT
         assertTrue(wp and wp[1] == f.title and wp[2] == "RIGHT", "the word at the title's right")
         f.title.GetUnboundedStringWidth = function() return 400 end

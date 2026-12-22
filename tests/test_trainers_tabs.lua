@@ -33,7 +33,7 @@ test("FB-SM-06 each row on its tab", function()
         assertTrue(at[path] ~= nil, path .. " is on the page")
         assertEqual(at[path].group, L["Trainers"], path .. " on the Trainers tab")
     end
-    for _, path in ipairs({ "waypoints.method", "waypoints.announce", "waypoints.arrow",
+    for _, path in ipairs({ "waypoints.provider", "waypoints.announce", "waypoints.arrow",
                             "waypoints.arrowScale", "waypoints.arrowFontSize", "waypoints.arrowX" }) do
         assertTrue(at[path] ~= nil, path .. " is on the page")
         assertEqual(at[path].group, L["Waypoints"], path .. " on the Waypoints tab")

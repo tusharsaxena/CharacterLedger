@@ -274,8 +274,8 @@ local function iconRows(spec, a)
               desc = L["The icon's width and height, its border included. Never taller than the row."],
               disabledIf = iconsHidden }),
         row({ path = ipre .. "zoom", group = G, subgroup = ICON, type = "number", default = DI.zoom,
-              min = 0, max = 30, step = 1, label = L["Icon zoom (%)"],
-              desc = L["How much of the art's edge is cropped away on each side. 7 trims the old icons' baked-in border."],
+              min = 8, max = 30, step = 1, label = L["Icon zoom (%)"],
+              desc = L["How much of the art's edge is cropped away on each side. 8 is the least: it trims the icons' baked-in border."],
               disabledIf = iconsHidden }),
     }
     add(rows, H.BorderGroup({

@@ -102,6 +102,20 @@ test("characterization: a trainer record with no position shows no coordinates a
     end)
 end)
 
+-- IR-R-CharacterLedger review fix: the Chat only reason names the setting as a label, in plain English
+-- (#141's rename had left "Show waypoints with is Chat only").
+test("#141: Show waypoints with on Chat only: the disabled Set waypoint button says so in plain words", function()
+    local saved = NS.db.profile.waypoints.provider
+    NS.db.profile.waypoints.provider = "chat"
+    local ok, err = pcall(withFixturePopup, coordless({ mapID = 1453, x = 50, y = 50 }), function(f)
+        assertEqual(NS.Waypoints:Blocked(NS.TrainerPopup.Selected()), "chat")
+        assertEqual(f.waypoint.blockedText,
+            "Show waypoints with is set to Chat only (Trainers and Waypoints page); Print to chat gives directions.")
+    end)
+    NS.db.profile.waypoints.provider = saved
+    if not ok then error(err, 0) end
+end)
+
 test("characterization: every shipped trainer record has a map position", function()
     for _, t in ipairs(NS.Trainers_Forever) do
         assertTrue(type(t.mapID) == "number" and type(t.x) == "number" and type(t.y) == "number",

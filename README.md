@@ -5,7 +5,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1419%2F1419_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1429%2F1429_passing-green)
 
 ![Character Ledger: Every skill and stat as bars](https://media.forgecdn.net/attachments/2383/795/characterledger-showcase-gif.gif)
 
@@ -16,7 +16,7 @@ Character Ledger puts your character's skills into windows of bars you can style
 - Reputations grouped the way the Reputation tab groups them, each a standing bar such as "Honored 3,672 / 12,000"; currencies under the Currency tab's headers, with a bar where a currency has a cap; the Statistics categories nested as the tab nests them. Each header folds, and folding never touches the character panel itself.
 - Hover tooltips with the bonus breakdown, the next rank and its trainer, your profession specialization, how far a weapon is behind its cap, and gathering and fishing hints.
 - Tooltips that explain what a stat or weapon skill does for this character: Agility's crit, attack power and armor, the chance to miss a boss, the damage armor and resistances cut. Values marked ~ are estimates from published formulas. A weapon skill's tooltip sets a same-level target beside a +3 boss in two columns. Turn it off under Layout > Character Stats.
-- Click a profession to open it, or an unlearned skill for its trainers, nearest first with their distance in yards, and a waypoint: a map pin with Character Ledger's own arrow pointing the way, a TomTom waypoint if you use TomTom (or Character Ledger's arrow anyway, if you set *Arrow source* to it on the Trainers and Waypoints page), or directions in chat.
+- Click a profession to open it, or an unlearned skill for its trainers, nearest first with their distance in yards, and a waypoint: a map pin with Character Ledger's own arrow pointing the way, a TomTom waypoint if you use TomTom (or Character Ledger's arrow anyway, if you set *Show waypoints with* to it on the Trainers and Waypoints page), or directions in chat.
 - Six broker feeds for Titan Panel and the like, one per window, each showing up to five rows you pin.
 - Alerts: a short toast on every skill-up, a warning when a profession reaches the top of its rank and needs training, another when a weapon skill falls behind its cap (25 points by default), and (if you turn it on) one when a currency fills to its cap.
 - A Journal of your skill-ups, reputation changes and currency gains and spends, with an overview of your alts.
@@ -87,7 +87,7 @@ Everything else lives under Settings → AddOns → Ka0s Character Ledger, and `
 | Question | Answer |
 |---|---|
 | Does it work on Retail? | No. The game doesn't list it on Retail at all. |
-| Do I need to install anything else? | No. Everything the addon needs comes inside it. TomTom is optional: if you have it, waypoints go to TomTom, unless you set Trainers and Waypoints → *Arrow source* to *Character Ledger's arrow*. |
+| Do I need to install anything else? | No. Everything the addon needs comes inside it. TomTom is optional: if you have it, waypoints go to TomTom, unless you set Trainers and Waypoints → *Show waypoints with* to *Character Ledger's arrow*. |
 | Why does a cooking, first aid or fishing teacher say "Sells" or "Quest"? | Those ranks aren't trained. You buy a book from that vendor or do that NPC's quest, and the card says which. Artisan in those three is always a quest, and the trainer window says so. |
 | Where do I train Artisan in a craft? | From a master trainer outside the capitals, such as Drakk Stonehand in the Hinterlands for Alliance leatherworkers. The capitals' trainers stop at Expert. |
 | Can I see every trainer, not just my next rank's? | Tick Show all trainers in the trainer window. It lists every rank, Artisan first, and marks the trainers for your next rank. |

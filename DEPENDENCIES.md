@@ -22,9 +22,9 @@ marked as such rather than listed as a requirement.
   also names it so it loads first when installed; with it present, the General page's Skin source
   can take this addon's look from EllesmereUI instead of a Ka0s skin (`core/SkinSetup.lua`).
 - **Optional: TomTom.** A third-party addon, not required, not vendored and not in `## OptionalDeps:`.
-  When the real TomTom is loaded (told by its folder name, `NS.Compat.TomTom` in `core/Compat.lua`), a
-  waypoint goes to TomTom unless Trainers and Waypoints > Arrow source (`waypoints.provider`,
-  `settings/Trainers.lua`) is set to Character Ledger's arrow.
+  When the real TomTom is loaded (told by its folder name by `LibKa0s-WaypointArrow-1.0`'s `TomTomLoaded`,
+  LibKa0s#141), a waypoint goes to TomTom while Trainers and Waypoints > Show waypoints with
+  (`waypoints.provider`, `settings/Trainers.lua`) is Automatic or TomTom.
 
 ## Development — the contributor toolchain
 

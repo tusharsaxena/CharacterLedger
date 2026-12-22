@@ -23,6 +23,15 @@ local addonName, NS = ...
 -- ("CharacterLedgerListHeading", a section heading; "CharacterLedgerListCaption", a column's caption,
 -- centered over it). Nothing is drawn on AceGUI's pooled frames: the box and the handle are the
 -- library's, given back by Cancel.
+--
+-- Stays on ReorderList, not the pooled ReorderPool (LibKa0s#161; IR-R-CharacterLedger, the lead's call: a
+-- site that cannot keep its behavior stays, with the reason recorded). Every row here is AceGUI widgets the
+-- options page's Flow layout places inside its own scroll: the label widget above and AceGUI Icon action
+-- marks with the skin's tint and their tooltips, with List.Header lines (a section heading, column captions)
+-- between rows of the same list on the Rows page. ReorderPool owns plain frames of its own at one stride in a
+-- frame of its own, so it would take headings out of the lists and rebuild every row and mark outside AceGUI:
+-- a new look, not the same one pooled. The one list that reorders (Block order) holds one row a block. The
+-- addon reads no `.dragging`, so IsDragging has nothing to replace.
 
 local List = {}
 NS.OptionsList = List
@@ -36,6 +45,13 @@ List.ICON = 18
 
 local WIDGET, WIDGET_VERSION = "CharacterLedgerListLabel", 1
 local HEADING, CAPTION, TEXT_VERSION = "CharacterLedgerListHeading", "CharacterLedgerListCaption", 1
+
+--- The label's image: `path` on `tex`, game icon art cropped through the library (skinning-§11) and a
+--- glyph drawn whole, hidden for none.
+function List.PaintImage(tex, path)
+    if path ~= nil then NS.SetIcon(tex, path) else tex:SetTexture(nil) end
+    tex:SetShown(path ~= nil)
+end
 
 local function aceGUI() return NS.AceGUI or (LibStub and LibStub("AceGUI-3.0", true)) end
 
@@ -64,8 +80,7 @@ local function registerLabel()
         end,
         SetText = function(self, text) self.label:SetText(text or "") end,
         SetImage = function(self, path)
-            self.image:SetTexture(path)
-            self.image:SetShown(path ~= nil)
+            List.PaintImage(self.image, path)
             self.label:ClearAllPoints()
             if path then
                 self.label:SetPoint("LEFT", self.image, "RIGHT", 6, 0)
@@ -92,7 +107,6 @@ local function registerLabel()
         local image = frame:CreateTexture(nil, "ARTWORK")
         image:SetSize(List.ICON, List.ICON)
         image:SetPoint("LEFT", frame, "LEFT", 4, 0)
-        image:SetTexCoord(0.07, 0.93, 0.07, 0.93)   -- the 1.x icon art's baked-in border off
         local label = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         label:SetJustifyH("LEFT")
         label:SetJustifyV("MIDDLE")

@@ -76,7 +76,8 @@ the slash table and the settings pages.
 
 Drawing at scale (PL-R-CharacterLedger, the perf/loads run of 2026-12-19; [performance.md](performance.md)): the
 family windows and the LDB panel lay every row's place as a slot and bind pooled rows only to the slots within
-half a view above and below the scroll (`W.BindRows`, the panel's own binding); the Statistics read is stepped
+half a view above and below the scroll (`W.BindRows` on one LibKa0s `VirtualBand` a column since LibKa0s#162,
+the panel's own binding); the Statistics read is stepped
 over frames past `SD.STEP_ROWS` rows (LibKa0s-Stepper-1.0), a queued category showing one "Loading..." row;
 `LAYOUT_CHANGED` carries a family scope, so a fold or a collapse re-lays only the windows showing that family;
 the Journal Log caches its filtered rows; and `modules/OpenTimers.lua` runs every window's open, the Journal's
@@ -275,7 +276,7 @@ the reputation, currency and Statistics shapes the six-windows run built on Bliz
 | `debug.md` | Present | The diagnostics dump is a debug surface beyond the default console (debug-logging-§14) |
 | `profiles.md` | Present | The Profiles page ships in the options UI |
 | `perf-analysis/README.md` | Present | The performance harness is wired (`core/PerfSetup.lua`) |
-| `compat-layer.md` | Present | `core/Compat.lua` publishes three or more addon-specific shims (41 functions as measured on 2026-12-16: the skill list, the player, the weapon enchant, the item tooltip, the unit speed, the spell name and icon, the spellbook's trade link and known spells, the world positions, TomTom, and the reputation, currency and Statistics lists) |
+| `compat-layer.md` | Present | `core/Compat.lua` publishes three or more addon-specific shims (41 functions as measured on 2026-12-16: the skill list, the player, the weapon enchant, the item tooltip, the unit speed, the spell name and icon, the spellbook's trade link and known spells, the world positions, and the reputation, currency and Statistics lists; TomTom's shim went to LibKa0s-WaypointArrow-1.0 with LibKa0s#141, 2026-12-22) |
 | `message-bus.md` | Present | More than ten messages: 13 in `NS.MSG` as measured on 2026-11-27 (six on 2026-11-10); the register, split out of `## Message Bus` above |
 | `known-limitations.md` | Present | Known Limitations ran past 60 lines (132 on 2026-11-15) |
 | `taint.md` | Not applicable | Taint Notes is under 60 lines |

@@ -85,6 +85,33 @@ test("perf F1: a values-only pass gives the unbound rows their new values, drawn
     end)
 end)
 
+-- ── LibKa0s#162 (IR-R-CharacterLedger, the owner's R17): the band is the library's VirtualBand ─────────────
+
+-- red under: the window keeping its own slot band (W.BindRows walking every slot) instead of one LibKa0s
+-- VirtualBand a column over its own scroll frame
+test("perf #162: each column's rows are a LibKa0s VirtualBand's entries, the bound rows its painted frames", function()
+    withBigStatistics(function(W)
+        local bands = W.Bands()
+        assertTrue(#bands >= 1, "a band per column")
+        local entries, painted = 0, {}
+        for _, b in ipairs(bands) do
+            assertEqual(type(b.Redraw), "function", "a VirtualBand")
+            entries = entries + b:Count()
+            for _, f in ipairs(b:Pool("row").active) do painted[f] = true end
+        end
+        assertEqual(entries, #W.Slots(), "every slot is an entry of its column's band")
+        local n = 0
+        for _, row in ipairs(W.Rows()) do
+            n = n + 1
+            assertTrue(painted[row], "a bound row is a frame its band painted")
+            assertTrue(row.slot ~= nil and row.layY == row.slot.y, "drawn at its slot's place")
+        end
+        assertTrue(n > 0, "rows are bound")
+        local lo, hi = bands[1]:Band()
+        assertTrue(lo ~= nil and hi ~= nil and hi > lo, "a band, not every entry")
+    end)
+end)
+
 -- ── F2: a big unfold reads SD.STEP_ROWS rows now and steps the rest ──────────────────────────────────
 
 local function loadingSlots(W)
@@ -215,8 +242,10 @@ end)
 test("perf F4: a re-open with nothing changed lays no row; a layout change while hidden lays them again", function()
     withSixSampleWindows(function()
         local W = NS.Windows.Get("stats")
-        local acquire, n = NS.Rows.Acquire, 0
-        NS.Rows.Acquire = function(...) n = n + 1 return acquire(...) end
+        -- A row laid is a row dressed: NS.Rows.Restyle, which an acquire and the VirtualBand's bind both run
+        -- (LibKa0s#162: the band hands a pooled row back without an acquire).
+        local acquire, n = NS.Rows.Restyle, 0
+        NS.Rows.Restyle = function(...) n = n + 1 return acquire(...) end
         local ok, err = pcall(function()
             W.Hide()
             M.__fireTimers()
@@ -229,7 +258,7 @@ test("perf F4: a re-open with nothing changed lays no row; a layout change while
             W.Show()
             assertEqual(n, #W.Rows(), "a layout change while hidden: every bound row laid again")
         end)
-        NS.Rows.Acquire = acquire
+        NS.Rows.Restyle = acquire
         if not ok then error(err, 0) end
     end)
 end)
@@ -247,7 +276,7 @@ test("perf F4 review: a look write made while stood down is laid on the next ope
                      order = { primary = { "tailoring", "skinning", "mining" }, secondary = {}, weapon = {}, other = {} } }
     local stats = { base = {}, spell = {}, defense = {}, utility = {} }
     local savedSource, saved = NS.Blocks.source, NS.GetSetting("bars.rowHeight")
-    local acquire, n = NS.Rows.Acquire, 0
+    local acquire, n = NS.Rows.Restyle, 0   -- a row laid is a row dressed (LibKa0s#162)
     local W = NS.Windows.Get("professions")
     NS.Blocks.source = function() return skills, stats end
     local ok, err = pcall(function()
@@ -260,15 +289,15 @@ test("perf F4 review: a look write made while stood down is laid on the next ope
         NS.SetByPath("bars.rowHeight", saved + 13)
         NS.SetByPath("enabled", true)
         M.__fireTimers()
-        NS.Rows.Acquire = function(...) n = n + 1 return acquire(...) end
+        NS.Rows.Restyle = function(...) n = n + 1 return acquire(...) end
         W.Show()
-        NS.Rows.Acquire = acquire
+        NS.Rows.Restyle = acquire
         assertEqual(n, #W.Rows(), "the stood-down row height write lays every bound row again")
         local rows = W.Rows()
         assertTrue(math.abs(rows[2].layY - rows[1].layY) >= saved + 13,
             "the rows are placed for the new height: " .. math.abs(rows[2].layY - rows[1].layY))
     end)
-    NS.Rows.Acquire = acquire
+    NS.Rows.Restyle = acquire
     NS.Windows.HideAll()
     NS.Blocks.source = savedSource
     NS.SetByPath("bars.rowHeight", saved)

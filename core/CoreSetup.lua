@@ -24,6 +24,28 @@ if not lib then
         return "<secret>"
     end
 
+    -- The icon crop (skinning-§11): game icon art cropped 0.08 a side, a glyph or other texture whole.
+    NS.ICON_CROP = 0.08
+    NS.IconFloor = function(z) return math.max(tonumber(z) or 0, NS.ICON_CROP) end
+    NS.CropIcon = function(tex, z, coords)
+        if type(tex) ~= "table" or type(tex.SetTexCoord) ~= "function" then return false end
+        z = tonumber(z) or NS.ICON_CROP
+        local l, r, t, b = 0, 1, 0, 1
+        if type(coords) == "table" then l, r, t, b = coords[1], coords[2], coords[3], coords[4] end
+        local dx, dy = (r - l) * z, (b - t) * z
+        tex:SetTexCoord(l + dx, r - dx, t + dy, b - dy)
+        return true
+    end
+    NS.SetIcon = function(tex, icon, z)
+        if type(tex) ~= "table" or type(tex.SetTexture) ~= "function" then return false end
+        tex:SetTexture(icon)
+        local art = type(icon) == "number"
+            or (type(icon) == "string" and icon:lower():find("^interface[\\/]icons[\\/]") ~= nil)
+        if art then return NS.CropIcon(tex, z) end
+        tex:SetTexCoord(0, 1, 0, 1)
+        return false
+    end
+
     NS.SKIN            = {}
     NS.ApplySkin       = function() end
     NS.MakeCloseButton = function() return nil end
@@ -72,6 +94,14 @@ NS.SafeToString = lib.SafeToString
 NS.SafeRegisterEvent     = lib.SafeRegisterEvent
 NS.SafeRegisterUnitEvent = lib.SafeRegisterUnitEvent
 NS.SafeRegisterEvents    = lib.SafeRegisterEvents
+
+-- The icon crop (skinning-§11, IR-R-CharacterLedger): every game icon this addon draws is cropped
+-- ICON_CROP (0.08) a side through these, never a hand-written constant; IconFloor floors the rows'
+-- Icon zoom setting at draw time. SetIcon crops only game icon art (lib.IsIconArt) and draws a glyph whole.
+NS.ICON_CROP = lib.ICON_CROP or 0.08
+NS.CropIcon  = lib.CropIcon
+NS.SetIcon   = lib.SetIcon
+NS.IconFloor = lib.IconFloor
 
 -- The shared window edge (standalone-windows), published flat.
 NS.SKIN      = lib.SKIN

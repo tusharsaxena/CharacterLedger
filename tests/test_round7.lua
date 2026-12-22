@@ -27,7 +27,7 @@ local function withTomTomShaped(fn)
     M.UiMapPoint = { CreateFromCoordinates = function(mapID, x, y)
         return { uiMapID = mapID, position = M.CreateVector2D(x, y) } end }
     M.C_SuperTrack = { SetSuperTrackedUserWaypoint = function(v) rec.superTrack[#rec.superTrack + 1] = v end }
-    NS.db.profile.waypoints = { method = "auto", announce = false, arrow = true, arrowScale = 1 }
+    NS.db.profile.waypoints = { provider = "auto", announce = false, arrow = true, arrowScale = 1 }
     local trainer = { name = "Woo Ping", faction = "Alliance", city = "Stormwind", mapID = 1453,
                       x = 50, y = 50, teaches = { "swords" }, verified = true }
     local ok, err = pcall(fn, trainer, rec)
@@ -73,18 +73,22 @@ test("round7 no TomTom: /cl test shows the sample arrow while the arrow setting 
     end)
 end)
 
-test("round7 no TomTom: Waypoint method offers the map pin and chat only, no TomTom label", function()
-    local row = NS.FindSchemaRow("waypoints.method")
+-- LibKa0s#141 (IR-R-CharacterLedger, the owner's R14): round 7's Waypoint method and round 8's Arrow
+-- source are one row on the library's shared list.
+test("#141: Show waypoints with is the shared list, Automatic by default, Character Ledger's arrow named", function()
+    assertTrue(NS.FindSchemaRow("waypoints.method") == nil, "no Waypoint method row")
+    local row = NS.FindSchemaRow("waypoints.provider")
     assertTrue(row ~= nil, "the row")
-    local values = {}
-    for _, v in ipairs(row.values) do
-        values[#values + 1] = v.value
-        assertTrue(not tostring(v.text):find("TomTom", 1, true), "no TomTom label: " .. tostring(v.text))
-    end
-    assertEqual(table.concat(values, ","), "auto,chat")
-    -- AF-SM-TOMTOM: the tooltip now says Map pin is a TomTom waypoint when the real TomTom is loaded.
-    assertTrue(row.desc:find("TomTom is loaded", 1, true) ~= nil, "the tooltip names the TomTom case")
-    assertEqual(NS.defaults.profile.waypoints.method, "auto", "the default is unchanged")
+    assertEqual(row.type, "string")
+    assertEqual(row.default, "auto")
+    assertEqual(NS.defaults.profile.waypoints.provider, "auto")
+    assertEqual(NS.defaults.profile.waypoints.method, nil, "no method default")
+    local values, texts = {}, {}
+    for _, v in ipairs(row.values) do values[#values + 1] = v.value texts[v.value] = v.text end
+    assertEqual(table.concat(values, ","), "auto,tomtom,arrow,chat")
+    assertEqual(texts.arrow, NS.L["Character Ledger's arrow"], "the host's arrow named")
+    assertEqual(row.label, NS.L["Show waypoints with"])
+    assertTrue(row.desc:find("TomTom is installed", 1, true) ~= nil, "the tooltip names the TomTom case")
 end)
 
 test("round7 no TomTom: schemaVersion 11 folds a stored tomtom or native method into auto", function()
@@ -99,9 +103,11 @@ test("round7 no TomTom: schemaVersion 11 folds a stored tomtom or native method 
     assertEqual(NS.db.global.schemaVersion, NS.SCHEMA_VERSION)
     assertTrue(NS.SCHEMA_VERSION >= 11, "step 11 is in the ladder")
     assertEqual(sv.profiles["R7-TomTom"].waypoints.method, nil, "tomtom: the default auto answers")
+    assertEqual(sv.profiles["R7-TomTom"].waypoints.provider, nil, "and step 23 writes no provider")
     assertEqual(sv.profiles["R7-TomTom"].waypoints.announce, false, "the rest is kept")
     assertEqual(sv.profiles["R7-Native"].waypoints.method, nil, "native: the default auto answers")
-    assertEqual(sv.profiles["R7-Chat"].waypoints.method, "chat", "Chat only is a choice and stays")
+    assertEqual(sv.profiles["R7-Chat"].waypoints.method, nil, "the method goes at step 23")
+    assertEqual(sv.profiles["R7-Chat"].waypoints.provider, "chat", "Chat only is a choice and stays, as the provider")
     assertTrue(sv.profiles["R7-None"].waypoints == nil, "a profile without one passes through")
     for _, k in ipairs({ "R7-TomTom", "R7-Native", "R7-Chat", "R7-None" }) do sv.profiles[k] = nil end
 end)
@@ -157,7 +163,9 @@ test("af tomtom: the announce line names TomTom", function()
         Wp:Set(t)
         local all = M.__printed()
         assertEqual(#all, before + 1, "one line")
-        assertTrue(tostring(all[#all]):find("Waypoint set (TomTom): Woo Ping", 1, true) ~= nil, tostring(all[#all]))
+        -- The one shared line (LibKa0s#141): title, zone, the point in map percent and who shows it.
+        assertTrue(tostring(all[#all]):find("Waypoint set: Woo Ping (Stormwind, 50.0, 50.0), shown by TomTom.", 1, true) ~= nil,
+            tostring(all[#all]))
     end)
 end)
 
@@ -179,7 +187,7 @@ test("af tomtom: TomTom absent keeps the native pin and our arrow; Chat only sti
         assertTrue(WA.IsShown(), "Character Ledger's arrow")
     end)
     withRealTomTom(function(t, rec)
-        NS.db.profile.waypoints.method = "chat"
+        NS.db.profile.waypoints.provider = "chat"
         assertEqual(Wp:Method(t), "chat", "Chat only wins over TomTom")
         assertEqual(Wp:Blocked(t), "chat")
         assertEqual(Wp:Set(t), "chat")
@@ -196,14 +204,19 @@ test("af tomtom: TomTom loaded but no native pin API still places a waypoint", f
     end)
 end)
 
-test("af tomtom: Compat.TomTom answers the real addon only, by name", function()
-    withTomTomShaped(function()
-        assertTrue(NS.Compat.TomTom() == nil, "a TomTom-shaped global from another addon is not TomTom")
+test("af tomtom: the library's TomTomLoaded answers the real addon only, by name", function()
+    local Lib = M.LibStub("LibKa0s-WaypointArrow-1.0")
+    assertEqual(NS.Compat.TomTom, nil, "the addon's own adapter is gone (LibKa0s#141)")
+    withTomTomShaped(function(t)
+        assertFalse(Lib.TomTomLoaded(), "a TomTom-shaped global from another addon is not TomTom")
+        assertFalse(Wp:UsesTomTom())
+        assertEqual(Wp:Method(t), "native")
     end)
     withRealTomTom(function()
-        assertTrue(NS.Compat.TomTom() == rawget(_G, "TomTom"), "the loaded TomTom")
+        assertTrue(Lib.TomTomLoaded(), "the loaded TomTom")
+        assertTrue(Wp:UsesTomTom())
         rawset(_G, "TomTom", { })
-        assertTrue(NS.Compat.TomTom() == nil, "loaded, but no AddWaypoint: not usable")
+        assertFalse(Lib.TomTomLoaded(), "loaded, but no AddWaypoint: not usable")
     end)
 end)
 
@@ -213,7 +226,7 @@ end)
 test("R8-CL3: Arrow source on Character Ledger's arrow with TomTom loaded: the native pin and our arrow, no TomTom call", function()
     withRealTomTom(function(t, rec)
         NS.db.profile.waypoints.provider = "arrow"
-        assertTrue(Wp:TomTom() == nil, "TomTom is not the provider")
+        assertFalse(Wp:UsesTomTom(), "TomTom is not the provider")
         assertEqual(Wp:Method(t), "native", "the map pin")
         assertEqual(Wp:Blocked(t), nil, "Set waypoint is not blocked")
         assertEqual(Wp:Set(t), "native")
@@ -224,13 +237,27 @@ test("R8-CL3: Arrow source on Character Ledger's arrow with TomTom loaded: the n
     end)
 end)
 
-test("R8-CL3: Arrow source on Character Ledger's arrow, no native pin API: chat, and TomTom still not called", function()
+-- LibKa0s#141 kept R8-CL3's rule (review fix, IR-R-CharacterLedger): Character Ledger's arrow never calls
+-- TomTom, even where the native pin cannot draw; the library's Resolve would hand that case to TomTom,
+-- so the addon resolves "arrow" as if TomTom were absent. Red under: resolve() passing TomTomLoaded()
+-- through for "arrow".
+test("#141: Character Ledger's arrow with no native pin API goes to chat, never TomTom", function()
     withRealTomTom(function(t, rec)
+        NS.db.profile.waypoints.provider = "arrow"
+        M.C_Map.SetUserWaypoint = nil
+        assertFalse(Wp:UsesTomTom(), "TomTom is never the provider")
+        assertEqual(Wp:Method(t), "chat", "no pin, and TomTom is not called")
+        assertEqual(Wp:Blocked(t), "noprovider", "Set waypoint is disabled")
+        assertEqual(Wp:Set(t), "chat")
+        assertEqual(rec.tomtom, 0, "TomTom's AddWaypoint is never called")
+    end)
+    withTomTomShaped(function(t, rec)
+        rawset(_G, "TomTom", nil)
         NS.db.profile.waypoints.provider = "arrow"
         M.C_Map.SetUserWaypoint = nil
         assertEqual(Wp:Blocked(t), "noprovider", "nothing to place it with")
         assertEqual(Wp:Set(t), "chat")
-        assertEqual(rec.tomtom, 0)
+        assertEqual(rec.set, 0)
     end)
 end)
 
@@ -251,21 +278,55 @@ test("R8-CL3: Arrow source on TomTom without TomTom loaded: the native pin and C
     end)
 end)
 
-test("R8-CL3: the Arrow source row, TomTom by default, right after Waypoint method", function()
-    local row = NS.FindSchemaRow("waypoints.provider")
-    assertTrue(row ~= nil, "the row")
-    assertEqual(row.type, "string")
-    assertEqual(row.default, "tomtom", "TomTom by default: the old rule")
-    assertEqual(NS.defaults.profile.waypoints.provider, "tomtom")
-    local values = {}
-    for _, v in ipairs(row.values) do values[#values + 1] = v.value end
-    assertEqual(table.concat(values, ","), "tomtom,arrow")
-    assertEqual(row.label, NS.L["Arrow source"])
-    assertTrue(row.desc:find("otherwise Character Ledger's arrow", 1, true) ~= nil, "the tooltip says the fallback")
-    local rows, at = NS.SchemaForPage("trainers"), {}
-    for i, r in ipairs(rows) do at[r.path] = i end
-    assertEqual(at["waypoints.provider"], at["waypoints.method"] + 1, "right after Waypoint method")
-    assertEqual(rows[at["waypoints.provider"]].subgroup, rows[at["waypoints.method"]].subgroup, "in its subgroup")
+test("#141: schemaVersion 23 folds Waypoint method and Arrow source into the shared provider", function()
+    local sv = rawget(_G, "CharacterLedgerDB")
+    sv.profiles = sv.profiles or {}
+    local P = {
+        ["W-Chat"] = { waypoints = { method = "chat", provider = "arrow" } },
+        ["W-Arrow"] = { waypoints = { provider = "arrow", announce = false } },
+        ["W-TomTom"] = { waypoints = { provider = "tomtom" } },
+        ["W-Odd"] = { waypoints = { provider = "native" } },
+        ["W-Auto"] = { waypoints = { method = "auto" } },
+        ["W-None"] = { bars = { height = 15 } },
+    }
+    for k, v in pairs(P) do sv.profiles[k] = v end
+    NS.db.global.schemaVersion = 22
+    NS:RunMigrations()
+    assertEqual(NS.db.global.schemaVersion, 23)
+    local w = function(k) return sv.profiles[k].waypoints end
+    assertEqual(w("W-Chat").provider, "chat", "Chat only wins whatever the provider")
+    assertEqual(w("W-Arrow").provider, "arrow", "the native pin and our arrow")
+    assertEqual(w("W-Arrow").announce, false, "the rest is kept")
+    assertEqual(w("W-TomTom").provider, "tomtom", "an explicit TomTom stays the pick")
+    assertEqual(w("W-Odd").provider, "auto", "anything else reads Automatic")
+    assertEqual(w("W-Auto").provider, nil, "the old defaults alone write nothing: Automatic answers")
+    for k in pairs(P) do
+        if sv.profiles[k].waypoints then assertEqual(sv.profiles[k].waypoints.method, nil, k .. ": method goes") end
+    end
+    assertTrue(sv.profiles["W-None"].waypoints == nil, "a profile without one passes through")
+    for k in pairs(P) do sv.profiles[k] = nil end
+end)
+
+test("#141: Chat only never calls TomTom or sets a pin; a native pin's line names Character Ledger's arrow", function()
+    withRealTomTom(function(t, rec)
+        NS.db.profile.waypoints.provider = "chat"
+        assertEqual(Wp:Blocked(t), "chat")
+        assertEqual(Wp:Set(t), "chat")
+        assertEqual(rec.tomtom, 0)
+        assertEqual(rec.set, 0)
+    end)
+    withTomTomShaped(function(t)
+        rawset(_G, "TomTom", nil)
+        NS.db.profile.waypoints.announce = true
+        assertEqual(Wp:Set(t), "native")
+        local all = M.__printed()
+        assertTrue(tostring(all[#all]):find("Waypoint set: Woo Ping (Stormwind, 50.0, 50.0), shown by Character Ledger's arrow.",
+            1, true) ~= nil, tostring(all[#all]))
+        NS.db.profile.waypoints.arrow = false
+        Wp:Set(t)
+        all = M.__printed()
+        assertTrue(tostring(all[#all]):find("shown by the map pin.", 1, true) ~= nil, tostring(all[#all]))
+    end)
 end)
 
 -- ── R7-2: the icon border's row color, off on a new profile ──────────────────────────────────

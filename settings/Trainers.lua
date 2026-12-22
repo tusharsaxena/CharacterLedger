@@ -40,23 +40,29 @@ local nameRows = H.ColorPair({
 })
 NS.RegisterSchemaRows(NS.Live(nameRows))
 
--- The Waypoints tab: where a waypoint goes and whether chat says so (Map pin and chat), then the arrow.
+-- The Waypoints tab: who shows a waypoint and whether chat says so (Map pin and chat), then the arrow.
+-- Show waypoints with is the shared list (LibKa0s#141, the owner's R14; WaypointArrowProvider's
+-- ProviderRow): Automatic, TomTom, Character Ledger's arrow (this addon's map pin and its own arrow) and
+-- Chat only. It replaced round 8's Waypoint method and Arrow source (schemaVersion 23). Without the library
+-- the row is written here with the two choices the addon can still keep: the map pin, or chat.
 local PIN = L["Map pin and chat"]
+local PROVIDER_WORDS = {
+    PROVIDER = L["Show waypoints with"],
+    PROVIDER_TIP = L["Who shows a trainer's waypoint. Automatic: a TomTom waypoint and TomTom's arrow when TomTom is installed, otherwise a map pin and Character Ledger's arrow. TomTom: the same, kept as your pick. Character Ledger's arrow: a map pin and Character Ledger's own arrow, even with TomTom installed. Chat only writes the directions. A trainer with no coordinates, or a client with no map pin and no TomTom to use, is always written to chat."],
+    PROVIDER_AUTO = L["Automatic"], PROVIDER_TOMTOM = L["TomTom"], PROVIDER_CHAT = L["Chat only"],
+}
+local function providerRow()
+    local WA = LibStub and LibStub("LibKa0s-WaypointArrow-1.0", true)
+    local opts = { path = "waypoints.provider", page = PAGE, group = WAYPOINTS, subgroup = PIN, default = PW.provider,
+                   L = PROVIDER_WORDS, arrowLabel = L["Character Ledger's arrow"] }
+    local row = WA and type(WA.ProviderRow) == "function" and WA.ProviderRow(opts)
+    if row then return row end
+    return { path = opts.path, page = PAGE, group = WAYPOINTS, subgroup = PIN, type = "string", default = PW.provider,
+             label = PROVIDER_WORDS.PROVIDER, desc = PROVIDER_WORDS.PROVIDER_TIP,
+             values = { { value = "auto", text = L["Map pin"] }, { value = "chat", text = L["Chat only"] } } }
+end
 NS.RegisterSchemaRows(NS.Live({
-    { path = "waypoints.method", page = PAGE, group = WAYPOINTS, subgroup = PIN, type = "string", default = PW.method,
-      label = L["Waypoint method"],
-      desc = L["Where a trainer's waypoint goes: Map pin places one on the map (a TomTom waypoint instead when Arrow source is TomTom and TomTom is loaded), Chat only writes the directions. A trainer with no coordinates, or a client with no map pin and no TomTom to use, is always written to chat."],
-      -- Round 7, R7-7: no TomTom choice, so "auto" is the map pin, else chat (schemaVersion 11 folded
-      -- a stored "tomtom" or "native" into it). AF-SM-TOMTOM: "auto" is TomTom's waypoint when the
-      -- real TomTom is loaded (modules/Waypoints.lua); still no separate choice.
-      values = { { value = "auto", text = L["Map pin"] }, { value = "chat", text = L["Chat only"] } } },
-    -- R8-CL3 (owner feedback round 8): which arrow a Map pin waypoint gets. TomTom (the default, the
-    -- AF-SM-TOMTOM rule) is TomTom's waypoint when the real TomTom is loaded, else this addon's pin and
-    -- arrow; Character Ledger's arrow is the pin and this addon's arrow even with TomTom loaded.
-    { path = "waypoints.provider", page = PAGE, group = WAYPOINTS, subgroup = PIN, type = "string", default = PW.provider,
-      label = L["Arrow source"],
-      desc = L["Which arrow points to a trainer's waypoint. TomTom: a TomTom waypoint and TomTom's arrow when TomTom is installed, otherwise Character Ledger's arrow. Character Ledger's arrow: a map pin and Character Ledger's own arrow, even with TomTom installed."],
-      values = { { value = "tomtom", text = L["TomTom"] }, { value = "arrow", text = L["Character Ledger's arrow"] } } },
+    providerRow(),
     { path = "waypoints.announce", page = PAGE, group = WAYPOINTS, subgroup = PIN, type = "bool", default = PW.announce,
       label = L["Say where in chat"], desc = L["Print a chat line naming the trainer when a waypoint is set."] },
 }))
@@ -75,7 +81,7 @@ local ARROW = L["Arrow"]
 NS.RegisterSchemaRows(NS.Live({
     { path = "waypoints.arrow", page = PAGE, group = WAYPOINTS, subgroup = ARROW, type = "bool", default = PW.arrow,
       label = L["Show Character Ledger's arrow"],
-      desc = L["A map pin comes with Character Ledger's own arrow, pointing the way with the distance under it, and the game's own arrow stays off. Off: the game's arrow points to the map pin. When Arrow source is TomTom and TomTom is loaded, TomTom's arrow points and this one stays hidden."],
+      desc = L["A map pin comes with Character Ledger's own arrow, pointing the way with the distance under it, and the game's own arrow stays off. Off: the game's arrow points to the map pin. When TomTom shows waypoints (Show waypoints with on Automatic or TomTom, and TomTom loaded), TomTom's arrow points and this one stays hidden."],
       onChange = function() if NS.WaypointArrow then NS.WaypointArrow.ApplySettings() end end },
 }))
 -- The library's words, keyed as its SETTINGS_STRINGS, through NS.L.

@@ -84,6 +84,10 @@ local function dress(tip, name)
         HasScript = function(_, script) return script == "OnHide" or script == "OnTooltipCleared" end,
         SetMinimumWidth = function(self, w) self.minWidth = w end,
         GetFrameLevel = function() return 1 end,   -- the base GameTooltip has no layers (the mini bars read it)
+        -- Regions of its own, as the client's (LibKa0s#142: the TooltipBlock's rules and bands are made on the
+        -- tooltip; the kit's plain stand-in answers itself, so a rule's Hide would hide the tooltip).
+        CreateTexture = function(_, ...) return holder:CreateTexture(...) end,
+        CreateFontString = function(_, ...) return holder:CreateFontString(...) end,
     }
     local saved = {}
     for k, f in pairs(methods) do saved[k] = rawget(tip, k) rawset(tip, k, f) end
@@ -306,12 +310,29 @@ end)
 local function withRegions(fn)
     local holder = M.CreateFrame("Frame", nil, M.UIParent)
     local tip = M.GameTooltip
+    local ct, cfs = rawget(tip, "CreateTexture"), rawget(tip, "CreateFontString")
     rawset(tip, "CreateTexture", function(_, ...) return holder:CreateTexture(...) end)
     rawset(tip, "CreateFontString", function(_, ...) return holder:CreateFontString(...) end)
     local ok, err = pcall(fn)
-    rawset(tip, "CreateTexture", nil)
-    rawset(tip, "CreateFontString", nil)
+    rawset(tip, "CreateTexture", ct)
+    rawset(tip, "CreateFontString", cfs)
     if not ok then error(err, 0) end
+end
+
+-- Since LibKa0s#142 (IR-R-CharacterLedger) the rules and bands are the TooltipBlock's own (block:Rule, block:Band),
+-- read through its diagnostics; the columns stay the addon's pool (RT.__decor.col).
+local function tipBlock() return NS.Chrome.TipBlock() end
+local function rules() return tipBlock():Rules(M.GameTooltip) end
+local function bands() return tipBlock():Bands(M.GameTooltip) end
+
+--- Every rule and band texture the block holds on GameTooltip now, line by line.
+local function claimedDecor()
+    local out = {}
+    for n = 1, LINES do
+        out[#out + 1] = tipBlock():RuleAt(M.GameTooltip, n)
+        out[#out + 1] = tipBlock():BandAt(M.GameTooltip, n)
+    end
+    return out
 end
 
 -- red under: a divider left a blank line with no rule, option B's heading with no band, the table's same-level
@@ -333,22 +354,27 @@ test("tooltip fonts R8-CL2: dividers draw a hairline, a skill's heading a band, 
             end
             local D = RT.__decor
             assertTrue(dividers > 0 and #cols > 0, "a weapon skill's tooltip has dividers and a table")
-            assertEqual(D.rule.used, dividers, "a rule per divider")
-            assertEqual(D.band.used, sections, "a band per section heading (option B)")
+            assertEqual(rules(), dividers, "a rule per divider (the block's, several per tooltip)")
+            assertEqual(bands(), sections, "a band per section heading (option B)")
             assertEqual(D.col.used, #cols, "a hung column per table row")
-            assertEqual(NS.Chrome.TipBlock():Hung(M.GameTooltip), dividers + sections + #cols, "all hung by the block")
+            assertEqual(NS.Chrome.TipBlock():Hung(M.GameTooltip), #cols, "the columns hung by the block")
             for i, l in ipairs(cols) do
                 assertEqual(D.col[i]:GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""), l.cols[1],
                     "row " .. i .. "'s same-level value")
                 assertTrue(D.col[i]:IsShown(), "shown")
             end
-            local rule = D.rule[1]
-            assertEqual(select(2, rule:GetSize()) or rule.__h, rule:GetHeight(), "a hairline")
+            local firstDivider
+            for n, l in ipairs(lines) do if l.divider and not firstDivider then firstDivider = n end end
+            local rule = tipBlock():RuleAt(M.GameTooltip, firstDivider)
+            assertTrue(rule ~= nil and rule:IsShown(), "the first divider's rule")
+            assertEqual(rule:GetHeight(), 1, "a hairline")
             assertEqual(M.GameTooltip.minWidth, RT.TABLE_WIDTH, "room for the table")
+            local decor = claimedDecor()
             M.GameTooltip:Hide()
             for _, pool in pairs(D) do
                 for i = 1, #pool do assertFalse(pool[i]:IsShown(), "nothing left up for the next owner") end
             end
+            for _, t in ipairs(decor) do assertFalse(t:IsShown(), "no rule or band left up for the next owner") end
         end)
     end)
 end)
@@ -360,8 +386,8 @@ test("tooltip fonts R8-CL2: a stat's tooltip draws its rules and no band", funct
             local RT = NS.RowTooltip
             local stat = { key = "armor", label = "Armor", value = 40, raw = 5000, display = "40%", markers = {} }
             RT.ShowEntry(M.UIParent, stat, "stat", { openFrom = "row" })
-            assertTrue(RT.__decor.rule.used > 0, "rules")
-            assertEqual(RT.__decor.band.used, 0, "no band")
+            assertTrue(rules() > 0, "rules")
+            assertEqual(bands(), 0, "no band")
             assertEqual(RT.__decor.col.used, 0, "no column")
             M.GameTooltip:Hide()
         end)
@@ -447,18 +473,23 @@ local function assertLeftTexts(got, what)
     end
 end
 
-local function assertNoStaleDecor(D, what)
+local function assertNoStaleDecor(D, what, before)
     for name, pool in pairs(D) do
         for i = pool.used + 1, #pool do
             assertFalse(pool[i]:IsShown(), what .. ": no stale " .. name .. " " .. i)
         end
+    end
+    local now = {}
+    for _, t in ipairs(claimedDecor()) do now[t] = true end
+    for _, t in ipairs(before) do
+        if not now[t] then assertFalse(t:IsShown(), what .. ": no stale rule or band") end
     end
 end
 
 local function assertBandAndColOnlyStyleB(row, D, what)
     local styleB = row.kind == "skill" and row.entry.learned ~= false
     if styleB then return end
-    assertEqual(D.band.used, 0, what .. ": no band")
+    assertEqual(bands(), 0, what .. ": no band")
     assertEqual(D.col.used, 0, what .. ": no column")
 end
 
@@ -474,10 +505,11 @@ local function assertBarUp(row, bar, what)
     assertTrue((tonumber(barLine:GetHeight()) or 0) > 0, what .. ": the bar's line has its height")
 end
 
-local function assertAllDown(D, what)
+local function assertAllDown(D, what, decor)
     for name, pool in pairs(D) do
         for i = 1, #pool do assertFalse(pool[i]:IsShown(), what .. ": " .. name .. " down on the hide") end
     end
+    for _, t in ipairs(decor) do assertFalse(t:IsShown(), what .. ": rules and bands down on the hide") end
     local RT = NS.RowTooltip
     assertFalse(RT.Bar() and RT.Bar():IsShown() or false, what .. ": the bar down on the hide")
 end
@@ -490,17 +522,20 @@ local function checkRowTip(fid, row, got, seen)
     local what = fid .. " " .. tostring(row.entry.key or row.entry.name)
     -- a weapon skill first, so the next row's tooltip shows over its band, rules and column
     RT.ShowEntry(M.UIParent, AXES, "skill", { openFrom = "row" })
+    local before = claimedDecor()
     local bar = RT.Bar()
     RT.Show(row)
     local kind = NS.Tree.Kind(row.kind) and "tree" or row.kind
     seen[fid .. ":" .. kind] = true
     assertLeftTexts(got, what)
-    assertNoStaleDecor(D, what)
+    assertNoStaleDecor(D, what, before)
     assertBandAndColOnlyStyleB(row, D, what)
     assertBarUp(row, bar, what)
+    local decor = claimedDecor()
+    for _, t in ipairs(before) do decor[#decor + 1] = t end
     M.GameTooltip:Hide()
     M.__fireTimers()
-    assertAllDown(D, what)
+    assertAllDown(D, what, decor)
 end
 
 -- red under: a kind whose tooltip hands GameTooltip an empty left line, a skill or stat with no bar (or a bar of no
@@ -546,7 +581,7 @@ test("tooltip fonts R8B-CL1: an alt cell's weapon tooltip and an unlearned skill
                 local unlearned = { key = "maces", name = "Maces", category = "weapon", rank = 0, max = 0, learned = false }
                 RT.ShowEntry(M.UIParent, unlearned, "skill", { openFrom = "row" })
                 for i, l in ipairs(got) do assertTrue(l.left ~= nil and l.left ~= "", "unlearned line " .. i) end
-                assertEqual(RT.__decor.col.used + RT.__decor.band.used, 0, "no table and no band on an unlearned skill")
+                assertEqual(RT.__decor.col.used + bands(), 0, "no table and no band on an unlearned skill")
                 assertFalse(RT.Bar():IsShown(), "no bar on an unlearned skill")
                 M.GameTooltip:Hide()
             end)
@@ -561,7 +596,8 @@ test("tooltip fonts R8B-CL1: the LDB tooltip's Classic style after a skill toolt
         withRegions(function()
             local RT = NS.RowTooltip
             RT.ShowEntry(M.UIParent, AXES, "skill", { openFrom = "row" })
-            assertTrue(RT.__decor.band.used > 0 and RT.__decor.col.used > 0, "the skill tooltip's decorations")
+            assertTrue(bands() > 0 and RT.__decor.col.used > 0, "the skill tooltip's decorations")
+            local decor = claimedDecor()
             recordLines(function(got)
                 NS.Broker.OnEnter(M.UIParent)
                 M.__fireTimers()
@@ -571,6 +607,7 @@ test("tooltip fonts R8B-CL1: the LDB tooltip's Classic style after a skill toolt
             for name, pool in pairs(RT.__decor) do
                 for i = 1, #pool do assertFalse(pool[i]:IsShown(), name .. " " .. i .. " down under the LDB tooltip") end
             end
+            for _, t in ipairs(decor) do assertFalse(t:IsShown(), "rules and bands down under the LDB tooltip") end
             assertFalse(RT.Bar():IsShown(), "the bar down under the LDB tooltip")
             assertEqual(NS.Chrome.TipBlock():Hung(M.GameTooltip), 0, "nothing of the skill tooltip still hung")
         end)
@@ -599,7 +636,7 @@ test("tooltip fonts R9-CL2: the summary's spacers are short lines with no rule",
             for _, n in ipairs(at) do
                 assertEqual(strings["Left" .. n]:GetHeight(), RT.SPACER_H, "spacer line " .. n .. " is RT.SPACER_H high")
             end
-            assertEqual(RT.__decor.rule.used, dividers, "a rule per divider, none for a spacer")
+            assertEqual(rules(), dividers, "a rule per divider, none for a spacer")
             M.GameTooltip:Hide()
             for _, n in ipairs(at) do assertEqual(strings["Left" .. n]:GetHeight(), 0, "the height back for the next owner") end
         end)
@@ -630,4 +667,22 @@ test("tooltip fonts R9-CL1: the table's same-level column is drawn in its own to
             M.GameTooltip:Hide()
         end)
     end)
+end)
+
+-- ── LibKa0s#142 (IR-R-CharacterLedger, the owner's R16): the row tooltip reads the library's role table ─────────
+
+-- red under: RT.SIZES or the role tones kept as a table of the addon's own, drifting from the shared hierarchy
+test("tooltip fonts #142: the size steps and the role tones are the library's role table", function()
+    local TB = M.LibStub("LibKa0s-TooltipBlock-1.0")
+    local RT = NS.RowTooltip
+    assertTrue(RT.SIZES == TB.SIZES, "the library's SIZES")
+    local R, TN = TB.ROLES, RT.TONES
+    assertEqual(TN.body, R.row.token)
+    assertEqual(TN.value, R.row.value)
+    assertEqual(TN.heading, R.heading.token)
+    assertEqual(TN.info, R.group.token)
+    assertEqual(TN.subtle, R.subrow.token)
+    assertEqual(TN.muted, R.rate.token)
+    assertEqual(TN.footer, R.note.token)
+    assertEqual(TN.emphasis, R["hint-key"].token)
 end)

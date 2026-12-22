@@ -418,7 +418,6 @@ local function rows(frame)
     icon.art = icon:CreateTexture(nil, "ARTWORK")
     icon.art:SetPoint("TOPLEFT", icon, "TOPLEFT", 1, -1)
     icon.art:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", -1, 1)
-    icon.art:SetTexCoord(unpack(NS.Rows.ICON_TRIM))
     frame.clIcon = icon
     frame.clLabel = text(frame, "body", 10)
     frame.clTitle = text(frame, "heading", 13)
@@ -463,7 +462,8 @@ function A.Build(frame, p)
     if type(p) ~= "table" then return false end
     rows(frame)
     frame.clPayload = p
-    frame.clIcon.art:SetTexture(p.icon or NS.Rows.Icon("skill", p.key))   -- a currency's own (SMW-09)
+    -- A currency's own (SMW-09), else the skill's; game icon art, cropped through the library (skinning-§11).
+    NS.SetIcon(frame.clIcon.art, p.icon or NS.Rows.Icon("skill", p.key))
     local size, padY = layout(frame, p)
     local cap = p.kind == "cap"
     A.lastKind = p.kind   -- the duration and sound getters run right after the build

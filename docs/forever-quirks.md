@@ -7,7 +7,7 @@ The first part below is the collection's Forever quirks catalog (`forever-quirks
 from the standard and replaced wholesale on every revendor (never edit inside its markers); the
 second, `## CharacterLedger-specific quirks`, is this addon's own.
 
-<!-- BEGIN VENDORED: forever quirks catalog v2.136.0 (source: WowAddonStandards) -->
+<!-- BEGIN VENDORED: forever quirks catalog v2.137.0 (source: WowAddonStandards) -->
 > Part of the **[Ka0s WoW Addon Standard](https://github.com/tusharsaxena/WowAddonStandards/blob/master/standards/STANDARDS.md)** — the split standard. This section is vendored whole into the `docs/forever-quirks.md` of every addon that ships on WoW Forever (§1), so its links are absolute. Cross-references use the `filename-§N` form (see the index's section map).
 
 ## Forever quirks
@@ -420,7 +420,7 @@ below on both clients.
 | `C_Map.GetPlayerMapPosition(mapID, "player")`, `C_Map.GetWorldPosFromMapPos(mapID, CreateVector2D(x, y))` | a Vector2D (0..1) or nil (inside an instance); `instanceID, Vector2D` in world yards; either may be secret | listed (inherited from live); shape assumed, not measured; the catalog's uiMapIDs (1453 Stormwind, ...) unverified (SM-DISP-31), probe P9 | TrainerPopup distances via Compat (round 5, R5-15) |
 | `GetPlayerFacing()`, `C_Map.ClearUserWaypoint`, `C_Map.HasUserWaypoint`, `C_Map.GetUserWaypoint`, `C_SuperTrack.SetSuperTrackedUserWaypoint(false)`, `USER_WAYPOINT_UPDATED` | radians counter-clockwise from north, nil or secret in some places (instances, indoors); the pin cleared, answered, read; the client arrow dropped for a pin set with `false`; the event on any pin change. World yards from `GetWorldPosFromMapPos`: x north, y west | listed (inherited from live); every shape and the axis order assumed, not measured (SM-DISP-43), probe P10 | WaypointArrow (round 6, R6-11; the facing and world reads are LibKa0s-WaypointArrow-1.0's since round 8, R8-5) |
 | `CastSpellByName(name)` | protected from insecure code in combat | listed; protection unknown, probe P7 | the crafting rows' secure overlay (T3.3) |
-| `C_AddOns.IsAddOnLoaded("TomTom")` | true when the addon named TomTom is loaded; the bare `IsAddOnLoaded` is in neither set | listed; assumed, not measured (SM-DISP-64), probe P11 | Compat.TomTom, Waypoints (AF-SM-TOMTOM) |
+| `C_AddOns.IsAddOnLoaded("TomTom")` | true when the addon named TomTom is loaded; the bare `IsAddOnLoaded` is in neither set | listed; assumed, not measured (SM-DISP-64), probe P11 | LibKa0s-WaypointArrow-1.0's TomTomLoaded, read by Waypoints (AF-SM-TOMTOM, LibKa0s#141) |
 
 "Listed" means present in the kit's generated name set, which is best-effort for Forever (the set
 can list a name the client lacks); it is not a measurement. *Source:* this addon's design
