@@ -206,3 +206,68 @@ test("boxlist pool: a row that changes shape gives its old marks back and builds
     list.pool:Destroy()
     assertTrue(s.label.__released, "Destroy gives the label back")
 end)
+
+-- FU-CL-REV (the review of FU-CL-BOX): a click on the page's tab strip goes through OptionsTabbed's
+-- selectTab, ClearScroll and a render, never the renderer's beforeRender, so only the holder's own
+-- release can park the list. The harness's ReleaseChildren forgets the children; the client's releases
+-- each one, so the case releases the holder the click took off the page as AceGUI would.
+
+--- Click the strip's tab labeled `label` on `ctx`'s page, as the player does (its button's OnClick).
+local function clickTab(ctx, label)
+    for _, b in ipairs(ctx.__tabLayout and ctx.__tabLayout.buttons or {}) do
+        if b.__ka0sTabTipLabel == label then
+            b:__fire("OnClick")
+            M.__fireTimers()
+            return true
+        end
+    end
+    return false
+end
+
+local function onScroll(ctx, w)
+    for _, kid in ipairs(ctx.scroll.children) do
+        if kid == w then return true end
+    end
+    return false
+end
+
+local function leaveByStrip(title, pageKey, tabKey, listKey, toLabel)
+    withPage(title, pageKey, tabKey, function(ctx)
+        local list = List.For(ctx, listKey)
+        local holder = list and list.holder
+        assertTrue(holder ~= nil and list.pool.parent == (holder.content or holder.frame), "on its holder")
+        assertTrue(clickTab(ctx, toLabel), "the strip's " .. toLabel .. " tab clicked")
+        assertFalse(onScroll(ctx, holder), "the click took the holder off the page")
+        if not holder.__released then aceGUI():Release(holder) end
+        assertTrue(list.pool.parent == nil, "the list parked off the holder AceGUI took back")
+        assertTrue(list.holder == nil, "and the holder forgotten")
+        local s = List.Shown(list)[1]
+        assertTrue(s == nil or not s.label.__released, "its widgets kept")
+    end)
+end
+
+test("boxlist pool: leaving Broker > Pins by the strip parks the pin list off its released holder", function()
+    -- red under: a list parked only by beforeRender, left on the SimpleGroup AceGUI hands out next
+    leaveByStrip(L["Broker"], "broker", NS.OptionsBrokerPins.KEY, "pins", L["Feed"])
+end)
+
+test("boxlist pool: leaving Layout > All windows by the strip parks Block order off its released holder", function()
+    -- red under: the same, for the 11 Block order rows
+    leaveByStrip(L["Layout"], "layout", L["All windows"], "order", L["Detached windows"])
+end)
+
+test("boxlist pool: a Rows tab clicked in the strip keeps the shared list on the new tab's holder", function()
+    -- red under: an old holder's release that parks the list the next tab already re-attached
+    clearHidden()
+    local first, second = NS.OptionsRows.TabKey(NS.BLOCKS[1]), NS.OptionsRows.TabKey(NS.BLOCKS[2])
+    withPage(L["Rows"], "rows", first, function(ctx)
+        local list = List.For(ctx, "rows")
+        local old = list.holder
+        assertTrue(clickTab(ctx, second), "the strip's second tab clicked")
+        local now = list.holder
+        assertTrue(now ~= nil and now ~= old and onScroll(ctx, now), "a new holder on the page")
+        if not old.__released then aceGUI():Release(old) end
+        assertTrue(list.pool.parent == (now.content or now.frame), "the list stays on the new holder")
+        assertEqual(list.holder, now, "and the page's holder is the new one")
+    end)
+end)

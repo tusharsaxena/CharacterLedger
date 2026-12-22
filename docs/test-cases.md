@@ -1023,7 +1023,7 @@ Total.
 - pins: in test mode the feeds draw the sample's pins, and this character's store stays
 - pins: Broker > Pins draws one pooled list, a heading per feed; a drag in one moves no other feed (SF-2, FU-CL-BOX)
 
-### test_boxlist_pool.lua (6)
+### test_boxlist_pool.lua (9)
 
 - boxlist pool: a Rows tab is one pooled list, its caption and heading fixed rows over boxed rows at today's stride
 - boxlist pool: a row's widgets are built once and bound again, never AddChild'd to the page
@@ -1031,6 +1031,9 @@ Total.
 - boxlist pool: Block order drags its pooled rows and a drop moves the block; a hidden block's row is dimmed
 - boxlist pool: the page's beforeRender parks every pooled list off its holder and keeps its widgets
 - boxlist pool: a row that changes shape gives its old marks back and builds the new ones
+- boxlist pool: leaving Broker > Pins by the strip parks the pin list off its released holder
+- boxlist pool: leaving Layout > All windows by the strip parks Block order off its released holder
+- boxlist pool: a Rows tab clicked in the strip keeps the shared list on the new tab's holder
 
 ### test_ldb_tooltip.lua (6)
 
@@ -1867,7 +1870,7 @@ Total.
 | test_broker.lua | 16 |
 | test_feeds.lua | 12 |
 | test_pins.lua | 9 |
-| test_boxlist_pool.lua | 6 |
+| test_boxlist_pool.lua | 9 |
 | test_ldb_tooltip.lua | 6 |
 | test_reputations.lua | 15 |
 | test_currencies.lua | 11 |
@@ -1925,4 +1928,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1435** |
+| **Total** | **1438** |

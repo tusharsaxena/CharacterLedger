@@ -18,7 +18,8 @@ local addonName, NS = ...
 --   else the line is the column captions' own. A heading splits the list: a drag stays in its section.
 -- NS.OptionsList.Finish(list, scroll)               the list onto a holder in `scroll`, bound
 -- NS.OptionsList.Cancel(ctx)                        before anything is drawn (the page's beforeRender):
---   parks every list the page holds, so the holder can go back to AceGUI's pool
+--   parks every list the page holds, so the holder can go back to AceGUI's pool; a holder's own
+--   release parks its list too (a tab-strip click clears the page without the renderer)
 -- NS.OptionsList.Mark(action, width) -> Icon        one painted action mark (the suites' and the rows' own)
 -- NS.OptionsList.For(ctx, key), .Shown(list), .Layout(list, width), .HandleGutter()   reads the suites use
 --
@@ -400,13 +401,15 @@ end
 
 --- Park every list the page holds: off its holder (which AceGUI takes back next) onto the library's
 --- attic, a drag in flight ended, every row and widget kept for the next render.
+local function park(list)
+    if list.pool then list.pool:Park() end
+    if list.holder then onContent[list.holder.content or list.holder.frame] = nil end
+    list.holder = nil
+end
+
 function List.Cancel(ctx)
     if not (ctx and ctx.clPools) then return end
-    for _, list in pairs(ctx.clPools) do
-        if list.pool then list.pool:Park() end
-        if list.holder then onContent[list.holder.content or list.holder.frame] = nil end
-        list.holder = nil
-    end
+    for _, list in pairs(ctx.clPools) do park(list) end
 end
 
 --- A render's list: the page's list under `opts.key`, emptied for this render's entries.
@@ -465,6 +468,13 @@ function List.Finish(list, scroll)
     local parent = holder.content or holder.frame
     onContent[parent] = list
     list.holder = holder
+    -- FU-CL-REV: a tab-strip click clears the page without the renderer (OptionsTabbed's selectTab:
+    -- ClearScroll, then a render), so beforeRender's Cancel never runs. The holder's own release parks
+    -- the list, unless the next render already took it onto a new holder. AceGUI wipes the callback
+    -- with the release, so the SimpleGroup it hands out next carries none of this.
+    holder:SetCallback("OnRelease", function(w)
+        if list.holder == w then park(list) end
+    end)
     if list.pool then
         list.pool:Attach(parent)
         list.pool:Refresh()

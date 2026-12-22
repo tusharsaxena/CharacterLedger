@@ -2509,3 +2509,9 @@ you have one. Forever, the one client.
   panel: the eyes retint, the boxes follow the skin and a dimmed eye stays dimmed. `/reload` with the panel open and
   open these pages again: no Lua error.
   Result:
+- **FU-CL-REV-1** (leaving by the strip) Broker > Pins with a few pins, then click the page's Feed tab in the strip:
+  no heading, pin box, handle or Unpin mark is left on the Feed tab, and none shows on another settings page or
+  another addon's options opened next. Do the same from Layout > All windows (Block order) to the Detached windows
+  tab and to a family tab: no Block order row is left behind. Click back to Pins and All windows: each list draws
+  once, in place.
+  Result:

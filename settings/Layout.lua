@@ -5,7 +5,7 @@ local _, NS = ...
 --
 --   All windows       Spacing and clicks (Block spacing, Open a row from), then Block order: the order
 --                     rows (skipRender) declare the heading and the page's afterSubgroup hook draws the
---                     drag list, LibKa0s-Widgets-1.0's ReorderList (options-ui-§18)
+--                     drag list, NS.OptionsList's kept LibKa0s ReorderPool (settings/BoxList.lua, options-ui-§18)
 --   <family> x 6      Window (its size, summary strip, columns and strata, SMW-04), then one subsection
 --                     per block, headed by the block's short name (the Rows page's tab words; a tree
 --                     family's one block is "Block"); Professions adds Gathering hints and Skills adds

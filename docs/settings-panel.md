@@ -174,8 +174,9 @@ its `fixed` rows; it stayed on `ReorderList` until LibKa0s v1.139.0 gave the poo
 one per block with rows, are host tabs keyed by their group the same way (see [Rows](#rows)). The note
 above each list, and the one above the Broker page's Pins lists, is `H.TextRow(ctx, text, { gapBelow = true })`:
 the library's row gap, `ROW_VSPACER` (8 px), under it (LibKa0s#127, OptionsWidgets minor 47), never a copied number. Each page's
-pooled lists are parked off their holder before every render (`spec.beforeRender`), so AceGUI never takes them
-back with the page.
+pooled lists are parked off their holder before every render (`spec.beforeRender`), and by the holder's own
+`OnRelease` where a tab-strip click clears the page without the renderer, so AceGUI never takes them back with
+the page.
 
 The Skills tab's Weapons subsection adds *Equipped and below cap only*
 (`layout.blocks.weapon.belowCapOnly`): the detached block keeps the equipped weapons and the
