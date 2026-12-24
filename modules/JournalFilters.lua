@@ -61,9 +61,6 @@ function JF.Clear()
     nameKind, gen = nil, gen + 1
 end
 
---- How many times the filters changed this session (F8's cache key).
-function JF.Generation() return gen end
-
 --- The Log's rows since `from` narrowed by the filters in force (JF.Apply), cached on `p` (PL-R-CharacterLedger F8):
 --- filtered again only when the log, its entries, the range, the filters or the day moved, so a wheel tick
 --- re-binds rows and walks nothing. The cache holds the tables it compares (never their printed addresses, which

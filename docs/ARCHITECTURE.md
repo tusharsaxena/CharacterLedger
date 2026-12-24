@@ -276,7 +276,7 @@ the reputation, currency and Statistics shapes the six-windows run built on Bliz
 | `debug.md` | Present | The diagnostics dump is a debug surface beyond the default console (debug-logging-§14) |
 | `profiles.md` | Present | The Profiles page ships in the options UI |
 | `perf-analysis/README.md` | Present | The performance harness is wired (`core/PerfSetup.lua`) |
-| `compat-layer.md` | Present | `core/Compat.lua` publishes three or more addon-specific shims (41 functions as measured on 2026-12-16: the skill list, the player, the weapon enchant, the item tooltip, the unit speed, the spell name and icon, the spellbook's trade link and known spells, the world positions, and the reputation, currency and Statistics lists; TomTom's shim went to LibKa0s-WaypointArrow-1.0 with LibKa0s#141, 2026-12-22) |
+| `compat-layer.md` | Present | `core/Compat.lua` publishes three or more addon-specific shims (40 functions as measured on 2026-12-25: the skill list, the player, the weapon enchant, the item tooltip, the unit speed, the spell name and icon, the spellbook's trade link and known spells, the world positions, and the reputation, currency and Statistics lists; TomTom's shim went to LibKa0s-WaypointArrow-1.0 with LibKa0s#141, 2026-12-22) |
 | `message-bus.md` | Present | More than ten messages: 13 in `NS.MSG` as measured on 2026-11-27 (six on 2026-11-10); the register, split out of `## Message Bus` above |
 | `known-limitations.md` | Present | Known Limitations ran past 60 lines (132 on 2026-11-15) |
 | `taint.md` | Not applicable | Taint Notes is under 60 lines |
