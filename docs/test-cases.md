@@ -926,11 +926,12 @@ Total.
 - alts: the snapshot carries the character's stats by key, with each one's block and display
 - alts: no stat model keeps the stats the last snapshot had; an old snapshot has none
 
-### test_journal.lua (23)
+### test_journal.lua (24)
 
 - journal: /cl journal toggles it, through the one toggle handler
 - journal: the chrome is the shared one: the title, the wrapped close control, the window tier
 - journal: the tabs switch panels: Log first, then Alts
+- journal: no line under the tabs, and the body keeps its place under them
 - journal: the log lists skill-ups newest first, with the session's gains, and Clear empties it
 - journal: a SKILLS_UPDATED repaints an open log
 - journal: the alts matrix has a column per character, a row per skill, a mini bar per skill it has
@@ -1862,7 +1863,7 @@ Total.
 | test_interact.lua | 21 |
 | test_sessionlog.lua | 6 |
 | test_alts.lua | 6 |
-| test_journal.lua | 23 |
+| test_journal.lua | 24 |
 | test_alerts.lua | 15 |
 | test_template.lua | 3 |
 | test_broker.lua | 16 |
@@ -1926,4 +1927,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1436** |
+| **Total** | **1437** |

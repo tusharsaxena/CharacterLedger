@@ -50,6 +50,25 @@ test("journal: the tabs switch panels: Log first, then Alts", function()
     J.Hide()
 end)
 
+test("journal: no line under the tabs, and the body keeps its place under them", function()
+    J.Show()
+    J.SelectTab("log")
+    local f = J.Frame()
+    -- red under: a hairline drawn between the tab strip and the panels
+    assertTrue(f.rule == nil, "no rule under the tabs")
+    local y = {}
+    for what, region in pairs({ tab = f.tabs.log, body = f.logPanel }) do
+        rawset(region, "SetPoint", function(_, point, _, _, _, dy) if point == "TOPLEFT" then y[what] = dy end end)
+    end
+    f.placedShift = nil   -- the next paint lays the tabs and the panels again
+    J.Render()
+    rawset(f.tabs.log, "SetPoint", nil)
+    rawset(f.logPanel, "SetPoint", nil)
+    assertEqual(y.tab, -(NS.Chrome.TITLE_BOTTOM + 2), "the tabs' place")
+    assertEqual(y.body, -(NS.Chrome.TITLE_BOTTOM + 32), "the panel still starts 6 px under the 24 px tabs")
+    J.Hide()
+end)
+
 test("journal: the log lists skill-ups newest first, with the session's gains, and Clear empties it", function()
     SL:Clear()
     SL:NewSession(M.time() - 600)

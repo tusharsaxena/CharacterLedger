@@ -291,11 +291,11 @@ mid-drag cancels it (`NS.Groups.StandDown`). Secret or unanswered geometry gives
 ## File-size watch
 
 layout-§1's 1000–1500-line on-notice band holds seven files as measured on 2026-12-25 (review F-007, then
-GitHub issue #1's two surface suites): `modules/Journal.lua` (1493), `tests/test_round6.lua` (1491),
+GitHub issue #1's two surface suites): `modules/Journal.lua` (1487), `tests/test_round6.lua` (1491),
 `tests/test_surface_looks.lua` (1229), `modules/Window.lua` (1222), `tests/test_surface_options.lua` (1139),
 `modules/Blocks.lua` (1021) and `locales/enUS.lua` (1005). None is over
 the cap ([Files over the 1500-line cap](ARCHITECTURE.md#files-over-the-1500-line-cap)). `modules/Journal.lua`
-is 7 lines short of it (MIN-CL's fold took 26 lines on 2026-12-14, R8B-GRIP's grip lock 3 more): when the next Journal feature lands, split the Alts tab out into
+is 13 lines short of it (MIN-CL's fold took 26 lines on 2026-12-14, R8B-GRIP's grip lock 3 more; the line under the tabs gave 6 back): when the next Journal feature lands, split the Alts tab out into
 `modules/JournalAlts.lua` along the Log / Alts tab seam, before the feature is added.
 `tests/test_round6.lua` grew to 1481 during the 2026-11-28 remediation (the F-003 helpers), to 1484
 with GitHub issue #1, to 1487 with HB-CL (2026-12-01), to 1489 by 2026-12-09, to 1490 by 2026-12-16 and to 1491 by 2026-12-23, and is 9 lines short: before the next case lands in it, split the R6-11 waypoint-arrow cases (its `R6-11` and
