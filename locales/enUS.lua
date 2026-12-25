@@ -670,6 +670,7 @@ L["Block width (px)"] = true
 L["Width of the block's own frame while it is detached. Dragging the frame's corner grip sets it. In a merged window every column takes its widest block's width."] = true
 L["Sample: Character Ledger's arrow is off"] = true
 L["Sample: TomTom's arrow points to real waypoints"] = true
+L["Sample: waypoints are written to chat"] = true
 -- Show waypoints with (waypoints.provider), the shared list of LibKa0s#141; Map pin is the library-absent row's.
 L["Show waypoints with"] = true
 L["Who shows a trainer's waypoint. Automatic: a TomTom waypoint and TomTom's arrow when TomTom is installed, otherwise a map pin and Character Ledger's arrow. TomTom: the same, kept as your pick. Character Ledger's arrow: a map pin and Character Ledger's own arrow, even with TomTom installed. Chat only writes the directions. A trainer with no coordinates, or a client with no map pin and no TomTom to use, is always written to chat."] = true

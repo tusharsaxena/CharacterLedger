@@ -5,7 +5,8 @@ local _, NS = ...
 -- small movable frame points the way instead, with the distance under it. With the real TomTom
 -- loaded and Show waypoints with on Automatic (the default) or TomTom (LibKa0s#141), NS.Waypoints places TomTom's waypoint and
 -- hides this arrow (AF-SM-TOMTOM). This file is the thin
--- adapter: the trainer it points at, the settings paths it is configured from, test mode's sample,
+-- adapter: the trainer it points at, the settings paths it is configured from, test mode's sample
+-- (labeled when it is not the arrow a real waypoint shows: the arrow off, Chat only, TomTom),
 -- the profile reload, the native pin it clears and watches, the tooltip and the right-click menu's
 -- Character Ledger items.
 --
@@ -306,9 +307,12 @@ local function sampleTrainer()
 end
 
 -- The words under the sample: the trainer's name where a real pin would show this arrow, else what
--- the preview stands in for, so it never claims to be the arrow a real waypoint shows.
+-- the preview stands in for, so it never claims to be the arrow a real waypoint shows. Read in this
+-- order: the arrow off, Show waypoints with on Chat only (a real Set draws no arrow; test-sim
+-- 2026-12-26 TS-1), then TomTom.
 local function sampleLabel(t)
     if profile().arrow == false then return L["Sample: Character Ledger's arrow is off"] end
+    if NS.Waypoints and NS.Waypoints:Provider() == "chat" then return L["Sample: waypoints are written to chat"] end
     -- Show waypoints with resolving to TomTom (TomTom loaded; LibKa0s#141): a real waypoint shows TomTom's arrow.
     if NS.Waypoints and NS.Waypoints:UsesTomTom() then return L["Sample: TomTom's arrow points to real waypoints"] end
     return t.name

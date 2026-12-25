@@ -2516,6 +2516,18 @@ you have one. Forever, the one client.
   once, in place.
   Result: owner reported pass (2026-12-25)
 
+## Test and sim mode re-look (TS3, 2026-12-26)
+
+The `/dev-copilot:wow-test-sim-mode-data` re-look of 2026-12-26 (`docs/test-sim/2026-12-26/`) before the release:
+test mode's sample arrow no longer names a trainer when *Show waypoints with* is on Chat only, where a real Set draws
+no arrow. Forever, the one client. This row is new.
+
+- **SM-TS-22** (TS3-1, Forever) Settings > Trainers and Waypoints, *Show waypoints with* on **Chat only**, then
+  `/cl test`: the sample arrow shows, labeled "Sample: waypoints are written to chat". Set *Show waypoints with* to
+  **Character Ledger's arrow** and toggle `/cl test` off and on: the label is the trainer's name. `/cl test` off, and
+  put the setting back. **Fail:** a trainer's name under the sample while Chat only is chosen, or no sample arrow.
+  Result:
+
 ## Release load check
 
 - **REL-LOAD-1. The release build loads clean on each client (releasing-§2.B7).** With Lua errors on
