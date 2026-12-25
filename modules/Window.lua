@@ -23,7 +23,7 @@ local addonName, NS = ...
 --   / .ToggleAll() (`/cl toggle`: every window)
 --   / .RefreshAll(relayout) / .RefreshValuesAll() / .ApplyAll() / .HideAll() / .StandDownAll()
 --   / .ResetPositions() / .AnyShown() / .AllRows() (every shown window's rows, the overlay sync's)
---   / .ShowAndScrollTo(key) / .TopStrata() (the highest window strata, the trainer popup's)
+--   / .TopStrata() (the highest window strata, the trainer popup's)
 --
 -- A render is a full layout only when the set of rows changed (blocks, collapse, keys); otherwise it
 -- redraws values in place. The crafting rows' secure overlays (T3.3, modules/SecureOverlay.lua)
@@ -1104,56 +1104,6 @@ function Windows.New(fid)
         return W.Show()
     end
 
-    --- The docked skill block that shows skill `key`, or nil (detached, hidden or not a skill).
-    local function dockedBlockOf(key)
-        local skills = NS.Blocks.Data()
-        for _, id in ipairs(NS.Blocks.DockedIn(fid)) do
-            for _, r in ipairs(NS.Blocks.Entries(id, skills, nil)) do
-                if r.kind == "skill" and r.entry.key == key then return id end
-            end
-        end
-        return nil
-    end
-
-    --- Whether this window docks skill `key`'s row (Windows.ShowAndScrollTo picks the window by it).
-    function W.Docks(key) return dockedBlockOf(key) ~= nil end
-
-    local function rowFor(key)
-        for _, row in ipairs(W.Rows()) do
-            if row.kind == "skill" and row.entry and row.entry.key == key then return row end
-        end
-        return nil
-    end
-
-    -- Skill `key`'s place this layout, bound or not (F1: a row out of view has a slot and no row).
-    local function slotFor(key)
-        for _, s in ipairs(slots) do
-            if s.r.kind == "skill" and s.r.entry and s.r.entry.key == key then return s end
-        end
-        return nil
-    end
-
-    --- Show the window scrolled so skill `key`'s row is in view: the broker's crafting rows (design
-    --- §6.5), which never cast. A collapsed block holding it is expanded first (queued in combat, as
-    --- every collapse is). A row in a detached block, or none, still shows the window. Answers whether
-    --- the row was brought into view.
-    function W.ShowAndScrollTo(key)
-        local id = dockedBlockOf(key)
-        if id and NS.Blocks.Settings(id).collapsed then NS.Blocks:SetCollapsed(id, false) end
-        if not (W.IsShown() or W.Show()) then return false end
-        if fold:Laid() then fold.fold:Set(false) end   -- a folded window opens to show the row
-        W.Render()
-        local slot = slotFor(key)
-        if not slot then return false end
-        local offset = math.max(0, slot.y - NS.Blocks.HEADER_H)   -- its block's header stays in view
-        local range = tonumber(frame.scroll:GetVerticalScrollRange())
-        if range then offset = math.min(offset, math.max(range, 0)) end
-        frame.scroll:SetVerticalScroll(offset)
-        W.BindRows()   -- the client's OnVerticalScroll does too; a scroll that did not move fires none
-        if NS.SecureOverlay then NS.SecureOverlay:Sync() end   -- the overlays follow the scroll
-        return rowFor(key) ~= nil
-    end
-
     --- Re-read state after a mode or data change. `relayout` forces the full layout pass (a layout
     --- change or a skin switch: every pooled row and header is restyled, not only revalued).
     function W.Refresh(relayout)
@@ -1255,15 +1205,6 @@ function Windows.Shown()
         if W.IsShown() then out[#out + 1] = W end
     end
     return out
-end
-
---- Show the window that docks skill `key`, scrolled to its row (the broker's crafting rows); with no
---- window docking it, the Professions window. Answers whether the row was brought into view.
-function Windows.ShowAndScrollTo(key)
-    for _, W in Windows.Each() do
-        if W.Docks(key) then return W.ShowAndScrollTo(key) end
-    end
-    return byFamily.professions.ShowAndScrollTo(key)
 end
 
 --- The highest strata a family window is drawn in (the trainer popup opens over whichever it came from).

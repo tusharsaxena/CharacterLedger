@@ -12,9 +12,9 @@ unnormalized return shape the owner sends back, so it is the one reader outside 
 
 | Compat function | Wraps | Contract |
 |---|---|---|
-| `Compat.NumSkillLines()` | `C_SkillInfo.GetNumSkillLines` → `GetNumSkillLines` (1.12) | The visible line count, headers included and collapsed children excluded; `0` when neither API exists |
-| `Compat.SkillLineInfo(i)` | `C_SkillInfo.GetSkillLineInfo` → `GetSkillLineInfo` (1.12) | One record `{ name, isHeader, isExpanded, rank, tempPoints, modifier, max }` from either return shape: the modern struct (`skillName`, `isHeader`, `isExpanded`, `skillRank`, `numTempPoints`, `skillModifier`, `skillMaxRank`) or the 1.12 positional list. Flags are booleans (1.12 answers `1` / `nil`), numbers default to `0`; `nil` past the end or without an API |
-| `Compat.SetSkillHeaderExpanded(i, open)` | `C_SkillInfo.ExpandSkillHeader` / `CollapseSkillHeader` → the 1.12 globals | Opens or closes header `i`; the lines below it shift. Answers `true` when a call ran. **Guarded** by the simulator's seam: `false` while a session runs |
+| `Compat.NumSkillLines()` | `C_SkillInfo.GetNumSkillLines` | The visible line count, headers included and collapsed children excluded; `0` without `C_SkillInfo` |
+| `Compat.SkillLineInfo(i)` | `C_SkillInfo.GetSkillLineInfo` | One record `{ name, isHeader, isExpanded, rank, tempPoints, modifier, max, skillLineID, parentSkillLineID }` from either return shape: the struct (WoW Forever's measured `name`, `isHeader`, `isCollapsed`, `rank`, `maxRank`, `modifier`, `tempPoints`, `skillID`, `parentSkillLineID`, with the retail-style `skillName`, `isExpanded`, `skillRank`, `numTempPoints`, `skillModifier`, `skillMaxRank` as fallbacks) or the 1.12 positional list. Flags are booleans (1.12 answers `1` / `nil`), numbers default to `0`; `nil` past the end or without an API |
+| `Compat.SetSkillHeaderExpanded(i, open)` | `C_SkillInfo.ExpandSkillHeader` / `CollapseSkillHeader` | Opens or closes header `i`; the lines below it shift. Answers `true` when a call ran. **Guarded** by the simulator's seam: `false` while a session runs |
 | `Compat.PlayerLevel()` | `UnitLevel("player")` | The level, `0` without the API |
 | `Compat.PlayerClass()` / `PlayerRace()` | `UnitClass` / `UnitRace` for the player | The localized name and the file token |
 | `Compat.WeaponEnchantInfo()` | `C_Item.GetWeaponEnchantInfo` → `GetWeaponEnchantInfo` | The temp-enchant returns (`hasMain, mainExpirationMs, ...`); `nil` without either |

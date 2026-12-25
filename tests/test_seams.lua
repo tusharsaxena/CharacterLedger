@@ -42,39 +42,6 @@ local function withWorld(fn)
     if not ok then error(err, 0) end
 end
 
--- SMW-07: the LDB tooltip's rows open nothing any more; the window's own ShowAndScrollTo keeps its seam.
-test("test_seam_crafting_row_scrolls_window: ShowAndScrollTo expands, shows and scrolls to a crafting row", function()
-    -- red under: a collapsed block left shut, or the window shown unscrolled.
-    local PW = NS.Windows.Get("professions")   -- SMW-04: the window that docks the crafting rows
-    withWorld(function(_, blocks)
-        blocks.primary.order, blocks.primary.collapsed = 99, true   -- last in the window, and shut
-        Blk.Changed()
-        PW.Hide()
-        local scrolled
-        local realShow = PW.Show
-        PW.Show = function()
-            local r = realShow()
-            local scroll = PW.Frame().scroll
-            local realSet = scroll.SetVerticalScroll
-            scroll.SetVerticalScroll = function(self, v) scrolled = v return realSet(self, v) end
-            PW.Show = realShow
-            return r
-        end
-        PW.ShowAndScrollTo("leatherworking")
-        PW.Show = realShow
-        assertTrue(PW.IsShown(), "the main window opened")
-        assertEqual(blocks.primary.collapsed, false, "the collapsed block holding the row is expanded")
-        local row
-        for _, r in ipairs(PW.Rows()) do if r.entry.key == "leatherworking" then row = r end end
-        assertTrue(row ~= nil, "the crafting row is laid out")
-        assertTrue(row.layY > Blk.HEADER_H, "the row sits under the other blocks: " .. tostring(row.layY))
-        assertEqual(scrolled, row.layY - Blk.HEADER_H, "scrolled to the row, its header kept in view")
-        assertTrue(PW.ShowAndScrollTo("leatherworking"), "already shown: it answers true")
-        assertEqual(PW.ShowAndScrollTo("nope"), false, "an unknown key still shows the window, scrolls nowhere")
-        assertTrue(PW.IsShown())
-    end)
-end)
-
 test("test_seam_unlearned_row_opens_trainer_popup: the popup gets the skill key, not a table", function()
     withWorld(function()
         NS.Interact.Open({ kind = "skill", entry = NS.Preview.Skill("swords") or { key = "swords", learned = false } })

@@ -4,7 +4,7 @@ local _, NS = ...
 -- modules/Window.lua's factory, one instance per family; the Professions one keeps the old window's
 -- frame name, its `/cl show` verb, the launcher's Show window entry and the CharacterLedgerToggleWindow binding
 -- (`/cl professions` runs the same toggle; `/cl toggle` is every window's since R5-SM-05). A call that concerned the old one window as a whole (a refresh, the
--- applied settings, a stand-down, Reset position, scroll to a skill) now reaches every family window.
+-- applied settings, a stand-down, Reset position) now reaches every family window.
 
 local L = NS.L
 local Windows = NS.Windows
@@ -21,7 +21,6 @@ W.RefreshValues = Windows.RefreshValuesAll
 W.ApplySettings = Windows.ApplyAll
 W.StandDown = Windows.StandDownAll
 W.ResetPosition = Windows.ResetPositions
-W.ShowAndScrollTo = Windows.ShowAndScrollTo
 
 -- The key bindings (launcher-§6), in Bindings.xml order: Show window (the Professions window) first,
 -- then the other five family windows in the family order, then the Journal. The button names are

@@ -52,6 +52,7 @@ section. This addon writes the sections, in `modules/Diagnostics.lua`:
 | `layout` | the window's stored scale, opacity, lock, point, max height, summary strip, column count and strata, and the detached blocks' strata; each block's docked, order, collapsed, scale, lock, point, detached-frame state and merged-window group; the docked order and the detached blocks; then the merged windows (their count, and each one's columns, point and frame state) |
 | `sim` | the simulation's state (active, step panel, scenario, step, events), the seam's wrapped and unwrapped counts, whether test mode's sample data is on |
 | `rejected` | the events `SafeRegisterEvent` refused this session |
+| `timing` | each timed open this session (every family window's open, the Journal's open and tab switch, the trainer popup's open; `modules/OpenTimers.lua`, PL-R-CharacterLedger F7): its count, first, last and largest milliseconds, through LibKa0s-DebugLog-1.0's `TimingSection`; "no open timer" without the library |
 
 The report reads state only. It registers no event, takes no hold, starts no timer, calls no
 protected function and is safe in combat. It never runs the probe's scan (which expands a

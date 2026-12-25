@@ -177,11 +177,6 @@ The README's `## How the bars work` is the player-facing version of this page.
 
 ## The seams between the display and the M4 surfaces
 
-- A broker crafting row calls `NS.MainWindow.ShowAndScrollTo(key)`: a collapsed docked block holding
-  it is expanded (through `NS.Blocks:SetCollapsed`, queued in combat), the window is shown and
-  rendered, and the body scrolls to the row's laid-out top (`row.layY`) less one header. A row in a
-  detached block, or an unknown key, still shows the window. An unlearned broker row opens
-  `NS.TrainerPopup.Show(key)`. Neither path touches a secure frame (design §6.5).
 - A left-click on a cap toast hands its trainer to `NS.Waypoints:Set`: a TomTom waypoint when the
   real TomTom is loaded (`LibKa0s-WaypointArrow-1.0`'s `TomTomLoaded`, told by name; AF-SM-TOMTOM)
   and Show waypoints with (`waypoints.provider`, LibKa0s#141's shared list) is Automatic, the default,

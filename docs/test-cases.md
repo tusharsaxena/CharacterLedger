@@ -871,7 +871,7 @@ Total.
 - tree: while test mode runs, folds go to a session store and the character's stay as they were
 - tree: an explicit store is used as given (the LDB tooltip's own folds)
 
-### test_windows.lua (11)
+### test_windows.lua (10)
 
 - windows: one window per family, in the family order, each its own frame and title
 - windows: each window draws its own family's docked blocks, and only those
@@ -882,7 +882,6 @@ Total.
 - windows: schemaVersion 14 moves the old window's stored settings to the Professions window
 - windows: one slash verb per window toggles it; /cl hide hides them all
 - windows: each family's key binding button toggles its window
-- windows: a broker crafting row routes to the window that docks it
 - windows: a stood-down addon refuses every window
 
 ### test_interact.lua (21)
@@ -1473,9 +1472,8 @@ Total.
 - skin defaults: the row tooltip's tones read the gtip family, meaning colors kept (U-7)
 - skin defaults: a trainer card takes the skin's list.hover wash on hover, back on leave (U-31, CharacterLedger#9)
 
-### test_seams.lua (5)
+### test_seams.lua (4)
 
-- test_seam_crafting_row_scrolls_window: ShowAndScrollTo expands, shows and scrolls to a crafting row
 - test_seam_unlearned_row_opens_trainer_popup: the popup gets the skill key, not a table
 - test_seam_alert_click_sets_waypoint: a cap toast's click goes through the real NS.Waypoints
 - test_seam_mini_bars_are_the_bar_widget: the broker tooltip draws the Widgets Bar's mini style (the Journal's: test_journal)
@@ -1860,7 +1858,7 @@ Total.
 | test_blocks.lua | 10 |
 | test_families.lua | 7 |
 | test_tree.lua | 11 |
-| test_windows.lua | 11 |
+| test_windows.lua | 10 |
 | test_interact.lua | 21 |
 | test_sessionlog.lua | 6 |
 | test_alts.lua | 6 |
@@ -1901,7 +1899,7 @@ Total.
 | test_statmeaning.lua | 31 |
 | test_no_foreverdb.lua | 8 |
 | test_skin_defaults.lua | 8 |
-| test_seams.lua | 5 |
+| test_seams.lua | 4 |
 | test_m5_seams.lua | 7 |
 | test_m5_review.lua | 5 |
 | test_m5_leftovers.lua | 14 |
@@ -1928,4 +1926,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1438** |
+| **Total** | **1436** |

@@ -841,8 +841,7 @@ end
 
 --- Lay `entries` out as rows in `host` from `y` (px down from its top), each `inset` px in from
 --- both sides, drawn on `surface` (GitHub issue #1; the kind's default surface for none). An entry's
---- `marked` draws the row's equipped marker. Answers the y under the last row; each row keeps its own top as `row.layY` (the
---- main window's ShowAndScrollTo reads it).
+--- `marked` draws the row's equipped marker. Answers the y under the last row; each row keeps its own top as `row.layY`.
 function B.LayRows(entries, host, rowPool, y, styleKey, inset, surface)
     for i, r in ipairs(entries) do
         local row = B.DressRow(NS.Rows.Acquire(rowPool, host, styleKey, surface), r, i, host, y, inset)
