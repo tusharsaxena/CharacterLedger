@@ -54,23 +54,35 @@ WoW Forever only. Retail has no weapon skills, Defense, level-based skill caps o
 
 ## Usage
 
-Each window has its own command: `/cl professions`, `/cl skills`, `/cl stats`, `/cl currencies`, `/cl reputations` and `/cl statistics` open or close it. `/cl toggle` opens all six, or closes them all when any is open, and `/cl hide` closes them all. You can also bind a key to each window and to the Journal, under the game's Options → Keybindings → Ka0s Character Ledger or on the Keybindings tab of this addon's General page.
+### Getting started
+
+Each window has its own command: `/cl professions`, `/cl skills`, `/cl stats`, `/cl currencies`, `/cl reputations` and `/cl statistics` open or close it. `/cl show` opens the Professions window. `/cl toggle` opens all six, or closes them all when any is open, and `/cl hide` closes them all. You can also bind a key to each window and to the Journal, under the game's Options → Keybindings → Ka0s Character Ledger or on the Keybindings tab of this addon's General page.
+
+The minimap button opens the settings on a left-click (as `/cl config` does) and a menu on a right-click, whose *Journal* entry opens or closes the Journal. `/cl disable` turns the whole addon off until you type `/cl enable`.
+
+### The window frame
 
 A window remembers where you dropped it, and the first time you open one it appears next to the Professions window. Drag the grip in its bottom-right corner to resize it; the new size becomes that window's Window width and Window height on the Layout page. `/cl lock`, or the lock button in any title bar, stops every window from moving and hides the grips, and `/cl unlock` frees them. The title bar also has a button that expands or collapses everything in the window, and a minimize button that folds the window down to its title bar and back; a folded window stays folded after a `/reload`. The six windows can't be minimized or expanded in combat, because their rows open professions; the Journal can. The close button or Escape puts a window away. Windows fade in and out as they open and close; General → Window turns the fade off or sets how long each way takes (0 seconds shows or hides at once).
 
+### Blocks and categories
+
 Click a block's header to collapse it, or use the mark on its right to pull the block out into a frame of its own that you can place anywhere; the same mark on the frame docks it again, and the frame's minimize button collapses it to its title. Drag one of those frames against the side of another and the two merge into one window; its minimize button collapses every block in it, and right-clicking its title lets you split a block back out, unmerge them all or dock them. In the Reputations, Currencies and Statistics windows every category header (Alliance, Player vs. Player, Character, Wealth and the like) folds on a click and carries the same mark, so a category can get a window of its own too. Statistics categories start folded, and Character Ledger reads one only once you open it.
+
+### Rows and the waypoint arrow
 
 Hover a row for the details. Click a profession to open its window (out of combat), a weapon or Defense for the Skills tab, or an unlearned skill to see its trainers and set a waypoint. Shift-click puts the skill into chat. Right-click opens the row menu, where you can hide the row or pin it to its window's broker feed (up to five per feed, ordered and removed on Broker → Pins); a pinned row shows a pin mark after its name. A row opens from anywhere on it; if you'd rather it opened from its go icon only, set Layout → All windows → *Open a row from* to *Go icon only*.
 
 The waypoint arrow can be dragged wherever you want it. Right-click it to clear the waypoint, share it in chat, show it on the map, reopen the trainers, lock it or reset its position, open its settings, or hide it. Its look, text and position are on the Trainers and Waypoints page.
 
-Test mode fills everything with a sample character, a level 22 Dwarf Hunter, so you can try a layout before your own character has the skills to show it. Turn it on with `/cl test`, the minimap button's right-click menu or the Test mode box under General → Master controls. A band across each window and the sample arrow says you are looking at sample data, and each test alert starts with TEST. `/cl test empty` shows the same character with nothing recorded yet, as a fresh character's windows, Journal and feeds look, and `/cl test specs` shows its Leatherworking at 225, where the specializations open up. Sim mode plays a short fishing trip on the same character: a skill-up every few seconds (one takes Cooking to its cap), a lure going on and off, a mount changing your speed, a reputation crossing into Revered and two currency gains, the second filling it to its cap. Start it with `/cl sim` or the Sim mode box; its alerts start with SIM, and its step panel stays up until you stop it, which puts your own character back. Combat ends both, and neither saves anything.
-
-`/cl skin` opens the skin picker. While it is open the windows show test mode's sample character, dressed in whichever skin you pick, and the eye button turns that preview off and on. Press Apply to keep the skin; closing the picker without applying puts everything back the way it was.
+### The Journal
 
 `/cl journal`, or the journal mark in a window's title bar, opens the Journal: every skill-up, reputation change and currency gain or spend, an estimate of how long each skill will take to reach its cap at your current pace, and your other characters side by side. New session starts the count over, and Clear log empties this character's log after asking. Click a Log column header (Date, Time, Type, Name, Change, Zone) to filter by it: a day, a part of the day, one type, one skill, faction or currency, gains or losses, a zone. Filters combine, the summary beside the Log counts what they leave, and Clear filters drops them all.
 
-The minimap button opens the settings on a left-click and a menu on a right-click, whose *Journal* entry opens or closes the Journal. `/cl disable` turns the whole addon off until you type `/cl enable`.
+### Test mode, Sim mode and skins
+
+Test mode fills everything with a sample character, a level 22 Dwarf Hunter, so you can try a layout before your own character has the skills to show it. Turn it on with `/cl test`, the minimap button's right-click menu or the Test mode box under General → Master controls. A band across each window and the sample arrow says you are looking at sample data, and each test alert starts with TEST. `/cl test empty` shows the same character with nothing recorded yet, as a fresh character's windows, Journal and feeds look, and `/cl test specs` shows its Leatherworking at 225, where the specializations open up. Sim mode plays a short fishing trip on the same character: a skill-up every few seconds (one takes Cooking to its cap), a lure going on and off, a mount changing your speed, a reputation crossing into Revered and two currency gains, the second filling it to its cap. Start it with `/cl sim` or the Sim mode box; its alerts start with SIM, and its step panel stays up until you stop it, which puts your own character back. Combat ends both, and neither saves anything.
+
+`/cl skin` opens the skin picker. While it is open the windows show test mode's sample character, dressed in whichever skin you pick, and the eye button turns that preview off and on. Press Apply to keep the skin; closing the picker without applying puts everything back the way it was.
 
 Everything else lives under Settings → AddOns → Ka0s Character Ledger, and `/cl help` (or `/characterledger help`) lists every command.
 
