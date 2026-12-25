@@ -223,31 +223,18 @@ The overlays scan the merged windows' rows too and follow each merged window (`S
 no overlay: the scan skips it and the fold syncs the overlays; because its fold hides rows an overlay may cover,
 the fold is a secure window's (`NS.WindowFold` with `secure`) and is refused in combat with one chat line. A mark click in combat (or, in *Full row*, a row click)
 reaches the plain mark's action and prints one line (a profession, or the character panel). Shift- and right-clicks pass through the overlay (`PostClick`) to the row's
-handlers. The broker feed (`modules/Broker.lua`, T4.1) is never secure itself: its tooltip rows are
-plain buttons parented to the tooltip frame (its own, or GameTooltip with the skin off) that open windows (the main window, the character frame), and
-a crafting row opens the main window scrolled to it rather than casting (design §6.5). Its
-character-panel clicks still call `ToggleCharacter` from the addon, so on Forever they can raise the
-same tainted `OnShow` error ([known-limitations.md](known-limitations.md)). The exception is the Main window style (round 7,
-R7-6): its rows are the window's, and the overlays scan them too while the panel shows
-(`NS.BrokerPanel.Armed`, either *Open a row from*), so the hovered row gets the window's own spell
-cast or micro-button macro, over the whole row with the LDB tooltip's own *Open a row from* (retired by SMW-07) on
-*Full row* (`tooltips.ldb.openFrom = "row"`, the default since round 8, R8-1; each panel row carries
-it as `row.openFrom`) or over its go icon on *Go icon only*. Over the panel (TOOLTIP, the top strata, which `STRATA_ABOVE` has no row for)
-the overlay stays in TOOLTIP, `LEVEL.SECURE` above the panel, which is not a toplevel window. The
-panel's scroll and its hide re-sync the overlays (out of combat; at combat start every overlay is
-disarmed as ever), its released rows are forgotten, and the overlay's shift- and right-clicks go to
-the panel row's own handler (`row.overlayClick`: the link and the row menu lifted over the tooltip).
-In *Go icon only* the row's own left click opens nothing; in *Full row* it, like a go icon click the
-overlay did not take, is `NS.Interact.Open`, so in combat it says why it cannot open, as the
-window's mark does. In the Classic style (no go icon) the row's click opens as before
-(`NS.Broker.OpenRow`) and no overlay is laid. A tooltip row's shift-click links it into chat in both
-modes and both styles.
+handlers. The broker feed (`modules/Broker.lua`, T4.1) is never secure, and since SMW-07 its tooltip arms no
+overlay: a tooltip row in either style (Classic or Main window) takes the pointer for its hover and
+row tooltip and no click, its go icon takes no mouse, and the one thing a click acts on is a section's
+chevron (or a tree header's row), which folds that section in the tooltip's own folds
+(`modules/BrokerFolds.lua`). So no tooltip row calls `ToggleCharacter` or casts
+([known-limitations.md](known-limitations.md)). The feed cell's own click (`B.OnClick`) toggles its
+family's window on a left click and opens the Broker page on a right click.
 
 ## Known Limitations
 
 What the addon does not do yet, and what is still unverified in game: [known-limitations.md](known-limitations.md).
-The main themes are the character panel opened from the Classic-style broker tooltip (a tainted `OnShow`),
-the secure overlays' placement and the Skills tab's tainted switch, the trainer popup's and the waypoint
+The main themes are the secure overlays' placement and the Skills tab's tainted switch, the trainer popup's and the waypoint
 arrow's measurements, test mode and the simulator's reach, and the client APIs `/cl probe` has only partly settled (build 71346; among them
 the reputation, currency and Statistics shapes the six-windows run built on Blizzard's Forever source).
 
