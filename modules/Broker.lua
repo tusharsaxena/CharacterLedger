@@ -342,12 +342,6 @@ function B.FeedText(fid)
     return out
 end
 
---- The first stat pinned to the Character Stats feed: its stat entry, or nil.
-function B.PinnedStat()
-    local r = B.PinnedEntries("stats")[1]
-    return r and r.entry or nil
-end
-
 --- Re-render every feed's text; an unchanged text is not re-assigned (each write is a display callback).
 function B.Refresh()
     if NS.IsStoodDown() then clearFlash() end
@@ -587,9 +581,6 @@ function B.TooltipToggled(fid)
     if was then NS.bus:SendMessage(NS.MSG.FEED_TOOLTIP_TOGGLED, was, false) end
     if fid then NS.bus:SendMessage(NS.MSG.FEED_TOOLTIP_TOGGLED, fid, true) end
 end
-
---- The feed whose tooltip is up, or nil.
-function B.TooltipFeed() return tipFeed end
 
 --- Take the feed's tooltip down, whichever frame it is on (the skin switch's write).
 function B.HideTooltip()

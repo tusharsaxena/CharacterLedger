@@ -492,6 +492,8 @@ A.ToastStub = {
     Clear = function() end, Hold = function() end, Release = function() end,
     Preview = function() end, Pause = function() end, Resume = function() end,
     Attach = function() end, Refresh = function() end, ResetPosition = function() end,
+    -- Toast minor 6 (LibKa0s v1.142.0): the live instance's runtime opacity; nothing to fade here.
+    SetAlpha = function() end,
     SetStack = function() return 1, "DOWN" end, Visible = function() return {} end,
     FrameFor = function() return nil end,
     Current = function() return nil end, Frame = function() return nil end,
