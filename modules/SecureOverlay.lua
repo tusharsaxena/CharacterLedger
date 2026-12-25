@@ -28,10 +28,8 @@ local _, NS = ...
 --     which says why it cannot open (design §6.5: disabled in combat).
 --   * PLAYER_REGEN_ENABLED runs the queued work (AfterCombat), then re-syncs.
 -- A shift-click and a right-click pass through to the row's own handlers (PostClick; a row's
--- `overlayClick` when it has one, the LDB panel's); only a plain left click is secure (a "spell"
--- overlay's PreClick clears its cast for any other, as a "char" one's clears its macro). Over the LDB
--- panel (TOOLTIP strata, the top: STRATA_ABOVE has no row for it) the overlay stays in TOOLTIP, a
--- level band above the panel's rows; the panel is no toplevel window.
+-- `overlayClick` when it has one); only a plain left click is secure (a "spell" overlay's PreClick
+-- clears its cast for any other, as a "char" one's clears its macro).
 --
 -- An overlay sits ONE STRATA ABOVE its host (LAYERS.STRATA_ABOVE), a documented deviation from
 -- frame-layering-§1 (docs/ARCHITECTURE.md, Documented deviations). The hosts are toplevel windows,
@@ -180,7 +178,7 @@ end
 --- click is the secure action's alone).
 local function passToRow(self, button)
     if button == "RightButton" or isShift() then
-        -- A row with its own click (the LDB panel's, R7-6: its row menu over the tooltip) takes it.
+        -- A row with its own click (`overlayClick`) takes it.
         local onRow = self.row.overlayClick or NS.Interact.OnRowClick
         onRow(self.row, button)
     end

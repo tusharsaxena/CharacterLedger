@@ -185,22 +185,6 @@ test("windows: each family's key binding button toggles its window", function()
     end
 end)
 
-test("windows: a broker crafting row routes to the window that docks it", function()
-    NS.ToggleTestMode()
-    local ok, err = pcall(function()
-        hideAll()
-        Windows.ShowAndScrollTo("bows")
-        assertTrue(Windows.Get("skills").IsShown(), "a weapon skill opens the Skills window")
-        assertFalse(Windows.Get("professions").IsShown(), "not the Professions one")
-        hideAll()
-        Windows.ShowAndScrollTo("nope")
-        assertTrue(Windows.Get("professions").IsShown(), "an unknown key falls back to Professions")
-    end)
-    NS.ToggleTestMode()
-    hideAll()
-    if not ok then error(err, 0) end
-end)
-
 test("windows: a stood-down addon refuses every window", function()
     hideAll()
     NS.SetByPath("enabled", false)

@@ -177,12 +177,6 @@ The README's `## How the bars work` is the player-facing version of this page.
 
 ## The seams between the display and the M4 surfaces
 
-- `NS.MainWindow.ShowAndScrollTo(key)` (routed by `NS.Windows.ShowAndScrollTo` to the window that docks the
-  row): a collapsed docked block holding it is expanded (through `NS.Blocks:SetCollapsed`, queued in combat),
-  the window is shown and rendered, and the body scrolls to the row's laid-out top (`row.layY`) less one
-  header. A row in a detached block, or an unknown key, still shows the window. It touches no secure frame
-  (design §6.5). The broker crafting row that called it opens nothing since SMW-07 (a tooltip row takes no
-  click), so only the suites (`tests/test_seams.lua`, `tests/test_windows.lua`) reach it today.
 - A left-click on a cap toast hands its trainer to `NS.Waypoints:Set`: a TomTom waypoint when the
   real TomTom is loaded (`LibKa0s-WaypointArrow-1.0`'s `TomTomLoaded`, told by name; AF-SM-TOMTOM)
   and Show waypoints with (`waypoints.provider`, LibKa0s#141's shared list) is Automatic, the default,
