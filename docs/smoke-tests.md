@@ -2384,51 +2384,51 @@ Forever, the one client. These rows are new; [performance.md](performance.md) ha
   top to the bottom with the wheel, then drag the scroll bar back to the top: every row is drawn wherever the view
   stops, no blank gap, no row drawn twice, the stripes alternating. Resize the window taller: the rows the new height
   reaches are drawn at once.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **SM-PL-2** (F1, Forever) With the Statistics window scrolled to the middle, a statistic changes (kill a creature
   or loot an item that counts in a shown category): the shown rows take their new values; scroll to a row that was
   off-screen when it changed: it shows the new value too.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **SM-PL-3** (F2, Forever) After a `/reload`, open the Statistics window with every category folded, then click
   Expand all. The window draws at once; the categories further down show one "Loading..." row each, replaced by
   their statistics over the next few frames, with no hitch. A "Loading..." row has no pin entry in its right-click
   menu and its tooltip shows the category's name only.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **SM-PL-4** (F3, Forever) Open all six windows. Fold and unfold a reputation header in the Reputations window, and
   collapse and expand a block in the Professions window: each change shows at once in its own window and the other
   windows do not flicker or jump their scroll position.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **SM-PL-5** (F4, Forever) Open the Character Stats window, close it, and open it again with nothing changed: it
   reopens at once, rows in place. Close it, change a layout setting (for example a block's order on the Layout
   page), open it again: the new layout shows.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **SM-PL-6** (F5, Forever) Open the Journal's Alts tab with three or more stored characters: every character
   column shows its cells. Widen the Journal until more columns fit: the new columns fill their cells with no empty
   column.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **SM-PL-7** (F6, Forever) Windows and the Journal closed. `/cl test`: the main window shows with its amber strip,
   then the Journal, test mode's toasts and the arrow appear a moment later. `/cl test` off: all of them close.
   `/cl test` and at once `/cl test` again: no Journal or toast is left behind.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **SM-PL-8** (F7, Forever) `/cl debug` on. Open a family window, then the Journal, then switch Journal tabs: the
   debug console writes one `[TIMING]` line for each, naming it (for example "statistics window", "journal",
   "journal tab"), the first of each marked as the session's first. `/cl diagnostics`: the report ends with a timing
   section listing each label's count and its first, last and largest milliseconds.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **SM-PL-9** (F7, Forever) With `/cl debug` on, do something that takes the client a long frame (open the
   Statistics window cold right after a `/reload`, or a loading screen): a long-frame line names the last timed open
   if a frame ran past 100 ms. With `/cl debug` off, no such line is written.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **SM-PL-10** (F8, Forever) With a long Log (a farming session, or `/cl test`), open the Journal's Log tab. Scroll
   it with the wheel: smooth, the summary and ETA cards unchanged. Set a Type filter, then a Name filter, then clear
   them: the rows, the summary and the ETA card follow each change at once. Gain a skill-up while the Log shows: the
   new row and the summary appear.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **SM-PL-11** (F9, Forever) The LDB tooltip in the Main window style on the Statistics feed, with many categories
   open in it. Hover the feed: the tooltip shows at once. Scroll its body to the end with the wheel and back: every
   row is drawn, no gap. Fold a category from its header: it folds where it stands. Leave and hover again: the
   tooltip shows the same rows.
-  Result:
+  Result: owner reported pass (2026-12-25)
 
 ## Item Search redesign rollout (IR-R-CharacterLedger, 2026-12-22)
 
@@ -2441,45 +2441,45 @@ the one client. The Block order list stays on ReorderList (#161, reason in `sett
   baked-in border at the edge, a touch tighter than before. Trigger a rank-cap toast (`/cl test`): its icon is cropped
   the same. In the options, Layout > Rows and Broker > Pins lists: each row's label icon is cropped the same; the
   summary strip's class icon is unchanged.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **IR-CL-2** (zoom floor) Bars > Main window > Icon: the Icon zoom slider starts at 8 and its help reads "8 is the
   least". A profile that had zoom 7 shows 8 and draws the icons as at 8. Raise it to 20: the icons zoom in; back to
   8: as before.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **IR-CL-3** (#140 titles) Open each of the six windows at its default width: the title sits centered between the
   marks, unclipped. Narrow a window with the resize grip until the title cannot fit centered: it moves left of the
   marks, then ends in "..." without ever running under the lock, journal, Expand all, minimize, settings or close
   marks. Widen it again: the title comes back centered. Fold a window to its title bar: the title still reads whole
   or truncates cleanly beside the marks.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **IR-CL-4** (#141 setting) Trainers and Waypoints: the row reads "Show waypoints with" with Automatic, TomTom,
   Character Ledger's arrow and Chat only, Automatic the default. A profile that had Chat only before keeps Chat only;
   one that had Arrow source set to Character Ledger's arrow keeps Character Ledger's arrow; any other profile reads
   Automatic.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **IR-CL-5** (#141 behavior) Without TomTom, Automatic: a trainer's Set waypoint puts the map pin and Character
   Ledger's arrow up, and chat reads "Waypoint set: <trainer> (<zone>, x, y), shown by Character Ledger's arrow." (or
   "the map pin" with the arrow off). Chat only: Set waypoint is disabled with the why-tooltip and Print to chat gives
   directions. With TomTom installed: Automatic and TomTom put a TomTom waypoint up and the line ends "shown by
   TomTom."; Character Ledger's arrow uses the pin and our arrow.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **IR-CL-6** (#142 tooltip) Hover a skill row, a stat row and a weapon-skill row: the tooltip looks as before (the
   name two sizes up, hairline dividers under the head and between groups, a skill's section headings on their band,
   notes and click hints in their colors). Hover another row and back, then the LDB feed: no divider or band is left
   behind, and the default GameTooltip (an item, a unit) shows no hairline or band.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **IR-CL-7** (#162 scroll) The Statistics window with every category unfolded (Expand all): scroll top to bottom
   with the wheel and by dragging the bar: every row is drawn, none blank, none doubled, none overlapping a header,
   each block's header and note in place. In the two-column layout (a wide window), both columns fill as you scroll.
   Fold and unfold a category mid-scroll, and switch skin: the rows redraw in place. Hover and click a row far down:
   its tooltip and its action work.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **IR-CL-8** (review fixes) Show waypoints with on Chat only: open a trainer popup and hover the disabled Set
   waypoint button: the tooltip reads "Show waypoints with is set to Chat only (Trainers and Waypoints page); Print to
   chat gives directions." With TomTom installed and Show waypoints with on Character Ledger's arrow, Set waypoint
   never puts a TomTom waypoint up, on any map (where the map takes no pin, the button is disabled and Print to chat
   gives directions). The README's feature list and FAQ name Show waypoints with, not Arrow source.
-  Result:
+  Result: owner reported pass (2026-12-25)
 
 ## Boxed lists on the pooled reorder list (FU-CL-BOX, 2026-12-22)
 
@@ -2493,25 +2493,33 @@ you have one. Forever, the one client.
   with a 4 px gap, the names and eyes where they were. Click a row's window eye, then its tooltip eye: each dims, and
   with both the box dims and the name and icon mute. A heading's eye shows that group's hidden rows again. Hover an
   eye: its tooltip names that row ("Hide Axes"), also after switching tabs and back.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **FU-CL-BOX-2** (Block order) Layout > All windows > Block order: one box per block with its handle. Drag a block
   by its handle: the ghost and the insertion line show, and the drop moves it (the window follows). The eye hides a
   block: its box and name dim and it keeps its place; the eye shows it again.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **FU-CL-BOX-3** (Pins) Pin a few rows in two feeds (a row's menu, Pin). Broker > Pins: each feed's heading (indented
   to the handle where the feed has pins), its pins with handles, and "Nothing pinned." in a dimmed box with no handle
   for a feed with none. Drag a pin past its feed's end and over its heading: the line stops at its feed's ends and the
   drop never lands in another feed. Unpin removes it and the tab redraws.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **FU-CL-BOX-4** (re-render and size) Switch between the Rows tabs, to another settings page (Bars, another addon's
   page) and back, several times: no row, box or handle is left on another page or doubled on these. Widen and narrow
   the settings window: the names and eyes keep their columns. Switch skin, and toggle the skin's Ignore settings
   panel: the eyes retint, the boxes follow the skin and a dimmed eye stays dimmed. `/reload` with the panel open and
   open these pages again: no Lua error.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **FU-CL-REV-1** (leaving by the strip) Broker > Pins with a few pins, then click the page's Feed tab in the strip:
   no heading, pin box, handle or Unpin mark is left on the Feed tab, and none shows on another settings page or
   another addon's options opened next. Do the same from Layout > All windows (Block order) to the Detached windows
   tab and to a family tab: no Block order row is left behind. Click back to Pins and All windows: each list draws
   once, in place.
-  Result:
+  Result: owner reported pass (2026-12-25)
+
+## Release load check
+
+- **REL-LOAD-1. The release build loads clean on each client (releasing-§2.B7).** With Lua errors on
+  (`/console scriptErrors 1`, or BugSack), log in to the world on Retail, then `/reload`; repeat on WoW
+  Forever. No Lua error and no taint warning at login or after the reload, on either client. **Fail:**
+  any Lua error naming this addon or LibKa0s, at login or after the reload.
+  Result: Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)
