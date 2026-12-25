@@ -84,7 +84,7 @@ Test mode fills everything with a sample character, a level 22 Dwarf Hunter, so 
 
 `/cl skin` opens the skin picker. While it is open the windows show test mode's sample character, dressed in whichever skin you pick, and the eye button turns that preview off and on. Press Apply to keep the skin; closing the picker without applying puts everything back the way it was.
 
-Everything else lives under Settings → AddOns → Ka0s Character Ledger, and `/cl help` (or `/characterledger help`) lists every command.
+Everything else lives under Settings → AddOns → Ka0s Character Ledger, which `/cl` (or `/cl config`) opens, and `/cl help` (or `/characterledger help`) lists every command.
 
 ## How the bars work
 
