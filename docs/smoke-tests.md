@@ -2526,7 +2526,7 @@ no arrow. Forever, the one client. This row is new.
   `/cl test`: the sample arrow shows, labeled "Sample: waypoints are written to chat". Set *Show waypoints with* to
   **Character Ledger's arrow** and toggle `/cl test` off and on: the label is the trainer's name. `/cl test` off, and
   put the setting back. **Fail:** a trainer's name under the sample while Chat only is chosen, or no sample arrow.
-  Result:
+  Result: ruled passed (owner, 2026-12-26)
 
 ## Release load check
 
