@@ -1111,6 +1111,8 @@ end
 
 -- ── the window ───────────────────────────────────────────────────────────────────────────────
 
+-- The tab strip, with no line under it (the owner's rule of 2026-12-26): the gap down to BODY_TOP parts
+-- the tabs from the body.
 local function buildTabs()
     frame.tabs = {}
     local labels = { log = L["Log"], alts = L["Alts"] }
@@ -1120,11 +1122,6 @@ local function buildTabs()
         NS.Skin.Tab(tab, { selected = key == state.tab, text = tab.text })
         frame.tabs[key] = tab
     end
-    frame.rule = frame:CreateTexture(nil, "ARTWORK")
-    frame.rule:SetHeight(1)
-    frame.rule:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, -TITLE_H - TAB_H - 2)
-    frame.rule:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PAD, -TITLE_H - TAB_H - 2)
-    NS.Skin.Divider(frame.rule)
 end
 
 -- The mode strips (round 6, R6-2; the sim strip since TS-3 of docs/test-sim/2026-12-09/, the Log being the
@@ -1187,7 +1184,7 @@ local function shift()
     return (C.TitleBottom(frame) - TITLE_H) + math.max(C.StripOffset(frame.strip), C.StripOffset(frame.simStrip))
 end
 
---- Anchor the tabs, their rule and both panels `shift()` below their place.
+--- Anchor the tabs and both panels `shift()` below their place.
 local function placeTop()
     local dy = shift()
     for i, key in ipairs({ "log", "alts" }) do
@@ -1195,9 +1192,6 @@ local function placeTop()
         tab:ClearAllPoints()
         tab:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + (i - 1) * 112, -TITLE_H - 2 - dy)
     end
-    frame.rule:ClearAllPoints()
-    frame.rule:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, -TITLE_H - TAB_H - 2 - dy)
-    frame.rule:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PAD, -TITLE_H - TAB_H - 2 - dy)
     for _, p in ipairs({ frame.logPanel, frame.altsPanel }) do
         p:ClearAllPoints()
         p:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, -BODY_TOP - dy)
@@ -1314,7 +1308,7 @@ local function build()
         grip = true,   -- its right side clears the resize grip's corner
     })
     frame.altsFooter:Hide()
-    for _, part in ipairs({ frame.tabs.log, frame.tabs.alts, frame.rule, frame.logPanel, frame.altsPanel, frame.altsFooter }) do
+    for _, part in ipairs({ frame.tabs.log, frame.tabs.alts, frame.logPanel, frame.altsPanel, frame.altsFooter }) do
         fold.body[#fold.body + 1] = part   -- what a fold hides; J.Render shows the selected tab's again
     end
     UISpecialFrames[#UISpecialFrames + 1] = J.FRAME_NAME   -- Escape closes it
