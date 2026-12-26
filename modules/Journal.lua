@@ -497,15 +497,18 @@ local function renderSide(p, SL, range, from, now)
         or L["The filter leaves no skill-ups to time."])
 end
 
+-- The side cards wear the figure box look (the owner's rule of 2026-12-26): the skin's Card with no remap and a
+-- small muted label, centered on top. The session card's figure stands under it in text.highlight, its average last
+-- and muted; the ETA card is a list, so only its heading and its empty note take the look and its rows stay rows.
 local function buildCard(p, h, anchor, y)
     local card = CreateFrame("Frame", nil, p, "BackdropTemplate")
     card:SetSize(SIDE_W, h)
     card:SetPoint("TOPRIGHT", anchor or p, anchor and "BOTTOMRIGHT" or "TOPRIGHT", 0, y or 0)
-    card.title = text(card, "heading")
-    card.title:SetPoint("TOPLEFT", card, "TOPLEFT", 10, -8)
+    NS.Skin.Card(card)
+    card.title = text(card, "muted")
+    card.title:SetPoint("TOP", card, "TOP", 0, -8)
     card.title:SetWidth(SIDE_W - 20)
-    card.title:SetJustifyH("LEFT")
-    NS.Skin.Card(card, { title = card.title })
+    card.title:SetJustifyH("CENTER")
     return card
 end
 
@@ -527,10 +530,10 @@ end
 local function buildSessionCard(p)
     local dd = buildRangePicker(p)
     local card = buildCard(p, 76, dd, dd and -8 or 0)
-    card.value = text(card, "accent", "GameFontNormalHuge")
-    card.value:SetPoint("TOPLEFT", card.title, "BOTTOMLEFT", 0, -4)
+    card.value = text(card, "text.highlight", "GameFontNormalHuge")
+    card.value:SetPoint("TOP", card.title, "BOTTOM", 0, -4)
     card.rate = text(card, "muted")
-    card.rate:SetPoint("TOPLEFT", card.value, "BOTTOMLEFT", 0, -2)
+    card.rate:SetPoint("TOP", card.value, "BOTTOM", 0, -2)
     p.session = card
 end
 
@@ -549,9 +552,9 @@ local function buildEtaCard(p)
     end
     -- The explanation wraps inside the card (FB-32): it ran out past the card's right edge.
     card.none = text(card, "muted")
-    card.none:SetPoint("TOPLEFT", card, "TOPLEFT", 10, -26)
+    card.none:SetPoint("TOP", card, "TOP", 0, -26)
     card.none:SetWidth(SIDE_W - 20)
-    card.none:SetJustifyH("LEFT")
+    card.none:SetJustifyH("CENTER")
     card.none:SetWordWrap(true)
     card.none:SetText(L["Two skill-ups of a skill give it an ETA."])
     p.eta = card
