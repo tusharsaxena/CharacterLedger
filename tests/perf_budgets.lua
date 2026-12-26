@@ -33,6 +33,34 @@
 
 local PB = dofile("tests/_kit/perf_budget.lua")
 
+-- ── The settings pages of the addon's own building: first draw and a tab switch ───────────────
+-- Rows (every tab a host-built boxed list, settings/BoxList.lua), Layout (the Block order list),
+-- Broker (the Pins tab's list) and Bars (the bar text's preset and Custom rows, NS.TemplateRows).
+-- As the client shows a canvas: the frame shown, then its OnShow (the mock's Show fires none).
+-- Split out of the returned function to keep its CCN at or under 15 (automated-tests-§3).
+local function pageBudgets(NS, mocks, Bud, spec)
+    local PAGES = {
+        { title = "Rows",   key = "rows",   tab = NS.OptionsRows.tabs[2].key },
+        { title = "Layout", key = "layout", tab = NS.L["Detached windows"] },
+        { title = "Broker", key = "broker", tab = NS.OptionsBrokerPins.tab.key },
+        { title = "Bars",   key = "bars",   tab = NS.L["Detached windows"] },
+    }
+    for _, pg in ipairs(PAGES) do
+        local panel = assert(mocks.__subcategories[pg.title], pg.title .. " is registered")
+        Bud:open("page_" .. pg.key, function() panel:Show(); panel:__fire("OnShow") end, spec("page_" .. pg.key))
+        mocks.__fireTimers()
+        local first = assert(NS.Helpers.__panelFor(pg.key), pg.key .. " rendered").activeTab
+        assert(first and first ~= pg.tab, pg.key .. " opens on another tab than " .. tostring(pg.tab))
+        local there = false
+        Bud:transition("tab_" .. pg.key, function()
+            there = not there
+            assert(NS.Helpers.SelectTab(pg.key, there and pg.tab or first), pg.key .. " tab selected")
+        end, spec("tab_" .. pg.key, { iters = 4 }))
+        mocks.__fireTimers()
+        panel:Hide(); panel:__fire("OnHide")
+    end
+end
+
 return function(NS, mocks, framesMade)
     local AceGUI = mocks.__libs["AceGUI-3.0"]
     local D = NS.DebugLog
@@ -108,7 +136,11 @@ return function(NS, mocks, framesMade)
         -- #162 (IR-R-CharacterLedger, the rows on two VirtualBands) moved them again: 123657 -> 125577,
         -- 114733 -> 118077 and 176317 -> 179373 bytes a fold; API calls and frames unchanged (rows now reads 0:
         -- a band hands a pooled row back without an NS.Rows acquire).
-        blockCollapse       = { bytes = 125600, api = 311, frames = 0, widgets = 0, rows = 5 },
+        -- blockCollapse moved again at the LibKa0s v1.140.1 re-vendor (LN-RV2-CharacterLedger, Stepper minor 3;
+        -- bisected for the 2.2.0 release run, which found it over): 125769 bytes a fold under the release run's
+        -- `tests/perf.lua --out`, with no change to the fold's own code and API calls, rows and frames
+        -- unchanged. Ceiling: the new figure rounded up to the next 100.
+        blockCollapse       = { bytes = 125800, api = 311, frames = 0, widgets = 0, rows = 5 },
         windowFold          = { bytes = 118300, api = 300, frames = 0, widgets = 0, rows = 5 },
         treeFold            = { bytes = 179600, api = 463, frames = 0, widgets = 0, rows = 11 },
         repsExpandAll       = { bytes = 183600, api = 463, frames = 0, widgets = 0, rows = 11 },
@@ -298,30 +330,7 @@ return function(NS, mocks, framesMade)
     J.Hide()
     mocks.__fireTimers()
 
-    -- ── The settings pages of the addon's own building: first draw and a tab switch ───────────────
-    -- Rows (every tab a host-built boxed list, settings/BoxList.lua), Layout (the Block order list),
-    -- Broker (the Pins tab's list) and Bars (the bar text's preset and Custom rows, NS.TemplateRows).
-    -- As the client shows a canvas: the frame shown, then its OnShow (the mock's Show fires none).
-    local PAGES = {
-        { title = "Rows",   key = "rows",   tab = NS.OptionsRows.tabs[2].key },
-        { title = "Layout", key = "layout", tab = NS.L["Detached windows"] },
-        { title = "Broker", key = "broker", tab = NS.OptionsBrokerPins.tab.key },
-        { title = "Bars",   key = "bars",   tab = NS.L["Detached windows"] },
-    }
-    for _, pg in ipairs(PAGES) do
-        local panel = assert(mocks.__subcategories[pg.title], pg.title .. " is registered")
-        Bud:open("page_" .. pg.key, function() panel:Show(); panel:__fire("OnShow") end, spec("page_" .. pg.key))
-        mocks.__fireTimers()
-        local first = assert(NS.Helpers.__panelFor(pg.key), pg.key .. " rendered").activeTab
-        assert(first and first ~= pg.tab, pg.key .. " opens on another tab than " .. tostring(pg.tab))
-        local there = false
-        Bud:transition("tab_" .. pg.key, function()
-            there = not there
-            assert(NS.Helpers.SelectTab(pg.key, there and pg.tab or first), pg.key .. " tab selected")
-        end, spec("tab_" .. pg.key, { iters = 4 }))
-        mocks.__fireTimers()
-        panel:Hide(); panel:__fire("OnHide")
-    end
+    pageBudgets(NS, mocks, Bud, spec)
 
     -- ── The report verbs: the probe's JSON, the diagnostics, the settings list (walks the profile) ─
     for _, verb in ipairs({ "probe", "diagnostics", "list" }) do

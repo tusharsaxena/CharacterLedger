@@ -738,7 +738,7 @@ Total.
 - surface looks (e): a copy is one redraw; Cancel writes nothing; the LDB copy closes the LDB tooltip
 - surface looks (e): Copy settings is refused in combat, at the click and at the accept
 
-### test_round7.lua (38)
+### test_round7.lua (39)
 
 - round7 no TomTom: a TomTom-shaped global is ignored; the native pin and Character Ledger's arrow always
 - round7 no TomTom: the arrow off super-tracks the pin (the client's arrow)
@@ -777,6 +777,7 @@ Total.
 - FB-SM-05 test mode: the arrow off still shows a labeled sample
 - FB-SM-05 test mode: with TomTom loaded the sample is Character Ledger's, labeled, and TomTom is never written
 - R8-CL3 test mode: Arrow source on Character Ledger's arrow, TomTom loaded: the sample names the trainer
+- TS3-1 test mode: Show waypoints with on Chat only labels the sample as written to chat; the arrow choice names the trainer
 - FB-SM-05 test mode: turning the arrow off while it runs keeps the sample
 
 ### test_round8.lua (22)
@@ -1852,7 +1853,7 @@ Total.
 | test_trainer_tiers.lua | 3 |
 | test_surface_looks.lua | 38 |
 | test_surface_options.lua | 32 |
-| test_round7.lua | 38 |
+| test_round7.lua | 39 |
 | test_round8.lua | 22 |
 | test_round9.lua | 14 |
 | test_sr1.lua | 10 |

@@ -36,7 +36,7 @@ return function()
     end
     -- The TOC fields the addon reads through NS.Meta.
     M.__metadata = {
-        Version = "2.1.0",
+        Version = "2.2.0",
         Notes   = "Weapon skills, professions and character stats as customizable bars, for WoW Forever.",
     }
     M.C_AddOns = M.C_AddOns or {}

@@ -926,6 +926,36 @@ test("R8-CL3 test mode: Arrow source on Character Ledger's arrow, TomTom loaded:
     end)
 end)
 
+-- TS3-1 (test-sim 2026-12-26 TS-1): under Show waypoints with = Chat only a real Set draws no arrow,
+-- so the sample says where waypoints go instead of naming a trainer.
+test("TS3-1 test mode: Show waypoints with on Chat only labels the sample as written to chat; the arrow choice names the trainer", function()
+    -- red under: sampleLabel with no Chat only branch (the trainer's name under Chat only).
+    withTomTomShaped(function()
+        NS.db.profile.waypoints.provider = "chat"
+        withLabels(function(labels)
+            WA.ShowTest()
+            assertTrue(WA.IsShown(), "a sample arrow still shows (FB-SM-05)")
+            assertEqual(labels[#labels], NS.L["Sample: waypoints are written to chat"], "labeled as written to chat")
+        end)
+        WA.HideTest()
+        NS.db.profile.waypoints.provider = "arrow"
+        withLabels(function(labels)
+            WA.ShowTest()
+            local label = labels[#labels]
+            assertTrue(type(label) == "string" and label ~= NS.L["Sample: waypoints are written to chat"]
+                and label ~= NS.L["Sample: Character Ledger's arrow is off"], "the trainer's name")
+        end)
+        WA.HideTest()
+        NS.db.profile.waypoints.provider = "chat"
+        NS.db.profile.waypoints.arrow = false
+        withLabels(function(labels)
+            WA.ShowTest()
+            assertEqual(labels[#labels], NS.L["Sample: Character Ledger's arrow is off"], "the arrow off is read first")
+        end)
+        WA.HideTest()
+    end)
+end)
+
 test("FB-SM-05 test mode: turning the arrow off while it runs keeps the sample", function()
     withTomTomShaped(function()
         local was = NS.State.testMode

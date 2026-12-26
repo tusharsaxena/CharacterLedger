@@ -373,15 +373,20 @@ function SD:Finish()
     drain(false, true)
 end
 
-function SD:Open(store)
-    SD:Use(true)
-    if not watching then markAllStale() end   -- a surface laid before its toggle message, or no watch at all
-    local t0 = Perf.on and debugprofilestop()
+-- The open categories Open reads: unread or stale, not already queued, in the tab's order so the rows in
+-- view first read first.
+local function openTodo(store)
     local todo, open = {}, openUnder(store)
-    for _, c in ipairs(cats) do   -- the tab's order, so the rows in view first read first
+    for _, c in ipairs(cats) do
         local id = c.id
         if open[id] and (not readAt[id] or stale[id]) and not pending[id] then todo[#todo + 1] = c end
     end
+    return todo
+end
+
+-- Read the categories up to one step's rows (all of them when the read is not stepped); queue the rest
+-- for the stepper (F2).
+local function readOrQueue(todo)
     local n, budget = 0, stepRun() and SD.STEP_ROWS or math.huge
     for _, c in ipairs(todo) do
         if n < budget then
@@ -391,6 +396,14 @@ function SD:Open(store)
             queue[#queue + 1] = c
         end
     end
+end
+
+function SD:Open(store)
+    SD:Use(true)
+    if not watching then markAllStale() end   -- a surface laid before its toggle message, or no watch at all
+    local t0 = Perf.on and debugprofilestop()
+    local todo = openTodo(store)
+    readOrQueue(todo)
     if #todo > 0 then rebuild() end
     if queue[1] then stepper:Start() end
     -- The observed parent (performance-§3): the render bucket this read ran inside, or false at top level.

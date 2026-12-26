@@ -84,7 +84,7 @@ Test mode fills everything with a sample character, a level 22 Dwarf Hunter, so 
 
 `/cl skin` opens the skin picker. While it is open the windows show test mode's sample character, dressed in whichever skin you pick, and the eye button turns that preview off and on. Press Apply to keep the skin; closing the picker without applying puts everything back the way it was.
 
-Everything else lives under Settings → AddOns → Ka0s Character Ledger, and `/cl help` (or `/characterledger help`) lists every command.
+Everything else lives under Settings → AddOns → Ka0s Character Ledger, which `/cl` (or `/cl config`) opens, and `/cl help` (or `/characterledger help`) lists every command.
 
 ## How the bars work
 
@@ -138,6 +138,7 @@ Please file reports there rather than in comments, so nothing gets lost.
 
 | Version | Date | Highlights |
 |---|---|---|
+| 2.2.0 | 2026-12-26 | - Added a Show waypoints with setting (Automatic, TomTom, Character Ledger's arrow or Chat only) in place of Waypoint method and Arrow source; your old choice carries over<br>- Windows draw only the rows you can see, so big windows open, scroll and fold faster, and a large Statistics unfold reads a step at a time<br>- Scrolling the Journal's log and opening its Alts tab do less work<br>- Row tooltips use the shared tooltip layout, with thin rules between sections and banded headings<br>- Long window titles are trimmed to fit, and test mode's sample arrow says when waypoints go to chat |
 | 2.1.0 | 2026-12-17 | - Added profession specializations (Gnomish and Goblin Engineering, Dragonscale, Elemental and Tribal Leatherworking, Armorsmith and Weaponsmith), with the gates and trainers in the row tooltip, the trainer popup and the Journal's alt list<br>- Added a line under each stat and weapon skill in the row tooltip that says what the value does, with miss, dodge, parry and crit against a same-level mob and a +3 boss<br>- Reworked the row tooltips: labels tinted by whether you or the mob acts, and numbers colored from green to red<br>- Added a minimize button to every window's title bar, and windows that fade in and out (General > Window)<br>- Added an Arrow source setting that uses Character Ledger's arrow even with TomTom loaded, and locked windows now hide their resize grip |
 | 2.0.0 | 2026-12-13 | - Added bars for every weapon skill, profession, Defense, Lockpicking and Riding, with bonus segments, timers and tooltips that break each bonus down<br>- Added six windows (Professions, Skills, Character Stats, Currencies, Reputations and Statistics), each with a broker feed that holds up to five pins<br>- Added trainer directions and waypoints for unlearned skills and the next rank<br>- Added blocks you can collapse, reorder, detach and lay out in one or two columns, with a separate bar look for detached windows, tooltips and the Journal<br>- Added cap and weapon alerts, the Journal, an alt overview, test and sim modes, a key binding per window and a minimap button |
 
