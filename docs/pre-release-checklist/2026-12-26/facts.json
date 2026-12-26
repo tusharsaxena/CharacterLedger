@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/CharacterLedger",
   "addon": "CharacterLedger",
-  "head": "c6a1699ddd4817e85e9d34ba4e99bd9ebe225888",
+  "head": "098bd62c1c38d2da1cbd9e56cb3277d1961d8435",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-17",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 56,
+  "commits_since_tag": 57,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 432,
@@ -722,6 +722,12 @@
       }
     ],
     "commits": [
+      {
+        "sha": "098bd62c1c",
+        "subject": "REL: pre-release record after the bump and the CurseForge sync",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "c6a1699ddd",
         "subject": "Release 2.2.0",
