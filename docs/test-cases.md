@@ -1463,7 +1463,7 @@ Total.
 - no ForeverDB: no Use ForeverDB setting, default or string
 - no ForeverDB: schemaVersion 13 drops a stored trainers.foreverDB from every profile
 
-### test_skin_defaults.lua (8)
+### test_skin_defaults.lua (10)
 
 - skin defaults: the arrow's text color and shadow companions default on, the schema agreeing (SD-SK-SM.2, SM.3)
 - skin defaults: the arrow's text takes the skin's HUD text color and moves on a skin switch (SD-SK-SM.2)
@@ -1473,6 +1473,8 @@ Total.
 - skin defaults: the waypoint arrow's tooltip lines read the gtip family (U-7)
 - skin defaults: the row tooltip's tones read the gtip family, meaning colors kept (U-7)
 - skin defaults: a trainer card takes the skin's list.hover wash on hover, back on leave (U-31, CharacterLedger#9)
+- skin defaults: the Journal's session card is a figure box, a muted label over a white figure
+- skin defaults: the ETA card's heading and note match the session card's label, its rows a list still
 
 ### test_seams.lua (4)
 
@@ -1900,7 +1902,7 @@ Total.
 | test_tooltips.lua | 11 |
 | test_statmeaning.lua | 31 |
 | test_no_foreverdb.lua | 8 |
-| test_skin_defaults.lua | 8 |
+| test_skin_defaults.lua | 10 |
 | test_seams.lua | 4 |
 | test_m5_seams.lua | 7 |
 | test_m5_review.lua | 5 |
@@ -1928,4 +1930,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1437** |
+| **Total** | **1440** |

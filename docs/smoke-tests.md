@@ -2528,6 +2528,19 @@ no arrow. Forever, the one client. This row is new.
   put the setting back. **Fail:** a trainer's name under the sample while Chat only is chosen, or no sample arrow.
   Result: ruled passed (owner, 2026-12-26)
 
+## The figure boxes (2026-12-26)
+
+The owner's rule: a small box showing a figure looks like the boxes of Loot History's Farm Session panel. Here that is
+the Journal's session card, and the ETA card under it matches. Forever, the one client. This row is new.
+
+- **SM-FIG-1** (Forever) `/cl journal`, Log tab, with a few skill-ups in the range: in the first card on the right a
+  small gray label comes first, the count under it large and white, the average small and gray last, all centered.
+  The ETA to cap card's heading is the same small gray, centered; its rows still read skill left, time right. The
+  cards are the size they were and nothing overlaps or leaves its card. Pick Last 30 days, then All time: the average
+  still fits its card. Clear log and accept: the ETA card's note is centered and wraps inside the card. Switch skin:
+  both cards follow. **Fail:** a gold label or figure, a line flush left (the ETA rows apart), or text past an edge.
+  Result:
+
 ## Release load check
 
 - **REL-LOAD-1. The release build loads clean on each client (releasing-§2.B7).** With Lua errors on
