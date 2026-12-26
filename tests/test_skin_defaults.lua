@@ -2,7 +2,8 @@
 -- docs/2026-11-20-SKIN_DEFAULTS_AUDIT, item SD-SK-SM): the waypoint arrow's text color and shadow
 -- follow the skin (SD-SK-SM.2, SM.3), the settings list's eye marks take the skin's icon tint
 -- (SD-SK-SM.1), lines written onto the stock GameTooltip read the gtip family (the owner's U-7), and
--- a trainer card takes the skin's hover wash (the owner's U-31, CharacterLedger#9).
+-- a trainer card takes the skin's hover wash (the owner's U-31, CharacterLedger#9). The Journal's
+-- side cards wear the figure box look (the owner's rule of 2026-12-26).
 local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
@@ -254,4 +255,47 @@ test("skin defaults: a trainer card takes the skin's list.hover wash on hover, b
             assertEqual(washOf(a), "selected", "and is selected again on leave")
         end)
     end)
+end)
+
+-- ── the figure boxes (the owner's rule of 2026-12-26) ────────────────────────────────────────
+
+--- The Journal's Log panel, shown.
+local function logPanel()
+    NS.Journal.Show()
+    NS.Journal.SelectTab("log")
+    return NS.Journal.Frame().logPanel
+end
+
+local function textColor(fs) return rgb(fs:GetTextColor()) end
+
+test("skin defaults: the Journal's session card is a figure box, a muted label over a white figure", function()
+    -- red under: a gold title over an accent value, flush left
+    local card = logPanel().session
+    local function check(when)
+        assertEqual(textColor(card.title), tok("text.muted"), when .. ": the label")
+        assertEqual(textColor(card.value), tok("text.highlight"), when .. ": the figure")
+        assertEqual(textColor(card.rate), tok("text.muted"), when .. ": the average")
+    end
+    check("as built")
+    underSkinWhere(function() return tok("text.highlight") ~= tok("text.accent") end, check)
+    local _, over = card.value:GetPoint(1)
+    assertTrue(over == card.title, "the figure stands under its label")
+    for _, key in ipairs({ "title", "value", "rate" }) do
+        assertEqual((card[key]:GetPoint(1)), "TOP", key .. " is centered")
+    end
+    assertEqual(card.title:GetJustifyH(), "CENTER")
+    NS.Journal.Hide()
+end)
+
+test("skin defaults: the ETA card's heading and note match the session card's label, its rows a list still", function()
+    -- red under: a gold heading, flush left, under the session card's muted label
+    local p = logPanel()
+    assertEqual(textColor(p.eta.title), tok("text.muted"), "the heading")
+    assertEqual(p.eta.title:GetJustifyH(), "CENTER")
+    assertEqual(p.eta.none:GetJustifyH(), "CENTER", "the note")
+    for _, line in ipairs(p.eta.lines) do
+        assertEqual(line.name:GetJustifyH(), "LEFT")
+        assertEqual(line.value:GetJustifyH(), "RIGHT")
+    end
+    NS.Journal.Hide()
 end)
