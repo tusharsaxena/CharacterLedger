@@ -1,0 +1,2080 @@
+{
+  "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/CharacterLedger",
+  "addon": "CharacterLedger",
+  "head": "c63b7cfd2c1595a547be8a2c3f87a022fd69189e",
+  "roster": {
+    "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
+    "clients": "forever",
+    "slug": "tusharsaxena/CharacterLedger"
+  },
+  "branch": {
+    "current": "master",
+    "default": "master",
+    "dirty": [],
+    "record": [],
+    "upstream": "origin/master",
+    "ahead": 2,
+    "behind": 0,
+    "note": "ahead/behind are as of the last fetch; the command fetches first"
+  },
+  "tag": {
+    "name": "2.1.0-release",
+    "version": "2.1.0",
+    "commit": "18cffbb3a6346f72fd12f0a0cf61e58984ef85d4",
+    "date": "2026-12-17",
+    "ancestor_of_head": true
+  },
+  "commits_since_tag": 55,
+  "smoke": {
+    "file": "docs/smoke-tests.md",
+    "checks": 432,
+    "since_tag": [
+      {
+        "id": "SM-WT-1",
+        "line": 2372,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (owner-marked 2026-12-19)",
+            "state": "cleared",
+            "date": "2026-12-19"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-PL-1",
+        "line": 2383,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-PL-2",
+        "line": 2388,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-PL-3",
+        "line": 2392,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-PL-4",
+        "line": 2397,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-PL-5",
+        "line": 2401,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-PL-6",
+        "line": 2405,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-PL-7",
+        "line": 2409,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-PL-8",
+        "line": 2413,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-PL-9",
+        "line": 2418,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-PL-10",
+        "line": 2422,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-PL-11",
+        "line": 2427,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "IR-CL-1",
+        "line": 2440,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "IR-CL-2",
+        "line": 2445,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "IR-CL-3",
+        "line": 2449,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "IR-CL-4",
+        "line": 2455,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "IR-CL-5",
+        "line": 2460,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "IR-CL-6",
+        "line": 2466,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "IR-CL-7",
+        "line": 2471,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "IR-CL-8",
+        "line": 2477,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "FU-CL-BOX-1",
+        "line": 2491,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "FU-CL-BOX-2",
+        "line": 2497,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "FU-CL-BOX-3",
+        "line": 2501,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "FU-CL-BOX-4",
+        "line": 2506,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "FU-CL-REV-1",
+        "line": 2512,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-TS-22",
+        "line": 2525,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "ruled passed (owner, 2026-12-26)",
+            "state": "cleared",
+            "date": "2026-12-26"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "REL-LOAD-1",
+        "line": 2533,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)",
+            "state": "cleared",
+            "date": "2026-12-25",
+            "clients": [
+              {
+                "client": "Retail",
+                "state": "cleared",
+                "date": "2026-12-25"
+              },
+              {
+                "client": "Forever",
+                "state": "cleared",
+                "date": "2026-12-25"
+              }
+            ]
+          }
+        ],
+        "why": "new since tag"
+      }
+    ],
+    "blocking": [],
+    "older_open": [
+      "SM-LOAD-1",
+      "SM-LOAD-2",
+      "SM-LOAD-3",
+      "SM-WIN-1",
+      "SM-WIN-2",
+      "SM-WIN-3",
+      "SM-WIN-4",
+      "SM-WIN-6",
+      "SM-WIN-7",
+      "SM-WIN-8",
+      "SM-WIN-9",
+      "SM-WIN-10",
+      "SM-DISP-1",
+      "SM-DISP-2",
+      "SM-DISP-3",
+      "SM-DISP-4",
+      "SM-DISP-5",
+      "SM-DISP-6",
+      "SM-DISP-7",
+      "SM-DISP-8",
+      "SM-DISP-9",
+      "SM-DISP-10",
+      "SM-DISP-11",
+      "SM-DISP-12",
+      "SM-DISP-14",
+      "SM-DISP-15",
+      "SM-DISP-16",
+      "SM-DISP-17",
+      "SM-DISP-18",
+      "SM-DISP-19",
+      "SM-DISP-20",
+      "SM-DISP-21",
+      "SM-DISP-34",
+      "SM-DISP-36",
+      "SM-DISP-35",
+      "SM-DISP-22",
+      "SM-DISP-23",
+      "SM-DISP-24",
+      "SM-DISP-25",
+      "SM-DISP-26",
+      "SM-DISP-27",
+      "SM-DISP-28",
+      "SM-DISP-29",
+      "SM-DISP-30",
+      "SM-DISP-31",
+      "SM-DISP-39",
+      "SM-DISP-40",
+      "SM-DISP-41",
+      "SM-DISP-42",
+      "SM-DISP-43",
+      "SM-DISP-44",
+      "SM-DISP-45",
+      "SM-DISP-46",
+      "SM-DISP-47",
+      "SM-DISP-48",
+      "SM-DISP-49",
+      "SM-DISP-50",
+      "SM-DISP-51",
+      "SM-DISP-52",
+      "SM-DISP-53",
+      "SM-DISP-54",
+      "SM-DISP-55",
+      "SM-DISP-56",
+      "SM-DISP-57",
+      "SM-DISP-58",
+      "SM-DISP-59",
+      "SM-DISP-60",
+      "SM-DISP-61",
+      "SM-DISP-62",
+      "SM-DISP-63",
+      "SM-DISP-64",
+      "SM-DISP-65",
+      "SM-DISP-37",
+      "SM-DISP-38",
+      "SM-DISP-32",
+      "SM-DISP-33",
+      "SM-BRK-1",
+      "SM-ALR-1",
+      "SM-OPT-15",
+      "SM-OPT-22",
+      "SM-OPT-14",
+      "SM-DISP-13",
+      "SM-BAR-1",
+      "SM-BAR-2",
+      "SM-BAR-3",
+      "SM-TIP-1",
+      "SM-TIP-2",
+      "SM-TIP-3",
+      "SM-TIP-4",
+      "SM-TIP-5",
+      "SM-TIP-6",
+      "SM-TIP-7",
+      "SM-JRN-1",
+      "SM-JRN-4",
+      "SM-JRN-2",
+      "SM-JRN-5",
+      "SM-JRN-3",
+      "SM-JRN-6",
+      "SM-JRN-7",
+      "SM-JRN-8",
+      "SM-SEAM-1",
+      "SM-SEAM-2",
+      "SM-SEAM-3",
+      "SM-SEAM-4",
+      "SM-LDB-1",
+      "SM-LDB-3",
+      "SM-LDB-2",
+      "SM-CFG-1",
+      "SM-CFG-2",
+      "SM-OPT-16",
+      "SM-OPT-18",
+      "SM-OPT-19",
+      "SM-OPT-21",
+      "SM-OPT-20",
+      "SM-OPT-17",
+      "SM-ALR-2",
+      "SM-ALR-3",
+      "SM-OPT-1",
+      "SM-OPT-2",
+      "SM-OPT-3",
+      "SM-OPT-4",
+      "SM-OPT-5",
+      "SM-OPT-6",
+      "SM-OPT-7",
+      "SM-OPT-23",
+      "SM-OPT-24",
+      "SM-OPT-8",
+      "SM-OPT-9",
+      "SM-OPT-10",
+      "SM-OPT-11",
+      "SM-OPT-12",
+      "SM-OPT-13",
+      "SM-OFF-1",
+      "SM-TEST-1",
+      "SM-TEST-12",
+      "SM-TEST-2",
+      "SM-TEST-3",
+      "SM-TEST-6",
+      "SM-TEST-7",
+      "SM-TEST-8",
+      "SM-TEST-9",
+      "SM-TEST-10",
+      "SM-TEST-11",
+      "SM-TEST-4",
+      "SM-TEST-5",
+      "SM-SIM-1",
+      "SM-SIM-2",
+      "SM-SIM-3",
+      "SM-PROBE-1",
+      "SM-PROBE-2",
+      "SM-PROBE-3",
+      "SM-PROBE-4",
+      "ISF-SM-01-1",
+      "SM-SKIN-1",
+      "SM-SKIN-2",
+      "SM-DIAG-1",
+      "SM-FB-1",
+      "SM-FB-2",
+      "SM-FB-3",
+      "SM-FB-5",
+      "SM-FB-6",
+      "SM-FB2-2",
+      "SM-FB2-3",
+      "SM-FB2-4",
+      "SM-FEED-1",
+      "SM-FEED-2",
+      "SM-FEED-3",
+      "SM-FEED-4",
+      "SM-PIN-1",
+      "SM-PIN-2",
+      "SM-PIN-3",
+      "SM-PIN-4",
+      "SM-REP-1",
+      "SM-REP-2",
+      "SM-REP-3",
+      "SM-REP-4",
+      "SM-REP-5",
+      "SM-REP-6",
+      "SM-REP-7",
+      "SM-CUR-1",
+      "SM-CUR-2",
+      "SM-CUR-3",
+      "SM-CUR-4",
+      "SM-CUR-5",
+      "SM-CUR-6",
+      "SM-CUR-7",
+      "SM-STAT-1",
+      "SM-STAT-2",
+      "SM-STAT-3",
+      "SM-STAT-4",
+      "SM-STAT-5",
+      "SM-STAT-6",
+      "SM-SMW-1",
+      "SM-SMW-2",
+      "SM-REV-1",
+      "SM-REV-2",
+      "SM-REV-3",
+      "SM-REV-4",
+      "SM-REV-5",
+      "SM-R5-1",
+      "SM-R5-2",
+      "SM-R5-3",
+      "SM-R5-4",
+      "SM-R5-5",
+      "SM-R5-6",
+      "SM-R5-7",
+      "SM-R5-8",
+      "SM-R5-9",
+      "SM-R5-10",
+      "SM-R5-11",
+      "SM-R5-12",
+      "SM-R6-1",
+      "SM-R6-2",
+      "SM-R6-3",
+      "SM-R7-1",
+      "SM-RV124A-CL-1",
+      "SM-RV124A-CL-2",
+      "SM-RV124A-CL-3",
+      "SM-RV124A-CL-4",
+      "SM-HB-CL-1",
+      "SM-HB-CL-2",
+      "SM-HB-CL-3",
+      "SM-HB-CL-4",
+      "SM-HB-CL-5",
+      "SM-CS-CL-1",
+      "SM-CS-CL-2",
+      "SM-RV129-CL-1"
+    ],
+    "note": "States are releasing-§2's (cleared, failed, retired, blank) read from each Result line's opening words. B8 blocks on blocking (every Result line cleared or retired); W1 lists older_open. A check with no Result line is no-result-line; retired_mark says its id line marks it retired, which counts only once a `Result: retired` line records it."
+  },
+  "libka0s": {
+    "vendored": "1.142.0",
+    "line": "CLAUDE.md:44",
+    "newest": "1.142.0",
+    "current": true
+  },
+  "standard": {
+    "places": {
+      "toc_x_standard": true,
+      "readme_badge": true,
+      "claude_md": true
+    },
+    "quirks": [
+      {
+        "file": "docs/midnight-quirks.md",
+        "present": false,
+        "expected": false,
+        "stamp": null
+      },
+      {
+        "file": "docs/forever-quirks.md",
+        "present": true,
+        "expected": true,
+        "stamp": "2.142.0"
+      }
+    ],
+    "current": "2.142.0",
+    "stamps_current": true
+  },
+  "interface": {
+    "tocs": [
+      {
+        "file": "CharacterLedger.toc",
+        "numbers": [
+          16001
+        ],
+        "clients": [
+          "forever"
+        ]
+      }
+    ],
+    "readme_badges": [
+      {
+        "label": "Forever",
+        "version": "1.60.1",
+        "client": "forever"
+      }
+    ],
+    "badges_match": true,
+    "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
+  },
+  "version": {
+    "toc": "2.1.0",
+    "at_tag": "2.1.0",
+    "readme_top": "2.1.0",
+    "readme_top_date": "2026-12-17"
+  },
+  "proposal": {
+    "base": "2.1.0",
+    "level": "minor",
+    "version": "2.2.0",
+    "set_by": [
+      {
+        "sha": "06eb675b71",
+        "subject": "README: Usage in feature sub-sections (documentation-§1 item 5)",
+        "level": "minor",
+        "why": "reads as something new a player can use"
+      }
+    ],
+    "commits": [
+      {
+        "sha": "c63b7cfd2c",
+        "subject": "REL: complexity + perf ceiling: perf_budgets' settings pages split out; blockCollapse bytes after v1.140.1",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "76809a8364",
+        "subject": "REL: complexity: SD.Open's read split into openTodo and readOrQueue",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "6ccabe5183",
+        "subject": "REL: smoke rows ruled passed by the owner (2026-12-26)",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "63f9da04b4",
+        "subject": "TS3-1 + TS3-2: test mode's sample arrow says waypoints go to chat under Chat only",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "8071c3641e",
+        "subject": "REL: quirks catalogs restamped to standard v2.142.0 (releasing-§2.B3, B6)",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "d45526b16f",
+        "subject": "REL: release blocker fixes (README: /cl config in the configuration line)",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "06eb675b71",
+        "subject": "README: Usage in feature sub-sections (documentation-§1 item 5)",
+        "level": "minor",
+        "why": "reads as something new a player can use"
+      },
+      {
+        "sha": "e7bf3f466e",
+        "subject": "SD-FIN-10: held items applied (frame-layering-§6 row, overlay header, dead scroll-to exports)",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "636942b6dc",
+        "subject": "SD-FIN-10: verify fixes (weapon masters' level 50 in the FAQ, ShowAndScrollTo's two suites)",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "3f9bb65f84",
+        "subject": "SD-FIN-10: README review (broker feed text, specialization level gate in the FAQ)",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "12f2440810",
+        "subject": "SD-FIN-10: sync docs with the code (LDB tooltip rows take no click since SMW-07, compat skill-list rungs, diagnostics timing section, Trainers tab rows)",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "4c9158362b",
+        "subject": "SMR-06: quirks catalog stamp spelled v2.140.1 (one v)",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "0b021682c1",
+        "subject": "SMR-06: standard reference v2.140.1 (quirks catalogs refreshed)",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "6015c7f5bc",
+        "subject": "PRR3-SMOKE: owner reported pass on the checks new since 2.1.0; the release load check (releasing-§2.B7) passed on Retail and WoW Forever",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "d583b9018d",
+        "subject": "PRR3-STD: standard reference v2.139.0 (quirks catalog stamps)",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "3fb56612e3",
+        "subject": "PRR2-DOC: vendored-tag citations to v1.142.0 (verify follow-up)",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "106d0004a8",
+        "subject": "PRR2-DOC: fix the pre-release check's doc drift",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "379c20d933",
+        "subject": "PRR2-LK: re-vendor LibKa0s v1.142.0",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "e383d2d42b",
+        "subject": "PRR-DOC: sync docs after the re-vendors",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "b38794f3e9",
+        "subject": "PRR-STD: standard reference v2.138.0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "8443070a3f",
+        "subject": "PRR-LK: re-vendor LibKa0s v1.141.0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "622f7c43c2",
+        "subject": "LN-RV2-CharacterLedger: re-vendor LibKa0s v1.140.1",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "3b31032132",
+        "subject": "LN-RV-CharacterLedger: re-vendor LibKa0s v1.140.0",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "df91e8a110",
+        "subject": "SD-FU: sync docs with the IR follow-ups (vendored v1.139.1, file-size band)",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "67b3916577",
+        "subject": "FU-RV2-CharacterLedger: re-vendor LibKa0s v1.139.1",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "5632d2dedc",
+        "subject": "FU-CL-REV: review fixes (3 confirmed of 4)",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "006d4d8c1c",
+        "subject": "FU-CL-BOX: the boxed lists move onto LibKa0s's pooled reorder list (C6, option A)",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "a95b234136",
+        "subject": "FU-RV-CharacterLedger: re-vendor LibKa0s v1.139.0",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "4dabee210c",
+        "subject": "IR-FIN: sync docs kit revision 81 and LibKa0s v1.138.0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "80a815bfdf",
+        "subject": "IR-R-CharacterLedger: review fixes (6 confirmed of 7)",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "57c7734f14",
+        "subject": "IR-R-CharacterLedger: docs and smoke rows",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "c9a51687e7",
+        "subject": "IR-R-CharacterLedger: #161: the options lists stay on ReorderList, the reason recorded",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "0febc6a7be",
+        "subject": "IR-R-CharacterLedger: #162: the family window's rows on LibKa0s VirtualBand",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "5711552ee5",
+        "subject": "IR-R-CharacterLedger: #142: row tooltip on the library's role table, rules and bands",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "c1e9faa81c",
+        "subject": "IR-R-CharacterLedger: #141: waypoints on the shared provider list, settings migrated",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "c21909cfe9",
+        "subject": "IR-R-CharacterLedger: #140: family window titles bounded by the library",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "68d8353cd6",
+        "subject": "IR-R-CharacterLedger: icon art cropped 0.08 through the library",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "5fb3853b20",
+        "subject": "IR-RV-CharacterLedger: standards reference v2.137.0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "bd6c4eebb0",
+        "subject": "IR-RV-CharacterLedger: re-vendor LibKa0s v1.138.0",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "2a91367f4b",
+        "subject": "PL-R-CharacterLedger: review fixes (1 confirmed of 2)",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "c6a65a561d",
+        "subject": "PL-R-CharacterLedger: docs and smoke rows",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "f8fd27d18a",
+        "subject": "PL-R-CharacterLedger: F9: the LDB panel binds only the rows its view reaches",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "c334cadf5d",
+        "subject": "PL-R-CharacterLedger: F8: a Journal Log wheel tick re-filters nothing and redraws no side card",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "bba247a527",
+        "subject": "PL-R-CharacterLedger: F7: every window's open and the Journal's switches run under an open timer",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "1a68bdfbad",
+        "subject": "PL-R-CharacterLedger: F6: test mode's surfaces come up over two frames",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "9039e3f24f",
+        "subject": "PL-R-CharacterLedger: F5: the Journal's Alts rows build a cell per column shown",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "0a2c98dce5",
+        "subject": "PL-R-CharacterLedger: F4: values-only repaints touch only their window and their bound rows",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "09bce74d6b",
+        "subject": "PL-R-CharacterLedger: F3: a fold or a collapse re-lays only the window holding it",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "7428e6af8a",
+        "subject": "PL-R-CharacterLedger: F2: a big Statistics unfold reads one step now and steps the rest",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "6a754bdc53",
+        "subject": "PL-R-CharacterLedger: F1: the family window binds only the rows in view",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "ca798b3f11",
+        "subject": "PL-R-CharacterLedger: frame-budget scenarios",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "09ed7839f9",
+        "subject": "PL-RV-CharacterLedger: standards reference v2.136.0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "d27a589491",
+        "subject": "PL-RV-CharacterLedger: re-vendor LibKa0s v1.137.0",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "753b9f6291",
+        "subject": "SMOKE-WT: window titles smoke marked passed (owner, 2026-12-19)",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "f6a433f413",
+        "subject": "WT-CL: the debug console and perf panel read \"Character Ledger\", without Ka0s",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      }
+    ],
+    "flags": [
+      "default key(s) removed since the tag with no re-add: method; major unless a migration step carries the player's value"
+    ],
+    "note": "a heuristic over commit words and defaults diffs; the command reads the diffs and may raise or lower it with a reason (releasing-§3)"
+  },
+  "hot_paths": {
+    "newest_bundle": {
+      "path": "docs/perf-analysis/20261210-122441",
+      "commit": "890bfea152e57bf703e918c574475ed325e08a24",
+      "date": "2026-12-10"
+    },
+    "base": {
+      "kind": "tag",
+      "ref": "2.1.0-release"
+    },
+    "files": [
+      {
+        "path": "core/CharacterLedger.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "core/Compat.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "core/Constants.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "core/CoreSetup.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "core/Database.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "core/DebugLogSetup.lua",
+        "vendored": false,
+        "debug_named": true,
+        "markers_in_diff": [
+          "OnUpdate"
+        ],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "core/PerfSetup.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "defaults/Profile.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Callout.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "libs/LibKa0s/CalloutSettings.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/CoreIcon.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/DebugLog.lua",
+        "vendored": true,
+        "debug_named": true,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/DebugLogDiagnostics.lua",
+        "vendored": true,
+        "debug_named": true,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/DebugLogTiming.lua",
+        "vendored": true,
+        "debug_named": true,
+        "markers_in_diff": [
+          "OnUpdate"
+        ],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "libs/LibKa0s/Export.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/ExportChat.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/ExportWindow.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Feed.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "libs/LibKa0s/FeedInput.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/FeedModel.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/FeedPreview.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/FeedRow.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/ForeverDB.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/GatherNodes.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/IconBrowser.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/IconBrowserSources.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/IconBrowserWindow.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Options.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsFlow.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsIconChooser.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsIdList.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsIdSuggest.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsMedia.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsNav.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsScroll.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsSkinPicker.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "libs/LibKa0s/OptionsSkinPickerQueue.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsTabbed.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Recipes.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/RecipesForever.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Skin.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "libs/LibKa0s/SkinEUI.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/SkinPaintControls.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/SkinPaintExtras.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/SkinPaintTitle.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Stepper.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Toast.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/TooltipBlock.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "tooltip fill"
+        ]
+      },
+      {
+        "path": "libs/LibKa0s/TooltipBlockRoles.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/VerdictGear.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/VerdictScore.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WaypointArrow.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "libs/LibKa0s/WaypointArrowProvider.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WaypointArrowSettings.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Widgets.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsAutocomplete.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsHeader.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsLoading.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsReorder.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsReorderPool.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsSearchBox.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsVirtualBand.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsVirtualList.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "locales/enUS.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "locales/enUS_Windows.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Alerts.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Blocks.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Broker.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "tooltip fill"
+        ]
+      },
+      {
+        "path": "modules/BrokerPanel.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Diagnostics.lua",
+        "vendored": false,
+        "debug_named": true,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Journal.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/JournalFilters.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/MainWindow.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/OpenTimers.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/RowTooltip.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "tooltip fill"
+        ]
+      },
+      {
+        "path": "modules/Rows.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "modules/SecureOverlay.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/SessionLog.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/StatisticsData.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/TrainerPopup.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Tree.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/WaypointArrow.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Waypoints.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Window.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/Bars.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/BoxList.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/BrokerPins.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/Layout.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/OptionsSetup.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/Rows.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/Trainers.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      }
+    ],
+    "note": "files changed since base, vendored libraries (libs/, shipped in the package) flagged vendored, files named for a debug or diagnostic mode flagged debug_named; whether a change touches a hot path is judged from the diff, and a handler that runs only while a debug or diagnostic mode is on is not one (releasing-§2.B11)"
+  },
+  "schema": {
+    "changed": true,
+    "head": {
+      "value": "23",
+      "at": "core/Database.lua:6",
+      "file": "core/Database.lua"
+    },
+    "at_tag": {
+      "value": "22",
+      "at": "core/Database.lua:6",
+      "file": "core/Database.lua"
+    },
+    "files_changed": [
+      "core/Database.lua"
+    ],
+    "evidence": [
+      "NS.SCHEMA_VERSION 22 at 2.1.0-release -> 23 at HEAD (core/Database.lua:6)",
+      "core/Database.lua: NS.SCHEMA_VERSION = 23",
+      "core/Database.lua: { to = 23, run = waypointProviderShared, perProfile = true },"
+    ],
+    "note": "changed=null means migration or database files changed with no clear step; the command reads the diff (releasing-§2.B10)"
+  },
+  "screenshots": {
+    "last_commit_date": "2026-12-12",
+    "visual_candidates": [
+      {
+        "sha": "76809a8364",
+        "date": "2026-12-26",
+        "subject": "REL: complexity: SD.Open's read split into openTodo and readOrQueue"
+      },
+      {
+        "sha": "63f9da04b4",
+        "date": "2026-12-26",
+        "subject": "TS3-1 + TS3-2: test mode's sample arrow says waypoints go to chat under Chat only"
+      },
+      {
+        "sha": "d45526b16f",
+        "date": "2026-12-26",
+        "subject": "REL: release blocker fixes (README: /cl config in the configuration line)"
+      },
+      {
+        "sha": "06eb675b71",
+        "date": "2026-12-26",
+        "subject": "README: Usage in feature sub-sections (documentation-§1 item 5)"
+      },
+      {
+        "sha": "e7bf3f466e",
+        "date": "2026-12-25",
+        "subject": "SD-FIN-10: held items applied (frame-layering-§6 row, overlay header, dead scroll-to exports)"
+      },
+      {
+        "sha": "636942b6dc",
+        "date": "2026-12-25",
+        "subject": "SD-FIN-10: verify fixes (weapon masters' level 50 in the FAQ, ShowAndScrollTo's two suites)"
+      },
+      {
+        "sha": "3f9bb65f84",
+        "date": "2026-12-25",
+        "subject": "SD-FIN-10: README review (broker feed text, specialization level gate in the FAQ)"
+      },
+      {
+        "sha": "106d0004a8",
+        "date": "2026-12-25",
+        "subject": "PRR2-DOC: fix the pre-release check's doc drift"
+      },
+      {
+        "sha": "379c20d933",
+        "date": "2026-12-25",
+        "subject": "PRR2-LK: re-vendor LibKa0s v1.142.0"
+      },
+      {
+        "sha": "622f7c43c2",
+        "date": "2026-12-23",
+        "subject": "LN-RV2-CharacterLedger: re-vendor LibKa0s v1.140.1"
+      },
+      {
+        "sha": "3b31032132",
+        "date": "2026-12-23",
+        "subject": "LN-RV-CharacterLedger: re-vendor LibKa0s v1.140.0"
+      },
+      {
+        "sha": "67b3916577",
+        "date": "2026-12-22",
+        "subject": "FU-RV2-CharacterLedger: re-vendor LibKa0s v1.139.1"
+      },
+      {
+        "sha": "5632d2dedc",
+        "date": "2026-12-22",
+        "subject": "FU-CL-REV: review fixes (3 confirmed of 4)"
+      },
+      {
+        "sha": "006d4d8c1c",
+        "date": "2026-12-22",
+        "subject": "FU-CL-BOX: the boxed lists move onto LibKa0s's pooled reorder list (C6, option A)"
+      },
+      {
+        "sha": "a95b234136",
+        "date": "2026-12-22",
+        "subject": "FU-RV-CharacterLedger: re-vendor LibKa0s v1.139.0"
+      },
+      {
+        "sha": "80a815bfdf",
+        "date": "2026-12-22",
+        "subject": "IR-R-CharacterLedger: review fixes (6 confirmed of 7)"
+      },
+      {
+        "sha": "57c7734f14",
+        "date": "2026-12-22",
+        "subject": "IR-R-CharacterLedger: docs and smoke rows"
+      },
+      {
+        "sha": "c9a51687e7",
+        "date": "2026-12-22",
+        "subject": "IR-R-CharacterLedger: #161: the options lists stay on ReorderList, the reason recorded"
+      },
+      {
+        "sha": "0febc6a7be",
+        "date": "2026-12-22",
+        "subject": "IR-R-CharacterLedger: #162: the family window's rows on LibKa0s VirtualBand"
+      },
+      {
+        "sha": "5711552ee5",
+        "date": "2026-12-22",
+        "subject": "IR-R-CharacterLedger: #142: row tooltip on the library's role table, rules and bands"
+      },
+      {
+        "sha": "c1e9faa81c",
+        "date": "2026-12-22",
+        "subject": "IR-R-CharacterLedger: #141: waypoints on the shared provider list, settings migrated"
+      },
+      {
+        "sha": "c21909cfe9",
+        "date": "2026-12-22",
+        "subject": "IR-R-CharacterLedger: #140: family window titles bounded by the library"
+      },
+      {
+        "sha": "68d8353cd6",
+        "date": "2026-12-22",
+        "subject": "IR-R-CharacterLedger: icon art cropped 0.08 through the library"
+      },
+      {
+        "sha": "bd6c4eebb0",
+        "date": "2026-12-22",
+        "subject": "IR-RV-CharacterLedger: re-vendor LibKa0s v1.138.0"
+      },
+      {
+        "sha": "2a91367f4b",
+        "date": "2026-12-20",
+        "subject": "PL-R-CharacterLedger: review fixes (1 confirmed of 2)"
+      },
+      {
+        "sha": "c6a65a561d",
+        "date": "2026-12-20",
+        "subject": "PL-R-CharacterLedger: docs and smoke rows"
+      },
+      {
+        "sha": "f8fd27d18a",
+        "date": "2026-12-20",
+        "subject": "PL-R-CharacterLedger: F9: the LDB panel binds only the rows its view reaches"
+      },
+      {
+        "sha": "c334cadf5d",
+        "date": "2026-12-20",
+        "subject": "PL-R-CharacterLedger: F8: a Journal Log wheel tick re-filters nothing and redraws no side card"
+      },
+      {
+        "sha": "bba247a527",
+        "date": "2026-12-20",
+        "subject": "PL-R-CharacterLedger: F7: every window's open and the Journal's switches run under an open timer"
+      },
+      {
+        "sha": "1a68bdfbad",
+        "date": "2026-12-20",
+        "subject": "PL-R-CharacterLedger: F6: test mode's surfaces come up over two frames"
+      },
+      {
+        "sha": "9039e3f24f",
+        "date": "2026-12-20",
+        "subject": "PL-R-CharacterLedger: F5: the Journal's Alts rows build a cell per column shown"
+      },
+      {
+        "sha": "0a2c98dce5",
+        "date": "2026-12-20",
+        "subject": "PL-R-CharacterLedger: F4: values-only repaints touch only their window and their bound rows"
+      },
+      {
+        "sha": "09bce74d6b",
+        "date": "2026-12-20",
+        "subject": "PL-R-CharacterLedger: F3: a fold or a collapse re-lays only the window holding it"
+      },
+      {
+        "sha": "7428e6af8a",
+        "date": "2026-12-20",
+        "subject": "PL-R-CharacterLedger: F2: a big Statistics unfold reads one step now and steps the rest"
+      },
+      {
+        "sha": "6a754bdc53",
+        "date": "2026-12-20",
+        "subject": "PL-R-CharacterLedger: F1: the family window binds only the rows in view"
+      },
+      {
+        "sha": "d27a589491",
+        "date": "2026-12-20",
+        "subject": "PL-RV-CharacterLedger: re-vendor LibKa0s v1.137.0"
+      },
+      {
+        "sha": "f6a433f413",
+        "date": "2026-12-19",
+        "subject": "WT-CL: the debug console and perf panel read \"Character Ledger\", without Ka0s"
+      }
+    ],
+    "note": "player-file commits newer than the newest screenshot commit; which change what a player sees is judged by the command (releasing-§2.W3)"
+  },
+  "pkgmeta": {
+    "ignore": [
+      ".luacheckrc",
+      ".pkgmeta",
+      ".gitignore",
+      ".gitattributes",
+      "CLAUDE.md",
+      "DEPENDENCIES.md",
+      "docs",
+      "tests",
+      "media/logos/*.png",
+      "media/logos/*.jpg",
+      "media/screenshots",
+      "_dev",
+      "tools",
+      "*.bak"
+    ],
+    "player_files_changed": [
+      "CharacterLedger.toc",
+      "README.md",
+      "core/CharacterLedger.lua",
+      "core/Compat.lua",
+      "core/Constants.lua",
+      "core/CoreSetup.lua",
+      "core/Database.lua",
+      "core/DebugLogSetup.lua",
+      "core/PerfSetup.lua",
+      "defaults/Profile.lua",
+      "libs/LibKa0s/Callout.lua",
+      "libs/LibKa0s/CalloutSettings.lua",
+      "libs/LibKa0s/CoreIcon.lua",
+      "libs/LibKa0s/DebugLog.lua",
+      "libs/LibKa0s/DebugLogDiagnostics.lua",
+      "libs/LibKa0s/DebugLogTiming.lua",
+      "libs/LibKa0s/Export.lua",
+      "libs/LibKa0s/ExportChat.lua",
+      "libs/LibKa0s/ExportWindow.lua",
+      "libs/LibKa0s/Feed.lua",
+      "libs/LibKa0s/FeedInput.lua",
+      "libs/LibKa0s/FeedModel.lua",
+      "libs/LibKa0s/FeedPreview.lua",
+      "libs/LibKa0s/FeedRow.lua",
+      "libs/LibKa0s/ForeverDB.lua",
+      "libs/LibKa0s/GatherNodes.lua",
+      "libs/LibKa0s/IconBrowser.lua",
+      "libs/LibKa0s/IconBrowserSources.lua",
+      "libs/LibKa0s/IconBrowserWindow.lua",
+      "libs/LibKa0s/LibKa0s.xml",
+      "libs/LibKa0s/Options.lua",
+      "libs/LibKa0s/OptionsFlow.lua",
+      "libs/LibKa0s/OptionsIconChooser.lua",
+      "libs/LibKa0s/OptionsIdList.lua",
+      "libs/LibKa0s/OptionsIdSuggest.lua",
+      "libs/LibKa0s/OptionsMedia.lua",
+      "libs/LibKa0s/OptionsNav.lua",
+      "libs/LibKa0s/OptionsScroll.lua",
+      "libs/LibKa0s/OptionsSkinPicker.lua",
+      "libs/LibKa0s/OptionsSkinPickerQueue.lua",
+      "libs/LibKa0s/OptionsTabbed.lua",
+      "libs/LibKa0s/Recipes.lua",
+      "libs/LibKa0s/RecipesForever.lua",
+      "libs/LibKa0s/Skin.lua",
+      "libs/LibKa0s/SkinEUI.lua",
+      "libs/LibKa0s/SkinPaintControls.lua",
+      "libs/LibKa0s/SkinPaintExtras.lua",
+      "libs/LibKa0s/SkinPaintTitle.lua",
+      "libs/LibKa0s/Stepper.lua",
+      "libs/LibKa0s/Toast.lua",
+      "libs/LibKa0s/TooltipBlock.lua",
+      "libs/LibKa0s/TooltipBlockRoles.lua",
+      "libs/LibKa0s/VerdictGear.lua",
+      "libs/LibKa0s/VerdictScore.lua",
+      "libs/LibKa0s/WaypointArrow.lua",
+      "libs/LibKa0s/WaypointArrowProvider.lua",
+      "libs/LibKa0s/WaypointArrowSettings.lua",
+      "libs/LibKa0s/Widgets.lua",
+      "libs/LibKa0s/WidgetsAutocomplete.lua",
+      "libs/LibKa0s/WidgetsHeader.lua",
+      "libs/LibKa0s/WidgetsLoading.lua",
+      "libs/LibKa0s/WidgetsReorder.lua",
+      "libs/LibKa0s/WidgetsReorderPool.lua",
+      "libs/LibKa0s/WidgetsSearchBox.lua",
+      "libs/LibKa0s/WidgetsVirtualBand.lua",
+      "libs/LibKa0s/WidgetsVirtualList.lua",
+      "locales/enUS.lua",
+      "locales/enUS_Windows.lua",
+      "modules/Alerts.lua",
+      "modules/Blocks.lua",
+      "modules/Broker.lua",
+      "modules/BrokerPanel.lua",
+      "modules/Diagnostics.lua",
+      "modules/Journal.lua",
+      "modules/JournalFilters.lua",
+      "modules/MainWindow.lua",
+      "modules/OpenTimers.lua",
+      "modules/RowTooltip.lua",
+      "modules/Rows.lua",
+      "modules/SecureOverlay.lua",
+      "modules/SessionLog.lua",
+      "modules/StatisticsData.lua",
+      "modules/TrainerPopup.lua",
+      "modules/Tree.lua",
+      "modules/WaypointArrow.lua",
+      "modules/Waypoints.lua",
+      "modules/Window.lua",
+      "settings/Bars.lua",
+      "settings/BoxList.lua",
+      "settings/BrokerPins.lua",
+      "settings/Layout.lua",
+      "settings/OptionsSetup.lua",
+      "settings/Rows.lua",
+      "settings/Trainers.lua"
+    ],
+    "nothing_for_players": false
+  },
+  "curseforge": {
+    "project_ids": {
+      "CharacterLedger.toc": "1864857"
+    },
+    "comments": {
+      "CharacterLedger.toc": null
+    },
+    "published": true,
+    "note": "published = a TOC carries ## X-Curse-Project-ID (toc-file-§1); not published: releasing-§2.B14 is n/a, citing the TOC's comment"
+  }
+}

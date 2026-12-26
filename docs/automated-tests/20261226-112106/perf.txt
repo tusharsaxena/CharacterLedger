@@ -1,0 +1,87 @@
+budget: open_professions open ok ms=5.985/100 bytes=1053131/1053300 api=613/623 rows=5/5 frames=50/51 widgets=0/0
+budget: open_skills open ok ms=6.495/100 bytes=1875345/1884800 api=1325/1349 rows=15/15 frames=90/91 widgets=0/0
+budget: open_stats open ok ms=16.150/100 bytes=3351129/3378500 api=2526/2574 rows=29/29 frames=158/161 widgets=0/0
+budget: open_currencies open ok ms=4.289/100 bytes=1027762/1028000 api=540/548 rows=5/5 frames=54/55 widgets=0/0
+budget: open_reputations open ok ms=8.524/100 bytes=1669499/1672700 api=1006/1024 rows=11/11 frames=90/91 widgets=0/0
+budget: open_statistics open ok ms=3.203/100 bytes=866794/867000 api=429/435 rows=4/4 frames=48/48 widgets=0/0
+budget: repaint_professions repaint ok ms=1.695/32 bytes=117407/117600 api=292/298 rows=0/5 frames=0/0 widgets=0/0
+budget: repaint_skills repaint ok ms=5.624/32 bytes=266294/274200 api=709/724 rows=0/15 frames=0/0 widgets=0/0
+budget: repaint_stats repaint ok ms=7.049/32 bytes=499983/515400 api=1464/1494 rows=0/29 frames=0/0 widgets=0/0
+budget: repaint_currencies repaint ok ms=1.405/32 bytes=83622/86000 api=208/213 rows=0/5 frames=0/0 widgets=0/0
+budget: repaint_reputations repaint ok ms=4.583/32 bytes=172949/178300 api=454/464 rows=0/11 frames=0/0 widgets=0/0
+budget: repaint_statistics repaint ok ms=2.224/32 bytes=59102/60800 api=130/133 rows=0/4 frames=0/0 widgets=0/0
+budget: valuesRepaint repaint ok ms=8.644/32 bytes=331914/338600 api=1117/1140 rows=0/0 frames=0/0 widgets=0/0
+budget: reopen_stats open ok ms=3.456/100 bytes=177623/179700 api=540/548 rows=0/0 frames=0/0 widgets=0/0
+budget: blockCollapse transition ok ms=2.499/32 bytes=125769/125800 api=304/311 rows=0/5 frames=0/0 widgets=0/0
+budget: windowFold transition ok ms=2.699/32 bytes=118141/118300 api=294/300 rows=0/5 frames=0/0 widgets=0/0
+budget: treeFold transition ok ms=2.507/32 bytes=179437/179600 api=453/463 rows=0/11 frames=0/0 widgets=0/0
+budget: repsExpandAll transition ok ms=2.334/32 bytes=182588/183600 api=453/463 rows=0/11 frames=0/0 widgets=0/0
+budget: journalOpen open ok ms=6.969/100 bytes=1577150/1599900 api=1254/1275 rows=0/0 frames=86/87 widgets=0/0
+budget: journalFirstAlts transition ok ms=11.237/32 bytes=2488070/2530100 api=1656/1687 rows=0/0 frames=105/107 widgets=0/0
+budget: journalTab transition ok ms=3.782/32 bytes=174025/178600 api=295/298 rows=0/0 frames=0/0 widgets=0/0
+budget: journalChip transition ok ms=4.609/32 bytes=302560/311000 api=609/622 rows=0/0 frames=1/1 widgets=0/0
+budget: journalWheel frame ok ms=0.983/32 bytes=32391/36400 api=182/186 rows=0/0 frames=0/0 widgets=0/0
+budget: journalRange repaint ok ms=1.669/32 bytes=37578/38400 api=183/187 rows=0/0 frames=0/0 widgets=0/0
+budget: journalColumnFilter repaint ok ms=1.644/32 bytes=37591/38400 api=183/187 rows=0/0 frames=0/0 widgets=0/0
+budget: trainerOpen open ok ms=2.841/100 bytes=239046/240100 api=108/108 rows=0/0 frames=13/13 widgets=0/0
+budget: trainerReopen open ok ms=0.626/100 bytes=8553/8800 api=20/21 rows=0/0 frames=0/0 widgets=0/0
+budget: hover_professions frame ok ms=6.167/32 bytes=1121934/1137600 api=810/827 rows=8/8 frames=58/59 widgets=0/0
+budget: hover_skills frame ok ms=5.690/32 bytes=790840/798800 api=971/991 rows=15/15 frames=28/28 widgets=0/0
+budget: hover_stats frame ok ms=8.640/32 bytes=1640363/1657600 api=1928/1967 rows=29/29 frames=62/63 widgets=0/0
+budget: hover_currencies frame ok ms=4.201/32 bytes=274054/276200 api=386/394 rows=6/6 frames=12/12 widgets=0/0
+budget: hover_reputations frame ok ms=4.833/32 bytes=357275/400400 api=618/631 rows=12/12 frames=12/12 widgets=0/0
+budget: hover_statistics frame ok ms=1.917/32 bytes=85223/87000 api=233/238 rows=5/5 frames=0/0 widgets=0/0
+budget: simStart transition ok ms=3.699/32 bytes=912188/937500 api=205/210 rows=0/0 frames=42/42 widgets=0/0
+budget: simStop transition ok ms=1.888/32 bytes=181154/184700 api=11/12 rows=0/0 frames=0/0 widgets=0/0
+budget: page_rows open ok ms=5.026/100 bytes=1426295/1454400 api=65/67 rows=0/0 frames=41/41 widgets=38/38
+budget: tab_rows transition ok ms=1.199/32 bytes=150698/153600 api=2/3 rows=0/0 frames=0/0 widgets=3/3
+budget: page_layout open ok ms=5.772/100 bytes=1474847/1504200 api=70/72 rows=0/0 frames=43/43 widgets=37/37
+budget: tab_layout transition ok ms=1.123/32 bytes=405643/413800 api=2/3 rows=0/0 frames=0/0 widgets=37/37
+budget: page_broker open ok ms=1.619/100 bytes=506279/517700 api=7/8 rows=0/0 frames=4/4 widgets=44/44
+budget: tab_broker transition ok ms=3.763/32 bytes=717378/731600 api=53/55 rows=0/0 frames=25/25 widgets=42/42
+budget: page_bars open ok ms=3.997/100 bytes=1596887/1716100 api=23/24 rows=0/0 frames=6/6 widgets=155/158
+budget: tab_bars transition ok ms=4.424/32 bytes=1626966/1717100 api=16/17 rows=0/0 frames=0/0 widgets=161/164
+budget: report_probe frame ok ms=1.630/32 bytes=260522/263100 api=76/78 rows=0/0 frames=16/16 lines=3/3 widgets=0/0
+budget: report_diagnostics frame ok ms=4.006/32 bytes=181136/186600 api=93/96 rows=0/0 frames=1/1 lines=88/90 widgets=0/0
+budget: report_list frame ok ms=4.901/32 bytes=375097/383100 api=0/0 rows=0/0 frames=0/0 lines=621/634 widgets=0/0
+budget: statsExpandAll transition ok ms=19.527/32 bytes=4471205/4525400 api=2324/2371 rows=33/41 frames=198/201 statApi=510/521 widgets=0/0
+budget: statsExpandSteps step ok ms=1.871/10 bytes=920464/938300 api=16/17 rows=0/0 steps=3/3 frames=0/0 statApi=1530/1561 widgets=0/0
+budget: statsExpandRepaint repaint ok ms=12.767/32 bytes=1844549/1885000 api=936/955 rows=0/41 frames=0/0 statApi=0/0 widgets=0/0
+budget: statsFold transition ok ms=11.865/32 bytes=1833570/1872400 api=944/963 rows=0/41 frames=0/0 statApi=0/0 widgets=0/0
+budget: statsRelayout repaint ok ms=13.219/32 bytes=1806060/1848700 api=935/954 rows=0/41 frames=0/0 statApi=0/0 widgets=0/0
+budget: statsRepaint repaint ok ms=5.180/32 bytes=1076741/1107200 api=188/192 rows=0/0 frames=0/0 statApi=0/0 widgets=0/0
+budget: statsUpdated repaint ok ms=6.320/32 bytes=1114013/1136100 api=189/193 rows=0/0 frames=0/0 statApi=0/0 widgets=0/0
+budget: hoverStats1000 frame ok ms=16.625/32 bytes=3404766/3466900 api=1972/2012 rows=41/41 frames=106/108 statApi=260/266 widgets=0/0
+budget: hoverStats1000Again frame ok ms=12.360/32 bytes=1730779/1765400 api=1297/1323 rows=41/41 frames=0/0 statApi=260/266 widgets=0/0
+budget: hoverStats1000Wheel frame ok ms=0.054/32 bytes=912/1000 api=4/5 rows=0/0 frames=0/0 statApi=0/0 widgets=0/0
+budget: fanoutTreeFold transition ok ms=5.626/32 bytes=179546/183800 api=459/469 rows=0/11 frames=0/0 widgets=0/0
+budget: fanoutCollapse transition ok ms=4.343/32 bytes=129010/131700 api=310/317 rows=0/5 frames=0/0 widgets=0/0
+budget: testModeOn transition ok ms=4.085/32 bytes=306256/309300 api=301/303 rows=0/5 frames=0/0 widgets=0/0
+budget: testModeOnNext transition ok ms=3.291/32 bytes=465676/474200 api=349/351 rows=0/0 frames=24/24 widgets=0/0
+budget: journalWheel2000 frame ok ms=1.893/32 bytes=31807/32800 api=182/186 rows=0/0 frames=0/0 widgets=0/0
+budget: journalFilter2000 repaint ok ms=7.742/32 bytes=265685/271600 api=185/189 rows=0/0 frames=0/0 widgets=0/0
+Ka0s Character Ledger — offline perf  (v2.1.0, label 'offline')
+
+scenario                  iters      ms/iter     api/iter   bytes/iter
+windowRenderOff            1000      0.14722         18.0       8456.4
+windowRenderOn             1000      0.12829         20.0       8456.4
+settingsRead              10000      0.00051          0.0          0.0
+bonusRefresh               1000      0.06558          7.0      17072.6
+statScan                   1000      0.01545          3.0        744.0
+skillScan                  1000      0.33206         33.0      30851.8
+detachedRender             1000      0.05980          6.0       3376.2
+repRead                    1000      0.41981         12.0      25044.7
+repRefresh                 1000      0.40640         10.0      23848.9
+currencyRead               1000      0.46492         12.0      24906.1
+currencyRefresh            1000      0.39163         10.0      23784.9
+statisticsFullRead           50      5.60404       2094.0    1036208.2
+statisticsRefresh            50      3.90616       1049.0     869839.4
+validateSchema              200      0.84087          0.0     110740.0
+barsPageRender               50      2.52628         16.0    1490455.2
+barsMainPaired               50      3.20138         16.0    1474747.3
+barsDetachedTabRender        50      3.27854         14.0    1542289.5
+
+VM instructions a pass: barsMainPaired 129 k, barsDetachedTabRender 142 k (+10.1%)
+
+timings are for orientation only — compare scenarios within a run, never across machines
+budget: 62 checks, 0 over (factor 2)
