@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/CharacterLedger",
   "addon": "CharacterLedger",
-  "head": "c63b7cfd2c1595a547be8a2c3f87a022fd69189e",
+  "head": "c6a1699ddd4817e85e9d34ba4e99bd9ebe225888",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "forever",
@@ -13,7 +13,7 @@
     "dirty": [],
     "record": [],
     "upstream": "origin/master",
-    "ahead": 2,
+    "ahead": 0,
     "behind": 0,
     "note": "ahead/behind are as of the last fetch; the command fetches first"
   },
@@ -24,7 +24,7 @@
     "date": "2026-12-17",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 55,
+  "commits_since_tag": 56,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 432,
@@ -704,10 +704,10 @@
     "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
   },
   "version": {
-    "toc": "2.1.0",
+    "toc": "2.2.0",
     "at_tag": "2.1.0",
-    "readme_top": "2.1.0",
-    "readme_top_date": "2026-12-17"
+    "readme_top": "2.2.0",
+    "readme_top_date": "2026-12-26"
   },
   "proposal": {
     "base": "2.1.0",
@@ -722,6 +722,12 @@
       }
     ],
     "commits": [
+      {
+        "sha": "c6a1699ddd",
+        "subject": "Release 2.2.0",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
       {
         "sha": "c63b7cfd2c",
         "subject": "REL: complexity + perf ceiling: perf_budgets' settings pages split out; blockCollapse bytes after v1.140.1",
@@ -1114,6 +1120,13 @@
         "markers_in_file": [
           "OnUpdate"
         ]
+      },
+      {
+        "path": "core/Namespace.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
       },
       {
         "path": "core/PerfSetup.lua",
@@ -1765,6 +1778,11 @@
     "last_commit_date": "2026-12-12",
     "visual_candidates": [
       {
+        "sha": "c6a1699ddd",
+        "date": "2026-12-26",
+        "subject": "Release 2.2.0"
+      },
+      {
         "sha": "76809a8364",
         "date": "2026-12-26",
         "subject": "REL: complexity: SD.Open's read split into openTodo and readOrQueue"
@@ -1978,6 +1996,7 @@
       "core/CoreSetup.lua",
       "core/Database.lua",
       "core/DebugLogSetup.lua",
+      "core/Namespace.lua",
       "core/PerfSetup.lua",
       "defaults/Profile.lua",
       "libs/LibKa0s/Callout.lua",

@@ -1,7 +1,7 @@
 # CharacterLedger: version proposal, 2026-12-26 (releasing-§3)
 
 - Base: 2.1.0 (TOC `## Version:` at 2.1.0-release)
-- Proposed: **2.2.0 (minor)**; the owner confirms it
+- Proposed: **2.2.0 (minor)**; confirmed by the owner (go-ahead for the check's proposals, 2026-12-26) and written by c6a1699 "Release 2.2.0" (TOC `## Version: 2.2.0` at HEAD)
 
 ## The commits that set the level
 
@@ -10,7 +10,7 @@
 ## Raised or lowered from the helper
 
 - The helper ranked 06eb675 "README: Usage in feature sub-sections" minor from its words. Lowered to wording: it restructures the README and adds nothing a player can use. c1e9faa sets the level, so it stays minor.
-- The other commits (TS3-1/TS3-2 sample label, PL-R perf work, #140/#142/#161/#162 adoptions, re-vendors, docs, REL restamps and rulings, and the release battery's 76809a8 and c63b7cf refactor and perf ceiling) are fixes or none.
+- The other commits (TS3-1/TS3-2 sample label, PL-R perf work, #140/#142/#161/#162 adoptions, re-vendors, docs, REL restamps and rulings, and the release battery's 76809a8 and c63b7cf refactor and perf ceiling) are fixes or none; c6a1699 "Release 2.2.0" is the bump itself.
 
 ## Flags
 

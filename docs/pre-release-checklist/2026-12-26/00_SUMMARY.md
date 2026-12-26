@@ -1,14 +1,14 @@
 # CharacterLedger: pre-release check, 2026-12-26
 
-- Standard: v2.142.0 (sibling WowAddonStandards checkout, clean, HEAD 10ff37b = origin/master)
-- HEAD: c63b7cf on master (2 REL commits ahead of origin/master: the release battery's complexity and perf-ceiling fixes)
-- Last release: 2.1.0-release (2026-12-17), 55 commits since (no merges)
-- Run as /dev-copilot:bump-version Step 0b (B4 owed to Step 2, B12 to Step 4, B15 to Step 1b, B14 after the bump), with `interface=120107` (owner-confirmed; not used here, Forever-only addon)
+- Standard: v2.142.0 (fetched from the standard repo's master; sibling WowAddonStandards checkout clean, HEAD 10ff37b = origin/master)
+- HEAD: c6a1699 "Release 2.2.0" on master, 0 ahead / 0 behind origin/master (bump merged and pushed)
+- Last release: 2.1.0-release (2026-12-17), 56 commits since (no merges)
+- Run as releasing-§4 step 7, the re-run after the bump and the CurseForge sync, with `interface=120107` (owner-confirmed; not used here, Forever-only addon). This rewrites the morning's record, which the bump commit carried.
 
 Verdict: ready
 
-Proposed version: 2.2.0 (minor, set by c1e9faa "IR-R-CharacterLedger: #141: waypoints on the shared provider list, settings migrated"); the owner confirms it (owner go-ahead for the check's proposals, 2026-12-26)
+Proposed version: 2.2.0 (minor, set by c1e9faa "IR-R-CharacterLedger: #141: waypoints on the shared provider list, settings migrated"); confirmed by the owner (go-ahead for the check's proposals, 2026-12-26) and written by c6a1699
 
-Next: releasing-§4 step 4, `/dev-copilot:bump-version 2.2.0`
+Next: releasing-§4 step 7, push this record commit on the owner's ask; then step 8, tag `2.2.0-release` on the owner's ask
 
-Blockers: 10 passed / 0 blocking / 4 owed (B4 battery, B12, B14, B15) / 2 n/a (B7; B11 owner waived for this release). Warnings raised: 2 (W1, W3).
+Blockers: 14 passed / 0 blocking / 0 owed / 2 n/a (B7; B11 owner waived for this release) / 0 not evaluated. Warnings raised: 2 (W1, W3).
