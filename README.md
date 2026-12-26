@@ -7,7 +7,7 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-1440%2F1440_passing-green)
 
-![Character Ledger: Every skill and stat as bars](https://media.forgecdn.net/attachments/2383/795/characterledger-showcase-gif.gif)
+![Character Ledger: Every skill and stat as bars](https://media.forgecdn.net/attachments/2505/622/characterledger-showcase-webp.webp)
 
 Character Ledger puts your character's skills into windows of bars you can style: each weapon skill, your primary and secondary professions, Defense, Lockpicking and Riding, and your character stats. A bar shows your rank against its cap, and anything raising it (a racial, an item, a fishing lure, a buff) as its own colored segment, with a timer when it runs out. An unlearned skill tells you where to train it. Character Ledger also shows what the character panel's other tabs show: your reputations, your currencies and your Statistics.
 
@@ -30,27 +30,27 @@ WoW Forever only. Retail has no weapon skills, Defense, level-based skill caps o
 
 **_Your character, as bars_**
 
-![Your character, as bars](https://media.forgecdn.net/attachments/2383/796/characterledger-showcase-01-jpg.jpg)
+![Your character, as bars](https://media.forgecdn.net/attachments/2505/623/characterledger-showcase-01-jpg.jpg)
 
 **_Rank, cap and every bonus_**
 
-![Rank, cap and every bonus](https://media.forgecdn.net/attachments/2383/797/characterledger-showcase-02-jpg.jpg)
+![Rank, cap and every bonus](https://media.forgecdn.net/attachments/2505/624/characterledger-showcase-02-jpg.jpg)
 
 **_Find your next trainer_**
 
-![Find your next trainer](https://media.forgecdn.net/attachments/2383/798/characterledger-showcase-03-jpg.jpg)
+![Find your next trainer](https://media.forgecdn.net/attachments/2505/625/characterledger-showcase-03-jpg.jpg)
 
 **_The character panel, in one place_**
 
-![The character panel, in one place](https://media.forgecdn.net/attachments/2383/799/characterledger-showcase-04-jpg.jpg)
+![The character panel, in one place](https://media.forgecdn.net/attachments/2505/626/characterledger-showcase-04-jpg.jpg)
 
 **_Every gain, logged_**
 
-![Every gain, logged](https://media.forgecdn.net/attachments/2383/800/characterledger-showcase-05-jpg.jpg)
+![Every gain, logged](https://media.forgecdn.net/attachments/2505/627/characterledger-showcase-05-jpg.jpg)
 
 **_Nine skins, one click_**
 
-![Nine skins, one click](https://media.forgecdn.net/attachments/2383/801/characterledger-showcase-06-jpg.jpg)
+![Nine skins, one click](https://media.forgecdn.net/attachments/2505/628/characterledger-showcase-06-jpg.jpg)
 
 ## Usage
 
