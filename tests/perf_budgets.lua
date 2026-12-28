@@ -100,9 +100,11 @@ return function(NS, mocks, framesMade)
     -- the work counts (frames, widgets, rows, lines) +2% rounded down, so one more frame, widget or row
     -- laid than measured is a breach. A count that has to grow moves its row in the same commit, and the
     -- commit says why.
+    -- RV-CL (2026-12-28, LibKa0s v1.148.0): open_professions 1,053,277 -> 1,054,036 bytes, the library's own (the
+    -- same without the Tool window scale row), with no count moved.
     local CEIL = {
     journalFirstAlts = { bytes = 2530100, api = 1687, frames = 107, widgets = 0, rows = 0 },
-        open_professions    = { bytes = 1053300, api = 623, frames = 51, widgets = 0, rows = 5 },
+        open_professions    = { bytes = 1075200, api = 623, frames = 51, widgets = 0, rows = 5 },
         open_skills         = { bytes = 1884800, api = 1349, frames = 91, widgets = 0, rows = 15 },
         open_stats          = { bytes = 3378500, api = 2574, frames = 161, widgets = 0, rows = 29 },
         -- open_currencies, open_statistics and repaint_professions bytes moved at FU-CL-BOX (settings/BoxList.lua on

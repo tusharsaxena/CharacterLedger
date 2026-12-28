@@ -9,7 +9,10 @@ NS.defaults = {
         alpha   = 1,        -- the main window's opacity (0 .. 1)
         locked  = false,    -- the main window cannot be dragged while true
         -- General > Window (FF-2, LibKa0s#98): every window and display fades in and out, 0 s = at once.
-        general = { fade = true, fadeIn = 0.2, fadeOut = 0.2 },
+        general = {
+            fade = true, fadeIn = 0.2, fadeOut = 0.2,
+            toolScale = 1,   -- the scale of the library's own windows (Tool window scale)
+        },
         -- The six family windows (SMW-04, modules/Window.lua; defaults/Families.lua): each its own size,
         -- columns, summary strip and strata (rows on Layout > <window> > Window), and its drop point, `point`, drag-only
         -- geometry no control sets, written by modules/Window.lua alone (architecture-§5's named-owner rule;

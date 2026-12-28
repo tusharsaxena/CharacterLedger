@@ -286,9 +286,9 @@ test("options: the library-absent load keeps every hand-written row; the compose
     -- (waypoints.provider, hand-written): +1 in both counts, the delta unmoved.
     -- LibKa0s#141 (IR-R-CharacterLedger): Waypoint method and Arrow source fold into one Show waypoints
     -- with row (the library's ProviderRow, hand-written without it): -1 in both counts, the delta unmoved.
-    assertEqual(full, 618, "the full schema (R8-CL3: Arrow source; FF-2: the Window tab's three fade rows; TB-CL: no Title band row; round 2: Show all trainers; FB-SM-04: eight Block width rows; 2026-11-25: no Mark unverified trainers row; SMW-04: six rows per family window in place of the one window's six; SMW-05: a template pair per feed in place of the one; SMW-07: no LDB Open a row from; SMW-08: the Reputations block's seven Layout rows, no sort or filter, and its tooltip section switch; SMW-09: the Currencies block's eight and the Currency cap alert; SMW-10: the Statistics block's eight; #1 S7b: the four surface tabs; #1 S7c: their four Source tab pickers; the 2026-12-09 rework: the LDB Size note; v2.129.0 options-ui-§22: the LDB Classic note; #20: Explain stats and weapon skills)")
+    assertEqual(full, 619, "the full schema (R8-CL3: Arrow source; FF-2: the Window tab's three fade rows; LibKa0s#167: Tool window scale; TB-CL: no Title band row; round 2: Show all trainers; FB-SM-04: eight Block width rows; 2026-11-25: no Mark unverified trainers row; SMW-04: six rows per family window in place of the one window's six; SMW-05: a template pair per feed in place of the one; SMW-07: no LDB Open a row from; SMW-08: the Reputations block's seven Layout rows, no sort or filter, and its tooltip section switch; SMW-09: the Currencies block's eight and the Currency cap alert; SMW-10: the Statistics block's eight; #1 S7b: the four surface tabs; #1 S7c: their four Source tab pickers; the 2026-12-09 rework: the LDB Size note; v2.129.0 options-ui-§22: the LDB Classic note; #20: Explain stats and weapon skills)")
     assertEqual(degraded, 444, "the library-absent schema (R8-CL3: Arrow source; TB-CL: no Title band row; SMW-04: six rows per family window; SMW-05: a template pair per feed; SMW-07: no LDB Open a row from; SMW-08: the Reputations block's eight; SMW-09: the Currencies block's eight and the Currency cap alert; SMW-10: the Statistics block's eight; #1 S7b: the four surface tabs' hand-written rows; #1 S7c: their four Source tab pickers; the 2026-12-09 rework: the LDB Size note; v2.129.0 options-ui-§22: the LDB Classic note; #20: Explain stats and weapon skills)")
-    assertEqual(full - degraded, 174, "the Window tab's fade rows (3, FF-2), Master controls (8, Sim mode among them), the Bars blocks (25, and 25 on Detached windows and LDB tooltip each, 16 on Main window tooltip and Journal each), the icon border block (8, and 8 on Detached windows and LDB tooltip each), the trainer name color (3), the detached background and border (9) and the waypoint arrow's blocks (20)")
+    assertEqual(full - degraded, 175, "the Window tab's rows (4: the fade's three, FF-2, and Tool window scale, LibKa0s#167), Master controls (8, Sim mode among them), the Bars blocks (25, and 25 on Detached windows and LDB tooltip each, 16 on Main window tooltip and Journal each), the icon border block (8, and 8 on Detached windows and LDB tooltip each), the trainer name color (3), the detached background and border (9) and the waypoint arrow's blocks (20)")
 end)
 
 -- Reset all settings' confirmation sits above the page's combat cover, so its accept refuses too, through the
@@ -329,4 +329,32 @@ test("options: Reset all settings' accept refuses in combat through the library;
     rawset(H, "RefuseInCombat", realRefuse)
     P.skin.pickerSeen = true
     if not ok then error(err, 0) end
+end)
+
+-- LibKa0s#168 (v1.148.0): a composed row's tooltip says its default, worked out at the hover. The
+-- library adds nothing to words that already hold "Default: ", so this addon's own must not.
+test("options: a composed row's tooltip says its default once", function()
+    -- red under: a default typed into a composed row's words, or a schema that rebuilds rows without defaultAfter
+    local H = NS.Helpers
+    local ctx = H.CreatePanel("CLDefaultLinePanel", "Default line", {})
+    local function hover(path)
+        local w = H.RenderField(ctx, rowFor(path), M.LibStub("AceGUI-3.0"):Create("SimpleGroup"), 0.5)
+        local tip, said = M.GameTooltip, nil
+        local saved = rawget(tip, "AddLine")
+        rawset(tip, "AddLine", function(_, text) said = said or text end)
+        w:__fire("OnEnter")
+        rawset(tip, "AddLine", saved)
+        return tostring(said)
+    end
+    for path, want in pairs({
+        ["scale"] = "Default: 1.",
+        ["bars.fontSize"] = "Default: 11.",
+        ["general.fadeIn"] = "Default: 0.2 seconds.",
+        ["general.toolScale"] = "Default: 1.",
+    }) do
+        local said = hover(path)
+        local _, n = said:gsub("Default: ", "")
+        assertEqual(n, 1, path .. ": " .. said)
+        assertTrue(said:find(want, 1, true) ~= nil, path .. ": " .. said)
+    end
 end)

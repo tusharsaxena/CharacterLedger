@@ -115,9 +115,9 @@ for _, row in ipairs(masterRows) do
 end
 NS.RegisterSchemaRows(masterRows)
 
--- The Window tab (FF-2, LibKa0s#98; options-ui v2.133.0): the fade's three rows, after Master controls and
--- before Skin. The library reads them back through the owner's config (NS.Fade.Register).
-NS.RegisterSchemaRows(H.FadeRows({ base = "general", owner = addonName }))
+-- The Window tab (FF-2, LibKa0s#98; options-ui v2.133.0): the fade's three rows and Tool window scale
+-- (LibKa0s#167), after Master controls and before Skin. The library reads them back through the owner's config (NS.Fade.Register).
+NS.RegisterSchemaRows(H.FadeRows({ base = "general", owner = addonName, toolScale = true }))
 
 -- ---------------------------------------------------------------------------------------------
 -- The skin choice: stored rows the Skin tab writes through NS.WriteSkinChoice (skipRender: the

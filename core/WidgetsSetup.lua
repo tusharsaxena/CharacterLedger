@@ -11,7 +11,8 @@ local addonName, NS = ...
 -- so the menu never outlives it.
 -- NS.Fade (FF-2, LibKa0s#98; WowAddonStandards v2.133.0, standalone-windows): every window and HUD display
 -- this addon builds shows and hides through the library's fader, owner the folder name, so the General >
--- Window tab's `general.fade`, `fadeIn` and `fadeOut` (registered in OnInitialize) drive it. Show, Hide,
+-- Window tab's `general.fade`, `fadeIn` and `fadeOut` (registered in OnInitialize) drive it;
+-- the same table answers `toolScale`, the size of the library's own windows (LibKa0s#167). Show, Hide,
 -- Shown (the LOGICAL state: false from the start of a fade-out), SetAlpha (a display's opacity setting,
 -- its resting alpha) and Finish. Without the library each is the frame's own call.
 
