@@ -1,6 +1,6 @@
 # Seed validation — Character Ledger
 
-The seed-validation contract `/dev-copilot:validate-seeds CharacterLedger forever` runs. The command
+The seed-validation contract `/dev-copilot:wow-validate-seeds CharacterLedger forever` runs. The command
 supplies the loop (clean tree, one date, status, derive, rule, apply, gate, hand-back) and its
 standing rules. This file supplies Character Ledger's procedure: the tool, the files it writes, the
 precedent a ruling follows and what the client's data can and cannot check. The headings below are

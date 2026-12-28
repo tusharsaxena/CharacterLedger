@@ -7,7 +7,7 @@ The first part below is the collection's Forever quirks catalog (`forever-quirks
 from the standard and replaced wholesale on every revendor (never edit inside its markers); the
 second, `## CharacterLedger-specific quirks`, is this addon's own.
 
-<!-- BEGIN VENDORED: forever quirks catalog v2.142.0 (source: WowAddonStandards) -->
+<!-- BEGIN VENDORED: forever quirks catalog v2.151.0 (source: WowAddonStandards) -->
 > Part of the **[Ka0s WoW Addon Standard](https://github.com/tusharsaxena/WowAddonStandards/blob/master/standards/STANDARDS.md)** — the split standard. This section is vendored whole into the `docs/forever-quirks.md` of every addon that ships on WoW Forever (§1), so its links are absolute. Cross-references use the `filename-§N` form (see the index's section map).
 
 ## Forever quirks
@@ -495,7 +495,7 @@ holds, and the Forever guides. Where Forever departs from 1.12:
 - **The client holds no rank costs** (no SkillTiers on 71139): `Ranks_Forever` keeps 1.12's fees as
   `unsourced`.
 
-*Do:* re-run the checks (`/dev-copilot:validate-seeds CharacterLedger forever`, then
+*Do:* re-run the checks (`/dev-copilot:wow-validate-seeds CharacterLedger forever`, then
 `tools/seeds/seeds.py evidence`) on a new build. *Source:* the SM10 commits and
 `docs/seed-research/2026-11-27-forever/`.
 

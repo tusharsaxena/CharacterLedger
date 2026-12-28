@@ -1871,7 +1871,7 @@ statistics, and it shows the states it used to leave out. These rows are new.
 
 ## Seed tool peel (CL-21, 2026-12-13)
 
-- **SM-CL21-1** (GitHub issue #21, dev tool, no client) The next `/dev-copilot:validate-seeds CharacterLedger forever`
+- **SM-CL21-1** (GitHub issue #21, dev tool, no client) The next `/dev-copilot:wow-validate-seeds CharacterLedger forever`
   run goes through end to end on the split tool (`tools/seeds/seeds.py`, with `lua_read.py` and `source.py` beside
   it): `status`, a fresh `derive` that fetches the new build's tables, `check`, `report`, `apply` and `evidence`
   all run with no import error, and every file under `tools/seeds/` stays at or under 1500 lines. (Checked offline
