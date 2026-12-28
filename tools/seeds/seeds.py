@@ -635,7 +635,7 @@ def bundle_tag(bundle: Path):
 
 def status_line(live: str, found: list[Path], tag: str = None) -> str:
     """`CURRENT <build> (<bundle>)` or `NEW <build> ...`; the first word is what
-    /dev-copilot:validate-seeds reads. With `tag` (the newest ForeverDB tag), the newest bundle is
+    /dev-copilot:wow-validate-seeds reads. With `tag` (the newest ForeverDB tag), the newest bundle is
     current only when its build and its tag are both the newest."""
     if not found:
         return "NEW %s (no bundle yet)" % live
