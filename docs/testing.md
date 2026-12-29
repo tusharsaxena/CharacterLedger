@@ -47,7 +47,7 @@ explanation at level 41 (TS-3), and Bloodsail Buccaneers at war in test mode and
 secret simulator (TS-7), and `test_minimize`'s TS-6 cases pin the fold's markers in a session and on every band (since FF-3 the
 family windows' and the Journal's word is the library fold's own marker, read through `Fold():Marker()` and
 `MarkerShown()`; its FF-3 case pins a mode changed while folded).
-`test_fade` (FF-2) pins the fade on each routed family: the Window tab's rows and defaults (Tool window scale among them, resizing the open debug console, LibKa0s#167), the owner's
+`test_fade` (FF-2) pins the fade on each routed family: the Window tab's rows and defaults (Tool window scale among them, resizing the open debug console, LibKa0s#167, its tooltip naming the windows this addon opens, LibKa0s#179), the owner's
 config, and each family window, the Journal, the trainer popup, a detached window and a merged window fading in
 to its resting alpha, out on hide, logically hidden during the fade-out and reversed by a second show. The kit
 runs fades instantly (revision 76, `LIBKA0S_FADE_MODE`); these cases switch to `W.FadeMode("live")`, step with

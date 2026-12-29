@@ -2002,8 +2002,12 @@ statistics, and it shows the states it used to leave out. These rows are new.
   Result: pass (owner-marked 2026-12-29)
 - **SM-FADE-12** (a composed row's tooltip says its default, RV-CL, LibKa0s#168) Hover three rows the library composes: General → Master controls → Master scale ("Default: 1."), General → Window → Fade-in duration ("Default: 0.2 seconds.") and Bars → Main window → Font size ("Default: 11."). Each tooltip gives the default once, and before any "Needs ..." line. Fail: no default, the default twice, or a Lua error.
   Result: pass (owner-marked 2026-12-29)
+- **SM-FADE-13** (the scale tooltip names this addon's own windows, R2-CL, LibKa0s#179) Settings → General → Window → hover **Tool window scale**. The tooltip reads "Scales this addon's debug console, copy, simulator, performance and skin picker windows. Separate from Master scale. Default: 1." Fail: an export or an icon window named, one of those five missing, or a Lua error.
+  Result:
 
 Owed by the LibKa0s v1.148.0 re-vendor (2026-12-28; `docs/revendor/2026-12-28-v1.148.0/`, RV-CL of Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`): SM-FADE-11 and SM-FADE-12, new. Results blank.
+
+Owed by the LibKa0s v1.149.0 re-vendor (2026-12-29; `docs/revendor/2026-12-29-v1.149.0/`, R2-CL of Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`): SM-FADE-13, new. Result blank.
 
 ## The folded mode marker (FF-3, LibKa0s WidgetsHeader 6, 2026-12-15)
 
