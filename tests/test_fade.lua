@@ -1,6 +1,6 @@
 -- tests/test_fade.lua — FF-2 of Ka0sAddonsCommonTasks docs/2026-12-15-FADE_AND_FOLDED_MARKER (LibKa0s#98, calls
 -- C1-C5 and C8; WowAddonStandards v2.133.0, options-ui's Window tab and standalone-windows' fade): the General
--- page's Window tab (three rows under `general`, on by default, 0.2 s each way), the owner's fade config
+-- page's Window tab (three fade rows under `general`, on by default, 0.2 s each way, and Tool window scale, LibKa0s#167), the owner's fade config
 -- registered with the library, and every window and display this addon builds shown and hidden through the
 -- fader: the six family windows, the Journal, the trainer popup, the detached block windows and the merged
 -- windows. Rows, bars, headers and the secure overlays are not displays and never fade (C8).
@@ -11,7 +11,8 @@
 -- out, and a second `/cl test` inside the fade-out reversing both.
 local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
-local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
+local test, assertEqual, assertTrue, assertFalse, assertNil =
+    T.test, T.assertEqual, T.assertTrue, T.assertFalse, T.assertNil
 
 local W = NS.Widgets
 local OWNER = "CharacterLedger"
@@ -97,6 +98,42 @@ test("fade: the General page carries a Window tab with the three fade rows, on a
     local P = NS.defaults.profile.general
     assertTrue(P.fade == true and P.fadeIn == 0.2 and P.fadeOut == 0.2, "the defaults, profile-scoped")
     assertWindowTabPlace(order)
+end)
+
+-- LK-167 (LibKa0s#167, v1.148.0): FadeRows' opt-in fourth row, the size of the library's own windows.
+test("window tab: Tool window scale is the fourth row, 0.5 to 2, default 1", function()
+    -- red under: FadeRows without `toolScale = true` (three rows), or a profile default without the key
+    local rows = {}
+    for _, r in ipairs(NS.Schema) do
+        if r.page == "general" and r.group == "Window" then rows[#rows + 1] = r end
+    end
+    assertEqual(#rows, 4, "the Window tab holds four rows")
+    local row = rows[4]
+    assertEqual(row.path, "general.toolScale"); assertEqual(row.type, "number")
+    assertEqual(row.label, "Tool window scale")
+    assertEqual(row.default, 1); assertEqual(row.min, 0.5); assertEqual(row.max, 2); assertEqual(row.step, 0.05)
+    assertNil(row.disabledIf, "the fade switch does not dim it")
+    assertEqual(NS.db.profile.general.toolScale, 1, "stored in the profile")
+    assertEqual(W.ToolScale(OWNER), 1, "the fade source answers it")
+    NS.SetByPath("general.toolScale", 1.5)
+    assertEqual(W.ToolScale(OWNER), 1.5, "a write reaches the library")
+    NS.SetByPath("general.toolScale", 1)
+end)
+
+test("window tab: a new Tool window scale reaches the open debug console at once", function()
+    -- red under: a host onChange in place of the library's (the console keeps its size until reopened)
+    NS.DebugLog:Show()
+    local f = NS.DebugLog._frameForTest
+    assertTrue(f ~= nil and f:IsShown(), "the console is open")
+    local got, setScale, getScale = {}, rawget(f, "SetScale"), rawget(f, "GetScale")
+    f.SetScale = function(_, s) got[#got + 1] = s end
+    f.GetScale = function() return got[#got] or 1 end
+    NS.SetByPath("general.toolScale", 1.5)
+    assertEqual(#got, 1, "resized while open"); assertEqual(got[1], 1.5, "the new scale")
+    NS.SetByPath("general.toolScale", 1)
+    assertEqual(#got, 2, "and back"); assertEqual(got[2], 1, "the default")
+    f.SetScale, f.GetScale = setScale, getScale
+    NS.DebugLog:Hide()
 end)
 
 -- red under: no W.RegisterFade for the owner (the library's defaults answer whatever the profile says)

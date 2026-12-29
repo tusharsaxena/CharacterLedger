@@ -1998,6 +1998,12 @@ statistics, and it shows the states it used to leave out. These rows are new.
   Result: pass (owner-marked 2026-12-16)
 - **SM-FADE-10** (combat and click targets) With fade-out at 1 s, open the Professions window, close it and at once hover where a profession row was: no secure click overlay arms there (the fading window's plain rows still take hover and clicks until it is gone: the fader leaves input alone, LibKa0s v1.134.0). Close a window and start a fight during its fade-out: it disappears at once. No Lua error.
   Result: pass (owner-marked 2026-12-16)
+- **SM-FADE-11** (Tool window scale, RV-CL, LibKa0s#167) Settings → General → Window → a fourth row, **Tool window scale**, 0.5 to 2, at 1. Set it to 1.5 with the debug console open (`/cl debug`) → the console grows around its own center. Open the copy window (the console's **Copy**), the performance panel (`/cl perf`), the Simulation step panel (`/cl sim`) and the skin picker (`/cl skin`) → all are larger, and each opens where it did before. The Professions window and the Journal do not change size. Fold the console → its title bar stays put. Set the row back to 1 → every open one returns to its size. At scale 2, on the smallest screen you use, the console's title bar and close mark can still be reached; drag it, `/reload`, open it → it is on screen. Fail: a window that jumps, one that opens somewhere else or off screen, a close mark out of reach, or a Lua error.
+  Result:
+- **SM-FADE-12** (a composed row's tooltip says its default, RV-CL, LibKa0s#168) Hover three rows the library composes: General → Master controls → Master scale ("Default: 1."), General → Window → Fade-in duration ("Default: 0.2 seconds.") and Bars → Main window → Font size ("Default: 11."). Each tooltip gives the default once, and before any "Needs ..." line. Fail: no default, the default twice, or a Lua error.
+  Result:
+
+Owed by the LibKa0s v1.148.0 re-vendor (2026-12-28; `docs/revendor/2026-12-28-v1.148.0/`, RV-CL of Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`): SM-FADE-11 and SM-FADE-12, new. Results blank.
 
 ## The folded mode marker (FF-3, LibKa0s WidgetsHeader 6, 2026-12-15)
 

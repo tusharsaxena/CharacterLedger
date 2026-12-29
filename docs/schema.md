@@ -66,7 +66,7 @@ CharacterLedgerDB
     scale   = 1                  -- Master scale (0.5 .. 2)
     alpha   = 1                  -- Master opacity (0 .. 1)
     locked  = false              -- Lock frame (and hide every window's resize grip, R8B-GRIP); /cl lock, /cl unlock, the window's and the Journal's lock marks
-    general = { fade = true, fadeIn = 0.2, fadeOut = 0.2 }   -- General > Window (FF-2, LibKa0s#98): every window and
+    general = { fade = true, fadeIn = 0.2, fadeOut = 0.2, toolScale = 1 }   -- General > Window (FF-2, LibKa0s#98; toolScale, LibKa0s#167: the size of the library's own windows): every window and
                                  -- display fades in and out; seconds 0 .. 1, 0 = at once. Additive, no migration
     windows = {                  -- the six family windows (SMW-04, modules/Window.lua; Layout > <window> > Window)
       professions = { point = false, width = 420, maxHeight = 560, fitHeight = false, columns = 1,
