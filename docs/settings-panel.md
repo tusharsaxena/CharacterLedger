@@ -77,7 +77,7 @@ Composed by `H.MasterControls` with General visibility omitted (the window is op
 
 ### Window
 
-The library's three fade rows and its Tool window scale (`H.FadeRows{ base = "general", owner = addonName, toolScale = true }`, LibKa0s#98 and #167;
+The library's three fade rows and its Tool window scale (`H.FadeRows{ base = "general", owner = addonName, toolScale = TOOL_SCALE }`, LibKa0s#98, #167 and #179;
 WowAddonStandards v2.133.0, options-ui's Window tab), after Master controls and before Skin:
 
 | Row | Schema path | Default |
@@ -85,10 +85,12 @@ WowAddonStandards v2.133.0, options-ui's Window tab), after Master controls and 
 | Fade windows and displays | `general.fade` | on |
 | Fade-in duration (s) | `general.fadeIn` | 0.2 (0 to 1 in 0.05 steps; 0 shows at once) |
 | Fade-out duration (s) | `general.fadeOut` | 0.2 (0 to 1 in 0.05 steps; 0 hides at once) |
-| Tool window scale | `general.toolScale` | 1 (0.5 to 2 in 0.05 steps): the size of the debug console, copy, performance, simulation step and skin picker windows, separate from Master scale |
+| Tool window scale | `general.toolScale` | 1 (0.5 to 2 in 0.05 steps): the size of the debug console, copy, simulator, performance and skin picker windows, separate from Master scale |
 
 The two duration sliders are disabled while the fade is off; Tool window scale never is. A write to it resizes the
-open windows at once, each around its own center (the row's `onChange` is the library's). The library reads the three keys back through
+open windows at once, each around its own center (the row's `onChange` is the library's). Its tooltip is the library's too, composed
+from the windows `settings/General.lua`'s `TOOL_SCALE` names: "Scales this addon's debug console, copy, simulator, performance and
+skin picker windows. Separate from Master scale." The library reads the three keys back through
 `W.RegisterFade(addonName, ...)` (`NS.Fade.Register`, OnInitialize) at every show and hide, so a write or a
 profile switch takes at once. The library-absent build draws no Window tab (its `H.FadeRows` stub answers no rows).
 

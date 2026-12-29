@@ -1377,10 +1377,11 @@ Total.
 - min TS-6: the Journal folded in test mode or a session hides its strip and its marker names the mode
 - min TS-6: a collapsed detached block and an all-collapsed merged window keep their amber or cyan strip
 
-### test_fade.lua (16)
+### test_fade.lua (17)
 
 - fade: the General page carries a Window tab with the three fade rows, on and 0.2 s by default
 - window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
+- window tab: Tool window scale's tooltip names this addon's own tool windows and Master scale
 - window tab: a new Tool window scale reaches the open debug console at once
 - fade: the owner's config is the profile's, read at every fade
 - fade: the duration sliders are disabled while the fade is off
@@ -1901,7 +1902,7 @@ Total.
 | test_window_titles.lua | 3 |
 | test_hb_bands.lua | 9 |
 | test_minimize.lua | 22 |
-| test_fade.lua | 16 |
+| test_fade.lua | 17 |
 | test_grip_lock.lua | 8 |
 | test_tooltips.lua | 11 |
 | test_statmeaning.lua | 31 |
@@ -1934,4 +1935,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1444** |
+| **Total** | **1445** |

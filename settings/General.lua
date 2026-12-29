@@ -117,7 +117,14 @@ NS.RegisterSchemaRows(masterRows)
 
 -- The Window tab (FF-2, LibKa0s#98; options-ui v2.133.0): the fade's three rows and Tool window scale
 -- (LibKa0s#167), after Master controls and before Skin. The library reads them back through the owner's config (NS.Fade.Register).
-NS.RegisterSchemaRows(H.FadeRows({ base = "general", owner = addonName, toolScale = true }))
+-- The scale row's tooltip names what TOOL_SCALE lists (LibKa0s#179): the library windows this addon opens and no
+-- others, so an export window or an icon browser added here one day joins the list. masterScale because Master
+-- controls hold a Master scale row.
+local TOOL_SCALE = {
+    windows = { "debugConsole", "copy", "simulator", "performance", "skinPicker" },
+    masterScale = true,
+}
+NS.RegisterSchemaRows(H.FadeRows({ base = "general", owner = addonName, toolScale = TOOL_SCALE }))
 
 -- ---------------------------------------------------------------------------------------------
 -- The skin choice: stored rows the Skin tab writes through NS.WriteSkinChoice (skipRender: the
