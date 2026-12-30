@@ -1288,10 +1288,11 @@ Total.
 - sim: combat stops a running session
 - sim: the window shows the simulation strip while a session runs
 
-### test_sim_start_panel.lua (5)
+### test_sim_start_panel.lua (6)
 
 - sim start panel: the panel's Start row is the typed start, and it shows the panel
 - sim start panel: the bare /cl sim shows the panel
+- sim start panel: showing or hiding the panel alone refreshes the Sim mode box
 - sim start panel: a Restart with the panel closed shows it again
 - sim start panel: the Master controls Sim box shows the panel
 - sim start panel: the launcher menu's Sim mode entry shows the panel
@@ -1900,7 +1901,7 @@ Total.
 | test_preview.lua | 9 |
 | test_sample_names.lua | 5 |
 | test_sim.lua | 12 |
-| test_sim_start_panel.lua | 5 |
+| test_sim_start_panel.lua | 6 |
 | test_dropdown_selected.lua | 3 |
 | test_window_chrome.lua | 15 |
 | test_header_buttons.lua | 14 |
@@ -1940,4 +1941,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1450** |
+| **Total** | **1451** |

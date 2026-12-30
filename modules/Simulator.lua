@@ -452,6 +452,10 @@ local function mainFrame()
     return nil
 end
 
+local function refreshScalars()
+    if NS.Helpers and NS.Helpers.RefreshScalars then NS.Helpers.RefreshScalars() end
+end
+
 --- The descriptor (LibKa0s-Sim-1.0, `Sim:New(d)`).
 function H.Descriptor()
     return {
@@ -483,6 +487,9 @@ function H.Descriptor()
             -- panel is its one mark and keeps no close mark or Escape close (Sim 7's d.panel.close, TS-6).
             -- It hides by the toggle verb, the Sim mode box, the launcher entry or the stop.
             close = false,
+            -- The checkbox and the launcher entry follow every show and hide of the step panel too, which no
+            -- session transition reports (options-ui-§15): the library's own notification of it.
+            onShown = refreshScalars,
         },
     }
 end
@@ -497,22 +504,7 @@ end
 
 -- ── the one handler the launcher entry and the Master-controls checkbox share ─────────────────
 
-local function refreshScalars()
-    if NS.Helpers and NS.Helpers.RefreshScalars then NS.Helpers.RefreshScalars() end
-end
-
--- The checkbox and the launcher entry follow every show and hide of the step panel too, which no
--- session transition reports (options-ui-§15): hook the panel's frame once it exists.
-local function hookPanel()
-    local f = _G[addonName .. "SimPanel"]
-    if H.hooked or type(f) ~= "table" or type(f.HookScript) ~= "function" then return end
-    H.hooked = true
-    f:HookScript("OnShow", refreshScalars)
-    f:HookScript("OnHide", refreshScalars)
-end
-
 NS.Sim:AddListener(function()
-    hookPanel()
     refreshScalars()
     if NS.IsStoodDown() then return end
     if NS.MainWindow then NS.MainWindow.Refresh() end
@@ -537,7 +529,6 @@ function NS.ToggleSim()
         local refusal = NS.StoodDownRefusal()
         if refusal then NS.Print(refusal) return false end
         NS.Sim:RunVerb("")
-        hookPanel()
     end
     refreshScalars()
     return NS.IsSimMode()
