@@ -298,10 +298,12 @@ setting, what sits in the wrong place, what is badly worded, and the rulings), `
 bundle, [validate-seeds.md](validate-seeds.md)), `docs/trainer-probe/<date>[-<run>]/` (a trainer probe
 run's report, JSON and suggested patch, [trainer-provenance.md](trainer-provenance.md)), `docs/superpowers/` (dated design specs under `specs/`, with the v1 mockup
 sources, and build plans under `plans/`, with the v1 status ledger; the 2026-11-28 and 2026-11-29 plans and spec have
-no same-topic partner and stay unrenamed; the next spec and its plan share one `<topic>`: `specs/<date>-<topic>-design.md` beside `plans/<date>-<topic>.md`, documentation-§3)
+no same-topic partner and stay unrenamed; the next spec and its plan share one `<topic>`: `specs/<date>-<topic>-design.md` beside `plans/<date>-<topic>.md`, documentation-§3),
+`docs/pre-release-checklist/<date>/` (a `/dev-copilot:wow-release-checklist` run's record; `attempt.json` beside the
+dated folders is living: the questions and answers of the release in progress)
 and `docs/investigations/`. Of these, `docs/audits/`,
 `docs/reviews/`, `docs/revendor/`, `docs/test-sim/`, `docs/settings-rework/`, `docs/settings/`, `docs/seed-research/`, `docs/trainer-probe/`,
-`docs/superpowers/`, `docs/automated-tests/<run>/` and `docs/perf-analysis/<run>/` exist today.
+`docs/superpowers/`, `docs/pre-release-checklist/`, `docs/automated-tests/<run>/` and `docs/perf-analysis/<run>/` exist today.
 
 ## Documented deviations
 
