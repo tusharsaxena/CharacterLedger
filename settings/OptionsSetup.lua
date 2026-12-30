@@ -124,14 +124,16 @@ local function presetPicker(spec)
 end
 
 --- The two rows of one template setting. `spec` = { path, presetPath, page, group, subgroup,
---- default, label, desc, boxDesc, presets = { { value = <template>, text = <label> }, ... } }; the
---- default must be one of the presets, so a fresh profile reads as that preset.
+--- default, label, desc, boxLabel, boxDesc, presets = { { value = <template>, text = <label> }, ... } };
+--- `boxLabel` names the box where several share a section (default "Custom text"). The default must be
+--- one of the presets, so a fresh profile reads as that preset.
 function NS.TemplateRows(spec)
     assert(presetOf(spec.presets, spec.default), "the default template is one of the presets: " .. spec.path)
     return {
         presetPicker(spec),
         { path = spec.path, page = spec.page, group = spec.group, subgroup = spec.subgroup, type = "string",
-          dialogControl = "EditBox", wide = true, default = spec.default, label = NS.L["Custom text"],
+          dialogControl = "EditBox", wide = true, default = spec.default,
+          label = spec.boxLabel or NS.L["Custom text"],
           desc = spec.boxDesc, shownWhen = { path = spec.presetPath, equals = NS.CUSTOM_PRESET } },
     }
 end

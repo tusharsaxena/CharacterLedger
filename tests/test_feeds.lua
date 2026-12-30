@@ -185,7 +185,7 @@ test("feeds: the Broker page has a template pair and the section switches per fe
     for fid in pairs(B.FEEDS) do
         local t = rows["broker.feeds." .. fid .. ".template"]
         assertTrue(t ~= nil and rows["broker.feeds." .. fid .. ".preset"] ~= nil, fid .. "'s template pair")
-        assertEqual(t.subgroup, NS.Families[fid].short, fid .. "'s own subsection")
+        assertEqual(t.label, NS.L["%s custom text"]:format(NS.Families[fid].short), fid .. "'s own name on its row")
         assertEqual(t.default, NS.defaults.profile.broker.feeds[fid].template)
     end
     assertEqual(rows["broker.tooltip.sections.weapon"].subgroup, "Skills", "a section sits under its feed")

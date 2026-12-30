@@ -103,6 +103,8 @@ test("settings rework: Broker > Tooltip opens on Style and size, then one subsec
     -- red under: the style rows registered after the section switches, or the three one-row tree subsections back
     local rows = page("broker")
     assertEqual(joined(groups(rows)), joined({ L["Feed"], L["Tooltip"] }), "the schema groups (Pins is a host tab)")
+    assertEqual(joined(subgroups(rows, L["Feed"])), joined({ L["What each feed shows"], L["Skill-up flash"] }),
+        "the Feed tab's subsections (settings review D-7)")
     local got, split = subgroups(rows, L["Tooltip"])
     assertEqual(joined(got), joined({ L["Style and size"], L["Professions"], L["Skills"], L["Character Stats"],
         L["Currencies, reputations and statistics"] }), "the Tooltip tab's subsections")

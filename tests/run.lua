@@ -396,6 +396,7 @@ Kit.run{
         "test_pending_timers",
         "test_note_gaps",
         "test_settings_rework",
+        "test_settings_review",
         "test_testsim",
         "test_sf_ccn",
         -- slash-commands-§7: drives OnEnable and full disable/enable cycles on the shared

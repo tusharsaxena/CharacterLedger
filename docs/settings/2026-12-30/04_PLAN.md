@@ -74,7 +74,7 @@ Worked out from the answers, before any code. Every decision was taken as recomm
 | D-4 | SC-4 | | | | | open | |
 | D-5 | SC-5 | | | | | open | |
 | D-6 | SC-6 | | | | | open | |
-| D-7 | SL-1 | | | | | open | |
+| D-7 | SL-1 | yes | settings/Broker.lua, settings/OptionsSetup.lua | tests/test_settings_review.lua, test_settings_rework.lua, test_template_rows.lua | SET-1 | done | |
 | D-8 | SL-2, SL-3 | yes, keep | none | none | none | done | |
 | D-9 | SR-1 to SR-6 | | | | | open | |
 | D-10 | SR-7 to SR-14 | | | | | open | |

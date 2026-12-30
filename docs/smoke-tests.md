@@ -1169,8 +1169,9 @@ none is passed until you say so.
   Character Stats" with the four stat blocks, the other three "Nothing to show yet."). Left-click each feed:
   its own window toggles. Right-click: the Broker settings page opens.
   Result:
-- **SM-FEED-4** (new, SMW-05) Settings > Broker > Feed: one subsection per feed, each with its own Feed text
-  presets and Custom box; your old feed text is now the Professions feed's. Tooltip: each feed's section
+- **SM-FEED-4** (new, SMW-05) Settings > Broker > Feed: under *What each feed shows* one row per feed, from
+  *Professions feed text* to *Statistics feed text*, each with its own presets and Custom box; your old feed
+  text is now the Professions feed's. Tooltip: each feed's section
   switches under its own name.
   Result:
 
@@ -2024,7 +2025,7 @@ Every *Custom text* box on the Bars and Broker pages now shows whether its text 
   not changed. Click **Save**: the edge is green for about two seconds, "Saved" shows, and the bars read the new text.
   Type more and press Escape: the saved text is back. Type more and press Enter: it is stored. Type more, leave it
   unsaved, then on Profiles reset the profile, or copy another into it: back on Bars, pick **Custom** again: the unsaved
-  text is gone. Do the typing and Save once on Broker > Feed with a feed's *Feed text* on **Custom**. **Fail:** text
+  text is gone. Do the typing and Save once on Broker > Feed with *Professions feed text* on **Custom**. **Fail:** text
   stored without Enter or Save, unsaved text lost on a tab change or kept after a profile reset or copy, no Save button,
   or a Lua error.
   Result:
@@ -2569,6 +2570,16 @@ the Journal's session card, and the ETA card under it matches. Forever, the one 
   cards are the size they were and nothing overlaps or leaves its card. Pick Last 30 days, then All time: the average
   still fits its card. Clear log and accept: the ETA card's note is centered and wraps inside the card. Switch skin:
   both cards follow. **Fail:** a gold label or figure, a line flush left (the ETA rows apart), or text past an edge.
+  Result:
+## Settings review (SET, 2026-12-31)
+
+The settings panel review of 2026-12-30 (`docs/settings/2026-12-30/`), each decision taken as recommended. Forever, the
+one client. Every row is new.
+
+- **SET-1** (D-7, Forever) Settings > Broker > Feed: two headings, *What each feed shows* and *Skill-up flash*. Six
+  dropdowns under the first, each named for its feed. Set *Skills feed text* to **Custom**: *Skills custom text* appears
+  right under it and no other box does. Type `{equippedWeapon}`, Save: the Skills feed on your broker display follows and
+  the other five do not. **Fail:** two rows that read alike, a box under the wrong feed, or a Lua error.
   Result:
 
 ## Release load check

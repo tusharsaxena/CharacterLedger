@@ -1610,6 +1610,10 @@ Total.
 - settings rework: Trainers and Waypoints head every row; Show all trainers leads the popup, solo
 - settings rework: the dependent rows name their parent, the moved rows their new place (options-ui-§21)
 
+### test_settings_review.lua (1)
+
+- settings review D-7: one section holds the six feed texts, each row named for its feed
+
 ### test_testsim.lua (40)
 
 - testsim TS-1: Reset all settings ends test mode (options-ui-§15)
@@ -1926,6 +1930,7 @@ Total.
 | test_pending_timers.lua | 3 |
 | test_note_gaps.lua | 3 |
 | test_settings_rework.lua | 8 |
+| test_settings_review.lua | 1 |
 | test_testsim.lua | 40 |
 | test_sf_ccn.lua | 11 |
 | test_disabled.lua | 11 |
@@ -1941,4 +1946,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1451** |
+| **Total** | **1452** |

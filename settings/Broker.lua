@@ -1,9 +1,9 @@
 local _, NS = ...
 -- settings/Broker.lua — the Broker page (design §6.7; feedback round 2, FB-12 and FB-13; SMW-05): each
--- family feed's text template (one subsection per feed, in the family order), the skill-up flash, and
+-- family feed's text template (one section, in the family order), the skill-up flash, and
 -- each feed's tooltip sections, its family's blocks. A write repaints the feeds at once (NS.Broker.Refresh).
 --
---   Feed            -- one subsection per feed: the template (presets + Custom)   -- Skill-up flash
+--   Feed            -- What each feed shows: each feed's template (presets + Custom)   -- Skill-up flash
 --   Tooltip         -- Style and size (the LDB tooltip's style, skin, width and height, moved off the
 --                      retired Tooltips page in the settings rework of 2026-12-09), then one subsection
 --                      per feed: a switch per section (the last three, one each, merged into one)
@@ -56,13 +56,16 @@ local function presetsFor(fid)
     return { preset(d, L["Pinned element"]) }
 end
 
--- One Text subsection per feed, in the family order (SMW-05), then the skill-up flash.
+-- The six feeds' texts in one section, in the family order (SMW-05; the settings review of 2026-12-30, D-7:
+-- a heading over one row each said less than the feed's name in the row's label), then the skill-up flash.
 local rows = {}
+local FEED_TEXTS = L["What each feed shows"]
 for _, fid in ipairs(NS.FAMILY_ORDER) do
-    local base = "broker.feeds." .. fid .. "."
+    local base, short = "broker.feeds." .. fid .. ".", NS.Families[fid].short
     for _, r in ipairs(NS.TemplateRows({
         path = base .. "template", presetPath = base .. "preset", page = PAGE, group = FEED,
-        subgroup = NS.Families[fid].short, default = P.feeds[fid].template, label = L["Feed text"],
+        subgroup = FEED_TEXTS, default = P.feeds[fid].template,
+        label = L["%s feed text"]:format(short), boxLabel = L["%s custom text"]:format(short),
         presets = presetsFor(fid),
         desc = L["What the feed shows on your broker display. Custom writes your own."],
         boxDesc = L["The feed's own text. Tokens: %s. Press Enter to apply."]:format(TOKENS),
