@@ -1664,12 +1664,14 @@ Total.
 - sf ccn: LearnDetail joins the cost and the requirement, and needs both halves of a skill
 - sf ccn: the tree rows of the Statistics feed's tooltip, headers and leaves
 
-### test_disabled.lua (9)
+### test_disabled.lua (11)
 
 - disabled 1: the enabled addon registers something to stand down from
 - disabled 2-3: writing `enabled` through the seam leaves NOTHING registered
 - disabled 4: no timer is left armed
 - disabled 5: every frame that was on screen is hidden, and Show refuses
+- disabled 5: a performance capture's hold hides every frame too, the feed's tooltip in both styles
+- disabled 5: the stand-down leaves the shared GameTooltip alone once another frame has taken it
 - disabled 6: firing every baseline event writes nothing, says nothing, shows nothing
 - disabled 7: every live verb answers, and each feature verb refuses on one line
 - disabled 8: the launcher's clicks and the key bindings while disabled
@@ -1923,7 +1925,7 @@ Total.
 | test_settings_rework.lua | 8 |
 | test_testsim.lua | 40 |
 | test_sf_ccn.lua | 11 |
-| test_disabled.lua | 9 |
+| test_disabled.lua | 11 |
 | test_diagnostics.lua | 10 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
@@ -1936,4 +1938,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1446** |
+| **Total** | **1448** |

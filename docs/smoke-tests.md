@@ -699,6 +699,10 @@ In each check, the tooltip's words are what they were before this change.
 
 - **SM-OFF-1** `/cl disable`: the window hides, `/cl toggle` answers one disabled line, the key
   binding does nothing, the right-click menu grays all but Enabled. `/cl enable` restores it.
+- **SM-OFF-2** (SM-28, 2026-12-31) In a broker display, hover a Character Ledger feed and leave the pointer
+  on its tooltip. Type `/cl disable`: the tooltip closes at once. `/cl enable`, set Broker → Tooltip → Tooltip style
+  to Classic and repeat: it closes again. **Fail:** the tooltip stays on screen after `/cl disable`.
+  Result:
 
 ## Test mode and the simulator
 

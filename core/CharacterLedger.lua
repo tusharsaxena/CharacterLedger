@@ -143,6 +143,8 @@ function NS.StandDown()
     if NS.Widgets and NS.Widgets.CloseMenu then NS.Widgets.CloseMenu() end   -- the row menu closes with us
     if NS.Journal then NS.Journal.StandDown() end
     if NS.Alerts then NS.Alerts.StandDown() end   -- T4.2: no toast stays up or waits
+    -- The feed's tooltip (SM-28): its leave check is a timer, canceled below, so nothing later would hide it.
+    if NS.Broker then NS.Broker.HideTooltip() end
     NS.HideSkinPicker()
     addon:UnregisterAllEvents()
     NS.UnitEvents.StandDown()

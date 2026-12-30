@@ -582,11 +582,20 @@ function B.TooltipToggled(fid)
     if fid then NS.bus:SendMessage(NS.MSG.FEED_TOOLTIP_TOGGLED, fid, true) end
 end
 
---- Take the feed's tooltip down, whichever frame it is on (the skin switch's write).
+-- Whether another frame has taken the shared GameTooltip since the feed's show (SetOwner). The feed's own
+-- frames are never anyone else's.
+local function takenByOther(tip)
+    if tip ~= GameTooltip or type(tip.GetOwner) ~= "function" then return false end
+    local now = tip:GetOwner()
+    return now ~= nil and now ~= owner
+end
+
+--- Take the feed's tooltip down, whichever frame it is on (the skin switch's write, the stand-down).
+--- A shared GameTooltip another frame has taken since stays up.
 function B.HideTooltip()
     stopPoll()
     local tip = current
-    if tip and tip:IsShown() then tip:Hide() end
+    if tip and tip:IsShown() and not takenByOther(tip) then tip:Hide() end
     B.ReleaseLines()
     owner, current = nil, nil
     B.TooltipToggled(nil)

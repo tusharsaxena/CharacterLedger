@@ -112,7 +112,8 @@ in test mode the context's `{pinned}` and `{equippedWeapon}` are the sample's ow
 broker source carries `pins` and `mainHand`), so a sample feed reads neither `db.char.pins` nor
 the live gear. Each family has its own feed (SMW-05): its text renders its own pins (`char.pins.<family>`, SMW-06),
 and a tree family's feed reads its model (`REPS_UPDATED`, `CURRENCIES_UPDATED`, `STATISTICS_UPDATED`).
-The stand-down shows "Off" on the feed; the stand-up re-renders.
+The stand-down shows "Off" on the feed and closes its open tooltip (`NS.Broker.HideTooltip`; a shared
+GameTooltip another frame has taken since stays up); the stand-up re-renders.
 
 ## The tree families: reputations, currencies, Statistics (SMW-08..10)
 

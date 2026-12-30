@@ -38,14 +38,17 @@ local function newShows(before, after)
     return out
 end
 --- Every addon surface that can be on screen while enabled: the window, a detached block, the
---- Journal, the trainer popup and the alert toast (the skin-switch list in tests/run.lua).
-local function showEverything()
+--- Journal, the trainer popup, the alert toast (the skin-switch list in tests/run.lua) and an LDB
+--- feed's tooltip in `style` ("window", the shipped one, when absent).
+local function showEverything(style)
     NS.MainWindow.Show()
     NS.Blocks:Detach("other")
     NS.Journal.Show()
     NS.TrainerPopup.Show("fistWeapons")
     NS.Alerts.toast:Preview({ kind = "cap", name = "Leatherworking",
         title = "Leatherworking 150 / 150", detail = "Train Expert (Lv 20)" })
+    NS.db.profile.tooltips.ldb.style = style or "window"
+    NS.Broker.OnEnter(M.UIParent)
 end
 local function hideEverything()
     NS.MainWindow.Hide()
@@ -53,6 +56,8 @@ local function hideEverything()
     NS.Journal.Hide()
     NS.TrainerPopup.Hide()
     NS.Alerts.toast:Clear()
+    NS.Broker.HideTooltip()
+    NS.db.profile.tooltips.ldb.style = NS.defaults.profile.tooltips.ldb.style
 end
 local function disable() NS.SetByPath("enabled", false) end
 local function enable() NS.SetByPath("enabled", true) end
@@ -87,7 +92,7 @@ test("disabled 1: the enabled addon registers something to stand down from", fun
     showEverything()
     local T_on, F_on = #M.__timers(), shownTop()
     assertTrue(T_on > 0, "the baseline armed-timer set is empty")
-    assertTrue(count(F_on) >= 5, "the baseline shown-frame set misses an addon surface")
+    assertTrue(count(F_on) >= 6, "the baseline shown-frame set misses an addon surface")
     for i = #M.__timers, 1, -1 do M.__timers[i] = nil end
     hideEverything()
 end)
@@ -109,23 +114,75 @@ test("disabled 4: no timer is left armed", function()
     enable()
 end)
 
-test("disabled 5: every frame that was on screen is hidden, and Show refuses", function()
-    bringUp()
+--- Every surface up, the feed's tooltip in `style`, then `down()`: nothing of it stays on screen.
+local function assertAllHiddenBy(down, style)
     local before = shownTop()
-    showEverything()
+    showEverything(style)
+    local tip = NS.Broker.Tip()
     local F_on = {}
     for f in pairs(shownTop()) do if not before[f] then F_on[f] = true end end
     assertTrue(NS.MainWindow.IsShown(), "precondition: the window is up")
-    assertTrue(count(F_on) >= 5, "precondition: every addon surface is up")
-    disable()
+    assertTrue(F_on[tip], "precondition: the feed's tooltip is up, style " .. style)
+    assertTrue(count(F_on) >= 6, "precondition: every addon surface is up")
+    down()
     for f in pairs(F_on) do
-        assertFalse(f.__shown, tostring(f.GetName and f:GetName() or f) .. " survived the stand-down")
+        assertFalse(f.__shown, ("%s survived the stand-down, tooltip style %s"):format(
+            tostring(f.GetName and f:GetName() or f), style))
     end
+end
+
+test("disabled 5: every frame that was on screen is hidden, and Show refuses", function()
+    -- red under: drop NS.Broker.HideTooltip() from NS.StandDown (core/CharacterLedger.lua): the feed's
+    -- tooltip stays up in either style, and its leave check went with the timers (SM-28).
+    bringUp()
+    assertAllHiddenBy(disable, "classic")
+    enable()
+    hideEverything()
+    assertAllHiddenBy(disable, "window")
     M.__resetPrinted()
     NS.MainWindow.Show()
     assertFalse(NS.MainWindow.IsShown(), "Show let the window back while disabled")
     enable()
     hideEverything()
+end)
+
+test("disabled 5: a performance capture's hold hides every frame too, the feed's tooltip in both styles", function()
+    -- red under: the same line dropped from NS.StandDown.
+    bringUp()
+    for _, style in ipairs({ "window", "classic" }) do
+        assertAllHiddenBy(function() NS.Lifecycle:Hold(NS.HOLD_PERF) end, style)
+        NS.Lifecycle:Release(NS.HOLD_PERF)
+        hideEverything()
+    end
+end)
+
+test("disabled 5: the stand-down leaves the shared GameTooltip alone once another frame has taken it", function()
+    -- red under: NS.Broker.HideTooltip (modules/Broker.lua) hiding its frame without asking whose it is.
+    bringUp()
+    local tip, now = M.GameTooltip, nil
+    local savedSet, savedGet = rawget(tip, "SetOwner"), rawget(tip, "GetOwner")
+    rawset(tip, "SetOwner", function(_, f) now = f end)
+    rawset(tip, "GetOwner", function() return now end)
+    local ldb, look = NS.db.profile.tooltips.ldb, NS.db.profile.broker.tooltip
+    ldb.style, look.skin = "classic", false
+    local ok, err = pcall(function()
+        NS.Broker.OnEnter(M.UIParent)
+        assertTrue(tip:IsShown(), "precondition: the feed's lines are on the shared GameTooltip")
+        disable()
+        assertFalse(tip:IsShown(), "still the feed's: the stand-down hides it")
+        enable()
+        NS.Broker.OnEnter(M.UIParent)
+        tip:SetOwner(M.CreateFrame("Frame"), "ANCHOR_RIGHT")   -- another addon's tooltip now
+        disable()
+        assertTrue(tip:IsShown(), "another frame's tooltip stays up")
+        enable()
+    end)
+    tip:Hide()
+    enable()
+    ldb.style, look.skin = NS.defaults.profile.tooltips.ldb.style, NS.defaults.profile.broker.tooltip.skin
+    rawset(tip, "SetOwner", savedSet)
+    rawset(tip, "GetOwner", savedGet)
+    if not ok then error(err, 0) end
 end)
 
 test("disabled 6: firing every baseline event writes nothing, says nothing, shows nothing", function()

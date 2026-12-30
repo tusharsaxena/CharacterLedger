@@ -392,7 +392,10 @@ test("broker: Apply skin off draws the plain GameTooltip, and takes the skinned 
         assertTrue(M.GameTooltip:IsShown(), "drawn on GameTooltip")
         assertFalse(own:IsShown(), "the own frame stays down")
         assertTrue(skinLib().painted[M.GameTooltip] == nil, "plain: GameTooltip is not painted")
+        -- As the client answers it: the feed's cell owns the tooltip (the mock's frame has no owner of its own).
+        rawset(M.GameTooltip, "GetOwner", function() return M.UIParent end)
         B.HideTooltip()
+        rawset(M.GameTooltip, "GetOwner", nil)
         assertFalse(M.GameTooltip:IsShown())
     end)
 end)
