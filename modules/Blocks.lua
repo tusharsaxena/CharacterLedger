@@ -899,7 +899,7 @@ local function utilityHostShown(s)
     -- Its own frame, or its merged window's (round 5).
     local gid = NS.Groups and NS.Groups.Of("stats_utility")
     local f = gid and NS.Groups.Frame(gid) or (NS.Detached and NS.Detached.Frame("stats_utility"))
-    return f and f:IsShown()
+    return NS.Fade.Shown(f)   -- logical: fading out reads hidden
 end
 
 --- Whether any shown surface draws the utility stats (the speed ticker runs only then).

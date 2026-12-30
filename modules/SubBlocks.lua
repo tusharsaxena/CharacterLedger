@@ -262,10 +262,10 @@ function SB.Shown(family)
     for _, id in ipairs(SB.Ids()) do
         if SB.Parse(id) == family then
             local f = D and D.Frame(id)
-            if f and f:IsShown() then return true end
+            if NS.Fade.Shown(f) then return true end   -- logical: fading out reads hidden
             local gid = G and G.Of(id)
             local g = gid and G.Frame(gid)
-            if g and g:IsShown() then return true end
+            if NS.Fade.Shown(g) then return true end
         end
     end
     return false

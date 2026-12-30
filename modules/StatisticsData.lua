@@ -445,17 +445,20 @@ end
 -- Watching CRITERIA_UPDATE: only while a surface shows the Statistics, or a statistic is pinned
 -- ---------------------------------------------------------------------------------------------
 
--- Whether the Statistics block shows on screen: in its window, detached, or in a merged window.
+-- Whether the Statistics block shows on screen: in its window, detached, or in a merged window. Logical reads
+-- (NS.Fade.Shown): a window fading out no longer shows it.
 local function onScreen()
     local W = NS.Windows and NS.Windows.Get(SD.FAMILY)
     if W and W.IsShown() then return true end
     local D = NS.Detached
     local f = D and D.Frame(SD.BLOCK)
-    if f and f:IsShown() then return true end
+    -- The setting too: a dock's LAYOUT_CHANGED can reach this module before the one that hides the frame.
+    local s = NS.Blocks and NS.Blocks.Settings(SD.BLOCK)
+    if s and s.docked == false and NS.Fade.Shown(f) then return true end
     local G = NS.Groups
     local gid = G and G.Of and G.Of(SD.BLOCK)
     local g = gid and G.Frame(gid)
-    if g ~= nil and g:IsShown() == true then return true end
+    if NS.Fade.Shown(g) then return true end
     -- A detached category's window (R5-SM-09), or a merged window holding one.
     return NS.SubBlocks ~= nil and NS.SubBlocks.Shown(SD.FAMILY)
 end

@@ -1079,7 +1079,7 @@ Total.
 - currencies: an amount moved while the addon is down is read again on stand-up (F-001)
 - currencies: the panel tab hiding while the addon is stood down arms no read and moves no model (CL-1)
 
-### test_statistics.lua (16)
+### test_statistics.lua (18)
 
 - statistics: the category tree is depth first, a parent of -1 or one the list lacks a root, a cycle survives
 - statistics: a value shows as the tab shows it: the number, -- for none, a string verbatim
@@ -1097,6 +1097,8 @@ Total.
 - statistics: about 1000 rows read once each at two calls a row; a re-read costs one a row
 - statistics: the statisticsRead perf bucket is noted while a capture is on, and nothing while off
 - statistics: a pinned statistic's CRITERIA_UPDATE watch is re-armed on stand-up, windows hidden (F-001)
+- statistics: docking the detached block drops the CRITERIA_UPDATE watch while its window still fades out
+- statistics: a detached category's window fading out reads as not shown
 
 ### test_perf_loads.lua (19)
 
@@ -1884,7 +1886,7 @@ Total.
 | test_ldb_tooltip.lua | 6 |
 | test_reputations.lua | 15 |
 | test_currencies.lua | 11 |
-| test_statistics.lua | 16 |
+| test_statistics.lua | 18 |
 | test_perf_loads.lua | 19 |
 | test_smw_review.lua | 15 |
 | test_r5_feedback.lua | 16 |
@@ -1938,4 +1940,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1448** |
+| **Total** | **1450** |
