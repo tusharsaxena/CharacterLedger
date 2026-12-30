@@ -266,6 +266,10 @@ if not lib then
     H.KeepDefer          = function()
         return function(fn) if type(fn) == "function" then fn() end return true end, function() end, false
     end
+    -- OptionsSaveBox 1 (LibKa0s v1.151.0): no page, so no text box and no unsaved text to forget.
+    H.SaveBox            = function() return nil end
+    H.SaveBoxState       = function() return nil end
+    H.DropSaveDrafts     = function() end
     H.__panels           = function() return {} end
     H.__panelFor         = function() return nil end
     NS.RegisterOptionsPage = function() end

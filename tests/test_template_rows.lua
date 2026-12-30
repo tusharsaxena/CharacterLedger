@@ -176,6 +176,54 @@ test("templates: the page's Defaults lets go of Custom and restores the shipped 
     restoreBroker()
 end)
 
+--- An AceGUI EditBox with an edit frame, which the kit's fake has none of, so the library gives it the
+--- save box's states; `fn(box, edit)` runs with "stored" stored.
+local function withSaveBox(fn)
+    local w = aceGUI():Create("EditBox")
+    local edit = M.CreateFrame("EditBox")
+    local text = ""
+    edit.SetText = function(_, v) text = v or "" end
+    edit.GetText = function() return text end
+    edit.SetTextInsets = function() end
+    w.editbox, w.frame = edit, w.frame or M.CreateFrame("Frame")
+    w.SetText = function(_, v) edit:SetText(v) end
+    w.GetText = function() return text end
+    w.DisableButton = function() end
+    NS.Helpers.SaveBox(w, { stored = function() return "stored" end, onSave = function() return true end,
+                            draftKey = "test: a profile event" })
+    fn(w, edit)
+end
+
+test("templates: a profile switch, copy and reset each forget the text typed and not saved", function()
+    -- red under: a reloadProfile that never calls NS.Helpers.DropSaveDrafts. A copy and a reset keep the
+    -- profile's own tables, so the library cannot tell the old text from the new profile's.
+    local H, db = NS.Helpers, NS.db
+    local home = db:GetCurrentProfile()
+    db.sv.profiles["SB-Other"] = { skin = { pickerSeen = true } }
+    withSaveBox(function(w, edit)
+        local function typed(what)
+            edit:SetText("half typed")
+            edit:GetScript("OnTextChanged")(edit, true)
+            assertEqual(H.SaveBoxState(w), "unsaved", what .. ": typed text is unsaved")
+        end
+        local function forgotten(what)
+            assertEqual(H.SaveBoxState(w), "saved", what .. ": nothing is left unsaved")
+            assertEqual(edit:GetText(), "stored", what .. ": the box shows the stored text")
+        end
+        local ok, err = pcall(function()
+            typed("switch"); db:SetProfile("SB-Other"); forgotten("switch")
+            typed("copy"); db:CopyProfile(home); forgotten("copy")
+            typed("reset"); db:ResetProfile(); forgotten("reset")
+        end)
+        db:SetProfile(home)
+        db.sv.profiles["SB-Other"] = nil
+        NS.HideSkinPicker()
+        aceGUI():Release(w)
+        if not ok then error(err, 0) end
+    end)
+    restoreBroker()
+end)
+
 test("templates: the bar text's presets are named by what they draw for 107 +25 / 150", function()
     local texts = {}
     for _, v in ipairs(rowFor("bars.textPreset").values) do texts[v.value] = v.text end
