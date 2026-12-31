@@ -25,7 +25,8 @@ revision 68 `test_toc_paths`: every `core/`, `modules/` or `settings/` path a TO
 since kit revision 78 `test_foreverdb_loads`: no addon file loads ForeverDB itself) by
 directory. As measured on 2026-12-31 the suite runs 1521 passed, 0 failed, 1 skipped (1522 in all), 1521 being the
 [test-cases.md](test-cases.md) Total.
-`tests/wow_mock.lua` is a thin extender over the kit's base mock. Three suites are named by the
+`tests/wow_mock.lua` is a thin extender over the kit's base mock; its `time` never goes back, so a machine clock
+set back in the middle of a run cannot make a new log row older than its session (`test_sim` pins it). Three suites are named by the
 rules that mandate them: `test_surface_parity` (testing-§8, every degradation stub against a real
 library-absent load from `tests/degraded_env.lua`), `test_vendor_sync` (testing-§11, delegating to the
 kit) and `test_disabled` (slash-commands-§7's ten steps). `test_m5_leftovers` holds the M5 closing
@@ -94,7 +95,8 @@ two each, on the same invented fixtures.
 
 `test_debug_trace` pins what `/cl debug on` writes for the addon's flows (DC-1 to DC-21 of
 `docs/debug-coverage/2026-12-31/`): which lines come, which stay silent when nothing changed, that a hidden value
-is never printed, and that no line's text is built while logging is off.
+is never printed, and that no line's text is built while logging is off. One more case pins DC-1 of that day's second
+run (`docs/debug-coverage/2026-12-31-2/`): a stat whose game function raises is named with its error, once.
 
 Several kit suites read `git ls-files`, so a new file must be staged before it is checked.
 

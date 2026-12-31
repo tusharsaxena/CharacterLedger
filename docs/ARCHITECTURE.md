@@ -166,7 +166,7 @@ one chat pointer; acknowledgments, refusals, `help` and `list` stay in chat
 The bus subscribers on their own targets: `modules/Blocks.lua` hears `SKILLS_UPDATED`,
 `STATS_UPDATED`, `BONUSES_UPDATED`, `LAYOUT_CHANGED` and `SKILL_UP` (repaint, revalue, relayout,
 session gains); `modules/TrainerPopup.lua` hears `LAYOUT_CHANGED` (the names' color while shown);
-`modules/RowTooltip.lua` hears it too (its record of *Show row tooltips* and *Show click hints* is dropped);
+`modules/RowTooltip.lua` hears it too (its record of *Show row tooltips* and *Show click hints* is dropped, as the stand-up drops it, `RT.ForgetLook`);
 `modules/SessionLog.lua` hears `SKILL_UP` (one log entry,
 with the zone); `modules/Alts.lua` hears `SKILLS_UPDATED` (one snapshot 2 s after a burst);
 `modules/Journal.lua` hears `SKILLS_UPDATED`, `REPS_UPDATED`, `CURRENCIES_UPDATED` and `LAYOUT_CHANGED` (a
