@@ -358,8 +358,8 @@ the checks below that cover each item:
 - **SM-DISP-56** (round 8, R8-1: open a row from) A fresh profile: Layout > All windows > Open a row from
   reads Full row (the LDB tooltip's own Open a row from retired with SMW-07). In the main window click a
   crafting row's name, its icon and its bar (Tailoring, Cooking): the profession window opens each
-  time, out of combat, with no "action blocked" or Lua error (`/cl debug` logs the overlay's
-  `PostClick` with no "no armed crafting overlay" line). Click a weapon row's name: Character > Skills
+  time, out of combat, with no "action blocked" or Lua error (`/cl debug on` logs one
+  `[Click] crafting overlay ... cast ...` line a click and no "no armed crafting overlay" line). Click a weapon row's name: Character > Skills
   opens on its line; a stat row's: the paper doll, with no PlayerFrame secret-compare error. Hover a
   row: its tooltip's last line starts `Click:` (`Arrow:` in Go icon only). Shift-click a crafting row
   with the chat box open: its link goes in and its window does not open; right-click it: the row

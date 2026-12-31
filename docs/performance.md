@@ -66,7 +66,7 @@ What is measured:
   Block order list), Broker (the Pins tab) and Bars (the bar text's preset and Custom rows): each page's first draw
   and a tab switch.
 - **Report verbs:** `/cl probe`, `/cl diagnostics` and `/cl list` (it walks the profile's settings). `/cl list`
-  writes about 620 chat lines in its one frame, past `REPORT_SYNC_LINES` (100); it is the library's settings
+  writes about 636 chat lines in its one frame, past `REPORT_SYNC_LINES` (100); it is the library's settings
   list, written to chat by the report-routing ruling.
 
 At scale (`tests/perf_budgets_scale.lua`, called at the end of `tests/perf_budgets.lua` in the same run): the rows

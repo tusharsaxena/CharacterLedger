@@ -92,6 +92,10 @@ the six-window `LAYOUT_CHANGED` fan-out, test mode's start, the Journal Log at k
 `tests/test_perf_loads.lua` holds the behavior cases of the perf/loads fixes F1-F9 (PL-R-CharacterLedger), one or
 two each, on the same invented fixtures.
 
+`test_debug_trace` pins what `/cl debug on` writes for the addon's flows (DC-1 to DC-21 of
+`docs/debug-coverage/2026-12-31/`): which lines come, which stay silent when nothing changed, that a hidden value
+is never printed, and that no line's text is built while logging is off.
+
 Several kit suites read `git ls-files`, so a new file must be staged before it is checked.
 
 ## Suite order and `--jobs`
