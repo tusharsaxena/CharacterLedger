@@ -401,6 +401,5 @@ function P.Apply(on, state)
         data, held = nil, "sample"   -- a simulation's world is always the sample (NS.SimHost.NewWorld)
         NS.Blocks.source, NS.Bonuses.source, NS.Broker.source = nil, nil, nil
     end
-    NS.Debug("Test", "preview data %s", on and "on" or "off")
     repaint()
 end

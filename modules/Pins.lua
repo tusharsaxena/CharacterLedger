@@ -147,7 +147,10 @@ function Pins.Toggle(family, key)
         changed()
         return false
     end
-    if #l >= Pins.MAX then return nil end
+    if #l >= Pins.MAX then
+        NS.Debug("Set", "pin refused: %s holds %d", family, #l)
+        return nil
+    end
     l[#l + 1] = key
     NS.Debug("Click", "pinned %s to the %s broker", key, family)
     changed()
@@ -160,6 +163,7 @@ function Pins.Remove(family, key)
     local i = l and indexOf(l, key)
     if not i then return false end
     table.remove(l, i)
+    NS.Debug("Set", "pins.%s: removed %s", family, key)
     changed()
     return true
 end
@@ -170,6 +174,7 @@ function Pins.Move(family, from, to)
     if not l or from == to or not (l[from] and l[to]) then return false end
     local key = table.remove(l, from)
     table.insert(l, to, key)
+    NS.Debug("Set", "pins.%s: %s moved %d -> %d", family, key, from, to)
     changed()
     return true
 end

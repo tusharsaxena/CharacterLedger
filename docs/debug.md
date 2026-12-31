@@ -9,7 +9,7 @@ bug can be reproduced with the console closed and read afterwards. Lines are tag
 
 | Tag | What its lines say |
 |---|---|
-| `[Set]` | a setting written (the library, at the write seam), a profile switched, copied or reset |
+| `[Set]` | a setting written (the library, at the write seam; a list or a color with its values), a profile switched, copied or reset, a broker pin removed, moved or refused, a specialization set or cleared by hand or refused |
 | `[Test]` | test mode on, off, refused, ended by combat |
 | `[Sim]` | the simulator and its seam |
 | `[Migrate]` | the schema's old and new version, held until logging is turned on |
@@ -19,7 +19,10 @@ bug can be reproduced with the console closed and read afterwards. Lines are tag
 | `[Reps]`, `[Currencies]` | a full read's rows when they change, and why one was partial; a full read that waits, once per reason; what moved, up to three named and the rest counted |
 | `[Statistics]` | the category tree's first build |
 | `[Bonus]` | more bonus found than a skill has |
-| `[Alerts]` | an alert shown, and the toast's queue |
+| `[Alerts]` | an alert shown, and the toast's queue; why one did not show, once per skill and reason a session |
+| `[Alts]` | this character saved for the Alts tab, when its counts change, or why it was not |
+| `[Journal]` | what the open tab lists, when that changes; the log cleared or trimmed, a character forgotten, a new session |
+| `[Window]` | what a window shows (rows, sections, and the rows hidden, filtered out or folded away), at each opening and when it changes; how many rows a layout change drew again |
 | `[Broker]` | the broker library missing |
 | `[Probe]` | the probe's counts |
 | `[Layout]` | a merge, a split, a snap drop, a section detached, docked or resized |

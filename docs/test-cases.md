@@ -1735,7 +1735,7 @@ Total.
 - diagnostics: the settings section lists only the rows off their default, with their values
 - diagnostics: the merged windows print each group's columns, point and frame, junk read as empty
 
-### test_debug_trace.lua (10)
+### test_debug_trace.lua (19)
 
 - trace: a skill-up names the skill, its ranks and whether the Journal has it, one line a scan (DC-2)
 - trace: a skill-up in a simulation says so (DC-2)
@@ -1747,6 +1747,15 @@ Total.
 - trace: a click with no armed overlay describes the button only while logging is on (DC-1)
 - trace: what combat held is named when it runs, and a combat that held nothing is silent (DC-11)
 - trace: the fold, tab and drop lines hand their values over as they are (DC-1)
+- trace: this character's save says its counts when they change, and why there was none (DC-5)
+- trace: a cleared or trimmed log, a forgotten character and a new session each have a line (DC-6)
+- trace: every change to a broker's pins and every refusal has a line (DC-7)
+- trace: a specialization set or cleared by hand, or refused, has a line (DC-7)
+- trace: a list or a color setting prints its value, built only while logging is on (DC-10)
+- trace: a window says what it shows when that changes, also when it is empty (DC-8, DC-18)
+- trace: the Journal says what its tab lists, once until it changes (DC-8)
+- trace: test mode writes one line on and one line off (DC-20)
+- trace: an alert that does not show says why, once per entry and reason (DC-9)
 
 ### test_diagnostics_contract.lua (9)
 
@@ -1985,7 +1994,7 @@ Total.
 | test_sf_ccn.lua | 11 |
 | test_disabled.lua | 13 |
 | test_diagnostics.lua | 10 |
-| test_debug_trace.lua | 10 |
+| test_debug_trace.lua | 19 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
 | test_prose.lua | 16 |
@@ -1997,4 +2006,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1499** |
+| **Total** | **1508** |

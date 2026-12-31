@@ -985,7 +985,8 @@ local function relayout(_, scope)
         if NS.Windows then
             for _, win in NS.Windows.Each() do n = n + #win.Rows() end
         end
-        NS.Debug("Set", "relayout: %d window rows restyled, bar height %s", n, tostring(NS.BarStyle.Resolve("row").height))
+        NS.DebugChanged("relayout", "Window", "relayout: %d window rows restyled, bar height %s", n,
+            NS.BarStyle.Resolve("row").height)
     end
 end
 

@@ -283,19 +283,19 @@ local function ownRecord()
     return rec
 end
 
---- Set spec `id` by hand for this character. Answers ok, and the line to print.
-function S.SetManual(id)
+-- S.SetManual's work: ok, the line to print, and (refused) the reason the debug line gives.
+local function setManual(id)
     local spec = S.Get(id)
-    if not spec then return false, L["Unknown specialization '%s'. Try: %s"]:format(tostring(id), table.concat(allIDs(), ", ")) end
-    if blockedBySim() then return false, L["Not while test mode or a simulation runs."] end
+    if not spec then return false, L["Unknown specialization '%s'. Try: %s"]:format(tostring(id), table.concat(allIDs(), ", ")), "unknown" end
+    if blockedBySim() then return false, L["Not while test mode or a simulation runs."], "sample data on" end
     local rec = ownRecord()
-    if not rec then return false, L["No character record yet; try again after login finishes."] end
+    if not rec then return false, L["No character record yet; try again after login finishes."], "no character record yet" end
     local map = type(rec.specs) == "table" and rec.specs or {}
     local _, key = S.Get(id)
     if groupHeld(map, spec, "spell") then
         local def = NS.SkillCatalog[key]
         return false, L["Your spellbook already shows your %s specialization; nothing to set."]:format(
-            def and L[def.name] or key)
+            def and L[def.name] or key), "the spellbook already shows one"
     end
     for _, other in ipairs(S.For(key)) do
         if other.group == spec.group and map[other.id] == "manual" then map[other.id] = nil end
@@ -303,6 +303,17 @@ function S.SetManual(id)
     map[id] = "manual"
     rec.specs = map
     return true, L["Specialization set by hand: %s."]:format(spec.name)
+end
+
+--- Set spec `id` by hand for this character. Answers ok, and the line to print.
+function S.SetManual(id)
+    local ok, line, why = setManual(id)
+    if ok then
+        NS.Debug("Set", "spec %s set by hand", id)
+    else
+        NS.Debug("Set", "spec %s refused: %s", id, why)
+    end
+    return ok, line
 end
 
 -- Whether hand-set entry `id` (`how` its source) is one `/cl spec clear <word>` removes.
@@ -315,7 +326,10 @@ end
 --- Clear the hand-set specs of a profession (its key or its skill name) or of one spec id. Answers ok, line.
 function S.Clear(word)
     word = tostring(word or ""):lower()
-    if blockedBySim() then return false, L["Not while test mode or a simulation runs."] end
+    if blockedBySim() then
+        NS.Debug("Set", "spec clear %s refused: sample data on", word)
+        return false, L["Not while test mode or a simulation runs."]
+    end
     local rec = currentRecord()
     local map = rec and type(rec.specs) == "table" and rec.specs or nil
     local n = 0
@@ -323,6 +337,7 @@ function S.Clear(word)
         if clearMatches(id, how, word) then map[id], n = nil, n + 1 end
     end
     if rec and map and next(map) == nil then rec.specs = nil end
+    NS.Debug("Set", "spec cleared: %d (%s)", n, word)
     if n == 0 then return false, L["No hand-set specialization matches '%s'."]:format(word) end
     return true, L["Cleared %d hand-set specialization(s)."]:format(n)
 end

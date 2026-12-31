@@ -1335,6 +1335,7 @@ function J.Render()
     else
         renderAlts(frame.altsPanel)
     end
+    JF.NoteShown(frame, state)
 end
 
 function J.SelectTab(tab)
@@ -1355,11 +1356,14 @@ function J.SelectedTab() return state.tab end
 
 function J.NewSession()
     NS.Preview.Log():NewSession()
+    NS.SessionLog.Note("new session")
     J.Render()
 end
 
 function J.ClearLog()
-    NS.Preview.Log():Clear()
+    local log = NS.Preview.Log()
+    NS.SessionLog.Note("log cleared: %d rows", #log:Entries())
+    log:Clear()
     state.logOffset = 0
     J.Render()
 end
@@ -1389,7 +1393,7 @@ StaticPopupDialogs.CHARACTERLEDGER_FORGET_ALT = {
     whileDead    = true,
     hideOnEscape = true,
     OnAccept     = function(_, key)
-        NS.Preview.Alts():Forget(key)
+        NS.SessionLog.Note(NS.Preview.Alts():Forget(key) and "forgot %s" or "nothing to forget for %s", key)
         J.Render()
     end,
 }
@@ -1416,6 +1420,7 @@ function J.Show()
         -- The Journal page's Alts sub-tab on open (journal.filter); a chip click holds for the visit.
         local pick = NS.GetSetting and NS.GetSetting("journal.filter")
         if J.FILTERS[pick] then state.filter, state.altOffset = pick, 0 end
+        NS.DebugLog.DebugForget("journal")   -- an opening says what it shows again (JF.NoteShown)
     end
     NS.Fade.Show(f)
     fold:Sync()   -- the profile's folded state (MIN-CL)

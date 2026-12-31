@@ -184,6 +184,20 @@ NS.__schemaLib = SchemaLib   -- the surface-parity case reads the stub through t
 
 local MINIMAP_PATH = NS.Constants.MINIMAP_PATH
 
+-- A table value as its [Set] line prints it (debug-logging-§10; the library asks only while logging is on): a
+-- color's four numbers, or the names in a set. Anything else answers nil, and the library prints it itself.
+local function logged(row, value)
+    if type(value) ~= "table" then return nil end
+    if row.type == "color" then
+        return ("%.2f, %.2f, %.2f, %.2f"):format(value.r or value[1] or 0, value.g or value[2] or 0,
+            value.b or value[3] or 0, value.a or value[4] or 1)
+    end
+    local names = {}
+    for key, on in pairs(value) do if on then names[#names + 1] = tostring(key) end end
+    table.sort(names)
+    return "{" .. table.concat(names, ", ") .. "}"
+end
+
 local S = SchemaLib:New({
     rows = NS.Schema,
     -- The composed Master-controls rows the host verbs write (options-ui-§1, route (a)).
@@ -202,6 +216,7 @@ local S = SchemaLib:New({
     end,
     debug        = function(tag, fmt, ...) NS.Debug(tag, fmt, ...) end,
     debugEnabled = function() return NS.State.debug == true end,
+    format       = logged,
     print        = function(line) NS.Print(line) end,
     -- The minimap row survives every reset (launcher-§3, anti-pattern #83).
     resetExempt  = { [MINIMAP_PATH] = true },

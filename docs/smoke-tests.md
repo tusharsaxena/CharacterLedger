@@ -2699,6 +2699,16 @@ type `/cl debug on` first and read the console (`/cl debug`).
   Detach or dock a section in combat: a `queued` line, then `ran 1 held action` as combat ends. **Fail:** four lines for
   one click, or a queued line with nothing after it.
   Result:
+- **SM-DBG-4** (DC-8, DC-18) Open the Skills window, fold a section, then hide a row. Each act gives one `[Window] skills:`
+  line whose counts match what you see. Leave the window open through a fight: no further `[Window]` line unless a row
+  came or went. Open the Journal and change tab and filter: one `[Journal]` line each. **Fail:** counts that do not
+  match the window, or a line at every update.
+  Result:
+- **SM-DBG-5** (DC-5, DC-6, DC-7, DC-9) Log in with logging turned on early: an `[Alts] saved this character` line. Clear
+  the Journal's log: `log cleared` with the number of rows. Remove a pin on the Broker page: `[Set] pins... removed`. Gain
+  a point in a weapon skill near its cap: one `no weapon alert for ...` line with the reason, and none at the next point.
+  **Fail:** an act with no line, or an alert reason repeated.
+  Result:
 
 ## Release load check
 

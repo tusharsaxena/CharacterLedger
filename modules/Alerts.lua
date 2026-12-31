@@ -161,14 +161,31 @@ local function show(payload, key)
     A.toast:Show(payload, { key = key })
 end
 
+-- What `kind`'s line calls entry `e`: a cap's numbers tell one rank from the next.
+local LABEL = {
+    cap      = function(e) return ("%s %d/%d"):format(e.key, e.rank, e.max) end,
+    currency = function(e) return e.name end,
+}
+
+-- No `kind` alert for `e`, and why: one debug line per entry and reason a session (a simulation's apart), so the
+-- log can answer "no alert came". `why` is a format its arguments fill. Answers false.
+local function held(kind, e, why, ...)
+    if not NS.State.debug then return false end
+    local label = LABEL[kind] and LABEL[kind](e) or e.key
+    local sim = NS.IsSimRunning and NS.IsSimRunning() and " (simulation)" or ""
+    NS.DebugOnce(table.concat({ "alert", kind, label, why, sim }, ":"), "Alerts",
+        "no " .. kind .. " alert for %s: " .. why .. sim, label, ...)
+    return false
+end
+
 --- A skill at its cap with a next rank to train: toast and (alerts.capChat) chat, once per skill and cap.
 function A.CheckCap(e)
     if not (e and e.learned and e.max and e.max > 0 and e.rank >= e.max) then return false end
-    if setting("cap") == false then return false end
+    if setting("cap") == false then return held("cap", e, "turned off") end
     local key = ("cap:%s:%d"):format(e.key, e.max)
-    if shownCap[key] then return false end
+    if shownCap[key] then return held("cap", e, "shown already this session") end
     local nextRank = NS.Trainers and NS.Trainers:NextRank(e.key, e.rank, e.max)
-    if not nextRank then return false end
+    if not nextRank then return held("cap", e, "nothing left to train") end
     shownCap[key] = true
     local p = capPayload(e, nextRank)
     show(p, key)
@@ -177,35 +194,38 @@ function A.CheckCap(e)
 end
 
 --- Whether weapon `e` is one the gap alert reads: not muted, and as alerts.weaponMode says
---- (owner feedback round 3: Unarmed at 4 / 120 toasted on every level-up).
+--- (owner feedback round 3: Unarmed at 4 / 120 toasted on every level-up). Not watched, the reason comes second.
 function A.WeaponWatched(e)
     local muted = setting("weaponMuted")
-    if type(muted) == "table" and muted[e.key] then return false end
+    if type(muted) == "table" and muted[e.key] then return false, "muted" end
     local mode = setting("weaponMode") or "untrained"
-    if mode == "equipped" then return NS.SkillHelpers.EquippedWeaponSkills()[e.key] == true end
-    if mode == "untrained" then return (e.rank or 0) > A.UNTRAINED end
+    if mode == "equipped" and NS.SkillHelpers.EquippedWeaponSkills()[e.key] ~= true then return false, "not equipped" end
+    if mode == "untrained" and (e.rank or 0) <= A.UNTRAINED then return false, "too few points in it to count" end
     return true
 end
 
 --- A weapon skill `alerts.weaponGap` or more below its cap: toast, once per skill per session.
 function A.CheckGap(e)
-    if not (e and e.learned and e.kind == "weapon") or shownGap[e.key] then return false end
-    if setting("weapon") == false or not A.WeaponWatched(e) then return false end
+    if not (e and e.learned and e.kind == "weapon") then return false end
+    if shownGap[e.key] then return held("weapon", e, "shown already this session") end
+    if setting("weapon") == false then return held("weapon", e, "turned off") end
+    local watched, why = A.WeaponWatched(e)
+    if not watched then return held("weapon", e, why) end
     local cap = math.max(e.max or 0, NS.SkillHelpers.WeaponCap(NS.Compat.PlayerLevel()))
     local gap = cap - (e.rank or 0)
-    if gap < (tonumber(setting("weaponGap")) or A.DEFAULT_GAP) then return false end
+    local from = tonumber(setting("weaponGap")) or A.DEFAULT_GAP
+    if gap < from then return held("weapon", e, "%d below its cap, alert starts at %d", gap, from) end
     shownGap[e.key] = true
     show(gapPayload(e, cap, gap), "weapon:" .. e.key)
     return true
 end
 
---- Whether the skill-up alert reads entry `e` (alerts.skillUp, alerts.skillUpScope).
+--- Whether the skill-up alert reads entry `e` (alerts.skillUp, alerts.skillUpScope); if not, why comes second.
 function A.SkillUpWatched(e)
-    if setting("skillUp") == false then return false end
+    if setting("skillUp") == false then return false, "turned off" end
     local scope = setting("skillUpScope") or "all"
     local prof = e.category == "primary" or e.category == "secondary"
-    if scope == "professions" then return prof end
-    if scope == "combat" then return not prof end
+    if (scope == "professions" and not prof) or (scope == "combat" and prof) then return false, "outside its scope" end
     return true
 end
 
@@ -214,7 +234,9 @@ local function now() return type(GetTime) == "function" and GetTime() or 0 end
 --- A skill point on `e`: the skill-up toast, folded into the open one when the last skill-up was
 --- under A.FOLD_SECONDS ago (the same skill's again replaces its own entry).
 function A.CheckSkillUp(e)
-    if not (e and e.learned ~= false and A.SkillUpWatched(e)) then return false end
+    if not (e and e.learned ~= false) then return false end
+    local watched, why = A.SkillUpWatched(e)
+    if not watched then return held("skill-up", e, why) end
     local t = now()
     if not (lastUpAt and t - lastUpAt <= A.FOLD_SECONDS) then recentUps = {} end
     for i = #recentUps, 1, -1 do if recentUps[i].key == e.key then table.remove(recentUps, i) end end
@@ -229,12 +251,13 @@ end
 --- CURRENCY_CHANGED(key, old, new) (SMW-09, GitHub issue #7): a currency that reached its cap from below toasts,
 --- once per currency per session, while alerts.currencyCap is on (off by default). Answers whether it toasted.
 function A.CheckCurrencyCap(key, old, new)
-    if setting("currencyCap") ~= true or shownCurrency[key] then return false end
     local e = NS.CurrencyData and NS.CurrencyData:Get(key)
     local max = e and tonumber(e.maxQuantity) or 0
     if not (e and e.hasBar and max > 0 and (tonumber(new) or 0) >= max and (tonumber(old) or 0) < max) then
         return false
     end
+    if setting("currencyCap") ~= true then return held("currency", e, "turned off") end
+    if shownCurrency[key] then return held("currency", e, "shown already this session") end
     shownCurrency[key] = true
     show(A.CurrencyCapPayload(key, e, new, max), "currency:" .. key)
     return true
