@@ -294,7 +294,8 @@ Frozen and generated material is out of the map and named once per directory (do
 `docs/revendor/<date>-v<tag>/`, `docs/test-sim/<date>/` (a `/dev-copilot:wow-test-sim-mode-data` re-look of the test
 mode and simulator data: inventory, coverage, fix list and plan), `docs/settings-rework/<date>/` (a
 `/dev-copilot:wow-settings-rework` run: the settings inventory, the proposal and its approval), `docs/settings/<date>/` (a `/dev-copilot:wow-settings` review of the panel: what has no
-setting, what sits in the wrong place, what is badly worded, and the rulings), `docs/seed-research/<date>-<flavor>/` (a seed-validation run's frozen
+setting, what sits in the wrong place, what is badly worded, and the rulings), `docs/debug-coverage/<date>/` (a
+`/dev-copilot:wow-debug-coverage` check of the debug trace and the diagnostics report: flows, counts, fix list and plan), `docs/seed-research/<date>-<flavor>/` (a seed-validation run's frozen
 bundle, [validate-seeds.md](validate-seeds.md)), `docs/trainer-probe/<date>[-<run>]/` (a trainer probe
 run's report, JSON and suggested patch, [trainer-provenance.md](trainer-provenance.md)), `docs/superpowers/` (dated design specs under `specs/`, with the v1 mockup
 sources, and build plans under `plans/`, with the v1 status ledger; the 2026-11-28 and 2026-11-29 plans and spec have
@@ -302,7 +303,7 @@ no same-topic partner and stay unrenamed; the next spec and its plan share one `
 `docs/pre-release-checklist/<date>/` (a `/dev-copilot:wow-release-checklist` run's record; `attempt.json` beside the
 dated folders is living: the questions and answers of the release in progress)
 and `docs/investigations/`. Of these, `docs/audits/`,
-`docs/reviews/`, `docs/revendor/`, `docs/test-sim/`, `docs/settings-rework/`, `docs/settings/`, `docs/seed-research/`, `docs/trainer-probe/`,
+`docs/reviews/`, `docs/revendor/`, `docs/test-sim/`, `docs/settings-rework/`, `docs/settings/`, `docs/debug-coverage/`, `docs/seed-research/`, `docs/trainer-probe/`,
 `docs/superpowers/`, `docs/pre-release-checklist/`, `docs/automated-tests/<run>/` and `docs/perf-analysis/<run>/` exist today.
 
 ## Documented deviations
