@@ -1610,7 +1610,7 @@ Total.
 - settings rework: Trainers and Waypoints head every row; Show all trainers leads the popup, solo
 - settings rework: the dependent rows name their parent, the moved rows their new place (options-ui-§21)
 
-### test_settings_review.lua (15)
+### test_settings_review.lua (22)
 
 - settings review D-7: one section holds the six feed texts, each row named for its feed
 - settings review D-1: the toast rows default to what a toast did before them
@@ -1627,6 +1627,13 @@ Total.
 - settings review D-3: the popup opens at scale 1 and grows to 600 by default
 - settings review D-3: a lower maximum scrolls the open popup, and a new scale keeps its corner
 - settings review D-3, D-15: the Trainers tab's rows, their bounds and their words
+- settings review D-4: Show click hints off drops the hint lines and their divider alone
+- settings review D-4: Show row tooltips off opens none; a profile switch reads the new profile's
+- settings review D-4: with row tooltips off a hovered row still arms its click overlay
+- settings review D-4: the Row tooltip section, after Spacing and clicks, and its words
+- settings review D-9: a docked block's lock, scale and width gray, and say why
+- settings review D-9: the detached border's style and thickness gray while neither is read
+- settings review D-9: the strata, opacity and spacing rows read as the glossary has them
 
 ### test_testsim.lua (40)
 
@@ -1944,7 +1951,7 @@ Total.
 | test_pending_timers.lua | 3 |
 | test_note_gaps.lua | 3 |
 | test_settings_rework.lua | 8 |
-| test_settings_review.lua | 15 |
+| test_settings_review.lua | 22 |
 | test_testsim.lua | 40 |
 | test_sf_ccn.lua | 11 |
 | test_disabled.lua | 11 |
@@ -1960,4 +1967,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1466** |
+| **Total** | **1473** |

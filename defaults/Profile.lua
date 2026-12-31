@@ -213,7 +213,8 @@ NS.defaults = {
         tooltips = {
             -- The tooltip of a main window or detached row. explain (GitHub issue #20): what a stat or weapon-skill
             -- value does in game, with this character's numbers (modules/StatMeaning.lua).
-            row = { barWidth = 200, fontSize = 12, explain = true },
+            -- show, hints (the settings review of 2026-12-30, D-4): the tooltip itself, and the click hints at its foot.
+            row = { show = true, hints = true, barWidth = 200, fontSize = 12, explain = true },
             -- The LDB (broker) tooltip. style (round 6, R6-10): "window", drawn as the main window (its
             -- own frame, the window's headers, rows, bars and fonts; width and height its own, the main
             -- window's default size to start), or "classic", the tooltip lines with mini bars (barWidth,

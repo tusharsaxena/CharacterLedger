@@ -49,7 +49,7 @@ test("settings rework: each Layout tab's subsections, in order, each one contigu
     -- red under: a block's rows split by another subsection, or a stem that restates its tab
     local rows = page("layout")
     local WANT = {
-        [L["All windows"]] = { L["Spacing and clicks"], L["Block order"] },
+        [L["All windows"]] = { L["Spacing and clicks"], L["Row tooltip"], L["Block order"] },
         [L["Professions"]] = { L["Window"], L["Primary"], L["Secondary"], L["Gathering hints"] },
         [L["Skills"]] = { L["Window"], L["Weapons"], L["Other"] },
         [L["Character Stats"]] = { L["Window"], L["Base and Combat"], L["Spell and Regen"], L["Defense and Resists"], L["Utility"] },
@@ -95,7 +95,7 @@ test("settings rework: All windows draws Spacing and clicks, then Block order's 
     panel:Hide()
     panel:__fire("OnHide")
     M.__fireTimers()
-    assertEqual(joined(heads), joined({ L["Spacing and clicks"], L["Block order"] }), "the tab's headings")
+    assertEqual(joined(heads), joined({ L["Spacing and clicks"], L["Row tooltip"], L["Block order"] }), "the tab's headings")
     assertEqual(labels, #NS.BLOCKS, "one boxed row per block")
 end)
 

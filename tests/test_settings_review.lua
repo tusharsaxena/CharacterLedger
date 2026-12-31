@@ -403,3 +403,158 @@ test("settings review D-3, D-15: the Trainers tab's rows, their bounds and their
         assertTrue(tip(path):find("Default: " .. said .. ".", 1, true) ~= nil, path .. ": " .. tip(path))
     end
 end)
+
+-- ── D-4: what the row tooltip shows ──────────────────────────────────────────────────────────
+
+local TIP_KEYS = { "tooltips.row.show", "tooltips.row.hints" }
+
+local function bowsEntry()
+    return { key = "bows", name = "Bows", category = "weapon", kind = "weapon", rank = 80, max = 130, modifier = 0,
+             tempPoints = 0, learned = true }
+end
+
+local function miningEntry()
+    return { key = "mining", name = "Mining", category = "primary", rank = 80, max = 150, modifier = 0,
+             tempPoints = 0, learned = true }
+end
+
+--- How many lines, dividers and "Right-click" hints a list of tooltip lines holds.
+local function shape(lines)
+    local dividers, hints = 0, 0
+    for _, l in ipairs(lines) do
+        if l.divider then dividers = dividers + 1 end
+        if type(l.left) == "string" and l.left:find(L["Right-click"], 1, true) then hints = hints + 1 end
+    end
+    return #lines, dividers, hints
+end
+
+test("settings review D-4: Show click hints off drops the hint lines and their divider alone", function()
+    -- red under: hintLines writing whatever the row says, or its divider left behind as a bare rule
+    assertEqual(NS.defaults.profile.tooltips.row.show, true)
+    assertEqual(NS.defaults.profile.tooltips.row.hints, true)
+    restoring(TIP_KEYS, function()
+        local unlearned = bowsEntry()
+        unlearned.learned = false
+        for name, e in pairs({ skill = bowsEntry(), unlearned = unlearned }) do
+            local n, d, h = shape(NS.RowTooltip.Lines(e, "skill", "row"))
+            assertEqual(h, 1, name .. ": the hints show by default")
+            NS.SetByPath("tooltips.row.hints", false)
+            local n2, d2, h2 = shape(NS.RowTooltip.Lines(e, "skill", "row"))
+            assertEqual(h2, 0, name .. ": no hint")
+            assertEqual(d - d2, 1, name .. ": one divider fewer")
+            assertEqual(n - n2, 2, name .. ": and nothing else")
+            NS.SetByPath("tooltips.row.hints", true)
+        end
+    end)
+end)
+
+test("settings review D-4: Show row tooltips off opens none; a profile switch reads the new profile's", function()
+    -- red under: ShowEntry past the switch, or a cached switch that outlives its profile
+    local owned = 0
+    local tooltip = M.GameTooltip
+    M.GameTooltip = setmetatable({ SetOwner = function(_, ...) owned = owned + 1 return tooltip:SetOwner(...) end },
+        { __index = tooltip })
+    local host = M.CreateFrame("Frame", nil, M.UIParent)
+    local db, was = NS.db, NS.db:GetCurrentProfile()
+    local ok, err = pcall(restoring, TIP_KEYS, function()
+        NS.RowTooltip.ShowEntry(host, miningEntry(), "skill")
+        assertEqual(owned, 1, "on: it opens")
+        NS.SetByPath("tooltips.row.show", false)
+        NS.RowTooltip.ShowEntry(host, miningEntry(), "skill")
+        assertEqual(owned, 1, "off: it does not")
+        db:SetProfile("SettingsReviewTip")
+        NS.RowTooltip.ShowEntry(host, miningEntry(), "skill")
+        assertEqual(owned, 2, "the new profile's switch is on")
+        db:SetProfile(was)
+        NS.RowTooltip.ShowEntry(host, miningEntry(), "skill")
+        assertEqual(owned, 2, "and the old one's is off still")
+    end)
+    if db:GetCurrentProfile() ~= was then db:SetProfile(was) end
+    db:DeleteProfile("SettingsReviewTip", true)
+    M.GameTooltip = tooltip
+    if not ok then error(err, 0) end
+end)
+
+test("settings review D-4: with row tooltips off a hovered row still arms its click overlay", function()
+    -- red under: the row's OnEnter returning with the tooltip, before the crafting overlay is laid
+    local W, SO = NS.MainWindow, NS.SecureOverlay
+    NS.Preview.Apply(true)
+    W.Show()
+    restoring(TIP_KEYS, function()
+        NS.SetByPath("tooltips.row.show", false)
+        local synced
+        local hover, kindFor = SO.Hover, SO.KindFor
+        SO.Hover = function() synced = true end
+        SO.KindFor = function() return "act" end
+        local row = W.Rows()[1]
+        local ok, err = pcall(row:GetScript("OnEnter"), row)
+        SO.Hover, SO.KindFor = hover, kindFor
+        assertTrue(ok, tostring(err))
+        assertTrue(synced, "the overlay is laid")
+        row:GetScript("OnLeave")(row)
+    end)
+    W.Hide()
+    NS.Preview.Apply(false)
+end)
+
+test("settings review D-4: the Row tooltip section, after Spacing and clicks, and its words", function()
+    -- red under: the hints row live while there is no tooltip to hint in
+    local rows = section("layout", L["All windows"], L["Row tooltip"])
+    assertEqual(#rows, 2)
+    assertEqual(rows[1].path .. " " .. rows[2].path, "tooltips.row.show tooltips.row.hints")
+    restoring(TIP_KEYS, function()
+        assertTrue(not grayed("tooltips.row.hints"))
+        NS.SetByPath("tooltips.row.show", false)
+        assertTrue(grayed("tooltips.row.hints"))
+    end)
+    assertEqual(tip("tooltips.row.hints"), "Show what a click, a shift-click and a right-click do at the foot of the "
+        .. "tooltip. Default: on. Needs Show row tooltips.")
+end)
+
+-- ── D-9: the Layout page's words, and what a docked block's rows do ──────────────────────────
+
+test("settings review D-9: a docked block's lock, scale and width gray, and say why", function()
+    -- red under: a row that acts on the detached window alone left live while the block is docked
+    local B = "layout.blocks.weapon."
+    restoring({ B .. "docked" }, function()
+        for _, key in ipairs({ "locked", "scale", "width", "belowCapOnly" }) do
+            NS.SetByPath(B .. "docked", true)
+            assertTrue(grayed(B .. key), key .. " grays while docked")
+            assertTrue(tip(B .. key):find("Not read while Dock in the window is on.", 1, true) ~= nil, key .. " says so")
+            NS.SetByPath(B .. "docked", false)
+            assertTrue(not grayed(B .. key), key .. " is live while detached")
+        end
+        assertTrue(not grayed(B .. "sort") and not grayed(B .. "filter"), "what a docked block reads stays live")
+    end)
+end)
+
+test("settings review D-9: the detached border's style and thickness gray while neither is read", function()
+    -- red under: a dim on Use the skin's border alone, or Border color losing its own
+    local D = "layout.detached."
+    restoring({ D .. "border", D .. "borderFromSkin" }, function()
+        for _, key in ipairs({ "borderStyle", "borderSize" }) do
+            NS.SetByPath(D .. "border", true)
+            NS.SetByPath(D .. "borderFromSkin", true)
+            assertTrue(grayed(D .. key), key .. ": the skin's border is drawn")
+            NS.SetByPath(D .. "borderFromSkin", false)
+            assertTrue(not grayed(D .. key), key .. ": its own is")
+            NS.SetByPath(D .. "border", false)
+            assertTrue(grayed(D .. key), key .. ": none is")
+        end
+    end)
+end)
+
+test("settings review D-9: the strata, opacity and spacing rows read as the glossary has them", function()
+    -- red under: "This window's layer. The layer this frame draws in.", or an opacity read as 0.85
+    assertEqual(tip("windows.skills.strata"):find("Which layer this window draws in. A higher layer draws over a lower one. ",
+        1, true), 1)
+    assertEqual(tip("layout.detachedStrata"):find("Which layer a detached block draws in. A higher layer draws over a "
+        .. "lower one. ", 1, true), 1)
+    assertEqual(tip("windows.skills.strata"):sub(-16), "Default: Medium.")
+    assertTrue(NS.FindSchemaRow("layout.detached.alpha").isPercent)
+    assertEqual(tip("layout.detached.alpha"):sub(-14), "Default: 100%.")
+    assertEqual(tip("layout.blockGap"), "Gap between two docked blocks, in pixels, in every window and in the LDB "
+        .. "tooltip's Main window style. Default: 0 px.")
+    assertEqual(tip("windows.skills.width"),
+        "Width of this window. Default: 420 px. Multiplied by Master scale on General > Master controls.")
+end)

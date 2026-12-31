@@ -71,12 +71,12 @@ Worked out from the answers, before any code. Every decision was taken as recomm
 | D-1 | SC-1 | yes | modules/Alerts.lua, settings/Alerts.lua, defaults/Profile.lua | test_settings_review.lua, test_options.lua | SET-2, SET-3 | done | |
 | D-2 | SC-2 | yes | modules/JournalLook.lua, modules/Journal.lua, settings/Journal.lua, settings/OptionsSetup.lua, defaults/Profile.lua | test_settings_review.lua, test_options.lua | SET-5 | done | |
 | D-3 | SC-3 | yes | modules/TrainerPopup.lua, settings/Trainers.lua, defaults/Profile.lua | test_settings_review.lua, test_round5_followups.lua, test_round6.lua | SET-6 | done | |
-| D-4 | SC-4 | | | | | open | |
+| D-4 | SC-4 | yes | modules/RowTooltip.lua, settings/Layout.lua, defaults/Profile.lua | test_settings_review.lua, perf_budgets.lua (rowTooltip) | SET-7 | done | |
 | D-5 | SC-5 | | | | | open | |
 | D-6 | SC-6 | | | | | open | |
 | D-7 | SL-1 | yes | settings/Broker.lua, settings/OptionsSetup.lua | tests/test_settings_review.lua, test_settings_rework.lua, test_template_rows.lua | SET-1 | done | |
 | D-8 | SL-2, SL-3 | yes, keep | none | none | none | done | |
-| D-9 | SR-1 to SR-6 | | | | | open | |
+| D-9 | SR-1 to SR-6 | yes | settings/Layout.lua, settings/OptionsSetup.lua, settings/Bars.lua | test_settings_review.lua, test_settings_rework.lua | SET-8 | done | |
 | D-10 | SR-7 to SR-14 | | | | | open | |
 | D-11 | SR-15, SR-16 | | | | | open | |
 | D-12 | SR-17 | | | | | open | |

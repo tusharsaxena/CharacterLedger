@@ -106,30 +106,9 @@ local function shownWhen(block, when)
     return block
 end
 
---- Dim every row of `rows` while the switch at `linkPath` is on, keeping each row's own dim (a fromSkin
---- companion, Show icons) once it is off; answers `rows`. The prior's two forms are the library's own
---- (OptionsWidgets isDisabled / readKey), spelled with if/else: an `a and b or c` would fall through to
---- the settings path whenever a path-less row's own get answers false (design §4.4).
+--- Dim every row of `rows` while the switch at `linkPath` is on, keeping each row's own dim once it is off.
 function NS.GateOnLink(rows, linkPath)
-    for _, r in ipairs(rows) do
-        local prior = r.disabledIf
-        r.disabledIf = function(self)
-            if NS.GetSetting(linkPath) ~= false then return true end
-            if prior == nil then return false end
-            if type(prior) == "function" then
-                local ok, v = pcall(prior, self)
-                return (ok and v) and true or false
-            end
-            local v
-            if self.path == nil and type(self.get) == "function" then
-                v = self.get(prior)                -- a path-less composed row reads its own record
-            else
-                v = NS.GetSetting(prior)
-            end
-            return v and true or false
-        end
-    end
-    return rows
+    return NS.GrayWhile(rows, function() return NS.GetSetting(linkPath) ~= false end)
 end
 
 -- The applies matrix (design §4.4): what each surface draws, checked against its consumer. A row a

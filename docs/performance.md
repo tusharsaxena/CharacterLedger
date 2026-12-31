@@ -59,7 +59,8 @@ What is measured:
   the Character Stats window's re-open; a block's collapse, the window's fold to its title bar, a reputation
   header's fold and the Reputations window's Expand / Collapse all; the Journal's first open, its Log and Alts
   tab switch, its first switch to Alts, its Alts chips, a wheel tick, the range picker and a column filter; the trainer popup's first open
-  and re-open; an LDB hover of each feed in the panel style; the simulator's start and stop.
+  and re-open; an LDB hover of each feed in the panel style; the row tooltip over every Skills row; the simulator's
+  start and stop.
 - **Settings pages of the addon's own building:** Rows (each tab a boxed list, `settings/BoxList.lua`), Layout (the
   Block order list), Broker (the Pins tab) and Bars (the bar text's preset and Custom rows): each page's first draw
   and a tab switch.

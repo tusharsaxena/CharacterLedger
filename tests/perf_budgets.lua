@@ -160,6 +160,8 @@ return function(NS, mocks, framesMade)
         hover_currencies    = { bytes = 276200, api = 394, frames = 12, widgets = 0, rows = 6 },
         hover_reputations   = { bytes = 400400, api = 631, frames = 12, widgets = 0, rows = 12 },
         hover_statistics    = { bytes = 87000, api = 238, frames = 0, widgets = 0, rows = 5 },
+        -- D-4 (the settings review of 2026-12-30): every Skills row's tooltip shown in turn, 15 fills.
+        rowTooltip          = { bytes = 505700, api = 1396, frames = 1, widgets = 0, rows = 0 },
         simStart            = { bytes = 937500, api = 210, frames = 42, widgets = 0, rows = 0 },
         simStop             = { bytes = 184700, api = 12, frames = 0, widgets = 0, rows = 0 },
         -- The settings pages' boxed lists moved onto LibKa0s's pooled reorder list at FU-CL-BOX (the owner's call
@@ -172,8 +174,10 @@ return function(NS, mocks, framesMade)
         -- 717242, api 32 -> 53, frames 6 -> 25, widgets 50 -> 42. Ceilings by the rule above.
         page_rows           = { bytes = 1454400, api = 67, frames = 41, widgets = 38, rows = 0 },
         tab_rows            = { bytes = 153600, api = 3, frames = 0, widgets = 3, rows = 0 },
-        page_layout         = { bytes = 1504200, api = 72, frames = 43, widgets = 37, rows = 0 },
-        tab_layout          = { bytes = 413800, api = 3, frames = 0, widgets = 37, rows = 0 },
+        -- D-4 (the settings review of 2026-12-30) added All windows > Row tooltip, a heading and two check boxes:
+        -- page_layout 1474647 -> 1539743 bytes, widgets 37 -> 44; tab_layout 405643 -> 416531 bytes.
+        page_layout         = { bytes = 1570600, api = 72, frames = 43, widgets = 44, rows = 0 },
+        tab_layout          = { bytes = 424900, api = 3, frames = 0, widgets = 37, rows = 0 },
         page_broker         = { bytes = 517700, api = 8, frames = 4, widgets = 44, rows = 0 },
         tab_broker          = { bytes = 731600, api = 55, frames = 25, widgets = 42, rows = 0 },
         page_bars           = { bytes = 1716100, api = 24, frames = 6, widgets = 158, rows = 0 },
@@ -316,6 +320,16 @@ return function(NS, mocks, framesMade)
             spec("hover_" .. fid, { iters = 3, setup = function() NS.Broker.HideTooltip() end }))
     end
     NS.Broker.HideTooltip()
+
+    -- ── A row's tooltip: each of the Skills window's rows hovered in turn (the settings review of 2026-12-30, D-4)
+    W.skills.Show()
+    mocks.__fireTimers()
+    Bud:frame("rowTooltip", function()
+        for _, row in ipairs(W.skills.Rows()) do NS.RowTooltip.Show(row) end
+    end, spec("rowTooltip", { iters = 4 }))
+    mocks.GameTooltip:Hide()
+    W.skills.Hide()
+    mocks.__fireTimers()
 
     -- Test mode's data off again: the simulator refuses a start while test mode is on.
     NS.Preview.Apply(false)

@@ -2611,6 +2611,18 @@ one client. Every row is new.
   screen. *Trainer name color* and *Use class color* still sit side by side. Defaults puts both sliders back. **Fail:** a
   popup that jumps, a list cut off with no scroll bar, or a Lua error.
   Result:
+- **SET-7** (D-4, Forever) Settings > Layout > All windows > *Row tooltip*: untick *Show click hints* and hover a profession in
+  its window: the tooltip has no click lines and no loose rule at its foot. Untick *Show row tooltips*: hovering shows
+  none, the row still lights, and a click still opens the profession; *Show click hints* is gray. Hover a cell on the
+  Journal's Alts tab: none there either. Tick both again. **Fail:** a click that stops working, or a tooltip with an
+  empty foot.
+  Result:
+- **SET-8** (D-9, Forever) Settings > Layout > Skills: with *Weapons* docked, its *Lock this block*, *Block scale*, *Block
+  width (px)* and *Equipped and below cap only* are gray and their tooltips say why. Untick *Dock in the window*: all four
+  come live. On Detached windows, *Border style* and *Border thickness (px)* are gray until *Use the skin's border* is off
+  and *Show border* on, and *Window opacity* reads 100%. Hover *Window strata* and *Window width (px)*: each says its
+  default. **Fail:** a gray row that should be live, or a tooltip with its default in the middle of a sentence.
+  Result:
 
 ## Release load check
 

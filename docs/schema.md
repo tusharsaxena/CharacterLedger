@@ -216,7 +216,9 @@ CharacterLedgerDB
       },
     }
     tooltips = {                 -- owner feedback round 4; rows on Bars > <tooltip> > Size and Broker > Tooltip (2026-12-09)
-      row = { barWidth = 200, fontSize = 12,   -- a main window or detached row's tooltip
+      row = { show = true, hints = true,   -- the tooltip itself, and its click hints (Layout > All windows >
+                                 -- Row tooltip; the settings review of 2026-12-30, D-4: additive, no migration)
+              barWidth = 200, fontSize = 12,   -- a main window or detached row's tooltip
               explain = true },   -- what a stat or weapon-skill value does (GitHub issue #20,
                                   -- modules/StatMeaning.lua); Layout > Character Stats > Window
       ldb = { style = "window",  -- "window" (modules/BrokerPanel.lua) | "classic" (round 6, R6-10;

@@ -3,7 +3,8 @@ local _, NS = ...
 -- docs/settings-rework/2026-12-09/): one tab per window, so a player setting up one window stays on
 -- one tab (options-ui-§13: eight labels, the ceiling).
 --
---   All windows       Spacing and clicks (Block spacing, Open a row from), then Block order: the order
+--   All windows       Spacing and clicks (Block spacing, Open a row from), Row tooltip (the tooltip itself and
+--                     its click hints; the settings review of 2026-12-30, D-4), then Block order: the order
 --                     rows (skipRender) declare the heading and the page's afterSubgroup hook draws the
 --                     drag list, NS.OptionsList's kept LibKa0s ReorderPool (settings/BoxList.lua, options-ui-§18)
 --   <family> x 6      Window (its size, summary strip, columns and strata, SMW-04), then one subsection
@@ -25,8 +26,10 @@ local H = NS.Helpers
 local L = NS.L
 local P = NS.defaults.profile.layout
 local PS = NS.defaults.profile.skills
+local PT = NS.defaults.profile.tooltips.row
 local PAGE = "layout"
 local ALL, WINDOW, ORDER = L["All windows"], L["Window"], L["Block order"]
+local ROWTIP = L["Row tooltip"]
 
 local function row(t)
     t.page = PAGE
@@ -36,7 +39,7 @@ end
 local rows = NS.Live({
     row({ path = "layout.blockGap", group = ALL, subgroup = L["Spacing and clicks"], type = "number",
           default = P.blockGap, min = 0, max = 20, step = 1, label = L["Block spacing (px)"],
-          desc = L["Space between two docked blocks, in every window and in the LDB tooltip's Main window style."] }),
+          desc = L["Gap between two docked blocks, in pixels, in every window and in the LDB tooltip's Main window style."] }),
     -- Round 8 (R8-1): where a left click opens a row (NS.Rows.OpenFrom); the detached and merged
     -- windows follow it. Its onChange (NS.ApplyLook) re-lays the windows and their overlays.
     row({ path = "layout.openFrom", group = ALL, subgroup = L["Spacing and clicks"], type = "string",
@@ -44,6 +47,13 @@ local rows = NS.Live({
           values = { { value = "row", text = L["Full row"] }, { value = "icon", text = L["Go icon only"] } },
           label = L["Open a row from"],
           desc = L["What a left click on a row of the main window, a detached window or a merged window opens from. Full row: anywhere on the row does what its go icon does (a profession window, the character panel, the trainers). Go icon only: the go icon alone opens it, and the rest of the row only links (shift-click) and opens the row menu (right-click)."] }),
+    row({ path = "tooltips.row.show", group = ALL, subgroup = ROWTIP, type = "bool", default = PT.show,
+          label = L["Show row tooltips"],
+          desc = L["Show a tooltip when you hover a row in any window, a detached block or the Journal."] }),
+    row({ path = "tooltips.row.hints", group = ALL, subgroup = ROWTIP, type = "bool", default = PT.hints,
+          label = L["Show click hints"], tail = L["Needs Show row tooltips."],
+          disabledIf = function() return NS.GetSetting("tooltips.row.show") == false end,
+          desc = L["Show what a click, a shift-click and a right-click do at the foot of the tooltip."] }),
 })
 
 local strataValues, strataDesc = NS.StrataValues(), NS.StrataDesc   -- settings/OptionsSetup.lua
@@ -64,7 +74,8 @@ local function windowRows(fid)
     return NS.Live({
         w({ path = base .. "width", type = "number", default = d.width, min = 320, max = 800, step = 10,
             label = L["Window width (px)"],
-            desc = L["Width of this window. Multiplied by Master scale on General > Master controls."] }),
+            desc = L["Width of this window."],
+            tail = L["Multiplied by Master scale on General > Master controls."] }),
         w({ path = base .. "maxHeight", type = "number", default = d.maxHeight, min = 200, max = 1200, step = 10,
             label = L["Window height (px)"], desc = L["Height of this window; the rows scroll inside it."] }),
         w({ path = base .. "fitHeight", type = "bool", default = d.fitHeight, label = L["Shrink to fit the rows"],
@@ -76,7 +87,7 @@ local function windowRows(fid)
             label = L["Columns"],
             desc = L["Lay the docked blocks in one column, or in two side by side. Each column is Window width wide."] }),
         w({ path = base .. "strata", type = "string", default = d.strata, values = strataValues,
-            label = L["Window strata"], onChange = applyWindow, desc = strataDesc(L["This window's layer."]) }),
+            label = L["Window strata"], onChange = applyWindow, desc = strataDesc(L["Which layer this window draws in. A higher layer draws over a lower one."]) }),
     })
 end
 
@@ -107,11 +118,11 @@ add(NS.Live({
                label = L["Window scale"], commitOn = "change",
                desc = L["Scale of every detached window. Multiplies each block's own Block scale, on its window's tab of this page."] }),
     detached({ path = "layout.detached.alpha", type = "number", default = PD.alpha, min = 0, max = 1, step = 0.05,
-               label = L["Window opacity"], commitOn = "change",
+               isPercent = true, label = L["Window opacity"], commitOn = "change",
                desc = L["Opacity of every detached window, its rows and title band included."] }),
     detached({ path = "layout.detachedStrata", type = "string", default = P.detachedStrata,
                values = strataValues, label = L["Detached block strata"],
-               desc = strataDesc(L["The layer every detached block's frame draws in."]) }),
+               desc = strataDesc(L["Which layer a detached block draws in. A higher layer draws over a lower one."]) }),
 }))
 
 --- A "Use the skin's ..." companion for a composed block's `extra` (skinning-§6).
@@ -132,7 +143,12 @@ add(NS.Live(H.ColorPair({
         L["Fill every detached window as the skin fills its windows. Background color is not read while this is on."]) },
 })))
 
-add(NS.Live(H.BorderGroup({
+-- Neither the style nor the thickness is read while the skin's border is drawn, nor while none is (the settings
+-- review of 2026-12-30, SR-3); the color keeps the dim the composer gave it.
+local function noOwnBorder()
+    return NS.GetSetting("layout.detached.borderFromSkin") ~= false or NS.GetSetting("layout.detached.border") == false
+end
+local border = H.BorderGroup({
     prefix = "layout.detached.", page = PAGE, group = DETACHED, subgroup = L["Border"], show = true,
     classColor = classColor, keys = { borderShow = "border" },
     tooltips = { borderColor = L["The edge of a detached window. Not read while Use the skin's border is on."] },
@@ -143,7 +159,13 @@ add(NS.Live(H.BorderGroup({
     omit = { borderStyleFromSkin = true, borderColorFromSkin = true },
     extra = { fromSkin("layout.detached.borderFromSkin", L["Use the skin's border"],
         L["Edge every detached window as the skin edges its windows. Border style, thickness and color are not read while this is on."]) },
-})))
+})
+for _, r in ipairs(border) do
+    if r.path == "layout.detached.borderStyle" or r.path == "layout.detached.borderSize" then
+        NS.GrayWhile({ r }, noOwnBorder)
+    end
+end
+add(NS.Live(border))
 
 local B = NS.Blocks
 local sortValues = {}
@@ -168,6 +190,13 @@ local function filterDesc(id)
     return d.source == "stats" and FILTER_DESC.stats or FILTER_DESC[id]
 end
 
+-- A row that acts on a block's detached window alone: grayed while the block is docked (SR-2).
+local function detachedOnly(id, r)
+    NS.GrayWhile({ r }, function() return B.Settings(id).docked ~= false end,
+        L["Not read while Dock in the window is on."])
+    return r
+end
+
 local function blockRows(id, tab, sub)
     local def = P.blocks[id]
     local base = "layout.blocks." .. id .. "."
@@ -176,6 +205,7 @@ local function blockRows(id, tab, sub)
         t.group, t.subgroup = tab, sub
         return row(t)
     end
+    local function d(t) return detachedOnly(id, b(t)) end
     return {
         b({ path = base .. "shown", type = "bool", default = def.shown,
             label = L["Show this block"], desc = L["Show this block in the window, or in its own frame while detached."],
@@ -189,17 +219,17 @@ local function blockRows(id, tab, sub)
             label = L["Collapse"], desc = L["Show the block's header only, as a click on it does."],
             get = function() return s().collapsed == true end,
             set = function(v) B.StoreCollapsed(id, v) end }),
-        b({ path = base .. "locked", type = "bool", default = def.locked,
+        d({ path = base .. "locked", type = "bool", default = def.locked,
             label = L["Lock this block"], desc = L["Stop the detached frame from being dragged or resized."],
             onChange = NS.ApplyLook }),
         b({ path = base .. "sort", type = "string", default = def.sort,
             values = sortValues, label = L["Sort rows by"], onChange = B.Changed,
             desc = L["The order of the block's rows, here, in its detached frame and in the LDB tooltip. The sort mark on its header opens a menu of every order."] }),
-        b({ path = base .. "scale", type = "number", default = def.scale,
+        d({ path = base .. "scale", type = "number", default = def.scale,
             min = 0.5, max = 2, step = 0.05, label = L["Block scale"],
             desc = L["Scale of the block's own frame while it is detached."], onChange = NS.ApplyLook }),
         -- FB-SM-04 (the owner, 2026-11-24): the detached window's width, which its corner grip writes.
-        b({ path = base .. "width", type = "number", default = def.width,
+        d({ path = base .. "width", type = "number", default = def.width,
             min = NS.Detached.MIN_WIDTH, max = NS.Detached.MAX_WIDTH, step = 10, label = L["Block width (px)"],
             desc = L["Width of the block's own frame while it is detached. Dragging the frame's corner grip sets it. In a merged window every column takes its widest block's width."],
             onChange = NS.ApplyLook }),
@@ -229,11 +259,11 @@ local function addBlock(id, tab)
     end
     -- The weapon block's own filter for its detached compact preset (Detached.dc.html).
     if P.blocks[id].belowCapOnly ~= nil then
-        rows[#rows + 1] = row({ path = "layout.blocks." .. id .. ".belowCapOnly", group = tab, subgroup = sub,
+        rows[#rows + 1] = detachedOnly(id, row({ path = "layout.blocks." .. id .. ".belowCapOnly", group = tab, subgroup = sub,
             type = "bool", default = P.blocks[id].belowCapOnly,
             label = L["Equipped and below cap only"],
             desc = L["While detached, list only the weapons you have equipped and the skills still below their cap."],
-            onChange = NS.ApplyLook })
+            onChange = NS.ApplyLook }))
     end
     -- The header's filter mark (round 5, R5-10; every block, round 7, R7-1): the block's row filter.
     if B.FILTERABLE[id] then
@@ -286,7 +316,7 @@ for _, fid in ipairs(NS.FAMILY_ORDER) do
     if not inWindow then addSwitches(fid, tab) end   -- Gathering hints closes the Professions tab
 end
 for _, r in ipairs(detachedRows) do rows[#rows + 1] = r end
-NS.RegisterSchemaRows(rows)
+NS.RegisterSchemaRows(NS.SayDefaults(rows))
 
 -- ---------------------------------------------------------------------------------------------
 -- The Block order list, under All windows > Block order: one boxed, draggable row per block
@@ -335,5 +365,5 @@ end
 NS.RegisterSchemaPage(PAGE, L["Layout"], {
     afterSubgroup = { [ORDER] = function(ctx) Order.Render(ctx) end },
     beforeRender = Order.Cancel,
-    defaultsTooltip = L["Restore every Layout setting on this profile to its default: the block spacing and clicks, the block order, every window, every block, the gathering hints, Show unlearned skills and the detached windows."],
+    defaultsTooltip = L["Restore every Layout setting on this profile to its default: the block spacing and clicks, the row tooltip and its click hints, the block order, every window, every block, the gathering hints, Show unlearned skills and the detached windows."],
 })

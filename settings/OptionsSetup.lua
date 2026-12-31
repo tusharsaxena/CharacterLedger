@@ -62,6 +62,33 @@ function NS.SayDefaults(rows)
     return rows
 end
 
+-- What a row's own `disabledIf` says, in the library's two forms (OptionsWidgets isDisabled / readKey), spelled
+-- with if/else: an `a and b or c` would fall through to the settings path whenever a path-less row's own get
+-- answers false (design §4.4).
+local function priorDim(prior, self)
+    if prior == nil then return false end
+    if type(prior) == "function" then
+        local ok, v = pcall(prior, self)
+        return (ok and v) and true or false
+    end
+    if self.path == nil and type(self.get) == "function" then
+        return self.get(prior) and true or false   -- a path-less composed row reads its own record
+    end
+    return NS.GetSetting(prior) and true or false
+end
+
+--- Gray every row of `rows` while `when()` holds, keeping each row's own dim (a fromSkin companion, Show icons)
+--- the rest of the time. `tail` is what the row's tooltip says of it, after its default (NS.SayDefaults); a row
+--- whose words already say it takes none. Answers `rows`.
+function NS.GrayWhile(rows, when, tail)
+    for _, r in ipairs(rows) do
+        local prior = r.disabledIf
+        r.disabledIf = function(self) return (when() and true or false) or priorDim(prior, self) end
+        if tail then r.tail = r.tail and (r.tail .. " " .. tail) or tail end
+    end
+    return rows
+end
+
 --- Wrap every row of `rows` so its write also closes the open LDB tooltip (the next hover redraws it);
 --- answers `rows`. The one seam for Broker > Tooltip's style rows and the Bars page's LDB tab (issue #1, design 4.7).
 function NS.ClosesLdb(rows)
