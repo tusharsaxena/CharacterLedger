@@ -12,6 +12,14 @@ return function()
     local M = base()
     M.STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF"
     M.UISpecialFrames = {}
+    -- The machine's clock, never going back: a virtual machine setting its time steps it back a second or two in the
+    -- middle of a run, and a log row stamped then reads as older than the session it belongs to (tests/test_sim.lua).
+    local latest = 0
+    M.time = function(t)
+        if t then return os.time(t) end
+        latest = math.max(latest, os.time())
+        return latest
+    end
     M.YES, M.NO, M.CANCEL = "Yes", "No", "Cancel"
     M.StaticPopupDialogs = {}
     -- The player's race and faction, which every client answers: a render of a model with a racial

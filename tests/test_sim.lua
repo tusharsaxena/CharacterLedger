@@ -218,3 +218,30 @@ test("sim: the window shows the simulation strip while a session runs", function
     NS.MainWindow.Hide()
     stopAll()
 end)
+
+-- The trip's log rows are stamped with the machine's clock, which can step back while a suite runs (a virtual
+-- machine setting its time did, 2026-12-31): a row stamped before the session's start reads as an older session's.
+-- red under: M.time answering the machine's clock as it is (tests/wow_mock.lua)
+test("sim: the machine's clock stepping back mid-trip loses no row of the session's log", function()
+    stopAll()
+    local wall, asked = os.time, 0
+    local ok, err = pcall(function()
+        start()
+        os.time = function(t)   -- luacheck: ignore 122
+            if t then return wall(t) end
+            asked = asked + 1
+            return wall() - 5
+        end
+        for _ = 1, #NS.Sim:Steps() do
+            NS.Sim:Step()
+            M.__fireTimers()
+        end
+        assertTrue(asked > 0, "the mock's clock reads os.time at call time, so this step back reached it")
+        local seen = {}
+        for _, e in ipairs(NS.SessionLog:Since(nil)) do seen[e.key] = true end
+        assertTrue(seen["72"] and seen["3469"] and seen.fishing, "the reputation, the currency and the skill-ups")
+    end)
+    os.time = wall   -- luacheck: ignore 122
+    stopAll()
+    if not ok then error(err, 0) end
+end)

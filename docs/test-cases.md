@@ -1277,7 +1277,7 @@ Total.
 - lk138: test mode's windows, journal and LDB tooltip never draw the player's real name
 - lk138: a sim session's every step never draws the player's real name
 
-### test_sim.lua (12)
+### test_sim.lua (13)
 
 - sim: the seam wraps every Compat member, and nothing escapes it (H2)
 - sim: the Sim and seam stubs carry the live surfaces (H9)
@@ -1291,6 +1291,7 @@ Total.
 - sim: the verb, the launcher entry and the checkbox are one handler
 - sim: combat stops a running session
 - sim: the window shows the simulation strip while a session runs
+- sim: the machine's clock stepping back mid-trip loses no row of the session's log
 
 ### test_sim_start_panel.lua (6)
 
@@ -1975,7 +1976,7 @@ Total.
 | test_polish.lua | 12 |
 | test_preview.lua | 9 |
 | test_sample_names.lua | 5 |
-| test_sim.lua | 12 |
+| test_sim.lua | 13 |
 | test_sim_start_panel.lua | 6 |
 | test_dropdown_selected.lua | 3 |
 | test_window_chrome.lua | 15 |
@@ -2018,4 +2019,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1520** |
+| **Total** | **1521** |
