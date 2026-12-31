@@ -1,4 +1,4 @@
-Status: building
+Status: closed
 Lenses: coverage, layout, words
 
 # 04 - Plan: Ka0s Character Ledger, 2026-12-30
@@ -62,25 +62,28 @@ Worked out from the answers, before any code. Every decision was taken as recomm
 - The bare-noun check boxes are a taste note, because the glossary's *Not* column does not list the form.
 - Broker > Feed's pickers stay full width: a preset names its text and its tokens, and half a row cuts it short. The mockup drew them two abreast.
 - The default sentences are stamped for the library to add (`defaultAfter`), never typed, so a changed default cannot leave a sentence behind.
+- A strata row's tooltip is one sentence of its own and then the library's whole text, which frame-layering-§1 asks for. The library's first sentence repeats the point ("The layer this frame draws in."), so SR-5 is met for the host's words alone.
+- "Not read while ..." stands before the default and "Needs ..." after it, as options-ui-§32 orders them. Its first build under D-9 had the docked rows the other way; `efce60c` put that right.
+- The Layout page's byte and widget ceilings and the new `rowTooltip` scenario in `tests/perf_budgets.lua` were pinned from the measured figures: one heading and two check boxes. The `report_diagnostics` ceiling was over before this step and is question `SM-34`, so it was left.
 - The seven *Hide ...* labels over 40 characters are not findings: they are never drawn as a widget's label.
 
 ## Ledger
 
 | Decision | Findings | Ruling | Files | Test | Smoke row | Status | Commit |
 |---|---|---|---|---|---|---|---|
-| D-1 | SC-1 | yes | modules/Alerts.lua, settings/Alerts.lua, defaults/Profile.lua | test_settings_review.lua, test_options.lua | SET-2, SET-3 | done | |
-| D-2 | SC-2 | yes | modules/JournalLook.lua, modules/Journal.lua, settings/Journal.lua, settings/OptionsSetup.lua, defaults/Profile.lua | test_settings_review.lua, test_options.lua | SET-5 | done | |
-| D-3 | SC-3 | yes | modules/TrainerPopup.lua, settings/Trainers.lua, defaults/Profile.lua | test_settings_review.lua, test_round5_followups.lua, test_round6.lua | SET-6 | done | |
-| D-4 | SC-4 | yes | modules/RowTooltip.lua, settings/Layout.lua, defaults/Profile.lua | test_settings_review.lua, perf_budgets.lua (rowTooltip) | SET-7 | done | |
-| D-5 | SC-5 | yes | settings/General.lua | test_settings_review.lua | SET-9 | done | |
-| D-6 | SC-6 | yes | docs/settings-panel.md | none: docs | none | done | |
-| D-7 | SL-1 | yes | settings/Broker.lua, settings/OptionsSetup.lua | tests/test_settings_review.lua, test_settings_rework.lua, test_template_rows.lua | SET-1 | done | |
-| D-8 | SL-2, SL-3 | yes, keep | none | none | none | done | |
-| D-9 | SR-1 to SR-6 | yes | settings/Layout.lua, settings/OptionsSetup.lua, settings/Bars.lua | test_settings_review.lua, test_settings_rework.lua | SET-8 | done | |
-| D-10 | SR-7 to SR-14 | yes | settings/Bars.lua, settings/Layout.lua, settings/OptionsSetup.lua | test_settings_review.lua, test_surface_options.lua | SET-12 | done | |
-| D-11 | SR-15, SR-16 | yes | settings/OptionsSetup.lua, settings/Rows.lua, settings/Layout.lua | test_settings_review.lua, test_settings_rework.lua, test_round5_followups.lua | SET-10 | done | |
-| D-12 | SR-17 | yes | settings/Broker.lua | test_settings_review.lua | SET-11 | done | |
-| D-13 | SR-18 to SR-21 | yes | settings/Alerts.lua, settings/OptionsSetup.lua | test_settings_review.lua | SET-4 | done | |
-| D-14 | SR-22 | yes | settings/Journal.lua | test_settings_review.lua | SET-5 | done | |
-| D-15 | SR-23, SR-24 | yes | settings/Trainers.lua | test_settings_review.lua | SET-6 | done | |
-| D-16 | UP-1, UP-2 | yes, report | none | none | none | done, filed upstream | |
+| D-1 | SC-1 | yes | modules/Alerts.lua, settings/Alerts.lua, defaults/Profile.lua | test_settings_review.lua, test_options.lua | SET-2, SET-3 | done | 03337e3 |
+| D-2 | SC-2 | yes | modules/JournalLook.lua, modules/Journal.lua, settings/Journal.lua, settings/OptionsSetup.lua, defaults/Profile.lua | test_settings_review.lua, test_options.lua | SET-5 | done | d989fc6 |
+| D-3 | SC-3 | yes | modules/TrainerPopup.lua, settings/Trainers.lua, defaults/Profile.lua | test_settings_review.lua, test_round5_followups.lua, test_round6.lua | SET-6 | done | e0afc57 |
+| D-4 | SC-4 | yes | modules/RowTooltip.lua, settings/Layout.lua, defaults/Profile.lua | test_settings_review.lua, perf_budgets.lua (rowTooltip) | SET-7 | done | ea9d59e |
+| D-5 | SC-5 | yes | settings/General.lua | test_settings_review.lua | SET-9 | done | 9373bfc |
+| D-6 | SC-6 | yes | docs/settings-panel.md | none: docs | none | done | 959480a |
+| D-7 | SL-1 | yes | settings/Broker.lua, settings/OptionsSetup.lua | tests/test_settings_review.lua, test_settings_rework.lua, test_template_rows.lua | SET-1 | done | 07ff13b |
+| D-8 | SL-2, SL-3 | yes, keep | none | none | none | done | 8a497ed |
+| D-9 | SR-1 to SR-6 | yes | settings/Layout.lua, settings/OptionsSetup.lua, settings/Bars.lua | test_settings_review.lua, test_settings_rework.lua | SET-8 | done | ea9d59e, efce60c |
+| D-10 | SR-7 to SR-14 | yes | settings/Bars.lua, settings/Layout.lua, settings/OptionsSetup.lua | test_settings_review.lua, test_surface_options.lua | SET-12 | done | efce60c |
+| D-11 | SR-15, SR-16 | yes | settings/OptionsSetup.lua, settings/Rows.lua, settings/Layout.lua | test_settings_review.lua, test_settings_rework.lua, test_round5_followups.lua | SET-10 | done | 5936f68 |
+| D-12 | SR-17 | yes | settings/Broker.lua | test_settings_review.lua | SET-11 | done | e455ed2 |
+| D-13 | SR-18 to SR-21 | yes | settings/Alerts.lua, settings/OptionsSetup.lua | test_settings_review.lua | SET-4 | done | 03337e3 |
+| D-14 | SR-22 | yes | settings/Journal.lua | test_settings_review.lua | SET-5 | done | d989fc6 |
+| D-15 | SR-23, SR-24 | yes | settings/Trainers.lua | test_settings_review.lua | SET-6 | done | e0afc57 |
+| D-16 | UP-1, UP-2 | yes, report | none | none | none | done, filed upstream | d130d5d |

@@ -294,7 +294,7 @@ mid-drag cancels it (`NS.Groups.StandDown`). Secret or unanswered geometry gives
 layout-§1's 1000–1500-line on-notice band holds seven files as measured on 2026-12-25 (review F-007, then
 GitHub issue #1's two surface suites): `tests/test_round6.lua` (1491), `modules/Journal.lua` (1472),
 `tests/test_surface_looks.lua` (1229), `modules/Window.lua` (1222), `tests/test_surface_options.lua` (1139),
-`modules/Blocks.lua` (1021) and `locales/enUS.lua` (1005). None is over
+`modules/Blocks.lua` (1021) and `locales/enUS.lua` (1052). None is over
 the cap ([Files over the 1500-line cap](ARCHITECTURE.md#files-over-the-1500-line-cap)). `modules/Journal.lua`
 is 28 lines short of it (the settings review of 2026-12-30 moved the window's place and screen cap out to `modules/JournalLook.lua`): when the next Journal feature lands, split the Alts tab out into
 `modules/JournalAlts.lua` along the Log / Alts tab seam, before the feature is added.
