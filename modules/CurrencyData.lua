@@ -145,14 +145,17 @@ CD.LIST = {
 -- event named (quantityChange) sets the old amount, so a gain read late is still the gain the client said.
 local function announceChanges(old, new, changes)
     if not (old and old.built) then return end
+    local noted = NS.State.debug and {} or nil
     for _, e in ipairs(new.order) do
         local was = old.byKey[e.key]
         if was and not e.header and e.quantity ~= was.quantity then
             local delta = changes and tonumber(changes[e.key])
             local before = delta and (e.quantity - delta) or was.quantity
+            if noted then noted[#noted + 1] = { name = e.name, old = before, new = e.quantity } end
             NS.bus:SendMessage(NS.MSG.CURRENCY_CHANGED, e.key, before, e.quantity, e.name)
         end
     end
+    if noted then NS.SharedList.NoteChanges("Currencies", noted) end
 end
 
 local function publish(m, changes)
@@ -179,7 +182,7 @@ function CD:Read()
     local rows, complete, why = NS.SharedList.Read(CD.LIST)
     if not rows then return nil end   -- a read already runs: nothing read, nothing noted
     if why == "panel shown" then retryOnPanelHide() end
-    NS.Debug("Currencies", "full read: %d rows%s", #rows, complete and "" or (" (partial: " .. tostring(why) .. ")"))
+    NS.SharedList.NoteRead("Currencies", #rows, complete, why)
     local m = CD.Build(rows, complete)
     if t0 then Perf.Note("currencyRead", debugprofilestop() - t0) end
     return publish(m)
@@ -205,7 +208,9 @@ end
 local function readNow()
     local why = NS.SharedList.Blocked(CD.LIST)
     if why == "panel shown" then retryOnPanelHide() end
-    return why ~= "combat" and why ~= "panel shown"
+    if why ~= "combat" and why ~= "panel shown" then return true end
+    NS.SharedList.NoteWait("Currencies", why)
+    return false
 end
 
 --- The read after the first, touching no list state: every known currency again (the listed row first, then
@@ -239,7 +244,9 @@ local function flush()
     local full = wantFull or not model.built or not model.complete
     local ids, all = wantIds, wantAll
     wantFull, wantAll, wantIds = nil, nil, {}
-    if full and NS.SharedList.Blocked(CD.LIST) == nil then return CD:Read() end
+    local why = NS.SharedList.Blocked(CD.LIST)
+    if full and why == nil then return CD:Read() end
+    if full and model.built and not model.complete then NS.SharedList.NoteWait("Currencies", why) end
     local set, changes = nil, nil
     if not all and next(ids) then
         set, changes = {}, {}

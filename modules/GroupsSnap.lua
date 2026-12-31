@@ -364,7 +364,7 @@ function S.Drop()
     disarm()
     local did
     if d.kind == "section" then did = dropSection(d) else did = dropWindow(d) end
-    NS.Debug("Layout", "drop %s %s: %s", d.kind, tostring(d.key or d.id), did)
+    NS.Debug("Layout", "drop %s %s: %s", d.kind, d.key or d.id, did)
     return did
 end
 

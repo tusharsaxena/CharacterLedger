@@ -13,6 +13,7 @@ local _, NS = ...
 --
 -- A list is { name, count(), row(i), isClosed(row), key(row), toggle(i, open), canToggle(), panel() }.
 -- NS.SharedList.Read(list) -> rows, complete, reason / .Busy(name) / .Blocked(list)
+-- .NoteRead / .NoteWait / .NoteChanges: the two lists' debug lines (docs/debug.md).
 
 NS.SharedList = {}
 local SL = NS.SharedList
@@ -80,4 +81,45 @@ function SL.Read(list)
     if not ok then error(err, 0) end
     if closed then return rows, false, why or "closed" end
     return rows, true, nil
+end
+
+-- ---------------------------------------------------------------------------------------------
+-- The trace (/cl debug) the reputations and the currencies share, `tag` the list's own. Each line is built only
+-- while logging is on.
+-- ---------------------------------------------------------------------------------------------
+
+SL.NOTE_MAX = 3   -- changes named in one line; the rest are counted
+
+--- A full read ran: its rows and, when it is partial, why. Written when it says something new (a loading screen
+--- reads the same list again), and always after a read that had to wait.
+function SL.NoteRead(tag, n, complete, why)
+    if not NS.State.debug then return end
+    if complete then
+        NS.DebugChanged(tag .. ".read", tag, "full read: %d rows", n)
+        NS.DebugLog.DebugForget(tag .. ".wait")
+    else
+        NS.DebugChanged(tag .. ".read", tag, "full read: %d rows (partial: %s)", n, why)
+    end
+end
+
+--- A full read is held (`why`: "combat" or "panel shown"): once per reason until one runs. A client with no
+--- header toggle holds nothing: its partial read has said so.
+function SL.NoteWait(tag, why)
+    if not NS.State.debug or why == "no toggle" then return end
+    if NS.DebugChanged(tag .. ".wait", tag, "full read waits: %s", why) then
+        NS.DebugLog.DebugForget(tag .. ".read")
+    end
+end
+
+--- What a read found changed: `changes` ({ name, old, new } each), the first SL.NOTE_MAX named.
+function SL.NoteChanges(tag, changes)
+    if not NS.State.debug or #changes == 0 then return end
+    local parts = {}
+    for i = 1, math.min(#changes, SL.NOTE_MAX) do
+        local c = changes[i]
+        parts[i] = ("%s %s -> %s"):format(tostring(c.name), tostring(c.old), tostring(c.new))
+    end
+    local rest = #changes - #parts
+    if rest > 0 then parts[#parts + 1] = ("%d more"):format(rest) end
+    NS.Debug(tag, "changed: %s%s", table.concat(parts, ", "), NS.SessionLog:IsOverridden() and " (simulation)" or "")
 end

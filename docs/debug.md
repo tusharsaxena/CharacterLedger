@@ -5,13 +5,32 @@
 LibKa0s-DebugLog-1.0's console (`core/DebugLogSetup.lua`). `/cl debug` toggles the window;
 `/cl debug on` and `/cl debug off` turn logging on and off. The flag is session-only
 (`NS.State.debug`, off at every login and `/reload`, never saved) and independent of the window, so a
-bug can be reproduced with the console closed and read afterwards. Lines are tag-first:
-`[Set]` (the write seam), `[Test]` (test mode and its sample data), `[Sim]` (the simulator and its
-seam), `[Migrate]`, `[Bus]`, `[Click]` (a crafting overlay's cast, a click that found no armed
-overlay, a pin to the broker feed), `[Skills]` (a scan's line and row counts), `[Reps]` (a full reputation read: its rows, and why one was partial), `[Currencies]` (the same for the currency list), `[Statistics]` (the category tree's first build), `[Bonus]`,
-`[Alerts]`, `[Broker]`, `[Probe]`, `[Layout]` (a merge, split or snap drop), `[Combat]` (an action
-queued until combat ends) and `[Arrow]` (the waypoint arrow's library lines), plus the library's own
-`[Cmd]`, `[Cfg]`, `[Launcher]` and `[Lifecycle]` lines.
+bug can be reproduced with the console closed and read afterwards. Lines are tag-first.
+
+| Tag | What its lines say |
+|---|---|
+| `[Set]` | a setting written (the library, at the write seam), a profile switched, copied or reset |
+| `[Test]` | test mode on, off, refused, ended by combat |
+| `[Sim]` | the simulator and its seam |
+| `[Migrate]` | the schema's old and new version, held until logging is turned on |
+| `[Bus]` | events refused as the addon stands up again |
+| `[Click]` | one line a click on a crafting mark: the cast, or the button that did something else; a click that found no armed button, with what stood in the way; a click refused, and why; a fold; a broker pin set from the row menu |
+| `[Skills]` | a scan's line and row counts when they change, or an empty list; every skill that rose, with its ranks and whether the Journal has it |
+| `[Reps]`, `[Currencies]` | a full read's rows when they change, and why one was partial; a full read that waits, once per reason; what moved, up to three named and the rest counted |
+| `[Statistics]` | the category tree's first build |
+| `[Bonus]` | more bonus found than a skill has |
+| `[Alerts]` | an alert shown, and the toast's queue |
+| `[Broker]` | the broker library missing |
+| `[Probe]` | the probe's counts |
+| `[Layout]` | a merge, a split, a snap drop, a section detached, docked or resized |
+| `[Combat]` | an action held until combat ends, and what ran when it did |
+| `[Arrow]` | the waypoint arrow's library lines |
+| `[TIMING]` | each timed open (`modules/OpenTimers.lua`), a stepped read, a long frame |
+| `[Cmd]`, `[Cfg]`, `[Launcher]`, `[Lifecycle]` | the library's own: a refused command, the settings panel, the launcher, enable and disable |
+
+A line about a repeating pass is written only when it says something else than last time; clearing the console or turning
+logging on starts that comparison again. No line is built while logging is off. A skill-up or a change made by a
+simulation says so in its line.
 
 ## Reports
 

@@ -1735,6 +1735,19 @@ Total.
 - diagnostics: the settings section lists only the rows off their default, with their values
 - diagnostics: the merged windows print each group's columns, point and frame, junk read as empty
 
+### test_debug_trace.lua (10)
+
+- trace: a skill-up names the skill, its ranks and whether the Journal has it, one line a scan (DC-2)
+- trace: a skill-up in a simulation says so (DC-2)
+- trace: 100 scans that found the same write one line, and none is built while logging is off (DC-17)
+- trace: a read names what moved, up to three and the rest counted (DC-3)
+- trace: a full read held by combat says so once, and the read that follows always writes (DC-4)
+- trace: 100 full reads of the same list write one line, a partial one says why, and nothing is built while off
+- trace: a click refused in combat, or for want of a secure button, says so (DC-11)
+- trace: a click with no armed overlay describes the button only while logging is on (DC-1)
+- trace: what combat held is named when it runs, and a combat that held nothing is silent (DC-11)
+- trace: the fold, tab and drop lines hand their values over as they are (DC-1)
+
 ### test_diagnostics_contract.lua (9)
 
 - diagnostics contract: both forms run the report
@@ -1972,6 +1985,7 @@ Total.
 | test_sf_ccn.lua | 11 |
 | test_disabled.lua | 13 |
 | test_diagnostics.lua | 10 |
+| test_debug_trace.lua | 10 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
 | test_prose.lua | 16 |
@@ -1983,4 +1997,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1489** |
+| **Total** | **1499** |

@@ -295,6 +295,14 @@ end
 
 function SL:IsOverridden() return override ~= nil end
 
+--- Where the skill-up of `key` to `new` just sent went, for the debug line: the newest row says.
+function SL:WhereIs(key, new)
+    local log = SL:Entries()
+    local e = log[#log]
+    if not (e and e.key == key and e.new == new) then return "not stored" end
+    return override and "in the simulation's log" or "in the Journal"
+end
+
 -- The one subscription: SKILL_UP(key, old, new), stamped with the clock and the zone.
 local function onSkillUp(_, key, old, new)
     SL:Add(key, old, new, time(), GetZoneText and GetZoneText() or nil)

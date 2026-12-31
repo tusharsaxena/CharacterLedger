@@ -2680,6 +2680,26 @@ trainer gone, two skill lines and Undercity's district labels. Forever, the one 
   Quarter, Magic Quarter and Trade Quarter, as the minimap names them, with no "The". **Fail:** a "The" before a name.
   Result:
 
+## Debug trace (DBG1231, 2026-12-31)
+
+What the log says now (`docs/debug-coverage/2026-12-31/`, rows DC-1 to DC-21). Forever, the one client. Every row is new;
+type `/cl debug on` first and read the console (`/cl debug`).
+
+- **SM-DBG-1** (DC-2, DC-17) Gain a point in any skill. One `[Skills] up:` line names it with both ranks and "(in the
+  Journal)", and the Journal's Log has the row. Mine, fish or cast on for a minute without a point: no new `[Skills]`
+  line. **Fail:** a counts line at every event, or a skill-up with no line.
+  Result:
+- **SM-DBG-2** (DC-3, DC-4, DC-17) Kill something that gives reputation: one `[Reps] changed:` line with the old and new
+  standing. Go through two loading screens: no second `[Reps] full read` line. If you meet a new faction in combat, a
+  `full read waits: combat` line comes first and a `full read` line follows as combat ends. **Fail:** a wait with no
+  read after it, or a line per loading screen.
+  Result:
+- **SM-DBG-3** (DC-1, DC-11, DC-19) Left-click a crafting mark: one `crafting overlay ... cast` line and the window opens.
+  Right-click it: one line naming RightButton. In combat, click it: `refused: crafting window for ... (in combat)`.
+  Detach or dock a section in combat: a `queued` line, then `ran 1 held action` as combat ends. **Fail:** four lines for
+  one click, or a queued line with nothing after it.
+  Result:
+
 ## Release load check
 
 - **REL-LOAD-1. The release build loads clean on each client (releasing-§2.B7).** With Lua errors on

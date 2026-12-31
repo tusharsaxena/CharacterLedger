@@ -219,7 +219,7 @@ function WA.Instance()
         -- The sample's test strip is the library's (WaypointArrow minor 4, LibKa0s v1.130.0; preview-mode,
         -- *Where the strip sits*): shown with the sample, hidden with it, on Suspend and under a real target.
         sampleStrip = L["Test mode: everything shown is sample data."],
-        debug = function(_, msg) if NS.Debug then NS.Debug("Arrow", "%s", tostring(msg)) end end,
+        debug = function(_, msg) if NS.Debug then NS.Debug("Arrow", "%s", msg) end end,
     })
     inst:ConfigureFrom(get, WA.PATHS)
     return inst

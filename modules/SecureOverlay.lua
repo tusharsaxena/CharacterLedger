@@ -160,8 +160,7 @@ local function charPreClick(self, button, down)
     self:SetAttribute("type1", macro ~= "" and "macro" or nil)
     self:SetAttribute("macrotext1", macro)
     self.switch = switch
-    NS.Debug("Click", "panel overlay %s: %s, macro %q, Skills tab after: %s", tostring(self.key), target,
-        macro, tostring(switch))
+    NS.Debug("Click", "panel overlay %s: %s, macro %q, Skills tab after: %s", self.key, target, macro, switch)
 end
 
 --- A "spell" overlay's PreClick (insecure, out of combat: an overlay is never armed in combat): the
@@ -183,9 +182,14 @@ local function passToRow(self, button)
     end
 end
 
---- Any overlay's release over its row: the pass-through alone.
+--- Any overlay's release over its row: the pass-through alone, traced for any click but the plain left one
+--- (whose action has its own line).
 local function rowPostClick(self, button, down)
     if down or not self.row then return end
+    local shift = isShift()
+    if shift or button ~= "LeftButton" then
+        NS.Debug("Click", "overlay %s: %s%s", self.key, shift and "shift-" or "", button)
+    end
     passToRow(self, button)
 end
 
@@ -199,10 +203,10 @@ local function charPostClick(self, button, down)
     rowPostClick(self, button, down)
 end
 
---- A "spell" overlay's release: the cast's trace on a left click, then the pass-through.
+--- A "spell" overlay's release: the cast's trace on a plain left click, then the pass-through.
 local function spellPostClick(self, button, down)
-    if not down and self.row and button == "LeftButton" then
-        NS.Debug("Click", "crafting overlay %s cast %s", tostring(self.key), tostring(self:GetAttribute("spell")))
+    if not down and self.row and button == "LeftButton" and not isShift() then
+        NS.Debug("Click", "crafting overlay %s cast %s", self.key, self:GetAttribute("spell"))
     end
     rowPostClick(self, button, down)
 end
@@ -211,7 +215,6 @@ end
 local POST = { char = charPostClick, spell = spellPostClick }
 
 local function postClick(self, button, down)
-    NS.Debug("Click", "overlay %s PostClick %s down=%s", tostring(self.key), tostring(button), tostring(down))
     local handler = POST[self.kind] or rowPostClick
     handler(self, button, down)
 end
@@ -244,9 +247,6 @@ local function make(key, want)
     b:SetScript("PostClick", postClick)
     b:HookScript("OnEnter", hover("OnEnter"))
     b:HookScript("OnLeave", hover("OnLeave"))
-    b:HookScript("OnMouseDown", function(self, button)
-        NS.Debug("Click", "overlay %s mouse-down %s", tostring(self.key), tostring(button))
-    end)
     b:Hide()
     b.key = key
     overlays[key] = b
@@ -509,6 +509,9 @@ local function onCombatEnd()
     local keys, fns = order, queue
     queue, order = {}, {}
     for _, key in ipairs(keys) do fns[key]() end
+    if #keys > 0 and NS.State.debug then
+        NS.Debug("Combat", "ran %d held action%s: %s", #keys, #keys == 1 and "" or "s", table.concat(keys, ", "))
+    end
     SO:Sync()
 end
 

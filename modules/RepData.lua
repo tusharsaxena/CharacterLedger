@@ -158,7 +158,9 @@ end
 
 -- The standings that moved since `old`, as REP_CHANGED(key, old, new, name, oldReaction, newReaction).
 local function announceChanges(old, new)
-    for _, c in ipairs(RD.Changes(old, new)) do
+    local changes = RD.Changes(old, new)
+    NS.SharedList.NoteChanges("Reps", changes)
+    for _, c in ipairs(changes) do
         NS.bus:SendMessage(NS.MSG.REP_CHANGED, c.key, c.old, c.new, c.name, c.oldReaction, c.newReaction)
     end
 end
@@ -189,7 +191,7 @@ function RD:Read()
     local rows, complete, why = NS.SharedList.Read(RD.LIST)
     if not rows then return nil end   -- a read already runs: nothing read, nothing noted
     if why == "panel shown" then retryOnPanelHide() end
-    NS.Debug("Reps", "full read: %d rows%s", #rows, complete and "" or (" (partial: " .. tostring(why) .. ")"))
+    NS.SharedList.NoteRead("Reps", #rows, complete, why)
     local m = RD.Build(rows, complete)
     if t0 then Perf.Note("repRead", debugprofilestop() - t0) end
     return publish(m)
@@ -216,7 +218,9 @@ end
 local function readNow()
     local why = NS.SharedList.Blocked(RD.LIST)
     if why == "panel shown" then retryOnPanelHide() end
-    return why ~= "combat" and why ~= "panel shown"
+    if why ~= "combat" and why ~= "panel shown" then return true end
+    NS.SharedList.NoteWait("Reps", why)
+    return false
 end
 
 --- The read after the first: each known faction again by id (the listed row first, then GetFactionDataByID,
@@ -247,7 +251,9 @@ local function flush()
     timer = nil
     local full = wantFull or not model.built or not model.complete
     wantFull = nil
-    if full and NS.SharedList.Blocked(RD.LIST) == nil then return RD:Read() end
+    local why = NS.SharedList.Blocked(RD.LIST)
+    if full and why == nil then return RD:Read() end
+    if full and model.built and not model.complete then NS.SharedList.NoteWait("Reps", why) end
     return RD:Refresh()
 end
 
