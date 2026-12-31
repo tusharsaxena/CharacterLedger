@@ -1,6 +1,8 @@
 # Ka0s Character Ledger: debug coverage, plan, 2026-12-31, second run
 
-Status: awaiting rulings
+Status: building
+
+The owner ruled on 2026-12-31: "yes, as recommended".
 
 The question is saved in `docs/pre-release-checklist/attempt.json` under the debug step.
 
@@ -8,7 +10,7 @@ The question is saved in `docs/pre-release-checklist/attempt.json` under the deb
 
 | Row | Id | Ruling | Test | Smoke row | Commit |
 |---|---|---|---|---|---|
-| DC-1 | `DEBUG:missing:modules/StatData.lua:read:raised` | | | | |
+| DC-1 | `DEBUG:missing:modules/StatData.lua:read:raised` | yes | `tests/test_debug_trace.lua`, "the second run's DC-1" | none, the suite shows it | |
 
 ## Counts
 

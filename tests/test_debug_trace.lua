@@ -1,6 +1,7 @@
 -- tests/test_debug_trace.lua — what the debug trace (`/cl debug on`) says of the addon's flows, and that it costs
 -- nothing while logging is off (debug-logging-§4, §8, §9, §10): the rows DC-1 to DC-21 of
--- docs/debug-coverage/2026-12-31/. The kit's sentinels (tests/_kit/secrets.lua) stand in for hidden values.
+-- docs/debug-coverage/2026-12-31/ and the one row of docs/debug-coverage/2026-12-31-2/.
+-- The kit's sentinels (tests/_kit/secrets.lua) stand in for hidden values.
 local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
@@ -710,6 +711,38 @@ test("trace: stats the game hides are counted when that starts and ends, never s
     restore()
     SD.model, SD.index, SD.__last = model, index, last
     if not ok then error(err, 0) end
+end)
+
+test("trace: a stat whose game function raises names the stat and its error once (the second run's DC-1)", function()
+    -- red under: a stat that leaves the window with no line, a line at every scan, or text built while logging is off.
+    local SD = NS.StatData
+    local model, index, last = SD.model, SD.index, SD.__last
+    SD.__last = {}
+    local restore = T.installSecretValue()
+    local err = "bad argument #1"
+    local fn = function() error(err, 0) end
+    local ok, failed = pcall(withFakes, { UnitStat = function(...) return fn(...) end }, function()
+        local out = tagged(trace(function()
+            for _ = 1, 100 do SD:Scan() end
+            err = "no such unit"
+            for _ = 1, 100 do SD:Scan() end
+        end), "Stats")
+        assertEqual(#out, 10, "one line per stat and error: " .. table.concat(out, "\n"))
+        assertLine(out, "[Stats] strength unreadable: bad argument #1")
+        assertLine(out, "[Stats] strength unreadable: no such unit")
+        assertTrue(SD:Get("strength") == nil, "the stat is missing, as before")
+        err = T.secret("4748")
+        out = tagged(trace(function() SD:Scan() end), "Stats")
+        assertEqual(table.concat(out, "\n"), "[Stats] 5 stats are hidden by the game, last known values shown",
+            "a hidden error counts as a hidden stat, unquoted")
+        err = "bad argument #1"
+        assertEqual(builtOff({ "modules/StatData.lua" }, function() SD:Scan() end), 0, "nothing built")
+        fn = function() return nil end
+        assertEqual(#tagged(trace(function() SD:Scan() end), "Stats"), 0, "a function that answers nothing is no error")
+    end)
+    restore()
+    SD.model, SD.index, SD.__last = model, index, last
+    if not ok then error(failed, 0) end
 end)
 
 test("trace: buffs the game hides, and a bonus past its modifier, are one line each until they change (DC-13, DC-21)", function()

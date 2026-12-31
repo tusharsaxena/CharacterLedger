@@ -19,7 +19,7 @@ bug can be reproduced with the console closed and read afterwards. Lines are tag
 | `[Reps]`, `[Currencies]` | a full read's rows when they change, and why one was partial; a full read that waits, once per reason; what moved, up to three named and the rest counted |
 | `[Statistics]` | the category tree's first build |
 | `[Bonus]` | more bonus found than a skill has, once until the numbers change; the game hiding the buffs, and when they can be read again |
-| `[Stats]` | how many stats the game hides, when that changes, and when all can be read again; a count, never a value |
+| `[Stats]` | how many stats the game hides, when that changes, and when all can be read again; a count, never a value; a stat whose game function raised, with the error, once per stat and error |
 | `[Waypoint]` | who shows a waypoint (TomTom, the map pin, chat) and why it was not a better one; why the arrow went away |
 | `[Trainers]` | a trainer popup with no trainer recorded for the faction |
 | `[Alerts]` | an alert shown, and the toast's queue; why one did not show, once per skill and reason a session |

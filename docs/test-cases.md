@@ -1740,7 +1740,7 @@ Total.
 - diagnostics: the settings section lists only the rows off their default, with their values
 - diagnostics: the merged windows print each group's columns, point and frame, junk read as empty
 
-### test_debug_trace.lua (25)
+### test_debug_trace.lua (26)
 
 - trace: a skill-up names the skill, its ranks and whether the Journal has it, one line a scan (DC-2)
 - trace: a skill-up in a simulation says so (DC-2)
@@ -1764,6 +1764,7 @@ Total.
 - trace: a waypoint says who shows it, or why it went to chat (DC-12)
 - trace: the arrow says why it went away, and an empty trainer popup says so (DC-12)
 - trace: stats the game hides are counted when that starts and ends, never shown (DC-13)
+- trace: a stat whose game function raises names the stat and its error once (the second run's DC-1)
 - trace: buffs the game hides, and a bonus past its modifier, are one line each until they change (DC-13, DC-21)
 - trace: a broker token that raises names its error once (DC-15)
 - trace: a missing broker library is told when logging is turned on, not lost at load (DC-14)
@@ -2005,7 +2006,7 @@ Total.
 | test_sf_ccn.lua | 11 |
 | test_disabled.lua | 14 |
 | test_diagnostics.lua | 11 |
-| test_debug_trace.lua | 25 |
+| test_debug_trace.lua | 26 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
 | test_prose.lua | 16 |
@@ -2017,4 +2018,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1519** |
+| **Total** | **1520** |

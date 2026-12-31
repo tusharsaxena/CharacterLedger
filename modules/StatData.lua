@@ -210,6 +210,13 @@ local function lastPlain(def, ctx)
     return e
 end
 
+-- A stat whose client function raised leaves the window: its error, once per stat and error a session (a hidden
+-- error never gets here: read counts it as a hidden value).
+local function noteRaised(key, err)
+    if not NS.State.debug then return end
+    NS.DebugOnce("stat:" .. key .. ":" .. tostring(err), "Stats", "%s unreadable: %s", key, err)
+end
+
 --- One def -> an unfinished entry, or nil when its API is absent or answers nothing. A secret
 --- answer keeps the last plain value (stale) until a later scan reads it plain again.
 local function read(def, ctx)
@@ -225,6 +232,7 @@ local function read(def, ctx)
         S.sawSecret, S.hidden = true, (S.hidden or 0) + 1
         return lastPlain(def, ctx)
     end
+    if not ok then noteRaised(def.key, value) end
     return nil
 end
 
