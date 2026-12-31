@@ -48,7 +48,8 @@ per iteration, frame methods excluded.
 where no window has been built, through the kit's `tests/_kit/perf_budget.lua`. Each prints one `budget:` line and
 the run exits 1 on any breach (a release check, never a commit gate). Wall clock is judged against the owner's
 budgets times the kit's factor (2): first open 50 ms, a transition or repaint 16 ms, any other frame 16 ms. The
-deterministic figures are judged strictly against ceilings, the figures measured on 2026-12-20 plus about 2%:
+deterministic figures are judged strictly against ceilings, the figures measured when each check was added (most on 2026-12-20) plus about 2%,
+moved since only with the cause noted beside the row:
 bytes, client API calls, frames created, AceGUI widgets made, rows laid (`NS.Rows.Acquire` calls) and, for the
 report verbs, console lines written. The data is test mode's sample character (`defaults/Preview_Forever.lua`)
 drawn without test mode's surfaces, so the first opens stay first.

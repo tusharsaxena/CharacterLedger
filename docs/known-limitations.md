@@ -9,8 +9,7 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
 - The Main window style (round 7, R7-6) shows the window's row tooltip on the shared
   GameTooltip, placed beside the panel (AD-92-SM: `NS.Chrome.PlaceBeside` against the panel, the
   row's group; SM-TIP-6), so it no longer overlaps the panel. Both sit at TOOLTIP; if neither side
-  of the panel has room the tooltip falls back to centered below it. The overlay over a panel row is laid at the hover and re-laid on a scroll; the panel
-  never moves while it shows. Unverified in game.
+  of the panel has room the tooltip falls back to centered below it. Unverified in game.
 - The Skills tab's switch and redraw after the secure open (`NS.Interact.ShowSkillsTab`,
   `NS.Compat.RefreshSkillsTab`) run tainted: `SkillsFrame:OnShow` reads the skill list under the
   addon's taint. Unverified in game whether any of its reads come back secret. Ratified as an
@@ -36,7 +35,7 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
 - Two columns place each docked block in the shorter column so far, so the block order reads down
   the columns by height rather than strictly left to right.
 - Broker displays that only call a data object's `OnTooltipShow` show no feed tooltip: the feed
-  supplies `OnEnter` / `OnLeave` (its rows are clickable), not `OnTooltipShow`.
+  supplies `OnEnter` / `OnLeave` (its section headers take a click), not `OnTooltipShow`.
 - The Alts matrix shows five characters across at the default width (more as the window widens,
   up to twelve); Shift + mouse wheel pages through the rest, the wheel alone through the rows.
 - The Log's ranges reach only as far back as the stored log: `char.log` is a ring of the newest
@@ -54,8 +53,9 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
   window test mode opened. The first-run skin picker previews through test mode, so it shows them too.
   The toast stack holds three (`A.STACK`).
 - While test mode is on (round 6) every surface says so: the main window and the Journal carry the
-  amber test-mode strip under their titles (the Journal's tabs and body move down by its height), and
-  the LDB tooltip carries the same line in `sem.warn` right under its title (`NS.Broker.AddTestModeLine`).
+  amber test-mode strip under their titles (the Journal's tabs and body move down by its height), as do
+  the detached and merged windows and the LDB tooltip's Main window style; the Classic style carries the
+  same words in `sem.warn` right under its title (`NS.Broker.AddTestModeLine`).
 - Test mode's lure timer counts from when test mode turned on and is redrawn on the next repaint,
   not every second (the live ticker follows only live temp bonuses).
 - On a client that is not enUS, the skill lines are matched on their skill-line ID, which every
@@ -102,7 +102,7 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
   selected. Computed here, not by another addon (the owner's call). Unverified in game.
 - The trainer popup's Set waypoint button (round 6, R6-6) reads `Set waypoint` alone and is disabled
   whenever a waypoint could only go to chat (`NS.Waypoints:Blocked`): the data has no coordinates for
-  the trainer (every profession trainer today), Show waypoints with is Chat only, or neither the native
+  the trainer (none since 2026-11-24), Show waypoints with is Chat only, or neither the native
   pin API nor a usable TomTom is there (Character Ledger's arrow never uses TomTom). Its tooltip says which; Print to chat always works. A disabled button's
   tooltip needs `SetMotionScriptsWhileDisabled`, called when the client has it. Unverified in game.
 - Character Ledger's waypoint arrow (round 6, R6-11) shows only with a native pin set
@@ -147,9 +147,11 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
 - Every client API the data modules use is assumed until `/cl probe` confirms it
   ([forever-quirks.md](forever-quirks.md), the addon's own section). The kit's Forever API set
   already lists the skill list as `C_SkillInfo.*` rather than the 1.12 globals.
-- **Trainer data (GitHub issue #3).** Since round 3: 145 of the 201 records are confirmed
-  (`docs/trainer-probe/2026-11-23-r5/report.md`); the 55 Forever-only trainers ship unverified ("Forever-only,
-  from QuestieDB spawn, not yet seen in game") with ranks read from their titles (a plain craft title as
+- **Trainer data (GitHub issue #3).** Since round 3: the probe confirms 145 of the 201 records
+  (`docs/trainer-probe/2026-11-23-r5/report.md`). It holds back the 55 Forever-only trainers ("Forever-only,
+  from QuestieDB spawn, not yet seen in game"); since GitHub issue #10 those and the one other record it does
+  not confirm carry the seeds run's ForeverDB evidence as `verified` (`defaults/TrainerEvidence_Forever.lua`),
+  so all 201 are verified from sources, none by sight. The 55 ship with ranks read from their titles (a plain craft title as
   Journeyman; Melbin Powderfuse keeps that reading and is also labeled a Goblin Engineering trainer, GitHub
   issue #12), and Linzy Blackbolt and Patricia Egan
   stand on one point in QuestieDB. The capitals' "Artisan" trainers train Expert, and a craft's Artisan is

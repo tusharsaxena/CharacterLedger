@@ -78,7 +78,8 @@ design mockups, and nothing in it mirrors a DB2 row.
       they compare. A replay re-fetches the pinned tag, which is immutable.
   - **The `verified` flags are not this tool's.** No seeds ruling changes them. Since GitHub issue
     #3 the trainers' flags come from the offline trainer probe (`tools/trainer_probe.lua`, its
-    generated `defaults/TrainerProvenance_Forever.lua`); the other seeds' stay the owner's
+    generated `defaults/TrainerProvenance_Forever.lua`), and since #10 a record the probe does not confirm
+    takes the tag `seeds.py evidence` writes (`defaults/TrainerEvidence_Forever.lua`); the other seeds' stay the owner's
     smoke-pass state.
 - **Trainer references beyond DB2** (issue #3, and #2's comment naming ItemTree). The client's DB2
   holds no trainer NPC, so names, roles and positions are checked by the trainer probe (and, since

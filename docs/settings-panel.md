@@ -34,9 +34,10 @@ Defaults clear a key with no row of its own. Each page's Defaults restores its o
 Broker page's leaves the hidden rows hidden (and its pins, which are no schema rows), the Rows page's
 shows every one again. Each Defaults tooltip lists what it resets.
 
-The text templates (`bars.textTemplate`, `broker.template`) are two rows each, built by
+The text templates (`bars.textTemplate`, each unlinked surface's own, and each feed's
+`broker.feeds.<family>.template`) are two rows each, built by
 `NS.TemplateRows` (`settings/OptionsSetup.lua`): a session-only presets dropdown
-(`bars.textPreset`, `broker.preset`) whose last choice is *Custom*, and the stored
+(`bars.textPreset`, `broker.feeds.<family>.preset`) whose last choice is *Custom*, and the stored
 template itself as an EditBox (`dialogControl = "EditBox"`), drawn only while the dropdown reads
 Custom (`shownWhen`). The dropdown reads the preset the stored string matches, else Custom; a
 preset writes its template through `NS.SetByPath`; Custom writes nothing and shows the box, which

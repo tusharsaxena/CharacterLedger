@@ -103,9 +103,9 @@ the toast; a profile reload, or a write to the scale, re-reads its position and 
 ## Broker (T4.1)
 
 `modules/Broker.lua` keeps the last `SKILLS_UPDATED` and `STATS_UPDATED` models, counts the
-session's gains from `SKILL_UP`, and re-renders the one feed's template (`profile.broker.template`)
-on every message; an unchanged text is not re-assigned. Any `SKILL_UP` flashes "^ <name> <new>" on
-the feed for `profile.broker.flashSeconds` (one AceTimer, restarted by the next skill-up). The
+session's gains from `SKILL_UP`, and re-renders each feed's own template (`profile.broker.feeds.<family>.template`)
+on every message; an unchanged text is not re-assigned. A `SKILL_UP` flashes "^ <name> <new>" on
+its family's feed for `profile.broker.flashSeconds` (one AceTimer, restarted by the next skill-up). The
 tooltip is filled on hover from the same models: the sections `profile.broker.tooltip.sections`
 switches on, less the keys in `broker.tooltip.hiddenSkills` / `hiddenStats` (never the window's
 `skills.hidden` / `stats.hidden`), drawn on the feed's own skinned frame or, with
@@ -171,7 +171,7 @@ broker's session state and the live log back and repaints once.
 - `OnEnable` registers the launcher, moves the `disabled` hold to match `enabled`, registers the
   runtime events (Event Subscriptions in [ARCHITECTURE.md](ARCHITECTURE.md)) and shows the first-run
   skin picker once per profile.
-- The window lays its docked blocks into one or two columns (`layout.columns`, the shorter column
+- The window lays its docked blocks into one or two columns (`windows.<family>.columns`, the shorter column
   first) on every layout change and redraws values in place otherwise; a strata, scale or opacity
   write applies at once (`MainWindow.ApplySettings`) and re-syncs the crafting overlays.
 - `enabled = false` (or a perf capture) stands the addon down through the one latch: the window

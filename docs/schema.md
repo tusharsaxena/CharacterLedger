@@ -105,7 +105,8 @@ CharacterLedgerDB
                       point = false,    -- point: drag-only, written only by modules/Detached.lua
                       sort = "name" }   -- "name" | "value" | "valueAsc" | "progress" (round 3)
       blocks.weapon.belowCapOnly = false   -- the detached compact preset's filter (M5 polish)
-      blocks.<id>.width = 280              -- the detached window's width, 200 to 600 step 10 (FB-SM-04); its corner grip writes it
+      blocks.<id>.width = 280              -- the detached window's width, 200 to 600 step 10 (FB-SM-04); its corner grip writes it;
+                                           -- 320 on the tree families' one block each, which store no sort or filter
       blocks.<id>.filter = "all"           -- the header's filter mark, one of the block's set
                                            -- (NS.Blocks.FILTER_SETS): primary, secondary "all" |
                                            -- "belowCap" | "atCap"; weapon "all" | "learned" |
@@ -301,9 +302,9 @@ CharacterLedgerDB
 
 Session-only rows (never stored): `state.debugConsole` (the console checkbox), `state.testMode` and
 `state.sim` (the Sim mode checkbox, T5.2), the template presets dropdowns `bars.textPreset`,
-`surfaces.detached.bars.textPreset`, `surfaces.broker.bars.textPreset` and `broker.preset`, which read
+`surfaces.detached.bars.textPreset`, `surfaces.broker.bars.textPreset` and each feed's `broker.feeds.<family>.preset`, which read
 the preset the stored template matches and write it to the template beside it (`bars.textTemplate`,
-`surfaces.<s>.bars.textTemplate`, `broker.template`; docs/settings-panel.md), and each surface tab's
+`surfaces.<s>.bars.textTemplate`, `broker.feeds.<family>.template`; docs/settings-panel.md), and each surface tab's
 *Source tab* picker `surfaces.<s>.copyFrom` (GitHub issue #1, Bars > <tab> > Copy settings from), a
 file-local choice in `settings/Bars.lua` that reads `main` until picked and that a page Defaults puts
 back. Neither picker is in the defaults tree; the library's `resolvesInDefaults` skips both. Nothing a simulation does is stored: its session log is a
@@ -486,8 +487,8 @@ Detached windows style through `NS.Detached.ApplyStyle`.
 | 18 → 19 | `logRowsKept`, every character | a Log row per reputation or currency change (R5-SM-10), with `oldReaction` and `newReaction` when a standing moved (new optional fields): every stored row of every character's `char.<key>.log` is kept, a merged session row from before as it was; a change row with no name names its key, and an amount stored as text reads back as a number |
 | 19 → 20 | `journalHeightSplit`, per profile | the Journal's Alts bars get their own height (GitHub issue #1), `bars.journalHeight`, whose default is `bars.miniHeight`'s; `miniHeight` stays the LDB tooltip's. A copy, not a move: a stored `miniHeight` other than its default is copied to `journalHeight`, unless a `journalHeight` other than its default is already stored (the guard compares to the default, never to presence, so a stored default is no choice); both literals are read from the defaults tree; a fresh profile passes through |
 | 20 → 21 | `specsCleaned`, global | each character's record gains `specs` (GitHub issue #12), a new optional field: nothing is copied; a stored `specs` that is not a table goes, and inside one every entry that names no specialization of `defaults/Specializations_Forever.lua` or whose value is neither `"spell"` nor `"manual"` goes; an emptied one goes |
-| 22 → 23 | `waypointProviderShared`, per profile | one shared waypoint list (LibKa0s#141, the owner's R14): `waypoints.provider` takes the library's words (`auto`, `tomtom`, `arrow`, `chat`) through `LibKa0s-WaypointArrow-1.0`'s `MigrateProvider(old, "CharacterLedger")` (an inline copy of its mapping without the library): a stored `method = "chat"` becomes `provider = "chat"`, R8-CL3's stored `"tomtom"` or `"arrow"` stays, any other stored provider answers `"auto"`, and nothing stored keeps the default `"auto"`; `waypoints.method` goes |
 | 21 → 22 | `titleBandRetired`, per profile | a window's title bar is never player-hideable (TB-CL, owner ruling D3; standalone-windows v2.132.0): Layout > Detached windows' Title band is retired, so a stored `layout.detached.titleBand` (`"always"`, `"hover"` or `"never"`) goes, whatever it holds, and every detached and merged window shows its band |
+| 22 → 23 | `waypointProviderShared`, per profile | one shared waypoint list (LibKa0s#141, the owner's R14): `waypoints.provider` takes the library's words (`auto`, `tomtom`, `arrow`, `chat`) through `LibKa0s-WaypointArrow-1.0`'s `MigrateProvider(old, "CharacterLedger")` (an inline copy of its mapping without the library): a stored `method = "chat"` becomes `provider = "chat"`, R8-CL3's stored `"tomtom"` or `"arrow"` stays, any other stored provider answers `"auto"`, and nothing stored keeps the default `"auto"`; `waypoints.method` goes |
 
 No step for the minimize mark's folded state (MIN-CL): `windows.<family>.minimized` and `journal.minimized` are
 new keys defaulting to `false`, so an existing profile opens every window expanded.
