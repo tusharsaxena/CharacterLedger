@@ -22,6 +22,7 @@ local function playerFaction()
     if type(UnitFactionGroup) ~= "function" then return nil end
     return (UnitFactionGroup("player"))
 end
+Trainers.PlayerFaction = playerFaction   -- the trainer popup's debug line names it
 
 local function playerRace()
     if type(UnitRace) ~= "function" then return nil end

@@ -1722,12 +1722,13 @@ Total.
 - disabled 9: a pinned statistic moves again after a stand-down that dropped its waiting re-read
 - disabled 10: releasing ONE hold does not resurrect an addon the other holds down
 
-### test_diagnostics.lua (10)
+### test_diagnostics.lua (11)
 
-- diagnostics: the report carries this addon's ten sections and raises in none
+- diagnostics: the report carries this addon's sections and raises in none
 - diagnostics: stood down, the state section says so and reads nothing else
-- diagnostics: the section list is identity, settings, state, skin, the four domain sections, sim, rejected, timing
+- diagnostics: the section list is identity, settings, state, skin, the five domain sections, sim, rejected, timing
 - diagnostics: model counts the skills by category and learned state, the stats and the stores
+- diagnostics: lists covers the shared lists, statistics, pins, alerts, waypoint and Journal, reading only (DC-16)
 - diagnostics: probe summarizes the skill API and the probed globals without expanding a header
 - diagnostics: bonuses lists each skill's modifier and the cached sources, collecting none
 - diagnostics: bonuses says so when nothing is cached yet
@@ -1735,7 +1736,7 @@ Total.
 - diagnostics: the settings section lists only the rows off their default, with their values
 - diagnostics: the merged windows print each group's columns, point and frame, junk read as empty
 
-### test_debug_trace.lua (19)
+### test_debug_trace.lua (25)
 
 - trace: a skill-up names the skill, its ranks and whether the Journal has it, one line a scan (DC-2)
 - trace: a skill-up in a simulation says so (DC-2)
@@ -1756,6 +1757,12 @@ Total.
 - trace: the Journal says what its tab lists, once until it changes (DC-8)
 - trace: test mode writes one line on and one line off (DC-20)
 - trace: an alert that does not show says why, once per entry and reason (DC-9)
+- trace: a waypoint says who shows it, or why it went to chat (DC-12)
+- trace: the arrow says why it went away, and an empty trainer popup says so (DC-12)
+- trace: stats the game hides are counted when that starts and ends, never shown (DC-13)
+- trace: buffs the game hides, and a bonus past its modifier, are one line each until they change (DC-13, DC-21)
+- trace: a broker token that raises names its error once (DC-15)
+- trace: a missing broker library is told when logging is turned on, not lost at load (DC-14)
 
 ### test_diagnostics_contract.lua (9)
 
@@ -1993,8 +2000,8 @@ Total.
 | test_testsim.lua | 44 |
 | test_sf_ccn.lua | 11 |
 | test_disabled.lua | 13 |
-| test_diagnostics.lua | 10 |
-| test_debug_trace.lua | 19 |
+| test_diagnostics.lua | 11 |
+| test_debug_trace.lua | 25 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
 | test_prose.lua | 16 |
@@ -2006,4 +2013,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1508** |
+| **Total** | **1515** |

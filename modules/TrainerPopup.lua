@@ -798,6 +798,7 @@ function P.Show(key)
     refreshActions()
     NS.Fade.Show(frame)
     startTicker()
+    if NS.State.debug and #all == 0 then NS.Debug("Trainers", "%s: none recorded for %s", key, NS.Trainers.PlayerFaction()) end
 end
 
 --- Lay the open popup out again (its cards' text re-measured); a no-op while it is hidden.

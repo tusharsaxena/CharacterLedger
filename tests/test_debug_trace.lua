@@ -599,3 +599,183 @@ test("trace: an alert that does not show says why, once per entry and reason (DC
     A.Reset()
     if not ok then error(err, 0) end
 end)
+
+-- ---------------------------------------------------------------------------------------------
+-- Waypoints and trainers (DC-12)
+-- ---------------------------------------------------------------------------------------------
+
+--- Run `fn(trainer, rec)` with a map API whose pin works unless rec.takes is false or rec.raises is true.
+local function withPin(fn)
+    local WA, wp = NS.WaypointArrow, NS.db.profile.waypoints
+    local rec = { takes = true, has = true }
+    local world = M.__map
+    M.__map = { player = { 0.4, 0.4 }, worlds = { [1453] = { instance = 0, ox = 0, oy = 0, w = 1000, h = 1000 } } }
+    local api = M.__newMapApi()
+    api.SetUserWaypoint = function(p) if rec.raises then error("no pin") end rec.point, rec.has = p, true end
+    api.CanSetUserWaypointOnMap = function() return rec.takes end
+    api.ClearUserWaypoint = function() rec.has = false end
+    api.HasUserWaypoint = function() return rec.has end
+    api.GetUserWaypoint = function() return rec.point end
+    NS.db.profile.waypoints = { provider = "arrow", announce = false, arrow = true, arrowScale = 1 }
+    local ok, err = pcall(withFakes, {
+        C_Map = api, C_SuperTrack = { SetSuperTrackedUserWaypoint = function() end },
+        UiMapPoint = { CreateFromCoordinates = function(id, x, y)
+            return { uiMapID = id, position = M.CreateVector2D(x, y) } end },
+    }, function() fn({ name = "Woo Ping", city = "Stormwind", mapID = 1453, x = 50, y = 50, teaches = { "swords" } }, rec) end)
+    WA.StandDown()
+    M.__map, NS.db.profile.waypoints = world, wp
+    if not ok then error(err, 0) end
+end
+
+test("trace: a waypoint says who shows it, or why it went to chat (DC-12)", function()
+    -- red under: a TomTom that raised, a pin the map refused or a trainer without coordinates that leaves no line.
+    local Wp, WA = NS.Waypoints, M.LibStub("LibKa0s-WaypointArrow-1.0")
+    withPin(function(trainer, rec)
+        local function set(t) return table.concat(tagged(trace(function() Wp:Set(t) end), "Waypoint"), "\n") end
+        assertEqual(set(trainer), "[Waypoint] Woo Ping: map pin and arrow")
+        NS.db.profile.waypoints.arrow = false
+        assertEqual(set(trainer), "[Waypoint] Woo Ping: map pin")
+        rec.raises = true
+        assertEqual(set(trainer), "[Waypoint] Woo Ping: chat only, the map pin could not be set")
+        rec.takes = false
+        assertEqual(set(trainer), "[Waypoint] Woo Ping: chat only, this map takes no pin")
+        assertEqual(set({ name = "Ultham", city = "Kharanos" }), "[Waypoint] Ultham: chat only, no coordinates")
+        NS.db.profile.waypoints.provider = "chat"
+        assertEqual(set(trainer), "[Waypoint] Woo Ping: chat only, Show waypoints with is Chat only")
+        NS.db.profile.waypoints.provider = "auto"
+        local loaded, add = WA.TomTomLoaded, WA.AddTomTomWaypoint
+        WA.TomTomLoaded, WA.AddTomTomWaypoint = function() return true end, function() return true end
+        local ok, err = pcall(function()
+            assertEqual(set(trainer), "[Waypoint] Woo Ping: TomTom")
+            WA.AddTomTomWaypoint = function() return false end
+            rec.takes, rec.raises = true, false
+            assertEqual(set(trainer), "[Waypoint] Woo Ping: TomTom failed, map pin")
+            rec.takes = false
+            assertEqual(set(trainer), "[Waypoint] Woo Ping: TomTom failed, chat only, this map takes no pin")
+        end)
+        WA.TomTomLoaded, WA.AddTomTomWaypoint = loaded, add
+        if not ok then error(err, 0) end
+    end)
+end)
+
+test("trace: the arrow says why it went away, and an empty trainer popup says so (DC-12)", function()
+    -- red under: an arrow that vanishes in silence, or a line for a pin that is still the arrow's.
+    withPin(function(trainer, rec)
+        local WA = NS.WaypointArrow
+        NS.Waypoints:Set(trainer)
+        assertEqual(#tagged(trace(function() WA.OnWaypointUpdated() end), "Waypoint"), 0, "the pin is the arrow's")
+        rec.point = M.UiMapPoint.CreateFromCoordinates(1453, 0.1, 0.1)
+        assertLine(trace(function() WA.OnWaypointUpdated() end), "[Waypoint] arrow hidden: the pin was moved")
+        NS.Waypoints:Set(trainer)
+        rec.has = false
+        assertLine(trace(function() WA.OnWaypointUpdated() end), "[Waypoint] arrow hidden: the pin was cleared")
+    end)
+    withFakes({ UnitFactionGroup = function() return "Alliance" end }, function()
+        local P = NS.TrainerPopup
+        local out = trace(function() P.Show("nosuchskill"); P.Hide(); P.Show("swords"); P.Hide() end)
+        assertEqual(table.concat(tagged(out, "Trainers"), "\n"), "[Trainers] nosuchskill: none recorded for Alliance")
+    end)
+end)
+
+-- ---------------------------------------------------------------------------------------------
+-- What the client hides, and what raises (DC-13, DC-14, DC-15, DC-21)
+-- ---------------------------------------------------------------------------------------------
+
+test("trace: stats the game hides are counted when that starts and ends, never shown (DC-13)", function()
+    -- red under: an old number on screen with no line, a line at every scan, or a line that carries the value.
+    local SD = NS.StatData
+    local model, index, last = SD.model, SD.index, SD.__last
+    SD.__last = {}
+    local restore = T.installSecretValue()
+    local hide = false
+    local ok, err = pcall(withFakes, {
+        UnitStat = function() if hide then return T.secret(43), T.secret(4748), 5, 0 end return 43, 48, 5, 0 end,
+    }, function()
+        assertEqual(#tagged(trace(function() SD:Scan() end), "Stats"), 0, "nothing hidden, nothing said")
+        local out = tagged(trace(function()
+            hide = true
+            for _ = 1, 100 do SD:Scan() end
+            hide = false
+            for _ = 1, 100 do SD:Scan() end
+        end), "Stats")
+        assertEqual(table.concat(out, "\n"),
+            "[Stats] 5 stats are hidden by the game, last known values shown\n[Stats] all stats readable again")
+        assertNoLine(out, "4748")
+        hide = true
+        assertEqual(builtOff({ "modules/StatData.lua" }, function() SD:Scan() end), 0, "nothing built")
+        assertEqual(SD.hidden, 5, "the diagnostics' count")
+        hide = false
+        SD:Scan()
+    end)
+    restore()
+    SD.model, SD.index, SD.__last = model, index, last
+    if not ok then error(err, 0) end
+end)
+
+test("trace: buffs the game hides, and a bonus past its modifier, are one line each until they change (DC-13, DC-21)", function()
+    -- red under: a read that keeps the old buffs in silence, or the same line at every tooltip and update.
+    local B, SD = NS.Bonuses, NS.SkillData
+    local blocked, modifier = false, 2
+    NS.SkillData = { Get = function() return { key = "mining", name = "Mining", rank = 60, max = 75, modifier = modifier,
+                                              learned = true } end, Enable = function() end }
+    local ok, err = pcall(withFakes, {
+        C_UnitAuras = { GetBuffDataByIndex = function(_, i)
+            if blocked then error("Auras cannot be accessed when secret") end
+            return i == 1 and { name = "Focus", auraInstanceID = 9, expirationTime = 650 } or nil
+        end },
+        C_TooltipInfo = {
+            GetInventoryItem = function() return nil end,
+            GetUnitBuffByAuraInstanceID = function() return { lines = { { leftText = "Increased Mining +5." } } } end,
+        },
+        UnitRace = function() return "Human", "Human" end,
+    }, function()
+        B.Invalidate()
+        local function read() B.Invalidate("buffs"); B:Breakdown("mining") end
+        local past = "[Bonus] mining: 5 attributed past a modifier of "
+        local out = tagged(trace(function() for _ = 1, 100 do read() end end), "Bonus")
+        assertEqual(table.concat(out, "\n"), past .. "2")
+        out = tagged(trace(function() read(); modifier = 3; read() end), "Bonus")
+        assertEqual(table.concat(out, "\n"), past .. "2\n" .. past .. "3")
+        modifier = 5
+        out = tagged(trace(function()
+            blocked = true
+            for _ = 1, 100 do read() end
+            blocked = false
+            for _ = 1, 100 do read() end
+        end), "Bonus")
+        assertEqual(table.concat(out, "\n"), "[Bonus] buffs unreadable, last list kept\n[Bonus] buffs readable again")
+    end)
+    NS.SkillData = SD
+    B.Invalidate()
+    if not ok then error(err, 0) end
+end)
+
+test("trace: a broker token that raises names its error once (DC-15)", function()
+    -- red under: a blank broker text with no clue, or a line at every render.
+    local ctx = setmetatable({}, { __index = function() error("boom") end })
+    local out = tagged(trace(function() for _ = 1, 100 do NS.Template.Render("{gains}", ctx) end end), "Broker")
+    assertEqual(#out, 1, table.concat(out, "\n"))
+    assertTrue(out[1]:find("[Broker] token {gains} failed: ", 1, true) == 1 and out[1]:find("boom", 1, true) ~= nil, out[1])
+end)
+
+test("trace: a missing broker library is told when logging is turned on, not lost at load (DC-14)", function()
+    -- red under: a plain NS.Debug at file load, where logging is always off.
+    local Loader, held = dofile("tests/_kit/loader.lua"), {}
+    dofile("tests/client_pin.lua")(Loader)
+    Loader.addonName = "CharacterLedger"
+    local mocks, NS2 = dofile("tests/wow_mock.lua")(), {}
+    mocks.print = function() end
+    mocks.__libs["LibDataBroker-1.1"] = nil
+    local files = {}
+    for _, f in ipairs(Loader.tocFiles("CharacterLedger.toc")) do
+        if not f:find("LibDataBroker", 1, true) then files[#files + 1] = f end
+    end
+    local at
+    for i, f in ipairs(files) do if f:find("Broker.lua", 1, true) and not at then at = i end end
+    local before, rest = {}, {}
+    for i, f in ipairs(files) do if i < at then before[#before + 1] = f else rest[#rest + 1] = f end end
+    Loader.loadAll(before, NS2, mocks)
+    NS2.DebugAtEnable = function(tag, fmt, ...) held[#held + 1] = "[" .. tag .. "] " .. fmt:format(...) end
+    Loader.loadAll(rest, NS2, mocks)
+    assertLine(held, "[Broker] CharacterLedger: LibDataBroker-1.1 absent, no data feed")
+end)

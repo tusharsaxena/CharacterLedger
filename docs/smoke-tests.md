@@ -2709,6 +2709,15 @@ type `/cl debug on` first and read the console (`/cl debug`).
   a point in a weapon skill near its cap: one `no weapon alert for ...` line with the reason, and none at the next point.
   **Fail:** an act with no line, or an alert reason repeated.
   Result:
+- **SM-DBG-6** (DC-12, DC-13) Open a trainer popup and press Set waypoint: one `[Waypoint]` line names the trainer and who
+  shows it. Clear the pin on the map: `arrow hidden: the pin was cleared`. Fight with the Character Stats window open: at
+  most one `[Stats] ... hidden by the game` line when it starts and one `readable again` line after. **Fail:** a stat's
+  value in a line, or a line at every update.
+  Result:
+- **SM-DBG-7** (DC-16) Type `/cl diagnostics`. Seven `lists` lines give the reputations, currencies, statistics, pins,
+  alerts, waypoint and Journal view, and they match what the windows show. Repeat with the addon disabled: the report
+  still ends with its closing marker. **Fail:** a section that says `raised`, or counts that do not match.
+  Result:
 
 ## Release load check
 

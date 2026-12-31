@@ -187,7 +187,9 @@ return function(NS, mocks, framesMade)
         report_probe        = { bytes = 263100, api = 78, frames = 16, widgets = 0, rows = 0, lines = 3 },
         -- SM-34 (the owner's yes, 2026-12-31): the re-vendor of LibKa0s v1.151.0 put the report over its ceiling,
         -- because it names two more library modules. Measured 186797 bytes against 186600; api and lines did not pass.
-        report_diagnostics  = { bytes = 190600, api = 96, frames = 1, widgets = 0, rows = 0, lines = 90 },
+        -- DC-16 (the owner's yes, 2026-12-31): seven `lists` lines for the shared lists, statistics, pins, alerts,
+        -- waypoint and Journal. Measured 196601 bytes against 190600, api 103 against 96, lines 96 against 90.
+        report_diagnostics  = { bytes = 200600, api = 106, frames = 1, widgets = 0, rows = 0, lines = 97 },
         report_list         = { bytes = 383100, api = 0, frames = 0, widgets = 0, rows = 0, lines = 634 },
     }
     local function spec(name, extra)

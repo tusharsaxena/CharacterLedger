@@ -11,10 +11,10 @@ local function flat(report)
     return table.concat(out, "\n")
 end
 
-test("diagnostics: the report carries this addon's ten sections and raises in none", function()
+test("diagnostics: the report carries this addon's sections and raises in none", function()
     local text = flat(NS.DebugLog:BuildDiagnostics())
     for _, needle in ipairs({ "schema stored=", "profile=", "enabled=", "window shown=", "skin engine=",
-                                     "model skills=", "probe skill api=", "bonus cache", "layout window", "sim active=" }) do
+                                     "model skills=", "lists reputations", "probe skill api=", "bonus cache", "layout window", "sim active=" }) do
         assertTrue(text:find(needle, 1, true) ~= nil, "missing '" .. needle .. "' in:\n" .. text)
     end
     assertTrue(not text:find("raised", 1, true), "a section raised:\n" .. text)
@@ -59,10 +59,10 @@ local function sectionLines(name)
     error("no section " .. name)
 end
 
-test("diagnostics: the section list is identity, settings, state, skin, the four domain sections, sim, rejected, timing", function()
+test("diagnostics: the section list is identity, settings, state, skin, the five domain sections, sim, rejected, timing", function()
     local names = {}
     for i, s in ipairs(NS.Diagnostics.Sections()) do names[i] = s[1] end
-    assertEqual(table.concat(names, ","), "identity,settings,state,skin,model,probe,bonuses,layout,sim,rejected,timing")
+    assertEqual(table.concat(names, ","), "identity,settings,state,skin,model,lists,probe,bonuses,layout,sim,rejected,timing")
 end)
 
 test("diagnostics: model counts the skills by category and learned state, the stats and the stores", function()
@@ -75,6 +75,28 @@ test("diagnostics: model counts the skills by category and learned state, the st
     assertTrue(text:find("session log entries=", 1, true) ~= nil, text)
     assertTrue(text:find("alts=", 1, true) ~= nil, text)
     assertTrue(text:find("preview source=", 1, true) ~= nil, text)
+end)
+
+test("diagnostics: lists covers the shared lists, statistics, pins, alerts, waypoint and Journal, reading only (DC-16)", function()
+    -- red under: a report that is silent on them, or one that folds the old pin fields in (a write).
+    local char = NS.db.char
+    local pins, pinned = char.pins, rawget(char, "pinned")
+    char.pins, char.pinned = { professions = { "mining", "cooking" } }, "swords"
+    local text = sectionLines("lists")
+    local kept = rawget(char, "pinned")
+    char.pins, char.pinned = nil, nil
+    local bare = sectionLines("lists")
+    local made = rawget(char, "pins")
+    char.pins, char.pinned = pins, pinned
+    for _, needle in ipairs({ "lists reputations rows=", "lists currencies rows=", "lists statistics rows=",
+                              "lists pins professions=2 ", "lists alerts shown caps=", "lists waypoint choice=auto",
+                              "lists journal tab=" }) do
+        assertTrue(text:find(needle, 1, true) ~= nil, "missing '" .. needle .. "' in:\n" .. text)
+    end
+    assertEqual(select(2, text:gsub("\n", "")), 6, "seven lines")
+    assertEqual(kept, "swords", "the report wrote to the pins")
+    assertTrue(bare:find("lists pins professions=0 ", 1, true) ~= nil, bare)
+    assertEqual(made, nil, "the report made a pin store")
 end)
 
 test("diagnostics: probe summarizes the skill API and the probed globals without expanding a header", function()

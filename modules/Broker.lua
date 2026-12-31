@@ -681,5 +681,5 @@ if LDB then
         })
     end
 else
-    NS.Debug("Broker", "%s: LibDataBroker-1.1 absent, no data feed", addonName)
+    NS.DebugAtEnable("Broker", "%s: LibDataBroker-1.1 absent, no data feed", addonName)
 end

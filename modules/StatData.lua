@@ -222,7 +222,7 @@ local function read(def, ctx)
         return entryOf(def, ctx, value, raw)
     end
     if secretSeen or isSecret(value) or isSecret(raw) then
-        S.sawSecret = true
+        S.sawSecret, S.hidden = true, (S.hidden or 0) + 1
         return lastPlain(def, ctx)
     end
     return nil
@@ -279,12 +279,23 @@ local function assemble(ctx, pick)
     return model, index
 end
 
+-- How many stats the scan was refused (secret values), written when that changes; a count, never a value.
+local function noteHidden(n, was)
+    if n > 0 then
+        NS.DebugChanged("stats.hidden", "Stats", "%d stats are hidden by the game, last known values shown", n)
+    elseif was > 0 then
+        NS.DebugChanged("stats.hidden", "Stats", "all stats readable again")
+    end
+end
+
 --- Read every stat the client can give. Answers the model and keeps it for Model() / Get().
 function S:Scan()
     local t0 = Perf.on and debugprofilestop()
     local ctx = context()
-    self.sawSecret = false
+    local was = self.hidden or 0
+    self.sawSecret, self.hidden = false, 0
     self.model, self.index = assemble(ctx, function(def) return read(def, ctx) end)
+    noteHidden(self.hidden, was)
     if t0 then Perf.Note("statScan", debugprofilestop() - t0) end
     return self.model
 end

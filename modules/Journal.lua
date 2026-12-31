@@ -1353,6 +1353,7 @@ function J.SelectFilter(filter)
 end
 
 function J.SelectedTab() return state.tab end
+function J.SelectedFilter() return state.filter end   -- the Alts tab's (the diagnostics)
 
 function J.NewSession()
     NS.Preview.Log():NewSession()

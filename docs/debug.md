@@ -18,12 +18,15 @@ bug can be reproduced with the console closed and read afterwards. Lines are tag
 | `[Skills]` | a scan's line and row counts when they change, or an empty list; every skill that rose, with its ranks and whether the Journal has it |
 | `[Reps]`, `[Currencies]` | a full read's rows when they change, and why one was partial; a full read that waits, once per reason; what moved, up to three named and the rest counted |
 | `[Statistics]` | the category tree's first build |
-| `[Bonus]` | more bonus found than a skill has |
+| `[Bonus]` | more bonus found than a skill has, once until the numbers change; the game hiding the buffs, and when they can be read again |
+| `[Stats]` | how many stats the game hides, when that changes, and when all can be read again; a count, never a value |
+| `[Waypoint]` | who shows a waypoint (TomTom, the map pin, chat) and why it was not a better one; why the arrow went away |
+| `[Trainers]` | a trainer popup with no trainer recorded for the faction |
 | `[Alerts]` | an alert shown, and the toast's queue; why one did not show, once per skill and reason a session |
 | `[Alts]` | this character saved for the Alts tab, when its counts change, or why it was not |
 | `[Journal]` | what the open tab lists, when that changes; the log cleared or trimmed, a character forgotten, a new session |
 | `[Window]` | what a window shows (rows, sections, and the rows hidden, filtered out or folded away), at each opening and when it changes; how many rows a layout change drew again |
-| `[Broker]` | the broker library missing |
+| `[Broker]` | the broker library missing, held until logging is turned on; a token of the text that raised, once per token and error |
 | `[Probe]` | the probe's counts |
 | `[Layout]` | a merge, a split, a snap drop, a section detached, docked or resized |
 | `[Combat]` | an action held until combat ends, and what ran when it did |
@@ -68,7 +71,8 @@ section. This addon writes the sections, in `modules/Diagnostics.lua`:
 | `settings` | every setting that differs from its default, plus `enabled`, `skin.source`, `skin.skin` always |
 | `state` | whether the window is shown, test mode is on and Sim mode is on (`simMode`); or "stood down: runtime state released" |
 | `skin` | the skin engine's minor, the stored and the applied choice |
-| `model` | the live skill model's counts (total, learned, unlearned, rows per category), the stat count, the session log's entries and gains, the alts, whether test mode's preview source is on; stood down, a note that the last scan is kept |
+| `model` | the live skill model's counts (total, learned, unlearned, rows per category), the stat count and how many the game hides (`hidden`), the session log's entries and gains, the alts, whether test mode's preview source is on; stood down, a note that the last scan is kept |
+| `lists` | the reputations and the currencies (rows, read, complete, and what a full read waits for), the statistics, the pins stored per broker, the alerts shown this session, the waypoint choice and target, the Journal's tab, range and filter |
 | `probe` | the probe's read-only half: the skill-list API (`C_SkillInfo`, `global` or `none`) and its visible line count, how many probed globals are present and the missing ones (capped) |
 | `bonuses` | each learned skill with a modifier as `key=+N (temp N)`, then the bonus cache as it stands (sources, items, buffs, whether the temp ticker runs) and each cached source; "bonus cache empty" before the first collect |
 | `layout` | the window's stored scale, opacity, lock, point, max height, summary strip, column count and strata, and the detached blocks' strata; each block's docked, order, collapsed, scale, lock, point, detached-frame state and merged-window group; the docked order and the detached blocks; then the merged windows (their count, and each one's columns, point and frame state) |

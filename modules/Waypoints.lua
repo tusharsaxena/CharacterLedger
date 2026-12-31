@@ -147,25 +147,41 @@ local function arrowWanted()
     return NS.WaypointArrow ~= nil and NS.WaypointArrow.Wanted()
 end
 
+-- Why `t` went to chat, for the debug line; `tried` when the map pin was asked for and raised.
+local function whyChat(t, tried)
+    local why = Wp:Blocked(t)
+    if why == "nocoords" then return "chat only, no coordinates" end
+    if why == "chat" then return "chat only, Show waypoints with is Chat only" end
+    return tried and "chat only, the map pin could not be set" or "chat only, this map takes no pin"
+end
+
+-- One [Waypoint] line an act: who shows it, and first that TomTom failed when it did.
+local function note(t, failed, how)
+    NS.Debug("Waypoint", failed and "%s: TomTom failed, %s" or "%s: %s", t and t.name, how)
+end
+
 --- Set the waypoint for trainer `t`: TomTom's (its arrow, never ours), the map pin (with Skill
 --- Master's arrow while it is wanted), or chat when neither can be set; a TomTom that raises falls
 --- to the pin. Answers the method used.
 function Wp:Set(t)
-    local method = Wp:Method(t)
+    local method, failed = Wp:Method(t), false
     if method == "tomtom" then
         if viaTomTom(t) then
+            note(t, false, "TomTom")
             if NS.WaypointArrow then NS.WaypointArrow.Hide() end   -- TomTom's arrow points now
             announce(t, "tomtom")
             return "tomtom"
         end
-        method = nativeReady(t) and "native" or "chat"
+        method, failed = nativeReady(t) and "native" or "chat", true
     end
     local own = arrowWanted()
     if method == "native" and viaNative(t, own) then
         if own then NS.WaypointArrow.Show(t) end
+        note(t, failed, own and "map pin and arrow" or "map pin")
         announce(t, "native")
         return "native"
     end
+    if NS.State.debug then note(t, failed, whyChat(t, method == "native")) end
     Wp:Print(t)
     return "chat"
 end
