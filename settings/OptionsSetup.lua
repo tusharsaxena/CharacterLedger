@@ -54,9 +54,10 @@ end
 --- keeps its stamp. Answers `rows`.
 function NS.SayDefaults(rows)
     for _, r in ipairs(rows) do
-        if type(r.desc) == "string" and r.defaultAfter == nil and not r.skipRender then
-            r.defaultAfter = r.desc
-            if r.tail then r.desc = r.desc .. " " .. r.tail end
+        local body = r.desc ~= nil and "desc" or "tooltip"   -- a composed row's words are its `tooltip`
+        if type(r[body]) == "string" and not r.skipRender then
+            if r.defaultAfter == nil then r.defaultAfter = r[body] end
+            if r.tail then r[body], r.tail = r[body] .. " " .. r.tail, nil end
         end
     end
     return rows
@@ -78,8 +79,8 @@ local function priorDim(prior, self)
 end
 
 --- Gray every row of `rows` while `when()` holds, keeping each row's own dim (a fromSkin companion, Show icons)
---- the rest of the time. `tail` is what the row's tooltip says of it, after its default (NS.SayDefaults); a row
---- whose words already say it takes none. Answers `rows`.
+--- the rest of the time. `tail` is the "Needs <label>." its tooltip closes on, after its default (NS.SayDefaults,
+--- options-ui-§32); a row whose words already say why takes none. Answers `rows`.
 function NS.GrayWhile(rows, when, tail)
     for _, r in ipairs(rows) do
         local prior = r.disabledIf

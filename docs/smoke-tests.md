@@ -2635,6 +2635,13 @@ one client. Every row is new.
 - **SET-11** (D-12, Forever) Settings > Broker: hover each row on Feed and Tooltip. Every tooltip ends with its default, a feed's
   text by its preset's name. **Fail:** a row with no default, or a sentence that runs off the tooltip.
   Result:
+- **SET-12** (D-10, Forever) Settings > Bars > Main window, *Colors*: step *Color mode* through its four choices. The five palette
+  swatches show in *By category*, *Stats* alone in *By skill-up chance*, none in the other two; the two bonus swatches
+  always show, and *Rank tier colors* (Marks) shows in *By category* alone. All seven swatches are gray until *Use the
+  skin's colors* is off. Untick *Show icons*: Icon size, Icon zoom and the whole Icon border section gray. Untick *Show
+  border* under Bar border: its style and thickness gray. Do the same on Detached windows with its link off. **Fail:** a
+  page that jumps to the top on each choice, or a swatch that stays live and does nothing.
+  Result:
 
 ## Release load check
 

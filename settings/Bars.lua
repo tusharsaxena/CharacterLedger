@@ -75,13 +75,23 @@ local function px(path, group, subgroup, label, desc, lo, hi)
 end
 
 --- The companion of a swatch or the shadow, for a composed block's `extra` (skinning-§6).
-local function fromSkin(path, label, governs)
-    return { path = path, page = PAGE, type = "bool", label = label, default = true,
+local function fromSkin(path, label, governs, tail)
+    return { tail = tail, path = path, page = PAGE, type = "bool", label = label, default = true,
              desc = L["Draw this in the skin's look. %s is not read while this is on."]:format(governs) }
 end
 
 local function add(rows, block)
     for _, r in ipairs(block) do rows[#rows + 1] = r end
+end
+
+--- A composed border block's style and thickness gray while its Show border is off. The color keeps the dim it has.
+local function needsBorder(block, pre)
+    for _, r in ipairs(block) do
+        if r.path == pre .. "borderStyle" or r.path == pre .. "borderSize" then
+            NS.GrayWhile({ r }, function() return NS.GetSetting(pre .. "border") == false end, L["Needs Show border."])
+        end
+    end
+    return block
 end
 
 local classColor = { source = "player" }
@@ -167,12 +177,18 @@ local function textRows(spec, a)
 end
 
 --- A look's Colors subsection: the mode, then the palette. A palette identifies a category, so no
---- class companion. The bonus swatches only where the surface draws a bonus (`a.bonus`).
+--- class companion. The bonus swatches only where the surface draws a bonus (`a.bonus`). A category's swatch
+--- shows only while Color mode reads it: By category, and for a stat By skill-up chance too, where a stat keeps its
+--- category's color (modules/Rows.lua). The settings review of 2026-12-30, D-10.
 local function colorRows(spec, a)
     local pre, D, G, COLORS = spec.prefix, spec.D, spec.group, L["Colors"]
-    local function swatch(key, label, desc)
+    -- `modes`: the color modes that read the swatch (options-ui-§22); none, every mode does.
+    local function swatch(key, label, desc, modes)
         return row({ path = pre .. "colors." .. key, group = G, subgroup = COLORS, type = "color",
-                     label = label, desc = desc, default = D.colors[key] })
+                     label = label, desc = desc .. " " .. L["Not read while Use the skin's colors is on."],
+                     default = D.colors[key], defaultSkin = function() return "color" end,
+                     disabledIf = pre .. "colors.fromSkin",
+                     shownWhen = modes and { path = pre .. "colorMode", equals = modes } })
     end
     local rows = {
         row({
@@ -189,11 +205,12 @@ local function colorRows(spec, a)
             default = D.colors.fromSkin, label = L["Use the skin's colors"],
             desc = L["Draw the category and bonus colors in the skin's own. The swatches below are not read while this is on."],
         }),
-        swatch("primary", L["Primary professions"], L["Fill of a primary profession's bar (By category)."]),
-        swatch("secondary", L["Secondary professions"], L["Fill of a secondary profession's bar (By category)."]),
-        swatch("weapon", L["Weapon skills"], L["Fill of a weapon skill's bar (By category)."]),
-        swatch("other", L["Other skills"], L["Fill of the Other block's bars (By category)."]),
-        swatch("stats", L["Stats"], L["Fill of a stat's bar (By category)."]),
+        swatch("primary", L["Primary professions"], L["Fill of a primary profession's bar (By category)."], "category"),
+        swatch("secondary", L["Secondary professions"], L["Fill of a secondary profession's bar (By category)."], "category"),
+        swatch("weapon", L["Weapon skills"], L["Fill of a weapon skill's bar (By category)."], "category"),
+        swatch("other", L["Other skills"], L["Fill of the Other block's bars (By category)."], "category"),
+        swatch("stats", L["Stats"], L["Fill of a stat's bar (By category, By skill-up chance)."],
+            { "category", "likelihood" }),
     }
     if a.bonus then
         add(rows, {
@@ -219,6 +236,7 @@ local function markRows(spec, a)
         rows[#rows + 1] = mark("tierColors", L["Rank tier colors"], mirror
             and L["Draw a profession's bar to 300 whatever its cap, its fill split by rank tier: Apprentice to 75 in its category's color, then Journeyman, Expert and Artisan each a shade darker. Works only while Color mode is By category."]
             or L["Draw a profession's bar to 300 whatever its cap, its fill split by rank tier: Apprentice to 75 in its category's color, then Journeyman, Expert and Artisan each a shade darker. The trainer popup's rank headings take the same shades. Works only while Color mode is By category."])
+        rows[#rows].shownWhen = { path = pre .. "colorMode", equals = "category" }
     end
     if m.markersWindow then
         -- Two switches (owner feedback round 6, R6-4): thresholds off in the window, on in the row tooltip.
@@ -251,26 +269,28 @@ local function iconRows(spec, a)
         row({ path = ipre .. "size", group = G, subgroup = ICON, type = "number", default = DI.size,
               min = 10, max = 28, step = 1, label = L["Icon size (px)"],
               desc = L["The icon's width and height, its border included. Never taller than the row."],
-              disabledIf = iconsHidden }),
+              tail = L["Needs Show icons."], disabledIf = iconsHidden }),
         row({ path = ipre .. "zoom", group = G, subgroup = ICON, type = "number", default = DI.zoom,
               min = 8, max = 30, step = 1, label = L["Icon zoom (%)"],
               desc = L["How much of the art's edge is cropped away on each side. 8 is the least: it trims the icons' baked-in border."],
-              disabledIf = iconsHidden }),
+              tail = L["Needs Show icons."], disabledIf = iconsHidden }),
     }
-    add(rows, H.BorderGroup({
+    local border = H.BorderGroup({
         prefix = ipre, page = PAGE, group = G, subgroup = L["Icon border"], show = true, fromSkin = "icon",
-        classColor = classColor, keys = { borderShow = "border" },
+        classColor = classColor, keys = { borderShow = "border" }, needs = L["Show icons"],
         tooltips = { borderColor = L["The icon border's color. Not read while Use the row's color or Use the skin's color is on."] },
         defaults = { borderShow = DI.border, borderStyle = DI.borderStyle, borderSize = DI.borderSize,
                      borderColor = DI.borderColor, useClassColorBorder = DI.useClassColorBorder,
                      borderStyleFromSkin = DI.borderStyleFromSkin },
         extra = {
             { path = ipre .. "borderColorFromRow", page = PAGE, type = "bool", label = L["Use the row's color"],
+              tail = L["Needs Show icons."],
               default = DI.borderColorFromRow,
               desc = L["Edge each icon in its row's own color (its category, progress or skill-up chance, as Color mode says). Use the skin's color and Border color are not read while this is on."] },
-            fromSkin(ipre .. "borderColorFromSkin", L["Use the skin's color"], L["Border color"]),
+            fromSkin(ipre .. "borderColorFromSkin", L["Use the skin's color"], L["Border color"], L["Needs Show icons."]),
         },
-    }))
+    })
+    add(rows, NS.GrayWhile(needsBorder(border, ipre), iconsHidden))
     return shownWhen(rows, a.iconsShown)
 end
 
@@ -321,7 +341,7 @@ local function lookRows(spec)
     look(H.BarGroup({
         prefix = pre, page = PAGE, group = G, subgroup = FILL, fromSkin = true,
         classColor = classColor,
-        tooltips = { barColor = L["The fill color while Color mode is Flat. Not read while Use the skin's color is on."] },
+        tooltips = { barColor = L["The color the bar is drawn in while Color mode is Flat, and a capped currency's bar in every mode. Not read while Use the skin's color is on."] },
         defaults = { barTexture = D.barTexture, barAlpha = D.barAlpha, barColor = D.barColor,
                      useClassColorBar = D.useClassColorBar, barTextureFromSkin = D.barTextureFromSkin },
         extra = { fromSkin(pre .. "barColorFromSkin", L["Use the skin's color"], L["Bar color"]) },
@@ -364,7 +384,7 @@ local function lookRows(spec)
         extra = { fromSkin(pre .. "bgColorFromSkin", L["Use the skin's color"], L["Background color"]) },
     }))
 
-    look(H.BorderGroup({
+    look(needsBorder(H.BorderGroup({
         prefix = pre, page = PAGE, group = G, subgroup = L["Bar border"], show = true, fromSkin = "bar",
         classColor = classColor, keys = { borderShow = "border" },
         tooltips = { borderColor = L["The border's color. Not read while Use the skin's color is on."] },
@@ -372,7 +392,7 @@ local function lookRows(spec)
                      borderColor = D.borderColor, useClassColorBorder = D.useClassColorBorder,
                      borderStyleFromSkin = D.borderStyleFromSkin },
         extra = { fromSkin(pre .. "borderColorFromSkin", L["Use the skin's color"], L["Border color"]) },
-    }))
+    }), pre))
 
     look(colorRows(spec, a))
     look(markRows(spec, a))
@@ -496,7 +516,7 @@ add(rows, surfaceTab("rowTooltip", ROWTIP, {
         tipPx("tooltips.row.barWidth", ROWTIP, L["Bar width (px)"],
             L["Width of the bar in the tooltip of a main window or detached row."], 80, 400),
         tipPx("tooltips.row.fontSize", ROWTIP, L["Font size"],
-            L["Size of Character Ledger's lines in the tooltip of a main window or detached row. The game's other tooltips keep theirs."], 8, 20),
+            L["Height of the text, in points, of Character Ledger's lines in the tooltip of a main window or detached row. The game's other tooltips keep theirs."], 8, 20),
     },
     marksOwn = {
         row({ path = "bars.markersTooltip", group = ROWTIP, subgroup = L["Marks"], type = "bool",
@@ -522,7 +542,7 @@ add(ldbSize, shownWhen({
     tipPx("tooltips.ldb.barWidth", LDB, L["Bar width (px)"],
         L["Width of the bars in the LDB (broker) tooltip, Classic style. The tooltip widens to fit them; a wide value column can stretch them further."], 60, 400),
     tipPx("tooltips.ldb.fontSize", LDB, L["Font size"],
-        L["Size of the text in the LDB (broker) tooltip, Classic style. The Main window style takes the window's fonts."], 8, 20),
+        L["Height of the text, in points, in the LDB (broker) tooltip, Classic style. The Main window style takes the window's fonts."], 8, 20),
 }, CLASSIC_STYLE))
 local ldbTab = surfaceTab("broker", LDB, { size = ldbSize })
 local ldbSettings = {}   -- the notes are text: they have no write to close on
@@ -540,7 +560,7 @@ add(rows, surfaceTab("journal", JOURNAL, {
         L["Height of the Alts bars in the Journal window."], 3, 16) },
 }))
 
-NS.RegisterSchemaRows(rows)
+NS.RegisterSchemaRows(NS.SayDefaults(rows))
 
 -- ---------------------------------------------------------------------------------------------
 -- Copy settings from (design §4.6, ruling C1). The act is no row (LibKa0s Options has no button row

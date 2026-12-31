@@ -480,7 +480,7 @@ L["Height of the bars in the LDB (broker) tooltip, Classic style."] = true
 L["Height of the Alts bars in the Journal window."] = true
 L["Height of one skill or stat line in the LDB (broker) tooltip, Classic style. Never shorter than its bar."] = true
 L["Fill"] = true
-L["The fill color while Color mode is Flat. Not read while Use the skin's color is on."] = true
+L["The color the bar is drawn in while Color mode is Flat, and a capped currency's bar in every mode. Not read while Use the skin's color is on."] = true
 L["The color behind the fill. Not read while Use the skin's color is on."] = true
 L["The border's color. Not read while Use the skin's color is on."] = true
 L["The bar text's color. Not read while Use the skin's color is on."] = true
@@ -508,7 +508,7 @@ L["Weapon skills"] = true
 L["Fill of a weapon skill's bar (By category)."] = true
 L["Fill of the Other block's bars (By category)."] = true
 L["Stats"] = true
-L["Fill of a stat's bar (By category)."] = true
+L["Fill of a stat's bar (By category, By skill-up chance)."] = true
 L["Temporary bonus"] = true
 L["The bonus segment of a temporary bonus: a lure, a buff."] = true
 L["Permanent bonus"] = true
@@ -779,9 +779,9 @@ L["LDB tooltip"] = true
 L["Bar width (px)"] = true
 L["Font size"] = true
 L["Width of the bar in the tooltip of a main window or detached row."] = true
-L["Size of Character Ledger's lines in the tooltip of a main window or detached row. The game's other tooltips keep theirs."] = true
+L["Height of the text, in points, of Character Ledger's lines in the tooltip of a main window or detached row. The game's other tooltips keep theirs."] = true
 L["Width of the bars in the LDB (broker) tooltip, Classic style. The tooltip widens to fit them; a wide value column can stretch them further."] = true
-L["Size of the text in the LDB (broker) tooltip, Classic style. The Main window style takes the window's fonts."] = true
+L["Height of the text, in points, in the LDB (broker) tooltip, Classic style. The Main window style takes the window's fonts."] = true
 
 -- owner feedback round 4: the section header's restore mark (modules/Blocks.lua)
 L["1 hidden row. Click to show it again."] = true
@@ -1043,6 +1043,9 @@ L["Show what a click, a shift-click and a right-click do at the foot of the tool
 L["Needs Show row tooltips."] = true
 L["Not read while Dock in the window is on."] = true
 L["Move every window, the Journal and the alert toasts back to where they started. A detached block stays where you put it."] = true
+L["Needs Show border."] = true
+L["Needs Show icons."] = true
+L["Not read while Use the skin's colors is on."] = true
 
 -- The metatable answers the key itself; `true` above only documents the key. Replace each `true`
 -- with the key so a lookup never answers a boolean.

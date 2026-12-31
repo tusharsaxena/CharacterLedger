@@ -5,7 +5,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-1476%2F1476_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-1480%2F1480_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Character Ledger: Every skill and stat as bars](https://media.forgecdn.net/attachments/2505/622/characterledger-showcase-webp.webp)
 

@@ -520,7 +520,8 @@ test("settings review D-9: a docked block's lock, scale and width gray, and say 
         for _, key in ipairs({ "locked", "scale", "width", "belowCapOnly" }) do
             NS.SetByPath(B .. "docked", true)
             assertTrue(grayed(B .. key), key .. " grays while docked")
-            assertTrue(tip(B .. key):find("Not read while Dock in the window is on.", 1, true) ~= nil, key .. " says so")
+            assertTrue(tip(B .. key):find("Not read while Dock in the window is on. Default: ", 1, true) ~= nil,
+                key .. " says so, before its default (options-ui-§32)")
             NS.SetByPath(B .. "docked", false)
             assertTrue(not grayed(B .. key), key .. " is live while detached")
         end
@@ -641,4 +642,103 @@ test("settings review D-12: every Broker row says its default, a feed's text by 
     assertTrue(tip("broker.feeds.stats.preset"):find("Default: Pinned stat", 1, true) ~= nil, tip("broker.feeds.stats.preset"))
     assertEqual(tip("broker.flashSeconds"):sub(-19), "Default: 5 seconds.", tip("broker.flashSeconds"))
     assertEqual(tip("tooltips.ldb.style"):sub(-21), "Default: Main window.")
+end)
+
+-- ── D-10: the Bars page's rows live, gray and hide with what reads them ──────────────────────
+
+local COLOR_KEYS = { "primary", "secondary", "weapon", "other", "stats" }
+local SURFACE_PREFIX = { "bars.", "surfaces.detached.bars.", "surfaces.rowTooltip.bars.", "surfaces.broker.bars.",
+                         "surfaces.journal.bars." }
+
+--- Whether the row at `path` is drawn: its shownWhen clause holds (none: always), as OptionsSwitch reads one.
+local function drawn(path)
+    local when = NS.FindSchemaRow(path).shownWhen
+    if when == nil then return true end
+    local value, want = NS.GetSetting(when.path), when.equals
+    for _, v in ipairs(type(want) == "table" and want or { want }) do if v == value then return true end end
+    return false
+end
+
+test("settings review D-10: each palette swatch shows in the color modes that read it, the bonus pair always", function()
+    -- red under: five swatches on the page in By progress, By skill-up chance and Flat, where nothing reads them
+    for _, pre in ipairs(SURFACE_PREFIX) do
+        restoring({ pre .. "colorMode" }, function()
+            for mode, want in pairs({ category = "11111", progress = "00000", likelihood = "00001", flat = "00000" }) do
+                NS.SetByPath(pre .. "colorMode", mode)
+                local got = ""
+                for _, key in ipairs(COLOR_KEYS) do got = got .. (drawn(pre .. "colors." .. key) and "1" or "0") end
+                assertEqual(got, want, pre .. " in " .. mode)
+                if NS.FindSchemaRow(pre .. "colors.bonusTemp") then
+                    assertTrue(drawn(pre .. "colors.bonusTemp") and drawn(pre .. "colors.bonusPerm"), pre .. " bonus in " .. mode)
+                end
+                if NS.FindSchemaRow(pre .. "tierColors") then
+                    assertEqual(drawn(pre .. "tierColors"), mode == "category", pre .. " rank tiers in " .. mode)
+                end
+            end
+        end)
+    end
+end)
+
+test("settings review D-10: the palette grays while the skin's colors are drawn, and says so", function()
+    -- red under: a swatch that takes a color nothing shows
+    restoring({ "bars.colors.fromSkin" }, function()
+        for _, key in ipairs({ "primary", "secondary", "weapon", "other", "stats", "bonusTemp", "bonusPerm" }) do
+            local path = "bars.colors." .. key
+            NS.SetByPath("bars.colors.fromSkin", true)
+            assertTrue(grayed(path), key)
+            NS.SetByPath("bars.colors.fromSkin", false)
+            assertTrue(not grayed(path), key .. " with the skin's off")
+            assertTrue(tip(path):find("Not read while Use the skin's colors is on. Default: the skin's color.", 1, true) ~= nil,
+                tip(path))
+        end
+    end)
+end)
+
+test("settings review D-10: a border's style and thickness need Show border, an icon's rows need Show icons", function()
+    -- red under: pickers live under a parent that is off, or a parent's dim that loses the companion's own
+    restoring({ "bars.border", "bars.borderStyleFromSkin", "icons.show", "icons.border", "icons.borderStyleFromSkin" }, function()
+        NS.SetByPath("icons.show", true)
+        NS.SetByPath("icons.borderStyleFromSkin", false)
+        NS.SetByPath("bars.borderStyleFromSkin", false)
+        for _, pre in ipairs({ "bars.", "icons." }) do
+            for _, key in ipairs({ "borderStyle", "borderSize" }) do
+                NS.SetByPath(pre .. "border", false)
+                assertTrue(grayed(pre .. key), pre .. key .. " with no border")
+                assertTrue(tip(pre .. key):sub(-18) == "Needs Show border.", tip(pre .. key))
+                NS.SetByPath(pre .. "border", true)
+                assertTrue(not grayed(pre .. key), pre .. key .. " with one")
+            end
+            assertTrue(not grayed(pre .. "useClassColorBorder"), pre .. " the color rows keep their own dim")
+        end
+        NS.SetByPath("icons.show", false)
+        local n = 0
+        for _, r in ipairs(section("bars", L["Main window"], L["Icon border"])) do
+            n = n + 1
+            assertTrue(grayed(r.path), r.path .. " with no icons")
+            assertTrue(tip(r.path):find("Needs Show icons.", 1, true) ~= nil, r.path .. ": " .. tip(r.path))
+        end
+        assertEqual(n, 8, "the Icon border rows")
+        assertEqual(tip("icons.size"):sub(-33), "Default: 16 px. Needs Show icons.", tip("icons.size"))
+    end)
+end)
+
+test("settings review D-10: every Bars row that has a default a sentence can carry says it, tails last", function()
+    -- red under: a Bars block registered past NS.SayDefaults, or a tail in front of the default
+    local n = 0
+    for _, r in ipairs(NS.SchemaForPage("bars")) do
+        if r.type ~= "note" and not r.skipRender then
+            n = n + 1
+            local said = tip(r.path)
+            local at = said:find("Default: ", 1, true)
+            assertTrue(at ~= nil, r.path .. ": " .. said)
+            local needs = said:find("Needs ", 1, true)
+            assertTrue(needs == nil or needs > at, r.path .. ": " .. said)
+        end
+    end
+    assertTrue(n > 200, "the page's rows: " .. n)
+    assertEqual(tip("bars.barColor"):find("The color the bar is drawn in while Color mode is Flat, and a capped "
+        .. "currency's bar in every mode. Not read while Use the skin's color is on. ", 1, true), 1)
+    assertEqual(tip("tooltips.row.fontSize"), "Height of the text, in points, of Character Ledger's lines in the tooltip of "
+        .. "a main window or detached row. The game's other tooltips keep theirs. Default: 12.")
+    assertEqual(tip("tooltips.ldb.fontSize"):sub(1, 30), "Height of the text, in points,")
 end)

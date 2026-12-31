@@ -125,12 +125,21 @@ add(NS.Live({
                desc = strataDesc(L["Which layer a detached block draws in. A higher layer draws over a lower one."]) }),
 }))
 
+--- The swatch at `path` starts on the skin's color, under the tab's one companion: its default says so, as the
+--- composer's own companion makes it say (OptionsDefaultLine's defaultSkin). Answers `block`.
+local function startsOnSkin(block, path)
+    for _, r in ipairs(block) do
+        if r.path == path then r.defaultSkin = function() return "color" end end
+    end
+    return block
+end
+
 --- A "Use the skin's ..." companion for a composed block's `extra` (skinning-§6).
 local function fromSkin(path, label, desc)
     return { path = path, page = PAGE, type = "bool", default = true, label = label, desc = desc }
 end
 
-add(NS.Live(H.ColorPair({
+add(startsOnSkin(NS.Live(H.ColorPair({
     prefix = "layout.detached.", page = PAGE, group = DETACHED, subgroup = L["Background"],
     key = "bgColor", companionKey = "useClassColorBg", label = L["Background color"],
     classColor = classColor,
@@ -141,7 +150,7 @@ add(NS.Live(H.ColorPair({
     omit = { bgColorFromSkin = true },
     extra = { fromSkin("layout.detached.bgFromSkin", L["Use the skin's background"],
         L["Fill every detached window as the skin fills its windows. Background color is not read while this is on."]) },
-})))
+})), "layout.detached.bgColor"))
 
 -- Neither the style nor the thickness is read while the skin's border is drawn, nor while none is (the settings
 -- review of 2026-12-30, SR-3); the color keeps the dim the composer gave it.
@@ -162,9 +171,10 @@ local border = H.BorderGroup({
 })
 for _, r in ipairs(border) do
     if r.path == "layout.detached.borderStyle" or r.path == "layout.detached.borderSize" then
-        NS.GrayWhile({ r }, noOwnBorder)
+        NS.GrayWhile({ r }, noOwnBorder, L["Needs Show border."])
     end
 end
+startsOnSkin(border, "layout.detached.borderColor")
 add(NS.Live(border))
 
 local B = NS.Blocks
@@ -192,8 +202,8 @@ end
 
 -- A row that acts on a block's detached window alone: grayed while the block is docked (SR-2).
 local function detachedOnly(id, r)
-    NS.GrayWhile({ r }, function() return B.Settings(id).docked ~= false end,
-        L["Not read while Dock in the window is on."])
+    r.desc = r.desc .. " " .. L["Not read while Dock in the window is on."]   -- before its default (options-ui-§32)
+    NS.GrayWhile({ r }, function() return B.Settings(id).docked ~= false end)
     return r
 end
 

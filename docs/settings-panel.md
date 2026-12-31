@@ -277,7 +277,7 @@ library's composers; the applies matrix (design §4.4) leaves out what a surface
 - **Every other tab** opens with *Link to Main window* (`surfaces.<s>.linked`, on by default) and,
   while it is on, the hint "Linked to Main window. Untick Link to Main window above to give this
   tab its own look.", both unheaded. While linked the surface draws main's look and its mirror rows
-  (`surfaces.<s>.bars.*`, `surfaces.<s>.icons.*`) are dimmed (`NS.GateOnLink`, which keeps each row's
+  (`surfaces.<s>.bars.*`, `surfaces.<s>.icons.*`) are dimmed (`NS.GateOnLink`, over `NS.GrayWhile`, which keeps each row's
   own dims once unlinked); unticking lifts them in place and draws the surface from its own values,
   which start at the addon defaults (no seed). The tab's own rows are always read and never dimmed.
 - **Detached windows**: no Size (it takes main's heights); the whole look, icons included.
@@ -297,6 +297,13 @@ library's composers; the applies matrix (design §4.4) leaves out what a surface
   minor 2, LibKa0s#125; ruling L1). Every write on the tab closes the open LDB tooltip (`NS.ClosesLdb`).
 - **Journal**: Fill ends with *Bar height (px)* (`bars.journalHeight`, 3 to 16 as `miniHeight`) and
   *Spark*, its one mark; Colors has no bonus swatches; no Content, Font, Marks or icons.
+
+A row that nothing reads does not sit live (the settings review of 2026-12-30, D-10). By *Color mode*
+(options-ui-§22): the Primary, Secondary, Weapon and Other skills swatches and *Rank tier colors* show in *By category*
+alone, *Stats* in *By skill-up chance* too, and the two bonus swatches always. By a check box (options-ui-§21): all
+seven swatches gray while *Use the skin's colors* is on, a border's style and thickness while its *Show border* is
+off, and the icon's size, zoom and whole border while *Show icons* is off. Each gray row says why. The host's own
+rows say their defaults through `NS.SayDefaults`, the composed ones through the library.
 
 Each tab but Main window ends with **Copy settings from** (options-ui-§21, ruling C1): *Source tab*
 (`surfaces.<s>.copyFrom`, session-only: Bars > Main window and every other surface tab, never the
