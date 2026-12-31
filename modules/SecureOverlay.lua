@@ -106,7 +106,6 @@ local function charTarget(row)
     if t == "skills" or t == "paperdoll" then return t end
     return nil
 end
-SO.CharTarget = charTarget
 
 --- The overlay kind `row`'s mark takes: "spell" (a crafting cast), "char" (the character panel, with
 --- the micro button present), or nil (the mark's own click does it).
@@ -321,7 +320,6 @@ local function strataOver(host)
     local s = host:GetFrameStrata()
     return LAYERS.STRATA_ABOVE[s] or s
 end
-SO.StrataOver = strataOver   -- the suites read it
 
 --- The frame `row`'s overlay is laid over: the whole row in Open a row from's Full row (round 8,
 --- R8-1; NS.Rows.OpenFrom), else its action mark alone (owner feedback round 4), the row itself

@@ -1295,7 +1295,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEAD:core/Compat.lua:Compat.SKILL_SELECTORS",
@@ -1311,7 +1311,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEAD:modules/AltsTrees.lua:J.UnionByName",
@@ -1327,7 +1327,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEAD:settings/Layout.lua:NS.OptionsBlockOrder",
@@ -1343,7 +1343,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEAD:settings/Schema.lua:NS.ResolvePath",
@@ -1359,7 +1359,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEAD:modules/SubBlocks.lua:SB.DETACH_TIP",
@@ -1375,7 +1375,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEAD:modules/SecureOverlay.lua:SO.CharTarget",
@@ -1391,7 +1391,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEAD:modules/SecureOverlay.lua:SO.StrataOver",
@@ -1407,7 +1407,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEAD:modules/Blocks.lua:B:SetOrder",
@@ -1423,7 +1423,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "README:bring back a hidden row",

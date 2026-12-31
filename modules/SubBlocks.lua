@@ -24,7 +24,6 @@ local _, NS = ...
 
 NS.SubBlocks = {}
 local SB = NS.SubBlocks
-local L = NS.L
 
 SB.PREFIX = "sub:"
 
@@ -270,5 +269,3 @@ function SB.Shown(family)
     end
     return false
 end
-
-SB.DETACH_TIP = L["Detach this category into its own window"]

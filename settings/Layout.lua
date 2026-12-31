@@ -335,7 +335,6 @@ NS.RegisterSchemaRows(NS.SayDefaults(rows))
 -- page's pooled list (FU-CL-BOX) is parked before anything is drawn (the page's beforeRender).
 -- ---------------------------------------------------------------------------------------------
 local Order = {}
-NS.OptionsBlockOrder = Order
 
 function Order.Cancel(ctx) NS.OptionsList.Cancel(ctx) end
 

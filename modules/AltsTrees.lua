@@ -24,7 +24,6 @@ local function unionByName(list, set)
     end)
     return keys, names
 end
-J.UnionByName = unionByName
 
 J.RegisterAltRows("reputations", "reputation", function(list) return unionByName(list, "reps") end)
 J.RegisterAltKind("reputation", "reps", function(cell, v)
