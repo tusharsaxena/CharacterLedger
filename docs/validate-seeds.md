@@ -143,7 +143,8 @@ python3 tools/seeds/seeds.py status --flavor forever --foreverdb-tag <foreverdb>
 The first prints the newest ForeverDB tag (`<foreverdb>`; `--foreverdb <tag>` on the command pins
 another). The second prints `CURRENT <build> (<bundle>)`, or `NEW <build> (...)`, comparing the live
 `wowf` build (the newest that is not a background download) and the tag with the newest
-`docs/seed-research/*-forever` bundle: either one moving means a run.
+`docs/seed-research/*-forever` bundle: either one moving means a run. A second run on one date takes the folder
+`<date>-r2-forever` (then `-r3`), which sorts after the first, so `status` reads it as the newest.
 
 ### Freeze and derive
 

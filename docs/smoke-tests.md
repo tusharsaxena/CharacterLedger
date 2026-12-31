@@ -18,7 +18,7 @@ the checks below that cover each item:
 | Click targets in and out of combat | SM-DISP-5, SM-DISP-6, SM-DISP-8, SM-DISP-56, SM-AR-6, SM-AR-7, SM-CS-CL-1, SM-CS-CL-2 |
 | Rows page (round 9) | SM-DISP-59 |
 | Trainer data (the offline probe, GitHub issue #3) | SM-TPROBE-1, SM-TPROBE-2, SM-TPROBE-3, SM-TPROBE-4, SM-TPROBE-5, SM-TPROBE-6, SM-TPROBE-7, SM-TPROBE-8, SM-TPROBE-9, SM-TPROBE-10, SM-TPROBE-11, SM-TPROBE-12, SM-TPROBE-13, SM-TPROBE-14, SM-TPROBE-15, SM-TPROBE-16 |
-| Trainer data (seed validation with ForeverDB, 2026-11-25 and 2026-12-31) | SM-SEEDFDB-1, SM-SEEDFDB-2, SM-SEED1231-1, SM-SEED1231-2, SM-SEED1231-5 |
+| Trainer data (seed validation with ForeverDB, 2026-11-25 and 2026-12-31) | SM-SEEDFDB-1, SM-SEEDFDB-2, SM-SEED1231-1, SM-SEED1231-2, SM-SEED1231-5, SM-SEED1231-6 |
 | Waypoints (TomTom by name, AF-SM-TOMTOM) | SM-DISP-7, SM-OPT-5, SM-SEAM-2, SM-DISP-47, SM-DISP-57, SM-DISP-58, SM-DISP-60, SM-DISP-61, SM-DISP-62, SM-DISP-63, SM-DISP-64, SM-DISP-65, SM-R8CL-4, SM-R8CL-5, SM-R8CL-6 |
 | Each skin | SM-SKIN-1, SM-SKIN-2, SM-SKIN-3, SM-SKIN-4, SM-SKIN-5, SM-SKIN-6, SM-SKIN-7, SM-SKIN-8, SM-FB2-3 |
 | Detach and dock | SM-DISP-3, SM-DISP-11, SM-OPT-3, SM-AR-8 |
@@ -2693,6 +2693,11 @@ trainer gone, two skill lines and Undercity's district labels. Forever, the one 
 - **SM-SEED1231-5** (Undercity's districts) On a Horde character, open the trainer popup for Blacksmithing, Engineering,
   Tailoring and Cooking and print chat directions to an Undercity trainer: the districts read War Quarter, Rogues'
   Quarter, Magic Quarter and Trade Quarter, as the minimap names them, with no "The". **Fail:** a "The" before a name.
+  Result:
+- **SM-SEED1231-6** (Kagil and Zor'la) On a Horde character, open the Skinning trainer popup with Show all trainers
+  ticked: Kagil is listed in Durotar at 40.8, 67.9. The Herbalism popup lists Zor'la in Durotar at 42.7, 67.4. Go there,
+  beside Norzsh, and talk to each: Kagil trains Skinning and Zor'la Herbalism, up to 75. On an Alliance character neither
+  popup lists them. **Fail:** a name missing, or an NPC who only sells goods.
   Result:
 
 ## Debug trace (DBG1231, 2026-12-31)

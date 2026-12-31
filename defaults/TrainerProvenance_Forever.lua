@@ -9,7 +9,7 @@ local _, NS = ...
 NS.DataMeta = NS.DataMeta or {}
 NS.DataMeta.Trainers_Forever = {
     source = "the offline trainer probe, tools/trainer_probe.lua (GitHub issue #3)",
-    verified = "questiedb@47a4756b775e", report = "docs/trainer-probe/2026-12-31", date = "2026-12-31",
+    verified = "questiedb@47a4756b775e", report = "docs/trainer-probe/2026-12-31-r2", date = "2026-12-31",
     sources = {
         { name = "QuestieDB (github.com/Questie/QuestieDB), data/Forever", pin = "commit 47a4756b775e8c73687fd3066d6c13f0bc43a55e" },
         { name = "CMaNGOS classic-db (github.com/cmangos/classic-db), read by ItemTree's method", pin = "sha256 4f92db520868ab4e566726f68b5b2e380ae781209beaf22237b4f7f04600d0c0" },
@@ -207,7 +207,9 @@ NS.TrainerProvenance_Forever = {
         ["margaret_weaver"] = "Forever-only, from QuestieDB spawn, not yet seen in game",
         ["walter_mason"] = "Forever-only, from QuestieDB spawn, not yet seen in game",
         ["florence_nightshade"] = "Forever-only, from QuestieDB spawn, not yet seen in game",
+        ["kagil"] = "Forever-only, from QuestieDB spawn, not yet seen in game",
         ["norzsh"] = "Forever-only, from QuestieDB spawn, not yet seen in game",
+        ["zor_la"] = "Forever-only, from QuestieDB spawn, not yet seen in game",
         ["nawka_wildsong"] = "Forever-only, from QuestieDB spawn, not yet seen in game",
         ["vartha_rockmane"] = "Forever-only, from QuestieDB spawn, not yet seen in game",
         ["garan_sunstrider"] = "Forever-only, from QuestieDB spawn, not yet seen in game",

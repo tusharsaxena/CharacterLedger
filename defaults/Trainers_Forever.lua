@@ -357,8 +357,10 @@ end
 -- row tooltip say so (GitHub issue #12). The owner's rulings of 2026-12-31 (docs/seed-research/
 -- 2026-12-31-forever): five rows marked (ForeverDB) take ForeverDB's title and trainer table over QuestieDB's
 -- older title (Aedi Thriceforged, Eaysaa Brightgust, Nasalanna Windsinger, Messana Crestwind, Norzsh), and
--- Miriaan Mistblade, whom ForeverDB titles Rogue Trainer, is gone, so 54 of the 55 ship. Rows: { name, faction, mapName, mapID, key, ranks,
--- npcID, x, y } (city = the zone: QuestieDB names no subzone).
+-- Miriaan Mistblade, whom ForeverDB titles Rogue Trainer, is gone, so 54 of the 55 ship. Two more join them
+-- (the owner, 2026-12-31; docs/seed-research/2026-12-31-r2-forever): Kagil and Zor'la, Norzsh's neighbors, whom
+-- ForeverDB titles and tables as trainers and QuestieDB still as merchants. Rows: { name, faction, mapName,
+-- mapID, key, ranks, npcID, x, y } (city = the zone: QuestieDB names no subzone).
 local FOREVER_ONLY = "Forever-only, from QuestieDB spawn, not yet seen in game"
 local SRC_FOREVER = "QuestieDB data/Forever (NS.DataMeta.Trainers_Forever); Zephras Isle and Riverglades sides: "
     .. "the owner, 2026-11-23"
@@ -403,7 +405,9 @@ for _, r in ipairs({
     { "Margaret Weaver", "Horde", "Tirisfal Glades", 1420, "skinning", JR, 267324, 32.6, 65.8 },   -- Junior Skinning Trainer
     { "Walter Mason", "Horde", "Tirisfal Glades", 1420, "mining", JR, 267325, 32.2, 65.8 },   -- Junior Mining Trainer
     { "Florence Nightshade", "Horde", "Tirisfal Glades", 1420, "herbalism", JR, 267326, 32.5, 65.1 },   -- Junior Herbalism Trainer
+    { "Kagil", "Horde", "Durotar", 1411, "skinning", JR, 267327, 40.8, 67.9 },   -- Junior Skinning Trainer (ForeverDB)
     { "Norzsh", "Horde", "Durotar", 1411, "mining", JR, 267328, 40.5, 68.1 },   -- Junior Mining Trainer (ForeverDB)
+    { "Zor'la", "Horde", "Durotar", 1411, "herbalism", JR, 267329, 42.7, 67.4 },   -- Junior Herbalism Trainer (ForeverDB)
     { "Nawka Wildsong", "Horde", "Mulgore", 1412, "skinning", JR, 267330, 44.5, 76.7 },   -- Junior Skinning Trainer
     { "Vartha Rockmane", "Horde", "Mulgore", 1412, "mining", JR, 267331, 44.3, 78.4 },   -- Junior Mining Trainer
     { "Garan Sunstrider", "Horde", "Mulgore", 1412, "herbalism", JR, 267332, 44.1, 78.0 },   -- Junior Herbalism Trainer

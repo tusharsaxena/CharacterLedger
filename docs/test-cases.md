@@ -212,7 +212,7 @@ Total.
 - skills: WoW Forever's struct reads its real ranks, and a profession's child line is one row
 - skills: a child line with an unknown name still maps through its parent skill-line ID
 
-### test_trainers.lua (40)
+### test_trainers.lua (41)
 
 - test_trainers_fist_alliance: Alliance fist weapons are taught in Ironforge and Darnassus
 - test_trainers_fist_alliance: the home city of the player's race sorts first
@@ -247,9 +247,10 @@ Total.
 - round2 show all: AllRanks lists every rank, Artisan first, each trainer once under its highest
 - round2 show all: the popup's check box lists every rank and marks the next rank's trainers
 - round2 show all: quest givers sit in their rank's group, an unlearned skill marks Apprentice
-- round2 forever-only: the 54 ship, each verified by the seeds evidence, with the probe's hold, an npcID and a point
+- round2 forever-only: the 56 ship, each verified by the seeds evidence, with the probe's hold, an npcID and a point
 - round2 forever-only: Zephras Isle and Riverglades trainers serve both factions (the owner's ruling)
 - seeds 2026-12-31: five Forever-only trainers teach what the seeds evidence says, and Miriaan Mistblade is gone
+- seeds 2026-12-31: Durotar's junior trio is whole, Kagil for Skinning and Zor'la for Herbalism, Horde only
 - seeds 2026-12-31: Undercity's districts read as the client spells them
 - round2 forever-only: a Junior trainer trains Apprentice only; riding's Forever instructors join
 - source ranks: a capital's titled craft trainer trains one rank below its title (Wowhead: Fimble Finespindle)
@@ -1912,7 +1913,7 @@ Total.
 | test_probe.lua | 10 |
 | test_probe_sections.lua | 11 |
 | test_skilldata.lua | 29 |
-| test_trainers.lua | 40 |
+| test_trainers.lua | 41 |
 | test_trainer_probe.lua | 19 |
 | test_specs.lua | 12 |
 | test_helpers.lua | 8 |
@@ -2016,4 +2017,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1518** |
+| **Total** | **1519** |
