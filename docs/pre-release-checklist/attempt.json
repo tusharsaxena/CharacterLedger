@@ -1469,8 +1469,8 @@
       "recommendation": "Yes: one line in NS.StandUp and a small function in modules/RowTooltip.lua.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1485,8 +1485,8 @@
       "recommendation": "Yes: a comment only.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1501,8 +1501,8 @@
       "recommendation": "Yes: one line and one test.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1517,8 +1517,8 @@
       "recommendation": "Yes: Norzsh's title moved the same way and you accepted it, and Tirisfal, Mulgore, Elwynn, Teldrassil and Dun Morogh each already list such a trio. The evidence is ForeverDB's title alone.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1533,8 +1533,8 @@
       "recommendation": "Yes, together with Kagil and for the same reason. The evidence is ForeverDB's title alone.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1549,8 +1549,8 @@
       "recommendation": "Yes: the growth is exactly the two settings that come with the Poisons row you approved. Your standing re-pin ruling names bytes, API calls, widgets and frames but not printed lines, so I left it.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1565,8 +1565,8 @@
       "recommendation": "Yes. It is one line behind the logging check, and a missing row has no other clue.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     }
   ],
