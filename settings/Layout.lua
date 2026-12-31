@@ -247,12 +247,11 @@ local function orderRow(id)
         onChange = B.OrderChanged })
 end
 
---- Block `id`'s rows on its window's tab, under its short name (a tree family's one block: "Block",
+--- Block `id`'s rows on its window's tab, under its name in the settings (a tree family's one block: "Block",
 --- since its short name is the tab's).
 local function addBlock(id, tab)
-    local d = NS.BlockDefs[id]
     local tree = NS.IsTreeBlock(id)
-    local sub = tree and L["Block"] or d.short
+    local sub = tree and L["Block"] or NS.BlockWord(id)
     -- A tree block (SMW-08..10) keeps the client's order: no Sort rows by row of its own.
     for _, r in ipairs(blockRows(id, tab, sub)) do
         if not (tree and r.path:sub(-5) == ".sort") then rows[#rows + 1] = r end

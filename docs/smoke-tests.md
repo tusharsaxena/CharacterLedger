@@ -2628,6 +2628,10 @@ one client. Every row is new.
   waypoint arrow stay where they were. **Fail:** a Journal or a toast that keeps its corner, or a detached block that
   moves.
   Result:
+- **SET-10** (D-11, Forever) Settings > Rows: the fourth tab reads *Other skills*, and Layout > Skills has a section of the same
+  name. Hover the LDB tooltip's eye on any row: it speaks of the row's own feed. The Journal's Alts sub-tab still reads
+  *Other*. **Fail:** a tab strip that wraps to a second line because of the longer name.
+  Result:
 
 ## Release load check
 

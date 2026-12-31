@@ -763,7 +763,7 @@ test("round9 rows: one tab per block in the default block order, each drawing on
     end
     assertEqual(#tabs, #want, "a tab per block with rows")
     for i, id in ipairs(want) do
-        assertEqual(tabs[i].key, NS.BlockDefs[id].short, "tab " .. i)
+        assertEqual(tabs[i].key, NS.BlockWord(id), "tab " .. i)
         assertEqual(tabs[i].tooltip, NS.BlockDefs[id].title)
     end
     for _, row in ipairs(NS.SchemaForPage("rows")) do

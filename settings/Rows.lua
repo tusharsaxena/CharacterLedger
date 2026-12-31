@@ -15,7 +15,7 @@ local _, NS = ...
 -- a key with no row of its own (an "other:" skill the catalog does not know, review F-002). The row
 -- menu's Hide (modules/Interact.lua) writes the same rows.
 --
--- Round 9: one tab per block (its short name, NS.BlockDefs[id].short), each drawing only its own
+-- Round 9: one tab per block (its name in the settings, NS.BlockWord), each drawing only its own
 -- group, in place of one tab drawing every skill and stat: a render (every eye's click redraws the
 -- page) built some hundred widgets and lagged. The tabs keep the blocks' default order
 -- (NS.BLOCKS); a block reorder changes the window, not this strip.
@@ -72,8 +72,8 @@ local function tipSet(setKey)
     return b and b.tooltip and b.tooltip[setKey]
 end
 
---- The schema group (and tab) of block `id`: its short name.
-function Rows.TabKey(id) return NS.BlockDefs[id].short end
+--- The schema group (and tab) of block `id`: its name in the settings.
+function Rows.TabKey(id) return NS.BlockWord(id) end
 
 --- One entry's hide row in the set `setOf()` answers, on its block's tab `group`.
 local function memberRow(path, group, setOf, key, label, desc, onChange)
@@ -98,7 +98,7 @@ local function setRow(path, desc, onChange)
 end
 
 local WINDOW_DESC = L["Leave this row out of the window and the detached blocks. The row menu's Hide sets it too."]
-local TIP_DESC = L["Leave this row out of the LDB tooltip: a skill out of the Character Ledger feed's, a stat out of the Character Ledger Stats feed's. The tooltip's row menu's Hide sets it too."]
+local TIP_DESC = L["Leave this row out of its feed's LDB tooltip. The tooltip's row menu's Hide sets it too."]
 
 local function pair(rows, group, kind, key, name)
     local winKind, tipKey = kind == "stat" and "stats" or "skills", kind == "stat" and "hiddenStats" or "hiddenSkills"

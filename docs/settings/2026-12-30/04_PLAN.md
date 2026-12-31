@@ -78,7 +78,7 @@ Worked out from the answers, before any code. Every decision was taken as recomm
 | D-8 | SL-2, SL-3 | yes, keep | none | none | none | done | |
 | D-9 | SR-1 to SR-6 | yes | settings/Layout.lua, settings/OptionsSetup.lua, settings/Bars.lua | test_settings_review.lua, test_settings_rework.lua | SET-8 | done | |
 | D-10 | SR-7 to SR-14 | | | | | open | |
-| D-11 | SR-15, SR-16 | | | | | open | |
+| D-11 | SR-15, SR-16 | yes | settings/OptionsSetup.lua, settings/Rows.lua, settings/Layout.lua | test_settings_review.lua, test_settings_rework.lua, test_round5_followups.lua | SET-10 | done | |
 | D-12 | SR-17 | | | | | open | |
 | D-13 | SR-18 to SR-21 | yes | settings/Alerts.lua, settings/OptionsSetup.lua | test_settings_review.lua | SET-4 | done | |
 | D-14 | SR-22 | yes | settings/Journal.lua | test_settings_review.lua | SET-5 | done | |

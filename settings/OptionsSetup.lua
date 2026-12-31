@@ -120,6 +120,13 @@ function NS.StrataDesc(what)
     return layers ~= "" and (what .. " " .. layers) or what
 end
 
+--- Block `id`'s name in the settings: its short name, but for the catch-all, which reads as its window block does
+--- (the settings review of 2026-12-30, D-11). The Journal's sub-tab and a merged title keep the short name.
+function NS.BlockWord(id)
+    local d = NS.BlockDefs[id]
+    return id == "other" and d.title or d.short
+end
+
 --- `list` as prose: "a", "a and b", "a, b and c" (the last pair joined by L["%s and %s"]).
 function NS.JoinList(list)
     local n = #list

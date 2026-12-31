@@ -609,3 +609,19 @@ test("settings review D-5: Reset position moves the windows, the Journal and the
     p.waypoints.arrowX, p.waypoints.arrowY = x, y
     if not ok then error(err, 0) end
 end)
+
+-- ── D-11: Other skills, named in full in the settings ────────────────────────────────────────
+
+test("settings review D-11: the settings read Other skills; the Journal and a merged window keep Other", function()
+    -- red under: a renamed short name, which would reach the Journal's sub-tab and a merged title too
+    assertEqual(NS.OptionsRows.TabKey("other"), L["Other skills"])
+    assertEqual(NS.OptionsRows.TabKey("weapon"), L["Weapons"])
+    assertEqual(NS.BlockDefs.other.short, L["Other"])
+    assertTrue(#section("layout", L["Skills"], L["Other skills"]) > 0, "Layout > Skills' section")
+    assertEqual(#section("layout", L["Skills"], L["Other"]), 0)
+    for _, r in ipairs(NS.SchemaForPage("rows")) do
+        assertTrue(r.group ~= L["Other"], r.path .. " sits on the renamed tab")
+    end
+    assertEqual(NS.FindSchemaRow("broker.tooltip.hiddenSkills.fishing").desc,
+        "Leave this row out of its feed's LDB tooltip. The tooltip's row menu's Hide sets it too.")
+end)
