@@ -134,7 +134,7 @@ for _, fid in ipairs(NS.FAMILY_ORDER) do
     end
 end
 
-NS.RegisterSchemaRows(NS.Live(rows, refresh))
+NS.RegisterSchemaRows(NS.SayDefaults(NS.Live(rows, refresh)))
 
 NS.RegisterSchemaPage(PAGE, L["Broker"], {
     -- Each broker's pins (SMW-06): their order and unpin, per character (settings/BrokerPins.lua).

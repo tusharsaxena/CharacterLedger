@@ -2632,6 +2632,9 @@ one client. Every row is new.
   name. Hover the LDB tooltip's eye on any row: it speaks of the row's own feed. The Journal's Alts sub-tab still reads
   *Other*. **Fail:** a tab strip that wraps to a second line because of the longer name.
   Result:
+- **SET-11** (D-12, Forever) Settings > Broker: hover each row on Feed and Tooltip. Every tooltip ends with its default, a feed's
+  text by its preset's name. **Fail:** a row with no default, or a sentence that runs off the tooltip.
+  Result:
 
 ## Release load check
 

@@ -625,3 +625,20 @@ test("settings review D-11: the settings read Other skills; the Journal and a me
     assertEqual(NS.FindSchemaRow("broker.tooltip.hiddenSkills.fishing").desc,
         "Leave this row out of its feed's LDB tooltip. The tooltip's row menu's Hide sets it too.")
 end)
+
+-- ── D-12: the Broker page's rows say their defaults ──────────────────────────────────────────
+
+test("settings review D-12: every Broker row says its default, a feed's text by its preset's name", function()
+    -- red under: a Broker page registered past NS.SayDefaults
+    local n = 0
+    for _, r in ipairs(NS.SchemaForPage("broker")) do
+        if not r.skipRender and (r.group == L["Feed"] or r.group == L["Tooltip"]) then
+            n = n + 1
+            assertTrue(tip(r.path):find("Default: ", 1, true) ~= nil, r.path .. ": " .. tostring(tip(r.path)))
+        end
+    end
+    assertTrue(n >= 20, "the Feed and Tooltip tabs' rows: " .. n)
+    assertTrue(tip("broker.feeds.stats.preset"):find("Default: Pinned stat", 1, true) ~= nil, tip("broker.feeds.stats.preset"))
+    assertEqual(tip("broker.flashSeconds"):sub(-19), "Default: 5 seconds.", tip("broker.flashSeconds"))
+    assertEqual(tip("tooltips.ldb.style"):sub(-21), "Default: Main window.")
+end)

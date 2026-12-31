@@ -1610,7 +1610,7 @@ Total.
 - settings rework: Trainers and Waypoints head every row; Show all trainers leads the popup, solo
 - settings rework: the dependent rows name their parent, the moved rows their new place (options-ui-§21)
 
-### test_settings_review.lua (24)
+### test_settings_review.lua (25)
 
 - settings review D-7: one section holds the six feed texts, each row named for its feed
 - settings review D-1: the toast rows default to what a toast did before them
@@ -1636,6 +1636,7 @@ Total.
 - settings review D-9: the strata, opacity and spacing rows read as the glossary has them
 - settings review D-5: Reset position moves the windows, the Journal and the toasts, and nothing else
 - settings review D-11: the settings read Other skills; the Journal and a merged window keep Other
+- settings review D-12: every Broker row says its default, a feed's text by its preset's name
 
 ### test_testsim.lua (40)
 
@@ -1953,7 +1954,7 @@ Total.
 | test_pending_timers.lua | 3 |
 | test_note_gaps.lua | 3 |
 | test_settings_rework.lua | 8 |
-| test_settings_review.lua | 24 |
+| test_settings_review.lua | 25 |
 | test_testsim.lua | 40 |
 | test_sf_ccn.lua | 11 |
 | test_disabled.lua | 11 |
@@ -1969,4 +1970,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1475** |
+| **Total** | **1476** |
