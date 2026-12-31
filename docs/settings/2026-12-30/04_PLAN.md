@@ -68,7 +68,7 @@ Worked out from the answers, before any code. Every decision was taken as recomm
 
 | Decision | Findings | Ruling | Files | Test | Smoke row | Status | Commit |
 |---|---|---|---|---|---|---|---|
-| D-1 | SC-1 | | | | | open | |
+| D-1 | SC-1 | yes | modules/Alerts.lua, settings/Alerts.lua, defaults/Profile.lua | test_settings_review.lua, test_options.lua | SET-2, SET-3 | done | |
 | D-2 | SC-2 | | | | | open | |
 | D-3 | SC-3 | | | | | open | |
 | D-4 | SC-4 | | | | | open | |
@@ -80,7 +80,7 @@ Worked out from the answers, before any code. Every decision was taken as recomm
 | D-10 | SR-7 to SR-14 | | | | | open | |
 | D-11 | SR-15, SR-16 | | | | | open | |
 | D-12 | SR-17 | | | | | open | |
-| D-13 | SR-18 to SR-21 | | | | | open | |
+| D-13 | SR-18 to SR-21 | yes | settings/Alerts.lua, settings/OptionsSetup.lua | test_settings_review.lua | SET-4 | done | |
 | D-14 | SR-22 | | | | | open | |
 | D-15 | SR-23, SR-24 | | | | | open | |
 | D-16 | UP-1, UP-2 | yes, report | none | none | none | done, filed upstream | |

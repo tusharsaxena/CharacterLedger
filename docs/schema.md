@@ -269,7 +269,7 @@ CharacterLedgerDB
                  nameColor = { r, g, b, a }, useClassColorName = false,   -- the trainer popup's
                  nameColorFromSkin = true }   -- trainer name: the skin's accent while on (FB-11)
     alerts = {                   -- modules/Alerts.lua (T4.2); the Alerts page (T5.1)
-      cap = true,                -- rank-cap toast + chat line
+      cap = true,                -- rank-cap toast (its chat line: capChat)
       weapon = true,             -- weapon-gap toast
       weaponGap = 25,            -- points below the weapon cap (5 x level) that count as behind
       weaponMode = "untrained",  -- "untrained" (skip 5 points or fewer) | "equipped" | "all"
@@ -279,6 +279,12 @@ CharacterLedgerDB
       skillUpScope = "all",      -- "all" | "professions" (primary and secondary) | "combat" (weapon and Other)
       skillUpSound = false,      -- the skill-up toast's own sound
       currencyCap = false,       -- a currency reaching its cap toasts, once per currency per session (SMW-09)
+      toastSeconds = 8,          -- seconds a rank cap, weapon skill or currency cap toast stays, 1 .. 30
+      skillUpSeconds = 4,        -- seconds a skill-up toast stays, 1 .. 30
+      toastScale = 1,            -- every toast's scale, 0.5 .. 2
+      capChat = true,            -- the rank cap alert's chat line
+      soundChannel = "Master",   -- "Master" | "SFX" | "Dialog": the game sound channel a toast's sound plays on
+                                 -- (the five are the settings review of 2026-12-30, D-1: additive, no migration)
       point = false,             -- toast drop point, written only by modules/Alerts.lua
     }
 ```

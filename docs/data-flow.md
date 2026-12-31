@@ -88,15 +88,17 @@ Defense row reads nothing either, but a Character Stats row is the player's own 
 
 `modules/Alerts.lua` listens on its own bus target. `SKILL_UP(key)` reads the new entry: a
 profession at its cap whose `NS.Trainers:NextRank` answers a rank toasts once per skill and cap
-(`cap:<key>:<max>`) and prints one chat line naming the first trainer; a weapon skill
+(`cap:<key>:<max>`) and, while `alerts.capChat` is on (the default), prints one chat line naming the first trainer; a weapon skill
 `alerts.weaponGap` (25) or more below `max(max, 5 x level)` toasts once per skill per session
 (`weapon:<key>`), when `A.WeaponWatched` reads it: never a muted weapon (`alerts.weaponMuted`), and
 as `alerts.weaponMode` says (skip one at 5 points or fewer, the default; only the equipped; all).
 Every `SKILL_UP` also toasts the skill-up itself (`alerts.skillUp`, on by default) for the skills
-`alerts.skillUpScope` names (all, professions, or combat), with its own sound (`alerts.skillUpSound`). `SKILLS_UPDATED(model)` checks every weapon whose cap rose since the previous model
+`alerts.skillUpScope` names (all, professions, or combat), with its own sound (`alerts.skillUpSound`). A toast stays
+`alerts.toastSeconds` (8), a skill-up's `alerts.skillUpSeconds` (4), at `alerts.toastScale`, its sound on
+`alerts.soundChannel` (Master, SFX or Dialog). `SKILLS_UPDATED(model)` checks every weapon whose cap rose since the previous model
 (a level-up); the first model only records the caps. A left-click on a cap toast hands its trainer
 to `NS.Waypoints:Set` when that module exists, else prints the directions. The stand-down clears
-the toast; a profile reload re-reads its position.
+the toast; a profile reload, or a write to the scale, re-reads its position and scale.
 
 ## Broker (T4.1)
 

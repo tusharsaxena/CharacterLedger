@@ -12,7 +12,7 @@ local addonName, NS = ...
 -- alerts.currencyCap on, test mode adds the sample's capped currency (TS-21), the stack sized to hold them all.
 --
 -- Owner feedback round 4 (the mockup "Character Ledger alert toasts"): a skill-up toast on every point
--- (alerts.skillUp, alerts.skillUpScope), green, short-lived (A.SKILLUP_SECONDS), its own sound
+-- (alerts.skillUp, alerts.skillUpScope), green, short-lived (alerts.skillUpSeconds), its own sound
 -- switch; skill-ups within A.FOLD_SECONDS of the last share one toast.
 --
 -- Owner feedback round 6 (R6-1): every kind wears the cap toast's look, the skin's toast shell, its
@@ -39,7 +39,6 @@ A.STACK = 3          -- test mode shows a cap, a weapon-gap and a skill-up toast
 A.DEFAULT_GAP = 25
 A.UNTRAINED = 5   -- a weapon at this many points or fewer was never really used (alerts.weaponMode)
 
-A.SKILLUP_SECONDS = 4   -- a skill-up toast's life (the others keep the library's 8)
 A.FOLD_SECONDS = 5      -- skill-ups this close together share one toast
 -- The semantic color each kind's label and numbers take (the skin's tokens): skill up green,
 -- weapon gap red. The toast itself is the skin's shell, as the cap toast's (round 6).
@@ -162,7 +161,7 @@ local function show(payload, key)
     A.toast:Show(payload, { key = key })
 end
 
---- A skill at its cap with a next rank to train: toast and chat, once per skill and cap.
+--- A skill at its cap with a next rank to train: toast and (alerts.capChat) chat, once per skill and cap.
 function A.CheckCap(e)
     if not (e and e.learned and e.max and e.max > 0 and e.rank >= e.max) then return false end
     if setting("cap") == false then return false end
@@ -173,7 +172,7 @@ function A.CheckCap(e)
     shownCap[key] = true
     local p = capPayload(e, nextRank)
     show(p, key)
-    NS.Print(L["%s. %s"]:format(p.title, p.detail))
+    if setting("capChat") ~= false then NS.Print(L["%s. %s"]:format(p.title, p.detail)) end
     return true
 end
 
@@ -517,7 +516,10 @@ function A.NewToast()
             if A.lastKind == "skillup" then return setting("skillUpSound") == true end
             return setting("sound") == true
         end,
-        duration = function() return A.lastKind == "skillup" and A.SKILLUP_SECONDS or nil end,
+        duration = function() return setting(A.lastKind == "skillup" and "skillUpSeconds" or "toastSeconds") end,
+        -- Re-read by A.Refresh too, so a toast already up takes a new scale (settings/Alerts.lua).
+        scale = function() return setting("toastScale") end,
+        channel = function() return setting("soundChannel") end,
         draggable = function() return NS.IsTestMode() end,
         -- Drag-only geometry (architecture-§5's named owner): only this file writes alerts.point.
         getPosition = function() local t = alertsTable() return t and t.point or nil end,
@@ -531,7 +533,7 @@ A.toast = A.NewToast()
 --- NS.StandDown: nothing stays on screen or waits.
 function A.StandDown() A.toast:Clear() end
 
---- A profile switch: the position and the scale are re-read.
+--- A profile switch or a new scale: the position and the scale are re-read, on every toast on screen.
 function A.Refresh() A.toast:Refresh() end
 
 -- A tracked bus target: the stand-down takes these down and the stand-up replays them.

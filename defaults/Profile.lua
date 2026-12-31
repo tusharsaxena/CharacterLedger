@@ -308,6 +308,14 @@ NS.defaults = {
             -- A currency reaching its cap (SMW-09, GitHub issue #7): a toast, once per currency per session; off
             -- by default (the spec's call: an optional alert).
             currencyCap = false,
+            -- The toasts themselves (the settings review of 2026-12-30, D-1), each at the value it had when it
+            -- was fixed: the seconds a toast stays, a skill-up's own, the scale, the cap alert's chat line and
+            -- the sound's channel (one of the library's Master, SFX and Dialog).
+            toastSeconds   = 8,
+            skillUpSeconds = 4,
+            toastScale     = 1,
+            capChat        = true,
+            soundChannel   = "Master",
             point     = false,  -- the toast stack's drop point, in UIParent's units
         },
         -- The one broker data feed, "Character Ledger" (modules/Broker.lua, design §6.7; feedback round

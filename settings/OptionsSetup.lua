@@ -48,6 +48,20 @@ function NS.Live(rows, onChange)
     return rows
 end
 
+--- Stamp every hand-written row of `rows` so its tooltip says its default: the library puts "Default: <value>."
+--- in at the hover, from the row as it is then (row.defaultAfter, LibKa0s#168), after the row's own words. A row's
+--- `tail` ("Needs Skill-up alert.") goes after that, the order options-ui-§32 fixes. A row a composer stamped
+--- keeps its stamp. Answers `rows`.
+function NS.SayDefaults(rows)
+    for _, r in ipairs(rows) do
+        if type(r.desc) == "string" and r.defaultAfter == nil and not r.skipRender then
+            r.defaultAfter = r.desc
+            if r.tail then r.desc = r.desc .. " " .. r.tail end
+        end
+    end
+    return rows
+end
+
 --- Wrap every row of `rows` so its write also closes the open LDB tooltip (the next hover redraws it);
 --- answers `rows`. The one seam for Broker > Tooltip's style rows and the Bars page's LDB tab (issue #1, design 4.7).
 function NS.ClosesLdb(rows)

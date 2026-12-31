@@ -2581,6 +2581,22 @@ one client. Every row is new.
   right under it and no other box does. Type `{equippedWeapon}`, Save: the Skills feed on your broker display follows and
   the other five do not. **Fail:** two rows that read alike, a box under the wrong feed, or a Lua error.
   Result:
+- **SET-2** (D-1, Forever) Settings > Alerts > Alerts, last section *Toasts*. `/cl test`, then drag *Toast scale* to 1.5:
+  the three test toasts grow as you drag, their head where you placed it. At 0.5 the text is small, at 2 a toast is
+  about 840 px wide; both still show their close mark. Put it back to 1 and turn test mode off. Set *Skill-up toast
+  duration (seconds)* to 10 and gain a skill point: the green toast stays about 10 seconds. **Fail:** a toast that jumps
+  away from its place, or one gone after 4 seconds.
+  Result:
+- **SET-3** (D-1, Forever) Untick *Print rank cap alerts in chat*, then bring a profession to its rank's cap (or run
+  `/cl sim`, whose trip reaches one): the toast shows and chat stays quiet. Tick it: the next cap also writes its line.
+  Tick *Play a sound*, set *Sound channel* to **Dialog** and turn the game's Dialog volume to 0: the next alert is
+  silent. Set it back to **Master**. **Fail:** a chat line with the row off, or a sound at Dialog volume 0.
+  Result:
+- **SET-4** (D-13, Forever) Same tab: untick *Weapon skill alert*. *Weapons that alert* and *Weapon skill gap (points)*
+  gray at once, and so do the sixteen *Mute* rows on Muted weapons. Untick *Skill-up alert*: *Skill-up alerts for*, *Play
+  a sound on skill up* and *Skill-up toast duration (seconds)* gray. Hover *Weapon skill gap (points)*: the tooltip ends
+  "Default: 25. Needs Weapon skill alert." Tick both back. **Fail:** a row that stays live, or one still gray after.
+  Result:
 
 ## Release load check
 

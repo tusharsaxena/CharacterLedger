@@ -130,7 +130,7 @@ test("settings rework: the Alerts tab's four subjects, each under its heading", 
     local rows = page("alerts")
     assertEqual(joined(groups(rows)), joined({ L["Alerts"], L["Muted weapons"] }), "the strip")
     local got, split = subgroups(rows, L["Alerts"])
-    assertEqual(joined(got), joined({ L["Rank and currency caps"], L["Weapon skills"], L["Skill ups"], L["Sound"] }),
+    assertEqual(joined(got), joined({ L["Rank and currency caps"], L["Weapon skills"], L["Skill ups"], L["Sound"], L["Toasts"] }),
         "the subsections")
     assertTrue(split == nil, "no subsection split")
     for _, r in ipairs(rows) do
