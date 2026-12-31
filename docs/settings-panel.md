@@ -341,3 +341,35 @@ every write restyles the open window and detached blocks at once.
 ## Profiles
 
 AceDBOptions drawn by AceConfigDialog into the page ([profiles.md](profiles.md)).
+
+## Fixed by design
+
+What the settings review of 2026-12-30 found a player might ask to change, and the owner ruled stays as it is
+(docs/settings/2026-12-30/, D-6). A later review does not raise a row again until its *Re-open when* holds.
+
+| Element | Where | Fixed value | Why | Re-open when | Ruled |
+|---|---|---|---|---|---|
+| What the summary strip says | modules/Window.lua:641 | level, race, class, session skill-ups, next rank | the line has room for one short sentence; the whole strip has its own switch | a player asks for another figure or to drop one | 2026-12-31, settings/2026-12-30 |
+| Gap between two columns | modules/Window.lua:46 | 6 px | geometry inside a window | a player asks for more room between the columns | 2026-12-31, settings/2026-12-30 |
+| Place of a window opened for the first time | modules/Window.lua:64 | 30 px down and right of the one before | used once, before the player drags it | the windows gain a saved arrangement | 2026-12-31, settings/2026-12-30 |
+| Block header height | modules/Blocks.lua:92 | 24 px | geometry inside a window: it holds the 18 px marks | the header marks change size | 2026-12-31, settings/2026-12-30 |
+| Width of the name column | modules/Rows.lua:36 | 118 px | geometry inside a window: the bar takes the rest | a translated name is cut short, or a player asks | 2026-12-31, settings/2026-12-30 |
+| Opacity of an unlearned row | modules/Rows.lua:39 | 80% | it only tells an unlearned row from a learned one, and *Show unlearned skills* hides them all | a player finds the rows hard to read | 2026-12-31, settings/2026-12-30 |
+| Steps of By progress and By skill-up chance | modules/Rows.lua:195 | 95, 60 and 30%; 95, 80 and 50% | the chance steps stand for the game's own colors, and the progress ones only shade the bar | the game changes its skill-up colors | 2026-12-31, settings/2026-12-30 |
+| Distances at which windows merge and split | modules/GroupsSnap.lua:41 | 24 and 128 px | the pair works only while the second is well above the first | windows merge when a player did not mean it | 2026-12-31, settings/2026-12-30 |
+| Session, next rank, trainer, specialization and cap lines | modules/RowTooltip.lua:141-192 | shown when known | they are the tooltip's purpose; without them only the name and the bar are left | a player asks to drop one | 2026-12-31, settings/2026-12-30 |
+| When a weapon reads low or far below | modules/RowTooltip.lua:189 | more than 10, and 25 or more, points under the cap | a word beside the exact number, apart from the alert's own gap | a player expects it to follow *Weapon skill gap* | 2026-12-31, settings/2026-12-30 |
+| Row tooltip's least width, columns and insets | modules/RowTooltip.lua:69, 444-447 | 310 px, 360 px with the table | geometry inside a tooltip | a translated line does not fit | 2026-12-31, settings/2026-12-30 |
+| Most pins on one feed | modules/Pins.lua:27 | 5 | the owner's ruling; more than five do not fit a broker cell | a broker display offers wider cells | 2026-12-31, settings/2026-12-30 |
+| LDB tooltip's padding, scroll bar and wheel step | modules/BrokerPanel.lua:45 | 10, 8 and 40 px | geometry inside a tooltip | the panel's layout changes | 2026-12-31, settings/2026-12-30 |
+| Which sound a toast plays | modules/Alerts.lua:515 | the library's alert sound | each alert has its own switch, and the sound is shared by every Ka0s toast | a player asks for another sound | 2026-12-31, settings/2026-12-30 |
+| How many toasts show at once, and how skill-ups share one | modules/Alerts.lua:38, 42 | 3; skill-ups 5 seconds apart or less | the shared toast is what stops a fast craft from filling the screen | a player asks for more at once | 2026-12-31, settings/2026-12-30 |
+| What counts as an untrained weapon | modules/Alerts.lua:40 | 5 points or fewer | a value with no meaning beyond the choice *Skip untrained weapons* | the starting rank changes | 2026-12-31, settings/2026-12-30 |
+| How often one alert repeats | modules/Alerts.lua:165-241 | once a session for each skill, cap or currency | a repeat on each skill-up would be noise | a player misses an alert and asks for a reminder | 2026-12-31, settings/2026-12-30 |
+| Journal row height, columns and pace card | modules/Journal.lua:72-78 | 18 px, 32 px on Alts, five lines | geometry inside a window; the window itself resizes | the Journal gains a compact view | 2026-12-31, settings/2026-12-30 |
+| Characters side by side, entries in a filter menu | modules/Journal.lua:89; modules/JournalFilters.lua:27 | 12 and 20 at most | the row is built for 12, and the menu does not scroll | the shared menu learns to scroll | 2026-12-31, settings/2026-12-30 |
+| Trainer popup's width, card and heading heights | modules/TrainerPopup.lua:49-53 | 380, 54 and 18 px | geometry inside a window | a translated trainer line does not fit | 2026-12-31, settings/2026-12-30 |
+| Where the trainer popup opens | modules/TrainerPopup.lua:373 | 60 px above the center, each time | a companion of the Skills window, open for a moment, and it can be dragged | a player asks for it to remember its place | 2026-12-31, settings/2026-12-30 |
+| Waypoint arrow's distances | libs/LibKa0s/WaypointArrow.lua:157 | 5, 30 and 300 yards | shared by every Ka0s arrow; 5 yards is speaking distance | a player says the arrow clears too soon or too late | 2026-12-31, settings/2026-12-30 |
+| Which categories start folded | modules/Tree.lua:30 | all of Statistics, no other window | an open Statistics category is read from the client only when opened, so opening all would be slow | the client gives the values at once | 2026-12-31, settings/2026-12-30 |
+| Simulator's time between steps | modules/Simulator.lua:32 | 3 seconds | a demonstration tool with its own step panel, pause and step buttons | a second scenario needs another pace | 2026-12-31, settings/2026-12-30 |
