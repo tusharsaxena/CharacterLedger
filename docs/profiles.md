@@ -8,7 +8,7 @@ AceDB-3.0 profiles are user-visible: the Profiles page (`settings/Profiles.lua`)
   profile's Custom template picks, moves the `disabled` hold to the new `enabled`, applies the
   profile's skin, re-applies the window's scale, opacity, lock and position, relays out the window
   and the detached blocks, refreshes the broker feed, re-reads the toast's position, the waypoint
-  arrow's settings and position, and the Journal's position, size and lock mark, forgets text typed in
-  a settings box and not saved, refreshes open panels and shows the first-run skin picker if that profile has not closed it yet.
+  arrow's settings and position, and the Journal's position, size and lock mark, refreshes open
+  panels and shows the first-run skin picker if that profile has not closed it yet.
 - The General page's Reset all settings is a profile reset (options-ui-§12): it empties the active
   profile and leaves the others alone.

@@ -2014,22 +2014,6 @@ Owed by the LibKa0s v1.148.0 re-vendor (2026-12-28; `docs/revendor/2026-12-28-v1
 
 Owed by the LibKa0s v1.149.0 re-vendor (2026-12-29; `docs/revendor/2026-12-29-v1.149.0/`, R2-CL of Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`): SM-FADE-13, new. Result blank.
 
-## The save box (LibKa0s v1.151.0 re-vendor, 2026-12-31)
-
-Every *Custom text* box on the Bars and Broker pages now shows whether its text is stored
-(`docs/revendor/2026-12-31-v1.151.0/`). Forever, the one client. This row is new.
-
-- **SM-SAVE-1** (Forever) Settings > Bars > Main window, *Bar text* on **Custom**: the *Custom text* box holds the
-  current text, with a check mark and "Saved" inside its right end. Type `{rank} of {max}`: the edge turns orange and
-  the button reads **Save**. Click another tab and come back: your text is still there, still orange, and the bars have
-  not changed. Click **Save**: the edge is green for about two seconds, "Saved" shows, and the bars read the new text.
-  Type more and press Escape: the saved text is back. Type more and press Enter: it is stored. Type more, leave it
-  unsaved, then on Profiles reset the profile, or copy another into it: back on Bars, pick **Custom** again: the unsaved
-  text is gone. Do the typing and Save once on Broker > Feed with *Professions feed text* on **Custom**. **Fail:** text
-  stored without Enter or Save, unsaved text lost on a tab change or kept after a profile reset or copy, no Save button,
-  or a Lua error.
-  Result:
-
 ## The folded mode marker (FF-3, LibKa0s WidgetsHeader 6, 2026-12-15)
 
 - **SM-FOLD-1** (a family window) `/cl test`, then fold the Professions window by its minimize mark: the amber

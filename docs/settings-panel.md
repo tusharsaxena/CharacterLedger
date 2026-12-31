@@ -41,9 +41,7 @@ The text templates (`bars.textTemplate`, each unlinked surface's own, and each f
 template itself as an EditBox (`dialogControl = "EditBox"`), drawn only while the dropdown reads
 Custom (`shownWhen`). The dropdown reads the preset the stored string matches, else Custom; a
 preset writes its template through `NS.SetByPath`; Custom writes nothing and shows the box, which
-is LibKa0s's save box (OptionsSaveBox minor 1): it stores on Enter or its Save button, shows whether
-its text is stored, and keeps unsaved text through a redraw until it is saved, taken back with Escape,
-or a Defaults, a reset or a profile change forgets it (`O.DropSaveDrafts`). The stored value is the template string, so a string matching no preset reads as
+commits on Enter. The stored value is the template string, so a string matching no preset reads as
 Custom with its text in the box. No string row may be drawn without `values` or a `dialogControl`
 (LibKa0s's empty-dropdown line; `tests/test_template_rows.lua` holds the whole schema to it).
 

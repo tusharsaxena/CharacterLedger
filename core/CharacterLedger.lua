@@ -198,7 +198,6 @@ local function reloadProfile()
         NS.Journal.ApplyGeometry()   -- its drop point and size are per profile
         NS.Journal.ApplyLock()       -- and its lock mark (no `locked` reaction fires on a switch)
     end
-    if NS.Helpers and NS.Helpers.DropSaveDrafts then NS.Helpers.DropSaveDrafts() end   -- text typed, not saved
     if NS.Helpers and NS.Helpers.RefreshAllPanels then NS.Helpers.RefreshAllPanels() end
     NS.MaybeShowSkinPicker()
 end

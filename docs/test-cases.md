@@ -51,7 +51,7 @@ Total.
 
 - flow report: every tab of every settings page renders with no options-ui-§7 report
 
-### test_template_rows.lua (10)
+### test_template_rows.lua (9)
 
 - templates: no string row in the whole schema renders as an empty dropdown
 - templates: the Broker page renders with no empty-dropdown line, one dropdown per feed (SMW-05)
@@ -61,7 +61,6 @@ Total.
 - templates: a stored string matching no preset reads as Custom, its text in the box
 - templates: choosing Custom in the dropdown reveals the box; a preset hides it again
 - templates: the page's Defaults lets go of Custom and restores the shipped template
-- templates: a profile switch, copy and reset each forget the text typed and not saved
 - templates: the bar text's presets are named by what they draw for 107 +25 / 150
 
 ### test_row_display.lua (8)
@@ -1861,7 +1860,7 @@ Total.
 | test_schema.lua | 6 |
 | test_options.lua | 18 |
 | test_flow_report.lua | 1 |
-| test_template_rows.lua | 10 |
+| test_template_rows.lua | 9 |
 | test_row_display.lua | 8 |
 | test_database.lua | 3 |
 | test_bus.lua | 3 |
@@ -1978,4 +1977,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1484** |
+| **Total** | **1483** |
