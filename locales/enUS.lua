@@ -686,10 +686,10 @@ L["Print a chat line naming the trainer when a waypoint is set."] = true
 -- Feedback round 2, FB-11: the trainer popup's name color (settings/Trainers.lua).
 L["Trainer popup"] = true
 L["Trainer name color"] = true
-L["The trainer's name in the trainer popup. Not read while Use the skin's color is on."] = true
+L["The color the trainer's name is drawn in, in the trainer popup. Not read while Use the skin's color is on."] = true
 L["Draw the trainer's name in the skin's accent. Trainer name color is not read while this is on."] = true
 L["Trainers and Waypoints"] = true
-L["Restore every Trainers and Waypoints setting on this profile to its default."] = true
+L["Restore every Trainers and Waypoints setting on this profile to its default, the trainer popup's scale and maximum height included."] = true
 L["Restore every setting on this page to its default, on this profile."] = true
 -- ---- END T5.1 ----
 
@@ -1031,6 +1031,10 @@ L["Journal opacity"] = true
 L["Opacity of the Journal window. Master opacity does not reach it."] = true
 L["Journal strata"] = true
 L["Which layer the Journal draws in. A higher layer draws over a lower one."] = true
+L["Popup scale"] = true
+L["Scales the trainer popup. Master scale does not reach it."] = true
+L["Maximum popup height (px)"] = true
+L["The tallest the trainer popup grows; past it, the trainers scroll."] = true
 
 -- The metatable answers the key itself; `true` above only documents the key. Replace each `true`
 -- with the key so a lookup never answers a boolean.

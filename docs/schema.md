@@ -272,7 +272,10 @@ CharacterLedgerDB
                   arrowLock = false }                  -- the arrow's own lock (not /cl lock)
     trainers = { showAll = false,     -- the trainer popup lists every rank (GitHub issue #3, round 2)
                  nameColor = { r, g, b, a }, useClassColorName = false,   -- the trainer popup's
-                 nameColorFromSkin = true }   -- trainer name: the skin's accent while on (FB-11)
+                 nameColorFromSkin = true,   -- trainer name: the skin's accent while on (FB-11)
+                 popupScale = 1,             -- the trainer popup's scale, 0.5 .. 2; Master scale does not reach it
+                 popupMaxHeight = 600 }      -- px, 200 .. 1000; past it the trainers scroll (both the settings
+                                             -- review of 2026-12-30, D-3: additive, no migration)
     alerts = {                   -- modules/Alerts.lua (T4.2); the Alerts page (T5.1)
       cap = true,                -- rank-cap toast (its chat line: capChat)
       weapon = true,             -- weapon-gap toast

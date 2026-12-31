@@ -329,3 +329,77 @@ test("settings review D-14: every Journal row says its default", function()
     assertTrue(tip("journal.range"):find("Default: All time.", 1, true) ~= nil, tip("journal.range"))
     assertTrue(tip("journal.filter"):find("Default: Primary", 1, true) ~= nil, tip("journal.filter"))
 end)
+
+-- ── D-3: the trainer popup's scale and greatest height ───────────────────────────────────────
+
+local POPUP_KEYS = { "trainers.popupScale", "trainers.popupMaxHeight" }
+
+--- Run fn(P, f, calls) with the popup up on Fist Weapons, its scale, height and SetPoint calls recorded.
+local function withPopup(fn)
+    local P = NS.TrainerPopup
+    P.Show("fistWeapons")
+    local f, calls = scaled(P.Frame()), {}
+    rawset(f, "SetHeight", function(self, h) rawset(self, "__heightSet", h) end)
+    rawset(f, "SetPoint", function(_, ...) calls[#calls + 1] = { ... } end)
+    local ok, err = pcall(restoring, POPUP_KEYS, function() fn(P, f, calls) end)
+    for _, k in ipairs({ "SetHeight", "SetPoint", "SetScale", "GetScale", "GetLeft", "GetTop" }) do rawset(f, k, nil) end
+    P.Hide()
+    if not ok then error(err, 0) end
+end
+
+test("settings review D-3: the popup opens at scale 1 and grows to 600 by default", function()
+    -- red under: a default that lays the popup out another way
+    local d = NS.defaults.profile.trainers
+    assertEqual(d.popupScale, 1)
+    assertEqual(d.popupMaxHeight, 600)
+    assertTrue(NS.TrainerPopup.MAX_HEIGHT == nil, "no second copy of the height in the module")
+    withPopup(function(P, f)
+        P.Relayout()
+        assertEqual(f:GetScale(), 1)
+        assertTrue(rawget(f, "__heightSet") <= 600)
+        assertEqual(select(2, P.Scroll()), 0, "everything fits")
+    end)
+end)
+
+test("settings review D-3: a lower maximum scrolls the open popup, and a new scale keeps its corner", function()
+    -- red under: a write read at the next open only, or a scale that moves the popup under the pointer
+    withPopup(function(P, f, calls)
+        NS.SetByPath("trainers.popupMaxHeight", 200)
+        assertEqual(rawget(f, "__heightSet"), 200, "the window stops at the maximum, at once")
+        assertTrue(select(2, P.Scroll()) > 0, "and the trainers scroll")
+        rawset(f, "GetLeft", function() return 300 end)
+        rawset(f, "GetTop", function() return 600 end)
+        NS.SetByPath("trainers.popupScale", 1.5)
+        assertEqual(f:GetScale(), 1.5)
+        local at = calls[#calls]
+        assertEqual(at[1] .. " " .. at[4] .. "," .. at[5], "TOPLEFT 200,400", "300,600 on the screen still")
+        P.Hide()
+        NS.SetByPath("trainers.popupScale", 1)
+        P.Show("fistWeapons")
+        assertEqual(f:GetScale(), 1, "a scale set while it was closed is there at the next open")
+    end)
+end)
+
+test("settings review D-3, D-15: the Trainers tab's rows, their bounds and their words", function()
+    -- red under: the swatch parted from its class color companion (options-ui-§17), or a row with no default said
+    local rows = section("trainers", L["Trainers"], L["Trainer popup"])
+    local paths = {}
+    for i, r in ipairs(rows) do paths[i] = r.path end
+    assertEqual(table.concat(paths, " "), "trainers.showAll trainers.popupScale trainers.popupMaxHeight "
+        .. "trainers.nameColor trainers.useClassColorName trainers.nameColorFromSkin")
+    restoring(POPUP_KEYS, function()
+        NS.Slash:OnSlash("set trainers.popupMaxHeight 5000")
+        assertTrue(NS.GetSetting("trainers.popupMaxHeight") <= 1000)
+        NS.Slash:OnSlash("set trainers.popupScale 0")
+        assertTrue(NS.GetSetting("trainers.popupScale") >= 0.5)
+    end)
+    assertEqual(tip("trainers.popupScale"), "Scales the trainer popup. Master scale does not reach it. Default: 1.")
+    assertEqual(tip("trainers.popupMaxHeight"),
+        "The tallest the trainer popup grows; past it, the trainers scroll. Default: 600 px.")
+    assertEqual(tip("trainers.nameColor"):sub(1, 76),
+        "The color the trainer's name is drawn in, in the trainer popup. Not read whi")
+    for path, said in pairs({ ["trainers.showAll"] = "off", ["trainers.nameColorFromSkin"] = "on",
+                              ["waypoints.provider"] = "Automatic", ["waypoints.announce"] = "on", ["waypoints.arrow"] = "on" }) do
+        assertTrue(tip(path):find("Default: " .. said .. ".", 1, true) ~= nil, path .. ": " .. tip(path))
+    end
+end)

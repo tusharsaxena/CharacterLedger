@@ -13,15 +13,22 @@ local PAGE = "trainers"
 local TRAINERS, WAYPOINTS = L["Trainers"], L["Waypoints"]
 
 -- The Trainers tab: the trainer popup, one subsection (options-ui-§7). Show all trainers leads it
--- `solo`, so the name color's class-color companion stays beside its swatch (options-ui-§17).
+-- `solo`, then the popup's scale and maximum height side by side, so the name color's class-color companion
+-- stays beside its swatch (options-ui-§17).
 local POPUP = L["Trainer popup"]
-NS.RegisterSchemaRows(NS.Live({
+NS.RegisterSchemaRows(NS.SayDefaults(NS.Live({
     -- Round 2 (the owner's feedback): the trainer popup's own check box writes this row too.
     { path = "trainers.showAll", page = PAGE, group = TRAINERS, subgroup = POPUP, solo = true, type = "bool",
       default = PT.showAll,
       label = L["Show all trainers"],
       desc = L["In the trainer popup for a profession, list every trainer of every rank, Artisan first, and mark the ones who train your next rank."] },
-}))
+    { path = "trainers.popupScale", page = PAGE, group = TRAINERS, subgroup = POPUP, type = "number",
+      default = PT.popupScale, min = 0.5, max = 2, step = 0.05, label = L["Popup scale"], commitOn = "change",
+      desc = L["Scales the trainer popup. Master scale does not reach it."] },
+    { path = "trainers.popupMaxHeight", page = PAGE, group = TRAINERS, subgroup = POPUP, type = "number",
+      default = PT.popupMaxHeight, min = 200, max = 1000, step = 10, label = L["Maximum popup height (px)"],
+      commitOn = "change", desc = L["The tallest the trainer popup grows; past it, the trainers scroll."] },
+})))
 
 -- The trainer popup's name line (feedback round 2, FB-11): one swatch, its class-color companion
 -- (options-ui-§17, the player's class: the trainer is no unit with one) and "Use the skin's color",
@@ -30,7 +37,7 @@ local nameRows = H.ColorPair({
     prefix = "trainers.", page = PAGE, group = TRAINERS, subgroup = POPUP,
     key = "nameColor", companionKey = "useClassColorName", label = L["Trainer name color"],
     classColor = { source = "player" },
-    tooltips = { nameColor = L["The trainer's name in the trainer popup. Not read while Use the skin's color is on."] },
+    tooltips = { nameColor = L["The color the trainer's name is drawn in, in the trainer popup. Not read while Use the skin's color is on."] },
     defaults = { nameColor = PT.nameColor, useClassColorName = PT.useClassColorName },
     extra = {
         { path = "trainers.nameColorFromSkin", page = PAGE, type = "bool", default = PT.nameColorFromSkin,
@@ -38,7 +45,7 @@ local nameRows = H.ColorPair({
           desc = L["Draw the trainer's name in the skin's accent. Trainer name color is not read while this is on."] },
     },
 })
-NS.RegisterSchemaRows(NS.Live(nameRows))
+NS.RegisterSchemaRows(NS.SayDefaults(NS.Live(nameRows)))
 
 -- The Waypoints tab: who shows a waypoint and whether chat says so (Map pin and chat), then the arrow.
 -- Show waypoints with is the shared list (LibKa0s#141, the owner's R14; WaypointArrowProvider's
@@ -61,11 +68,11 @@ local function providerRow()
              label = PROVIDER_WORDS.PROVIDER, desc = PROVIDER_WORDS.PROVIDER_TIP,
              values = { { value = "auto", text = L["Map pin"] }, { value = "chat", text = L["Chat only"] } } }
 end
-NS.RegisterSchemaRows(NS.Live({
+NS.RegisterSchemaRows(NS.SayDefaults(NS.Live({
     providerRow(),
     { path = "waypoints.announce", page = PAGE, group = WAYPOINTS, subgroup = PIN, type = "bool", default = PW.announce,
       label = L["Say where in chat"], desc = L["Print a chat line naming the trainer when a waypoint is set."] },
-}))
+})))
 
 -- The Arrow subgroup (Waypoint arrow until the settings rework of 2026-12-09: a heading must not
 -- restate its tab, options-ui-§7). Round 6, R6-11: Character Ledger's own arrow (modules/WaypointArrow.lua),
@@ -78,12 +85,12 @@ NS.RegisterSchemaRows(NS.Live({
 -- Composed rows: a library-absent load has no arrow and none of the eighteen (tests/test_options.lua
 -- counts them in the gap).
 local ARROW = L["Arrow"]
-NS.RegisterSchemaRows(NS.Live({
+NS.RegisterSchemaRows(NS.SayDefaults(NS.Live({
     { path = "waypoints.arrow", page = PAGE, group = WAYPOINTS, subgroup = ARROW, type = "bool", default = PW.arrow,
       label = L["Show Character Ledger's arrow"],
       desc = L["A map pin comes with Character Ledger's own arrow, pointing the way with the distance under it, and the game's own arrow stays off. Off: the game's arrow points to the map pin. When TomTom shows waypoints (Show waypoints with on Automatic or TomTom, and TomTom loaded), TomTom's arrow points and this one stays hidden."],
       onChange = function() if NS.WaypointArrow then NS.WaypointArrow.ApplySettings() end end },
-}))
+})))
 -- The library's words, keyed as its SETTINGS_STRINGS, through NS.L.
 local ARROW_WORDS = {
     STYLE = L["Arrow style"],
@@ -139,6 +146,6 @@ if NS.WaypointArrow then
 end
 
 NS.RegisterSchemaPage(PAGE, L["Trainers and Waypoints"], {
-    defaultsTooltip = L["Restore every Trainers and Waypoints setting on this profile to its default."],
+    defaultsTooltip = L["Restore every Trainers and Waypoints setting on this profile to its default, the trainer popup's scale and maximum height included."],
     afterSubgroup = arrowHooks,
 })

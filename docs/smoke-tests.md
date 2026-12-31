@@ -2604,6 +2604,13 @@ one client. Every row is new.
   changes in none of these. Defaults puts all three back and keeps the log. **Fail:** a Journal that jumps, a grip that
   drags past the screen, or a Lua error.
   Result:
+- **SET-6** (D-3, Forever) Settings > Trainers and Waypoints > Trainers: tick *Show all trainers*, then click a
+  profession's row so its trainer popup opens beside the settings. Drag *Maximum popup height (px)* down to 300: the open
+  popup shortens and its list scrolls with the wheel and the bar. Drag *Popup scale* to 1.3: it grows and its top left
+  corner stays put. Close it and open another profession's: the same scale and height, a little above the middle of the
+  screen. *Trainer name color* and *Use class color* still sit side by side. Defaults puts both sliders back. **Fail:** a
+  popup that jumps, a list cut off with no scroll bar, or a Lua error.
+  Result:
 
 ## Release load check
 

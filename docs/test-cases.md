@@ -1610,7 +1610,7 @@ Total.
 - settings rework: Trainers and Waypoints head every row; Show all trainers leads the popup, solo
 - settings rework: the dependent rows name their parent, the moved rows their new place (options-ui-§21)
 
-### test_settings_review.lua (12)
+### test_settings_review.lua (15)
 
 - settings review D-7: one section holds the six feed texts, each row named for its feed
 - settings review D-1: the toast rows default to what a toast did before them
@@ -1624,6 +1624,9 @@ Total.
 - settings review D-2: the grip and a saved size stop at the screen, in the window's own units
 - settings review D-2: the Journal page's two sections, their bounds and their words
 - settings review D-14: every Journal row says its default
+- settings review D-3: the popup opens at scale 1 and grows to 600 by default
+- settings review D-3: a lower maximum scrolls the open popup, and a new scale keeps its corner
+- settings review D-3, D-15: the Trainers tab's rows, their bounds and their words
 
 ### test_testsim.lua (40)
 
@@ -1941,7 +1944,7 @@ Total.
 | test_pending_timers.lua | 3 |
 | test_note_gaps.lua | 3 |
 | test_settings_rework.lua | 8 |
-| test_settings_review.lua | 12 |
+| test_settings_review.lua | 15 |
 | test_testsim.lua | 40 |
 | test_sf_ccn.lua | 11 |
 | test_disabled.lua | 11 |
@@ -1957,4 +1960,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1463** |
+| **Total** | **1466** |

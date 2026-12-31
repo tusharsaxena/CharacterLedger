@@ -70,7 +70,7 @@ Worked out from the answers, before any code. Every decision was taken as recomm
 |---|---|---|---|---|---|---|---|
 | D-1 | SC-1 | yes | modules/Alerts.lua, settings/Alerts.lua, defaults/Profile.lua | test_settings_review.lua, test_options.lua | SET-2, SET-3 | done | |
 | D-2 | SC-2 | yes | modules/JournalLook.lua, modules/Journal.lua, settings/Journal.lua, settings/OptionsSetup.lua, defaults/Profile.lua | test_settings_review.lua, test_options.lua | SET-5 | done | |
-| D-3 | SC-3 | | | | | open | |
+| D-3 | SC-3 | yes | modules/TrainerPopup.lua, settings/Trainers.lua, defaults/Profile.lua | test_settings_review.lua, test_round5_followups.lua, test_round6.lua | SET-6 | done | |
 | D-4 | SC-4 | | | | | open | |
 | D-5 | SC-5 | | | | | open | |
 | D-6 | SC-6 | | | | | open | |
@@ -82,5 +82,5 @@ Worked out from the answers, before any code. Every decision was taken as recomm
 | D-12 | SR-17 | | | | | open | |
 | D-13 | SR-18 to SR-21 | yes | settings/Alerts.lua, settings/OptionsSetup.lua | test_settings_review.lua | SET-4 | done | |
 | D-14 | SR-22 | yes | settings/Journal.lua | test_settings_review.lua | SET-5 | done | |
-| D-15 | SR-23, SR-24 | | | | | open | |
+| D-15 | SR-23, SR-24 | yes | settings/Trainers.lua | test_settings_review.lua | SET-6 | done | |
 | D-16 | UP-1, UP-2 | yes, report | none | none | none | done, filed upstream | |

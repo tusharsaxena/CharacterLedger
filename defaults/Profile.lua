@@ -280,6 +280,10 @@ NS.defaults = {
             nameColor         = { 0.788, 0.627, 0.478, 1 },
             useClassColorName = false,
             nameColorFromSkin = true,
+            -- The popup's own scale and its tallest, past which the trainers scroll (the settings review of
+            -- 2026-12-30, D-3). Master scale never reached it.
+            popupScale     = 1,
+            popupMaxHeight = 600,
         },
         skin = {
             source      = "ka0s",                     -- Ka0s skins, or EllesmereUI

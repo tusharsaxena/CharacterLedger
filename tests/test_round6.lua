@@ -643,7 +643,7 @@ end)
 local function withRankPopup(key, rank, max, fn)
     local Bl = NS.Blocks
     local savedSource, savedFaction, savedRace, savedLevel = Bl.source, M.UnitFactionGroup, M.UnitRace, M.UnitLevel
-    local savedMax = TP.MAX_HEIGHT
+    local savedMax = NS.db.profile.trainers.popupMaxHeight
     local skills = { byKey = { [key] = { key = key, rank = rank, max = max, learned = true, category = "secondary" } },
                      order = { primary = {}, secondary = { key }, weapon = {}, other = {} } }
     Bl.source = function() return skills, { base = {}, spell = {}, defense = {}, utility = {} } end
@@ -653,7 +653,7 @@ local function withRankPopup(key, rank, max, fn)
     TP.Show(key)
     local ok, err = pcall(fn, TP.Frame())
     TP.Hide()
-    TP.MAX_HEIGHT = savedMax
+    NS.db.profile.trainers.popupMaxHeight = savedMax
     Bl.source, M.UnitFactionGroup, M.UnitRace, M.UnitLevel = savedSource, savedFaction, savedRace, savedLevel
     if not ok then error(err, 0) end
 end
@@ -717,7 +717,7 @@ test("round6 trainer ranks: past the max height the cards scroll under a skin sc
         TP.Relayout()
         assertFalse(f.scrollBar:IsShown(), "everything fits: no scroll bar")
         assertEqual(select(2, TP.Scroll()), 0)
-        TP.MAX_HEIGHT = 200
+        NS.db.profile.trainers.popupMaxHeight = 200
         TP.Relayout()
         f.SetHeight = nil
         assertEqual(h, 200, "the window stops at the max height")

@@ -83,7 +83,7 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
 - The trainer popup's "Also teaches" line (round 5, R5-14) wraps to four lines and the card grows by
   the line's measured height (`GetStringHeight`); a measure the client answers secret, nil or zero
   reads as one line. The card's tooltip always carries the whole list. Past
-  `NS.TrainerPopup.MAX_HEIGHT` (600) the window stops growing and the cards scroll inside it (round
+  *Maximum popup height (px)* (`trainers.popupMaxHeight`, 600 by default) the window stops growing and the cards scroll inside it (round
   6, R6-7, part of GitHub issue #4): a scroll frame, the mouse wheel (40 units a notch) and the
   Journal's skin scroll bar (`NS.Journal.MakeScrollBar`, resolved when the popup is first built),
   the cards narrowed by the bar's width while it shows; the wrap is kept.
