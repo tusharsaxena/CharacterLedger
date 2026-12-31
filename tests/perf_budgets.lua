@@ -185,7 +185,9 @@ return function(NS, mocks, framesMade)
         page_bars           = { bytes = 1716100, api = 24, frames = 6, widgets = 158, rows = 0 },
         tab_bars            = { bytes = 1717100, api = 17, frames = 0, widgets = 164, rows = 0 },
         report_probe        = { bytes = 263100, api = 78, frames = 16, widgets = 0, rows = 0, lines = 3 },
-        report_diagnostics  = { bytes = 186600, api = 96, frames = 1, widgets = 0, rows = 0, lines = 90 },
+        -- SM-34 (the owner's yes, 2026-12-31): the re-vendor of LibKa0s v1.151.0 put the report over its ceiling,
+        -- because it names two more library modules. Measured 186797 bytes against 186600; api and lines did not pass.
+        report_diagnostics  = { bytes = 190600, api = 96, frames = 1, widgets = 0, rows = 0, lines = 90 },
         report_list         = { bytes = 383100, api = 0, frames = 0, widgets = 0, rows = 0, lines = 634 },
     }
     local function spec(name, extra)
