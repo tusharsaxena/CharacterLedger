@@ -125,7 +125,7 @@ function S.Targets(exclude)
     local out = {}
     for _, id in ipairs(NS.Detached.Ids()) do   -- the blocks and the detached sub-categories (R5-SM-09)
         local f = NS.Detached.Frame(id)
-        if f and f:IsShown() and not excluded(exclude, id) then
+        if NS.Fade.Shown(f) and not excluded(exclude, id) then   -- logical: fading out reads hidden (SM-39)
             local r = S.Rect(f)
             if r then out[#out + 1] = { key = id, rect = r, cols = 1, frame = f } end
         end

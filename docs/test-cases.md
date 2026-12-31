@@ -551,7 +551,7 @@ Total.
 - round5 groups: schemaVersion 6 normalizes a stored layout.groups and drops a malformed one
 - round5 groups: the diagnostics' layout section names each group and each block's
 
-### test_round5_snap.lua (20)
+### test_round5_snap.lua (21)
 
 - round5 snap: each of the four sides is found where the dragged window's facing edge meets it
 - round5 snap: the radius is SNAP_RADIUS, inclusive; one unit past it is no candidate
@@ -560,6 +560,7 @@ Total.
 - round5 snap: a window is never its own target, by key or by a set
 - round5 snap: a top or bottom drop on a merged window stacks into the column under its center
 - round5 snap: a section inside DETACH_RADIUS holds, past it is out
+- round5 snap: a block just docked is no target while its window still fades out
 - round5 snap: a detached window dragged under another glows its bottom and merges there on the drop
 - round5 snap: the driver measures at most every THROTTLE seconds
 - round5 snap: a drop left of a window makes a second column, the target kept where it stood
@@ -1932,7 +1933,7 @@ Total.
 | test_round5.lua | 11 |
 | test_round5_style.lua | 8 |
 | test_round5_groups.lua | 30 |
-| test_round5_snap.lua | 20 |
+| test_round5_snap.lua | 21 |
 | test_round5_followups.lua | 27 |
 | test_round6.lua | 53 |
 | test_trainer_tiers.lua | 3 |
@@ -2015,4 +2016,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1517** |
+| **Total** | **1518** |

@@ -140,6 +140,29 @@ end
 
 local function tick() S.Frame():__fire("OnUpdate", S.THROTTLE + 0.01) end
 
+test("round5 snap: a block just docked is no target while its window still fades out", function()
+    -- red under: S.Targets (modules/GroupsSnap.lua) reading the frame's own IsShown, which stays true through
+    -- the fade-out (SM-39).
+    withDetached(function()
+        local W, f = NS.Widgets, D.Frame("primary")
+        placed(f, 400, 600, D.WIDTH, 200)
+        local function targeted()
+            for _, t in ipairs(S.Targets("secondary")) do if t.key == "primary" then return true end end
+            return false
+        end
+        assertTrue(targeted(), "precondition: a detached window is a target")
+        W.FadeMode("live")
+        local ok, err = pcall(function()
+            NS.Blocks:Dock("primary")
+            assertTrue(f:IsShown(), "precondition: docked, still fading out")
+            assertFalse(targeted(), "and nothing can merge into it")
+        end)
+        W.FadeFinish()
+        W.FadeMode(nil)
+        if not ok then error(err, 0) end
+    end)
+end)
+
 test("round5 snap: a detached window dragged under another glows its bottom and merges there on the drop", function()
     withDetached(function()
         local tf, df = D.Frame("primary"), D.Frame("secondary")
