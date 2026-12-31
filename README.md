@@ -70,7 +70,7 @@ Click a block's header to collapse it, or use the mark on its right to pull the 
 
 ### Rows and the waypoint arrow
 
-Hover a row for the details. Click a profession to open its window (out of combat), a weapon or Defense for the Skills tab, or an unlearned skill to see its trainers and set a waypoint. Shift-click puts the skill into chat. Right-click opens the row menu, where you can hide the row or pin it to its window's broker feed (up to five per feed, ordered and removed on Broker → Pins); a pinned row shows a pin mark after its name. A row opens from anywhere on it; if you'd rather it opened from its go icon only, set Layout → All windows → *Open a row from* to *Go icon only*.
+Hover a row for the details. Click a profession to open its window (out of combat), a weapon or Defense for the Skills tab, or an unlearned skill to see its trainers and set a waypoint. Shift-click puts the skill into chat. Right-click opens the row menu, where you can hide a skill or stat, or pin the row to its window's broker feed (up to five per feed, ordered and removed on Broker → Pins); a pinned row shows a pin mark after its name. A row opens from anywhere on it; if you'd rather it opened from its go icon only, set Layout → All windows → *Open a row from* to *Go icon only*.
 
 The waypoint arrow can be dragged wherever you want it. Right-click it to clear the waypoint, share it in chat, show it on the map, reopen the trainers, lock it or reset its position, open its settings, or hide it. Its look, text and position are on the Trainers and Waypoints page.
 
