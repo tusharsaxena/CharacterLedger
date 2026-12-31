@@ -18,7 +18,7 @@ the checks below that cover each item:
 | Click targets in and out of combat | SM-DISP-5, SM-DISP-6, SM-DISP-8, SM-DISP-56, SM-AR-6, SM-AR-7, SM-CS-CL-1, SM-CS-CL-2 |
 | Rows page (round 9) | SM-DISP-59 |
 | Trainer data (the offline probe, GitHub issue #3) | SM-TPROBE-1, SM-TPROBE-2, SM-TPROBE-3, SM-TPROBE-4, SM-TPROBE-5, SM-TPROBE-6, SM-TPROBE-7, SM-TPROBE-8, SM-TPROBE-9, SM-TPROBE-10, SM-TPROBE-11, SM-TPROBE-12, SM-TPROBE-13, SM-TPROBE-14, SM-TPROBE-15, SM-TPROBE-16 |
-| Trainer data (seed validation with ForeverDB, 2026-11-25) | SM-SEEDFDB-1, SM-SEEDFDB-2 |
+| Trainer data (seed validation with ForeverDB, 2026-11-25 and 2026-12-31) | SM-SEEDFDB-1, SM-SEEDFDB-2, SM-SEED1231-1, SM-SEED1231-2, SM-SEED1231-5 |
 | Waypoints (TomTom by name, AF-SM-TOMTOM) | SM-DISP-7, SM-OPT-5, SM-SEAM-2, SM-DISP-47, SM-DISP-57, SM-DISP-58, SM-DISP-60, SM-DISP-61, SM-DISP-62, SM-DISP-63, SM-DISP-64, SM-DISP-65, SM-R8CL-4, SM-R8CL-5, SM-R8CL-6 |
 | Each skin | SM-SKIN-1, SM-SKIN-2, SM-SKIN-3, SM-SKIN-4, SM-SKIN-5, SM-SKIN-6, SM-SKIN-7, SM-SKIN-8, SM-FB2-3 |
 | Detach and dock | SM-DISP-3, SM-DISP-11, SM-OPT-3, SM-AR-8 |
@@ -2650,6 +2650,34 @@ one client. Every row is new. The Alerts rows on sample and simulated toasts are
 - **SM-TS-25** (TS4-3, Forever) Open `/cl statistics` and unfold *Kills*, then play the trip past *Statistic: Total
   kills +1*: about a second later Total kills goes from 1,840 to 1,841. Stop: your own statistics are back. **Fail:** a
   number that does not move, or the sample's number left after the stop.
+  Result:
+
+## Seed run 2026-12-31 (SEED1231, 2026-12-31)
+
+The owner's rulings on the seed run (`docs/seed-research/2026-12-31-forever/ANALYSIS.md`): five trainers' roles, one
+trainer gone, two skill lines and Undercity's district labels. Forever, the one client. Every row is new.
+
+- **SM-SEED1231-1** (five trainers' roles) Talk to each and check what it trains. On Zephras Isle: Aedi Thriceforged
+  (44.9, 44.4) Blacksmithing, Eaysaa Brightgust (59.2, 76.4) and Nasalanna Windsinger (43.2, 43.2) Enchanting, Messana
+  Crestwind (44.8, 44.6) Mining. In Durotar: Norzsh (40.5, 68.1) Mining, up to 75. With Show all trainers ticked, each
+  profession's trainer popup lists them, and Mining, Alchemy, Skinning, Leatherworking and Blacksmithing no longer list
+  the one they had. **Fail:** an NPC that trains something else, or a name still under its old profession.
+  Result:
+- **SM-SEED1231-2** (Miriaan Mistblade) The Skinning trainer popup with Show all trainers ticked no longer lists her; it
+  still lists Ishlee Breezewhisper and Mendalass Tattermend on Zephras Isle. If you can reach her (43.2, 43.3), she
+  trains rogues, not Skinning. **Fail:** she is listed, or she does train Skinning.
+  Result:
+- **SM-SEED1231-3** (Poisons) On a rogue who has learned Poisons, the Skills window's Other skills list Poisons after
+  Lockpicking with its rank and cap and a poison icon, and a click opens the character panel's Skills tab. Settings >
+  Rows > Other skills has a Poisons line with both eyes. The Journal's Alts tab, Other, shows a Poisons row only when a
+  rogue is among your characters. **Fail:** no row, a question-mark icon, or a second Poisons row.
+  Result:
+- **SM-SEED1231-4** (Galestrider Riding) On a character with Galestrider Riding, the Other skills show one Riding row at
+  its rank, no separate Galestrider Riding row with a question mark. **Fail:** two riding rows.
+  Result:
+- **SM-SEED1231-5** (Undercity's districts) On a Horde character, open the trainer popup for Blacksmithing, Engineering,
+  Tailoring and Cooking and print chat directions to an Undercity trainer: the districts read War Quarter, Rogues'
+  Quarter, Magic Quarter and Trade Quarter, as the minimap names them, with no "The". **Fail:** a "The" before a name.
   Result:
 
 ## Release load check

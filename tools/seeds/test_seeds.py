@@ -515,6 +515,8 @@ class TrainerEvidenceTest(unittest.TestCase):
             "absent_role": {"npc": "found", "side": "ok", "spot": "ok", "role": "absent"},
             "ruled_side": {"npc": "found", "side": "mismatch", "spot": "ok", "role": "ok"},
             "open_side": {"npc": "found", "side": "mismatch", "spot": "ok", "role": "ok"},
+            "unknown_ruled": {"npc": "found", "side": "unknown", "spot": "ok", "role": "ok"},
+            "unknown_side": {"npc": "found", "side": "unknown", "spot": "ok", "role": "ok"},
             "removed_spot": {"npc": "found", "side": "ok", "spot": "position-off", "role": "ok"},
             "missing": {"npc": "missing"},
             "renamed": {"npc": "name-mismatch", "side": "ok", "spot": "ok", "role": "ok"},
@@ -527,11 +529,12 @@ class TrainerEvidenceTest(unittest.TestCase):
     }
     RULINGS = {
         "shipped:fdb-side:trainers:ruled_side": {"ruling": "keep", "reason": "owner ruling"},
+        "shipped:fdb-side:trainers:unknown_ruled": {"ruling": "keep", "reason": "owner ruling"},
         "shipped:fdb-spot:trainers:removed_spot": {"ruling": "remove", "reason": "gone"},
     }
 
     def test_confirmed_set(self):
-        self.assertEqual(seeds.trainer_evidence(self.DOC, self.RULINGS), ["absent_role", "ok", "ruled_side"])
+        self.assertEqual(seeds.trainer_evidence(self.DOC, self.RULINGS), ["absent_role", "ok", "ruled_side", "unknown_ruled"])
 
     def test_the_file_names_its_tag_and_copies_no_row(self):
         text = seeds.format_evidence_lua(self.DOC, ["ok"], "2026-01-01-forever")

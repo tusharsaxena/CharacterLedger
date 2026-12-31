@@ -1,11 +1,11 @@
 local _, NS = ...
 -- defaults/SkillCatalog_Forever.lua — every skill line Character Ledger shows (design §2, goal 1): the
--- vanilla professions, the 16 weapon skill lines, Defense, Lockpicking and Riding.
+-- vanilla professions, the 16 weapon skill lines, Defense, Lockpicking, Poisons and Riding.
 --
 -- NS.SkillCatalog[key] = { category, kind, tiers, openSpell, opensSkillsTab, name, aliases, order }
 --   key             stable English camelCase, never shown
 --   category        "primary" | "secondary" | "weapon" | "other"
---   kind            "craft" | "gather" | "weapon" | "defense" | "lockpicking" | "riding"
+--   kind            "craft" | "gather" | "weapon" | "defense" | "lockpicking" | "poisons" | "riding"
 --   tiers           the rank caps a profession trains through, or nil
 --   openSpell       the enUS spell whose cast opens the tradeskill window (T3.3), or nil
 --   opensSkillsTab  true when a click opens Character -> Skills instead
@@ -24,13 +24,14 @@ local _, NS = ...
 -- through NS.L: the ID when the client's record carries one, the localized name otherwise.
 --
 -- Source: the vanilla 1.12 skill list, checked against WoW Forever's own DB2 for GitHub issue #10 by
--- the seeds run (docs/seed-research/2026-11-27-forever: every skillLineID and riding aliasID against
+-- the seeds run (docs/seed-research/2026-12-31-forever: every skillLineID and riding aliasID against
 -- SkillLine, every open and icon spell ID against SpellName, no flag) and the rank caps against the
 -- rank spells (defaults/Ranks_Forever.lua). A `/cl probe` confirmed the skill-line IDs on build 70862.
+-- Poisons (a row) and Galestrider Riding (a riding alias) joined by the owner's rulings of 2026-12-31.
 
 NS.DataMeta = NS.DataMeta or {}
-NS.DataMeta.SkillCatalog_Forever = { source = "WoW Forever DB2 SkillLine + SpellName (wowf 1.60.1.71139; "
-    .. "docs/seed-research/2026-11-27-forever)", verified = "wowf@1.60.1.71139" }
+NS.DataMeta.SkillCatalog_Forever = { source = "WoW Forever DB2 SkillLine + SpellName (wowf 1.60.1.71619; "
+    .. "docs/seed-research/2026-12-31-forever)", verified = "wowf@1.60.1.71619" }
 
 local PROF = { 75, 150, 225, 300 }
 
@@ -81,11 +82,13 @@ NS.SkillCatalog = {
     -- Other
     defense     = { category = "other", kind = "defense", name = "Defense", order = 1, opensSkillsTab = true },
     lockpicking = { category = "other", kind = "lockpicking", name = "Lockpicking", order = 2, opensSkillsTab = true },
-    riding      = { category = "other", kind = "riding", name = "Riding", order = 3, opensSkillsTab = true,
+    poisons     = { category = "other", kind = "poisons", name = "Poisons", order = 3, opensSkillsTab = true },
+    riding      = { category = "other", kind = "riding", name = "Riding", order = 4, opensSkillsTab = true,
                     tiers = { 75, 150 },
-                    -- 1.12 lists riding per race; any of them is the one Riding row.
+                    -- 1.12 lists riding per race, and Forever adds Galestrider Riding; any of them is the one Riding row.
                     aliases = { "Horse Riding", "Ram Riding", "Wolf Riding", "Tiger Riding", "Raptor Riding",
-                                "Mechanostrider Piloting", "Undead Horsemanship", "Kodo Riding" } },
+                                "Mechanostrider Piloting", "Undead Horsemanship", "Kodo Riding",
+                                "Galestrider Riding" } },
 }
 
 -- The skill-line IDs (SkillLine.dbc, vanilla) and the open spells' IDs (the Apprentice rank: any
@@ -99,7 +102,7 @@ local SKILL_LINE_IDS = {
     axes = 44, twoHandedAxes = 172, bows = 45, crossbows = 226, daggers = 173, fistWeapons = 473,
     guns = 46, maces = 54, twoHandedMaces = 160, polearms = 229, staves = 136, swords = 43,
     twoHandedSwords = 55, thrown = 176, unarmed = 162, wands = 228,
-    defense = 95, lockpicking = 633, riding = 762,
+    defense = 95, lockpicking = 633, poisons = 40, riding = 762,
 }
 local OPEN_SPELL_IDS = {
     alchemy = 2259, blacksmithing = 2018, enchanting = 7411, engineering = 4036, leatherworking = 2108,
@@ -131,7 +134,8 @@ local ICONS = {
     polearms = "INV_Spear_06", staves = "INV_Staff_08", swords = "INV_Sword_04",
     twoHandedSwords = "INV_Sword_39", thrown = "INV_ThrowingKnife_02", unarmed = "Ability_GolemThunderClap",
     wands = "INV_Wand_01",
-    defense = "Ability_Defend", lockpicking = "INV_Misc_Key_03", riding = "Ability_Mount_RidingHorse",
+    defense = "Ability_Defend", lockpicking = "INV_Misc_Key_03", poisons = "Trade_BrewPoison",
+    riding = "Ability_Mount_RidingHorse",
 }
 -- The spells whose texture is a profession's icon: the open spells, but Mining's is Mining (2575),
 -- not Smelting, and the gathering lines' are Herb Gathering, Skinning and Fishing. Unverified.
@@ -145,10 +149,10 @@ NS.SKILL_ICON_UNKNOWN = "Interface\\Icons\\INV_Misc_QuestionMark"
 for key, name in pairs(ICONS) do NS.SkillCatalog[key].icon = "Interface\\Icons\\" .. name end
 for key, id in pairs(ICON_SPELL_IDS) do NS.SkillCatalog[key].iconSpellID = id end
 
--- Horse, Wolf, Tiger, Ram, Raptor, Mechanostrider, Undead Horsemanship, Kodo.
-NS.SkillCatalog.riding.aliasIDs = { 148, 149, 150, 152, 533, 553, 554, 713 }
+-- Horse, Wolf, Tiger, Ram, Raptor, Mechanostrider, Undead Horsemanship, Kodo, Galestrider (Forever).
+NS.SkillCatalog.riding.aliasIDs = { 148, 149, 150, 152, 533, 553, 554, 713, 3011 }
 
 -- The Skills-tab headers whose lines the design leaves out (design §3: armor proficiencies,
 -- languages, class spell-school lines). A catalog name under one of them is still read
--- (a rogue's Lockpicking sits under Class Skills); any other line under them is skipped.
+-- (a rogue's Lockpicking and Poisons sit under Class Skills); any other line under them is skipped.
 NS.SkillExcludedHeaders = { "Class Skills", "Armor Proficiencies", "Languages" }

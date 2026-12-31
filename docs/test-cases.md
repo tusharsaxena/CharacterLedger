@@ -180,9 +180,9 @@ Total.
 - probe sections: statistics is the category tree with up to 3 raw rows each
 - probe sections: statistics records whether the Retail form GetStatistic(statID) answers, under pcall
 
-### test_skilldata.lua (28)
+### test_skilldata.lua (29)
 
-- skillcatalog: every vanilla profession, the 16 weapon lines, Defense, Lockpicking and Riding
+- skillcatalog: every vanilla profession, the 16 weapon lines, Defense, Lockpicking, Poisons and Riding
 - skillcatalog: kinds, tiers and the window each row opens
 - skillcatalog: the localized-name map answers each enUS name and the racial riding names
 - skillcatalog: both data tables record a source and are verified against Forever's DB2 (GitHub issue #10)
@@ -207,11 +207,12 @@ Total.
 - skilldata: PLAYER_LEVEL_UP lifts the weapon cap to 5 x the new level before the list catches up
 - skilldata: the scan's own header toggles do not schedule another scan
 - skilldata: two racial riding lines are one Riding row at the higher rank
+- skilldata: a rogue's Poisons, under Class Skills, is a catalog row in Other
 - compat: the 1.12 positional reader asks the client once per line
 - skills: WoW Forever's struct reads its real ranks, and a profession's child line is one row
 - skills: a child line with an unknown name still maps through its parent skill-line ID
 
-### test_trainers.lua (38)
+### test_trainers.lua (40)
 
 - test_trainers_fist_alliance: Alliance fist weapons are taught in Ironforge and Darnassus
 - test_trainers_fist_alliance: the home city of the player's race sorts first
@@ -246,8 +247,10 @@ Total.
 - round2 show all: AllRanks lists every rank, Artisan first, each trainer once under its highest
 - round2 show all: the popup's check box lists every rank and marks the next rank's trainers
 - round2 show all: quest givers sit in their rank's group, an unlearned skill marks Apprentice
-- round2 forever-only: the 55 ship, each verified by the seeds evidence, with the probe's hold, an npcID and a point
+- round2 forever-only: the 54 ship, each verified by the seeds evidence, with the probe's hold, an npcID and a point
 - round2 forever-only: Zephras Isle and Riverglades trainers serve both factions (the owner's ruling)
+- seeds 2026-12-31: five Forever-only trainers teach what the seeds evidence says, and Miriaan Mistblade is gone
+- seeds 2026-12-31: Undercity's districts read as the client spells them
 - round2 forever-only: a Junior trainer trains Apprentice only; riding's Forever instructors join
 - source ranks: a capital's titled craft trainer trains one rank below its title (Wowhead: Fimble Finespindle)
 - source ranks: every profession's every rank has a teacher for each faction
@@ -1876,8 +1879,8 @@ Total.
 | test_perf.lua | 8 |
 | test_probe.lua | 10 |
 | test_probe_sections.lua | 11 |
-| test_skilldata.lua | 28 |
-| test_trainers.lua | 38 |
+| test_skilldata.lua | 29 |
+| test_trainers.lua | 40 |
 | test_trainer_probe.lua | 19 |
 | test_specs.lua | 12 |
 | test_helpers.lua | 8 |
@@ -1980,4 +1983,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1486** |
+| **Total** | **1489** |

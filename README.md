@@ -5,11 +5,11 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-1486%2F1486_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-1489%2F1489_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Character Ledger: Every skill and stat as bars](https://media.forgecdn.net/attachments/2505/622/characterledger-showcase-webp.webp)
 
-Character Ledger puts your character's skills into windows of bars you can style: each weapon skill, your primary and secondary professions, Defense, Lockpicking and Riding, and your character stats. A bar shows your rank against its cap, and anything raising it (a racial, an item, a fishing lure, a buff) as its own colored segment, with a timer when it runs out. An unlearned skill tells you where to train it. Character Ledger also shows what the character panel's other tabs show: your reputations, your currencies and your Statistics.
+Character Ledger puts your character's skills into windows of bars you can style: each weapon skill, your primary and secondary professions, Defense, Lockpicking, Poisons and Riding, and your character stats. A bar shows your rank against its cap, and anything raising it (a racial, an item, a fishing lure, a buff) as its own colored segment, with a timer when it runs out. An unlearned skill tells you where to train it. Character Ledger also shows what the character panel's other tabs show: your reputations, your currencies and your Statistics.
 
 - Six windows, one for each part of the character panel: Professions (primary and secondary), Skills (weapon skills and the rest), Character Stats (the paper doll's numbers), Currencies, Reputations, and Statistics (the Statistics tab's counters, such as Times camped).
 - Skills in four groups (Primary, Secondary, Weapon, Other) and stats in four more. Each group is a block you can collapse, reorder, sort, filter (only the professions at their cap that need training, say, or only the stats that aren't zero) or pop out into a frame of its own.

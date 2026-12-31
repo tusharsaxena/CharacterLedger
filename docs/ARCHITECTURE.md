@@ -6,7 +6,7 @@ Documentation map lists; this file keeps a summary and one link per topic.
 ## Overview
 
 Ka0s Character Ledger shows a vanilla-era character's weapon skills, professions, Defense, Lockpicking,
-Riding and character stats as skinnable data bars, with bonuses, trainer directions, broker feeds,
+Poisons, Riding and character stats as skinnable data bars, with bonuses, trainer directions, broker feeds,
 alerts, a session log, an alt overview and gathering helpers. Since the six-windows run
 (`docs/superpowers/specs/2026-11-26-skillmaster-windows-design.md`) it also shows the character panel's other
 tabs: reputations (GitHub issue #6), currencies (#7) and the Statistics tab, in six windows, one per family

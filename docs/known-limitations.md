@@ -147,11 +147,11 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
 - Every client API the data modules use is assumed until `/cl probe` confirms it
   ([forever-quirks.md](forever-quirks.md), the addon's own section). The kit's Forever API set
   already lists the skill list as `C_SkillInfo.*` rather than the 1.12 globals.
-- **Trainer data (GitHub issue #3).** Since round 3: the probe confirms 145 of the 201 records
-  (`docs/trainer-probe/2026-11-23-r5/report.md`). It holds back the 55 Forever-only trainers ("Forever-only,
+- **Trainer data (GitHub issue #3).** Since round 3: the probe confirms 145 of the 200 records
+  (`docs/trainer-probe/2026-12-31/report.md`). It holds back the 54 Forever-only trainers ("Forever-only,
   from QuestieDB spawn, not yet seen in game"); since GitHub issue #10 those and the one other record it does
   not confirm carry the seeds run's ForeverDB evidence as `verified` (`defaults/TrainerEvidence_Forever.lua`),
-  so all 201 are verified from sources, none by sight. The 55 ship with ranks read from their titles (a plain craft title as
+  so all 200 are verified from sources, none by sight. The 54 ship with ranks read from their titles (a plain craft title as
   Journeyman; Melbin Powderfuse keeps that reading and is also labeled a Goblin Engineering trainer, GitHub
   issue #12), and Linzy Blackbolt and Patricia Egan
   stand on one point in QuestieDB. The capitals' "Artisan" trainers train Expert, and a craft's Artisan is
@@ -181,10 +181,9 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
   levels and skill gates agree with the evidence tag `foreverdb@v2026.11.27.57` (QuestieDB data); the 18 NPCs'
   places are vanilla's, each within 1.0 map-% of that tag's spawn, and none is seen in game yet. Forever's own
   re-issues of the Blacksmithing quests (82662, 85712, 85713, with no skill gate in that data) are not modeled.
-  Unlearning is vanilla's (only by unlearning the profession), not checked on Forever. Norzsh stays a
-  Journeyman Blacksmithing trainer and is not relabeled: the evidence's newest tag names him a Junior Mining
-  Trainer (its older tag said Weaponsmith), a level-11 NPC in Durotar, so what he trains waits on the owner's
-  look (SM-SPEC-8). No Tailoring or Alchemy specialization exists on Forever (their spells are no SpellName row).
+  Unlearning is vanilla's (only by unlearning the profession), not checked on Forever. Norzsh is a
+  Junior Mining Trainer (to 75) since the owner's ruling of 2026-12-31, as the evidence's newer tags name him
+  (QuestieDB's older title is Weaponsmith); SM-SEED1231-1 is the look in game. No Tailoring or Alchemy specialization exists on Forever (their spells are no SpellName row).
 - The Reputations, Currencies and Statistics windows are built on the shapes Blizzard's Forever UI source uses,
   not on a measurement (docs/forever-quirks.md, "Reputations, currencies and Statistics"): which currencies Forever
   lists, whether friendship or major-faction bars occur, whether `GetFactionDataByID` answers under a collapsed

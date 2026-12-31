@@ -4,7 +4,7 @@
 
 Character Ledger shows a WoW Forever character's skills and stats as bars the player can style:
 
-- every weapon skill, every primary and secondary profession, and Defense, Lockpicking and Riding,
+- every weapon skill, every primary and secondary profession, and Defense, Lockpicking, Poisons and Riding,
   in four categories (Primary, Secondary, Weapon, Other);
 - every bonus on a skill (racial, item, weapon enchant such as a fishing lure, buff), as an overlay
   segment, a text suffix, a tooltip breakdown and an expiry timer;

@@ -206,7 +206,7 @@ test("specs relabel: Melbin Powderfuse reads as a Goblin Engineering trainer; No
     end
     assertEqual(S.RoleNote(melbin), "Trains Goblin Engineering")
     assertEqual(S.WithRole(melbin, "Also teaches: x"), "Trains Goblin Engineering \194\183 Also teaches: x")
-    assertNil(S.RoleNote(norzsh), "the newest evidence names Norzsh a Junior Mining Trainer: no relabel")
+    assertNil(S.RoleNote(norzsh), "Norzsh, a Junior Mining Trainer, has no specialization: no relabel")
 end)
 
 -- ── the trainer popup ────────────────────────────────────────────────────────────────────────

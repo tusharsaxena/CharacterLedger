@@ -68,7 +68,8 @@ design mockups, and nothing in it mirrors a DB2 row.
       `fdb-quest-level`, `fdb-quest-skill`; list `specQuests`, its `minLevel` and `minSkill` the spec's gate),
       verdicts under `foreverdb.verdicts.specNpcs` and `specQuests` (GitHub issue #12). The first check,
       2026-12-14 against v2026.11.27.57 and the 2026-11-29 bundle's frozen tables, raised no flag.
-      The `need` values are not checked: ForeverDB's `oskill` is empty at v2026.11.24.46.
+      The `need` values are not checked: ForeverDB's `oskill` holds no mining node or herb (empty until
+      v2026.11.27.57, 53 locked chests at v2026.12.31.374).
     - ForeverDB is **evidence, not truth**: it never overrides a DB2 answer, and every disagreement
       is a flag that needs a ruling; nothing applies automatically.
     - **Its data is GPL-3.0.** No row goes into the repo, a fixture or a bundle: the bundle keeps
@@ -213,6 +214,9 @@ endings and layout, and a second `apply` changes nothing.
   `docs/smoke-tests.md` (the trainer popup or the fishing helper, Forever) and its *Pending
   sign-off* note. A run that changes no shipped list adds none.
 - When a removal changes a trainer count a test pins (`tests/test_trainers.lua`), update the test.
+- `seeds.py evidence` reads the derive-time verdicts, so after a hand fix that removed a trainer run it over a
+  scratch copy of the bundle re-derived with `derive --replay` (the folder keeps the bundle's name): the frozen
+  `candidates.json` still lists the removed row and keeps the flags the rulings answer.
 - When a hand fix changed a trainer's `npcID`, `name`, `mapID`, `x` or `y` (the values the probe
   confirms), re-run the trainer probe with `--write-provenance` (`docs/testing.md`): the suite fails a
   confirmed record whose values changed. A side (`faction`) fix needs no probe run: the provenance

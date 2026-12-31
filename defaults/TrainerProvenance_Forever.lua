@@ -9,12 +9,11 @@ local _, NS = ...
 NS.DataMeta = NS.DataMeta or {}
 NS.DataMeta.Trainers_Forever = {
     source = "the offline trainer probe, tools/trainer_probe.lua (GitHub issue #3)",
-    verified = "questiedb@47a4756b775e", report = "docs/trainer-probe/2026-11-23-r5", date = "2026-11-23",
+    verified = "questiedb@47a4756b775e", report = "docs/trainer-probe/2026-12-31", date = "2026-12-31",
     sources = {
         { name = "QuestieDB (github.com/Questie/QuestieDB), data/Forever", pin = "commit 47a4756b775e8c73687fd3066d6c13f0bc43a55e" },
         { name = "CMaNGOS classic-db (github.com/cmangos/classic-db), read by ItemTree's method", pin = "sha256 4f92db520868ab4e566726f68b5b2e380ae781209beaf22237b4f7f04600d0c0" },
         { name = "pfQuest db/units.lua (github.com/shagu/pfQuest)", pin = "sha256 b8de09aa33fd4b16edb2287b8c4224c86e6ee420e717a4d428e2935c22c4a922" },
-        { name = "Method.gg WoW Forever profession guides", pin = "12 pages read 2026-11-23" },
         { name = "ItemTree (curseforge.com/wow/addons/itemtree)", pin = "ItemTree v1.2.8 (owner's install)" },
     },
 }
@@ -187,7 +186,6 @@ NS.TrainerProvenance_Forever = {
         ["halavuul_cragwind"] = "Forever-only, from QuestieDB spawn, not yet seen in game",
         ["daeann_steelwind"] = "Forever-only, from QuestieDB spawn, not yet seen in game",
         ["iaadaria_bitterwind"] = "Forever-only, from QuestieDB spawn, not yet seen in game",
-        ["miriaan_mistblade"] = "Forever-only, from QuestieDB spawn, not yet seen in game",
         ["syriel_nightrain"] = "Forever-only, from QuestieDB spawn, not yet seen in game",
         ["hunter_moore"] = "Forever-only, from QuestieDB spawn, not yet seen in game",
         ["grungle"] = "Forever-only, from QuestieDB spawn, not yet seen in game",

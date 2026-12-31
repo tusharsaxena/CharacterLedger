@@ -12,51 +12,51 @@
     "ruling": "reject"
   },
   "catalog:3011": {
-    "reason": "needs owner review: a WoW Forever riding line (Flags 144 like the racial riding lines); it may belong in riding.aliasIDs, else it shows as an other: row",
+    "reason": "the owner, 2026-12-31: added by hand as a riding alias (riding.aliasIDs), the same category 9 and Flags 144 as the racial riding lines; the next derive stops proposing it",
     "ruling": "reject"
   },
   "catalog:3012": {
-    "reason": "needs owner review: Comprehension is a WoW Forever secondary-category line (Flags 128) the design does not name",
+    "reason": "the owner, 2026-12-31: Comprehension stays out for this release; the design names no group or icon for it",
     "ruling": "reject"
   },
   "catalog:3014": {
-    "reason": "needs owner review: a WoW Forever weapon-category Feral Combat line (3014; the class line 134 is category 7) that the 16 vanilla weapon lines do not include",
+    "reason": "the owner, 2026-12-31: Feral Combat stays out for this release; nothing shows that a druid's Skills tab lists it or that it ranks",
     "ruling": "reject"
   },
   "catalog:40": {
-    "reason": "needs owner review: the rogue Poisons line ranks like Lockpicking, which design goal 1 puts in Other; the catalog leaves it out, so today it shows as an other: row",
+    "reason": "the owner, 2026-12-31: added by hand as its own row under Other, as Lockpicking is; the next derive stops proposing it",
     "ruling": "reject"
   },
   "fishing:1418": {
-    "reason": "needs owner review: a zone's fishing level is measured in game (Fishing_Forever.lua header), and DB2 holds none; vanilla Badlands, absent from the recalled 1.12 list",
+    "reason": "the owner, 2026-12-31: Badlands stays out of the zone list until its fishing level is measured in game; no source holds one",
     "ruling": "reject"
   },
   "fishing:1419": {
-    "reason": "needs owner review: a zone's fishing level is measured in game (Fishing_Forever.lua header), and DB2 holds none; vanilla Blasted Lands, absent from the recalled 1.12 list",
+    "reason": "the owner, 2026-12-31: Blasted Lands stays out of the zone list until its fishing level is measured in game; no source holds one",
     "ruling": "reject"
   },
   "fishing:1427": {
-    "reason": "needs owner review: a zone's fishing level is measured in game (Fishing_Forever.lua header), and DB2 holds none; vanilla Searing Gorge, absent from the recalled 1.12 list",
+    "reason": "the owner, 2026-12-31: Searing Gorge stays out of the zone list until its fishing level is measured in game; no source holds one",
     "ruling": "reject"
   },
   "fishing:2482": {
-    "reason": "needs owner review: a zone's fishing level is measured in game (Fishing_Forever.lua header), and DB2 holds none; Mount Hyjal is a WoW Forever zone (UiMap 2482) with no recorded level",
+    "reason": "the owner, 2026-12-31: Mount Hyjal stays out of the zone list until its fishing level is measured in game; no source holds one",
     "ruling": "reject"
   },
   "fishing:2521": {
-    "reason": "needs owner review: a zone's fishing level is measured in game (Fishing_Forever.lua header), and DB2 holds none; Zephras Isle is a WoW Forever zone (UiMap 2521) with no recorded level",
+    "reason": "the owner, 2026-12-31: Zephras Isle stays out of the zone list until its fishing level is measured in game; no source holds one",
     "ruling": "reject"
   },
   "fishing:2548": {
-    "reason": "needs owner review: a zone's fishing level is measured in game (Fishing_Forever.lua header), and DB2 holds none; Riverglades is a WoW Forever zone (UiMap 2548) with no recorded level",
+    "reason": "the owner, 2026-12-31: Riverglades stays out of the zone list until its fishing level is measured in game; no source holds one",
     "ruling": "reject"
   },
   "fishing:2652": {
-    "reason": "needs owner review: a zone's fishing level is measured in game (Fishing_Forever.lua header), and DB2 holds none; Shen'dralas is a WoW Forever zone (UiMap 2652) with no recorded level",
+    "reason": "the owner, 2026-12-31: Shen'dralas stays out of the zone list until its fishing level is measured in game; no source holds one",
     "ruling": "reject"
   },
   "fishing:2665": {
-    "reason": "needs owner review: a zone's fishing level is measured in game (Fishing_Forever.lua header), and DB2 holds none; a second Zephras Isle UiMap (System 1, no parent), likely the isle's own map shape; review with 2521",
+    "reason": "the owner, 2026-12-31: Zephras Isle's second map stays out of the zone list until its fishing level is measured in game; no source holds one",
     "ruling": "reject"
   },
   "shipped:fdb-quest-level:learn:quest.6607": {
@@ -92,7 +92,7 @@
     "ruling": "keep"
   },
   "shipped:fdb-role:trainers:aedi_thriceforged": {
-    "reason": "the data cannot decide: ForeverDB's own npc title is Miner, as shipped, while its spf table says Blacksmithing; spf disagrees with its npc titles on 16 of 294 rows, a run of neighboring Forever ids; needs owner review in game",
+    "reason": "fixed by hand (the owner, 2026-12-31: teaches Mining -> Blacksmithing (to 150)): ForeverDB's npc title is Blacksmith since v2026.11.27.57, as its spf table says, and the Method.gg guides of 2026-11-23 name this NPC under blacksmithing only; only QuestieDB's older title disagreed",
     "ruling": "keep"
   },
   "shipped:fdb-role:trainers:buliwyf_stonehand": {
@@ -100,7 +100,7 @@
     "ruling": "keep"
   },
   "shipped:fdb-role:trainers:eaysaa_brightgust": {
-    "reason": "the data cannot decide: ForeverDB's own npc title is Alchemist, as shipped, while its spf table says Enchanting (a run of shifted Zephras Isle ids); needs owner review in game",
+    "reason": "fixed by hand (the owner, 2026-12-31: teaches Alchemy -> Enchanting (to 150)): ForeverDB's npc title is Enchanter since v2026.11.27.57, as its spf table says, and the Method.gg guides of 2026-11-23 name this NPC under enchanting only; only QuestieDB's older title disagreed",
     "ruling": "keep"
   },
   "shipped:fdb-role:trainers:ilyenia_moonfire": {
@@ -108,15 +108,15 @@
     "ruling": "keep"
   },
   "shipped:fdb-role:trainers:messana_crestwind": {
-    "reason": "the data cannot decide: ForeverDB's own npc title is Leatherworker, as shipped, while its spf table says Mining (a run of shifted Zephras Isle ids); needs owner review in game",
+    "reason": "fixed by hand (the owner, 2026-12-31: teaches Leatherworking -> Mining (to 300)): ForeverDB's npc title is Miner since v2026.11.27.57, as its spf table says, and the Method.gg guides of 2026-11-23 name this NPC under mining only; only QuestieDB's older title disagreed",
     "ruling": "keep"
   },
   "shipped:fdb-role:trainers:nasalanna_windsinger": {
-    "reason": "the data cannot decide: ForeverDB's own npc title is Skinner, as shipped, while its spf table says Enchanting (a run of shifted Zephras Isle ids); needs owner review in game",
+    "reason": "fixed by hand (the owner, 2026-12-31: teaches Skinning -> Enchanting (to 150)): ForeverDB's npc title is Enchanter since v2026.11.27.57, as its spf table says, and the Method.gg guides of 2026-11-23 name this NPC under enchanting only; only QuestieDB's older title disagreed",
     "ruling": "keep"
   },
   "shipped:fdb-role:trainers:norzsh": {
-    "reason": "recorded reading (Trainers_Forever.lua header): Norzsh, Weaponsmith, is read as Blacksmithing; ForeverDB's npc title is Weaponsmith too, while spf says Mining (with Kagil and Zor'la beside him as Skinning and Herbalism); needs owner review in game",
+    "reason": "fixed by hand (the owner, 2026-12-31: teaches Blacksmithing -> Mining (to 75)): ForeverDB's npc title is Junior Mining Trainer since v2026.11.27.57, as its spf table says, and the Method.gg guides of 2026-11-23 name this NPC under mining only; only QuestieDB's older title disagreed",
     "ruling": "keep"
   },
   "shipped:fdb-role:trainers:sayoc": {
@@ -141,6 +141,10 @@
   },
   "shipped:fdb-side:trainers:iaadaria_bitterwind": {
     "reason": "the owner's ruling (2026-11-23): Zephras Isle and Riverglades trainers are Neutral, reachable by both sides; nfac 'A' is the NPC's own side",
+    "ruling": "keep"
+  },
+  "shipped:fdb-spot:specNpcs:elemental.sarah_tanner": {
+    "reason": "the owner, 2026-12-31: keep the shipped point 63.6, 76.0; ForeverDB v2026.12.31.374 disagrees with itself, and its own world spawn still projects to that point; the new map point 65.0, 75.0 looks rounded",
     "ruling": "keep"
   },
   "shipped:fdb-spot:trainers:annora": {
@@ -264,11 +268,11 @@
     "ruling": "keep"
   },
   "shipped:subzone:trainers:archibald": {
-    "reason": "needs owner review: the client's WMOAreaTable names this Undercity district 'War Quarter' (no 'The'); the row is right, the chat label could drop 'The' by hand",
+    "reason": "fixed by hand (the owner, 2026-12-31: the label reads 'War Quarter', as the client's WMOAreaTable spells it)",
     "ruling": "keep"
   },
   "shipped:subzone:trainers:armand_cromwell": {
-    "reason": "needs owner review: the client's WMOAreaTable names this Undercity district 'Magic Quarter' (no 'The'); the row is right, the chat label could drop 'The' by hand",
+    "reason": "fixed by hand (the owner, 2026-12-31: the label reads 'Magic Quarter', as the client's WMOAreaTable spells it)",
     "ruling": "keep"
   },
   "shipped:subzone:trainers:aska_mistrunner": {
@@ -276,7 +280,7 @@
     "ruling": "keep"
   },
   "shipped:subzone:trainers:basil_frye": {
-    "reason": "needs owner review: the client's WMOAreaTable names this Undercity district 'War Quarter' (no 'The'); the row is right, the chat label could drop 'The' by hand",
+    "reason": "fixed by hand (the owner, 2026-12-31: the label reads 'War Quarter', as the client's WMOAreaTable spells it)",
     "ruling": "keep"
   },
   "shipped:subzone:trainers:bena_winterhoof": {
@@ -288,31 +292,31 @@
     "ruling": "keep"
   },
   "shipped:subzone:trainers:brom_killian": {
-    "reason": "needs owner review: the client's WMOAreaTable names this Undercity district 'War Quarter' (no 'The'); the row is right, the chat label could drop 'The' by hand",
+    "reason": "fixed by hand (the owner, 2026-12-31: the label reads 'War Quarter', as the client's WMOAreaTable spells it)",
     "ruling": "keep"
   },
   "shipped:subzone:trainers:dan_golthas": {
-    "reason": "needs owner review: the client's WMOAreaTable names this Undercity district 'Rogues' Quarter' (no 'The'); the row is right, the chat label could drop 'The' by hand",
+    "reason": "fixed by hand (the owner, 2026-12-31: the label reads 'Rogues' Quarter', as the client's WMOAreaTable spells it)",
     "ruling": "keep"
   },
   "shipped:subzone:trainers:eunice_burch": {
-    "reason": "needs owner review: the client's WMOAreaTable names this Undercity district 'Trade Quarter' (no 'The'); the row is right, the chat label could drop 'The' by hand",
+    "reason": "fixed by hand (the owner, 2026-12-31: the label reads 'Trade Quarter', as the client's WMOAreaTable spells it)",
     "ruling": "keep"
   },
   "shipped:subzone:trainers:franklin_lloyd": {
-    "reason": "needs owner review: the client's WMOAreaTable names this Undercity district 'Rogues' Quarter' (no 'The'); the row is right, the chat label could drop 'The' by hand",
+    "reason": "fixed by hand (the owner, 2026-12-31: the label reads 'Rogues' Quarter', as the client's WMOAreaTable spells it)",
     "ruling": "keep"
   },
   "shipped:subzone:trainers:graham_van_talen": {
-    "reason": "needs owner review: the client's WMOAreaTable names this Undercity district 'Rogues' Quarter' (no 'The'); the row is right, the chat label could drop 'The' by hand",
+    "reason": "fixed by hand (the owner, 2026-12-31: the label reads 'Rogues' Quarter', as the client's WMOAreaTable spells it)",
     "ruling": "keep"
   },
   "shipped:subzone:trainers:james_van_brunt": {
-    "reason": "needs owner review: the client's WMOAreaTable names this Undercity district 'War Quarter' (no 'The'); the row is right, the chat label could drop 'The' by hand",
+    "reason": "fixed by hand (the owner, 2026-12-31: the label reads 'War Quarter', as the client's WMOAreaTable spells it)",
     "ruling": "keep"
   },
   "shipped:subzone:trainers:josef_gregorian": {
-    "reason": "needs owner review: the client's WMOAreaTable names this Undercity district 'Magic Quarter' (no 'The'); the row is right, the chat label could drop 'The' by hand",
+    "reason": "fixed by hand (the owner, 2026-12-31: the label reads 'Magic Quarter', as the client's WMOAreaTable spells it)",
     "ruling": "keep"
   },
   "shipped:subzone:trainers:kah_mistrunner": {
@@ -324,7 +328,7 @@
     "ruling": "keep"
   },
   "shipped:subzone:trainers:killian_hagey": {
-    "reason": "needs owner review: the client's WMOAreaTable names this Undercity district 'Rogues' Quarter' (no 'The'); the row is right, the chat label could drop 'The' by hand",
+    "reason": "fixed by hand (the owner, 2026-12-31: the label reads 'Rogues' Quarter', as the client's WMOAreaTable spells it)",
     "ruling": "keep"
   },
   "shipped:subzone:trainers:komin_winterhoof": {
@@ -340,7 +344,7 @@
     "ruling": "keep"
   },
   "shipped:subzone:trainers:mary_edras": {
-    "reason": "needs owner review: the client's WMOAreaTable names this Undercity district 'Rogues' Quarter' (no 'The'); the row is right, the chat label could drop 'The' by hand",
+    "reason": "fixed by hand (the owner, 2026-12-31: the label reads 'Rogues' Quarter', as the client's WMOAreaTable spells it)",
     "ruling": "keep"
   },
   "shipped:subzone:trainers:mooranta": {
@@ -352,7 +356,7 @@
     "ruling": "keep"
   },
   "shipped:subzone:trainers:rhiannon_davis": {
-    "reason": "needs owner review: the client's WMOAreaTable names this Undercity district 'Magic Quarter' (no 'The'); the row is right, the chat label could drop 'The' by hand",
+    "reason": "fixed by hand (the owner, 2026-12-31: the label reads 'Magic Quarter', as the client's WMOAreaTable spells it)",
     "ruling": "keep"
   },
   "shipped:subzone:trainers:tarn": {
@@ -380,7 +384,7 @@
     "ruling": "keep"
   },
   "shipped:subzone:trainers:victor_ward": {
-    "reason": "needs owner review: the client's WMOAreaTable names this Undercity district 'Magic Quarter' (no 'The'); the row is right, the chat label could drop 'The' by hand",
+    "reason": "fixed by hand (the owner, 2026-12-31: the label reads 'Magic Quarter', as the client's WMOAreaTable spells it)",
     "ruling": "keep"
   }
 }

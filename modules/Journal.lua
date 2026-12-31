@@ -685,13 +685,13 @@ end
 
 --- Whether the character of `record` can learn catalog skill `key` (owner feedback round 4, an
 --- unlearned row): any profession, a weapon skill or Riding its class trains
---- (NS.ClassWeapons_Forever), Lockpicking a rogue's. Defense every character has.
+--- (NS.ClassWeapons_Forever), Lockpicking and Poisons a rogue's. Defense every character has.
 function J.CanLearn(record, key)
     local cat = NS.SkillCatalog and NS.SkillCatalog[key]
     if not cat then return false end
     if cat.category == "primary" or cat.category == "secondary" then return true end
     if cat.kind == "defense" then return true end
-    if cat.kind == "lockpicking" then return record.class == "ROGUE" end
+    if cat.kind == "lockpicking" or cat.kind == "poisons" then return record.class == "ROGUE" end
     for _, k in ipairs((NS.ClassWeapons_Forever or {})[record.class or ""] or {}) do
         if k == key then return true end
     end

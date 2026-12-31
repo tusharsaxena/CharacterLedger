@@ -1053,7 +1053,9 @@ def trainer_evidence(doc: dict, rulings: dict) -> list[str]:
     of 2026-11-27: the tables are validated from the sources, not in game): the npcID found under the
     shipped name, and each of side, spot and role either agreeing (a role ForeverDB's spf does not
     list is `absent`, which is no disagreement) or raised as a flag that holds a `keep` ruling (an
-    owner ruling, or the evidence read against ForeverDB's own NPC title). Sorted."""
+    owner ruling, or the evidence read against ForeverDB's own NPC title). A side ForeverDB no longer
+    gives (`unknown`: nfac has no row) raises no flag, so it is confirmed only by the `keep` ruling already
+    recorded for that trainer's side. Sorted."""
     verdicts = (doc.get("foreverdb") or {}).get("verdicts", {}).get("trainers", {})
     raised = {}
     for f in doc.get("flags", []):
@@ -1069,7 +1071,8 @@ def trainer_evidence(doc: dict, rulings: dict) -> list[str]:
             if v.get(field) in good:
                 continue
             key = "shipped:%s:trainers:%s" % (kinds[field], ident)
-            if kinds[field] in raised.get(ident, ()) and (rulings.get(key) or {}).get("ruling") == "keep":
+            open_flag = kinds[field] in raised.get(ident, ()) or (field == "side" and v.get(field) == "unknown")
+            if open_flag and (rulings.get(key) or {}).get("ruling") == "keep":
                 continue
             ok = False
         if ok:

@@ -415,7 +415,7 @@
       "blocks_release": false,
       "answer": "yes: keep the shipped point",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:fdb-role:trainers:aedi_thriceforged",
@@ -431,7 +431,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:fdb-role:trainers:eaysaa_brightgust",
@@ -447,7 +447,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:fdb-role:trainers:nasalanna_windsinger",
@@ -463,7 +463,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:fdb-role:trainers:messana_crestwind",
@@ -479,7 +479,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:fdb-role:trainers:norzsh",
@@ -495,7 +495,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:title:trainers:miriaan_mistblade",
@@ -511,7 +511,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:fishing:1418",
@@ -527,7 +527,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:fishing:1419",
@@ -543,7 +543,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:fishing:1427",
@@ -559,7 +559,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:fishing:2482",
@@ -575,7 +575,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:fishing:2521",
@@ -591,7 +591,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:fishing:2548",
@@ -607,7 +607,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:fishing:2652",
@@ -623,7 +623,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:fishing:2665",
@@ -639,7 +639,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:catalog:3011",
@@ -655,7 +655,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:catalog:40",
@@ -671,7 +671,7 @@
       "blocks_release": false,
       "answer": "list it under Other, as Lockpicking is",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:catalog:3012",
@@ -687,7 +687,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:catalog:3014",
@@ -703,7 +703,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:basil_frye",
@@ -719,7 +719,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:james_van_brunt",
@@ -735,7 +735,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:graham_van_talen",
@@ -751,7 +751,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:franklin_lloyd",
@@ -767,7 +767,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:dan_golthas",
@@ -783,7 +783,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:brom_killian",
@@ -799,7 +799,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:killian_hagey",
@@ -815,7 +815,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:victor_ward",
@@ -831,7 +831,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:rhiannon_davis",
@@ -847,7 +847,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:josef_gregorian",
@@ -863,7 +863,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:eunice_burch",
@@ -879,7 +879,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:mary_edras",
@@ -895,7 +895,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:armand_cromwell",
@@ -911,7 +911,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:archibald",
@@ -927,7 +927,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:unsafe:modules/RepData.lua:Read",
@@ -1501,6 +1501,54 @@
       "recommendation": "Yes: one line and one test.",
       "changes_files": true,
       "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "SEED:forever:title:trainers:kagil",
+      "asked_by": "seeds",
+      "apply_in": "seeds",
+      "kind": "seed",
+      "question": "Should Kagil (Durotar) be added as a Junior Skinning trainer, trained up to 75, for the Horde?",
+      "evidence": "docs/seed-research/2026-12-31-forever/ANALYSIS.md:66",
+      "before": "The trainer list has no Junior Skinning trainer in Durotar. ForeverDB v2026.12.31.374 and v2026.12.31.375 title npc 267327 Junior Skinning Trainer, side Horde, at about 40.8, 67.9, next to Norzsh; v2026.11.24.46 titled him a cloth and leather armor merchant. His name is in no profession table.",
+      "after": "A row beside Norzsh's teaches Skinning to 75, the trainer probe and evidence are run again, and a test and a blank smoke row cover it.",
+      "recommendation": "Yes: Norzsh's title moved the same way and you accepted it, and Tirisfal, Mulgore, Elwynn, Teldrassil and Dun Morogh each already list such a trio. The evidence is ForeverDB's title alone.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "SEED:forever:title:trainers:zor_la",
+      "asked_by": "seeds",
+      "apply_in": "seeds",
+      "kind": "seed",
+      "question": "Should Zor'la (Durotar) be added as a Junior Herbalism trainer, trained up to 75, for the Horde?",
+      "evidence": "docs/seed-research/2026-12-31-forever/ANALYSIS.md:66",
+      "before": "The trainer list has no Junior Herbalism trainer in Durotar. ForeverDB v2026.12.31.374 and v2026.12.31.375 title npc 267329 Junior Herbalism Trainer, side Horde, at about 42.7, 67.4, near Norzsh; v2026.11.24.46 titled the NPC General Goods.",
+      "after": "A row beside Norzsh's teaches Herbalism to 75, the trainer probe and evidence are run again, and a test and a blank smoke row cover it.",
+      "recommendation": "Yes, together with Kagil and for the same reason. The evidence is ForeverDB's title alone.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "TEST:perf:report_list",
+      "asked_by": "seeds",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Should the settings list report's ceiling of 634 printed lines go up to 648, now that Poisons adds two settings?",
+      "evidence": "tests/perf_budgets.lua:191",
+      "before": "tests/perf.lua exits 1: /cl list prints 636 lines against a ceiling of 634. The two new lines are Poisons' hide settings, one for the window and one for the LDB tooltip. Its bytes pass, 382076 of 383100.",
+      "after": "The ceiling reads 648, the measured 636 plus 2% as the file's own rule for counts says, with the reason beside it, and tests/perf.lua passes.",
+      "recommendation": "Yes: the growth is exactly the two settings that come with the Poisons row you approved. Your standing re-pin ruling names bytes, API calls, widgets and frames but not printed lines, so I left it.",
+      "changes_files": true,
+      "blocks_release": true,
       "answer": null,
       "date": null,
       "applied": false
