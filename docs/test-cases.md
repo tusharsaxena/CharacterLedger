@@ -1645,7 +1645,7 @@ Total.
 - settings review D-10: a border's style and thickness need Show border, an icon's rows need Show icons
 - settings review D-10: every Bars row that has a default a sentence can carry says it, tails last
 
-### test_testsim.lua (44)
+### test_testsim.lua (45)
 
 - testsim TS-1: Reset all settings ends test mode (options-ui-§15)
 - testsim TS-1: Reset all settings stops a session and hides the step panel
@@ -1691,6 +1691,7 @@ Total.
 - testsim 12-31 TS-2: the trip trains Fist Weapons, and its row stops reading as not learned
 - testsim 12-31 TS-3: the trip counts a kill where the Statistics window shows it, and reads nothing while it is shut
 - testsim 12-31 TS-4: Toast scale sizes the test toasts at once; the trip's cap alert keeps its chat line to its row
+- testsim 12-31b TS-1: test mode's Alts tab shows Lockpicking and Poisons on a sample Rogue, and a dash elsewhere
 
 ### test_sf_ccn.lua (11)
 
@@ -1997,7 +1998,7 @@ Total.
 | test_note_gaps.lua | 3 |
 | test_settings_rework.lua | 8 |
 | test_settings_review.lua | 29 |
-| test_testsim.lua | 44 |
+| test_testsim.lua | 45 |
 | test_sf_ccn.lua | 11 |
 | test_disabled.lua | 13 |
 | test_diagnostics.lua | 11 |
@@ -2013,4 +2014,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1515** |
+| **Total** | **1516** |

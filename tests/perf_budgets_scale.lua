@@ -19,7 +19,9 @@ local CEIL = {
     hoverStats1000 = { bytes = 3466900, api = 2012, statApi = 266, frames = 108, widgets = 0, rows = 41 },
     journalWheel2000 = { bytes = 32800, api = 186, frames = 0, widgets = 0, rows = 0 },
     journalFilter2000 = { bytes = 271600, api = 189, frames = 0, widgets = 0, rows = 0 },
-    testModeOn = { bytes = 309300, api = 303, frames = 0, widgets = 0, rows = 5 },
+    -- bytes pinned again on 2026-12-31 (docs/test-sim/2026-12-31-2/, TS-1): the sample's Rogue is drawn from the
+    -- library's crowd, which is shuffled each time test mode turns on (measured 321144, about 2% over it).
+    testModeOn = { bytes = 327600, api = 303, frames = 0, widgets = 0, rows = 5 },
     testModeOnNext = { bytes = 474200, api = 351, frames = 24, widgets = 0, rows = 0 },
     statsUpdated = { bytes = 1136100, api = 193, statApi = 0, frames = 0, widgets = 0, rows = 0 },
     fanoutTreeFold = { bytes = 183800, api = 469, frames = 0, widgets = 0, rows = 11 },

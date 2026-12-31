@@ -22,8 +22,8 @@ local _, NS = ...
 --              old, new, zone[, from, to] (the standings a move crossed) } (R5-SM-12); `sessionAgo`
 --              is when the session began.
 --   alts       the other characters' snapshots, each skill { rank, max }; `sample` is each one's
---              shared row, as for the character; `specs` the record's specializations ({ [specID] =
---              "spell" | "manual" }, modules/Specs.lua's store); `stats` an alt's stat values (the shape of the
+--              shared row, as for the character, or `crowd` its row in Sim.SampleCrowd; `specs` the
+--              record's specializations ({ [specID] = "spell" | "manual" }, modules/Specs.lua's store); `stats` an alt's stat values (the shape of the
 --              character's `stats`, at the alt's own level; none draws a dash in each Alts Stats cell).
 --   pinned, mainHand  catalog English names: the broker's {pinned} skills (a list, joined in order; the
 --              first is {pinned1}) and its {equippedWeapon} skill.
@@ -202,8 +202,8 @@ NS.Preview_Forever = {
           skills = { blacksmithing = { 218, 225 }, mining = { 212, 225 }, cooking = { 201, 225 },
                      fishing = { 150, 225 }, swords = { 205, 205 }, maces = { 188, 205 } },
           -- A melee stat set at level 41 (TS-3 of docs/test-sim/2026-12-16/): the Alts Stats cells with a value and an
-          -- alt's stat explanation at its own level (CL-TIP); Defense at the level-41 cap, 205. The Mage and the
-          -- Paladin carry none, so their cells keep the dash.
+          -- alt's stat explanation at its own level (CL-TIP); Defense at the level-41 cap, 205. The Mage, the
+          -- Paladin and the Rogue carry none, so their cells keep the dash.
           stats = { strength = 128, agility = 74, stamina = 141, intellect = 24, spirit = 46, attackPower = 366,
                     meleeCrit = 6.1, meleeHit = 3, armor = { 43.2, 2950 }, defense = 205, dodge = 5.3, parry = 5.0,
                     block = 5.2 } },
@@ -219,5 +219,12 @@ NS.Preview_Forever = {
           -- A school from the spellbook and its master by hand (GitHub issue #12, TS-2 of docs/test-sim/2026-12-14/):
           -- the Alts suffix " · Hammer", the held line and "(set by hand)" in one cell tooltip.
           specs = { weaponsmith = "spell", hammersmith = "manual" } },
+        { crowd = 3, level = 28,   -- a Rogue, whom the shared five lack: row 3 of Sim.SampleCrowd("forever")
+          race = "Human", class = "ROGUE", className = "Rogue",
+          faction = "Alliance", updatedAgo = 86400 * 8,
+          -- The two Other skills a Rogue alone learns (TS-1 of docs/test-sim/2026-12-31-2/), each at a level-28 cap
+          -- of 140: without a Rogue the Alts tab lists neither.
+          skills = { lockpicking = { 96, 140 }, poisons = { 120, 140 }, daggers = { 138, 140 },
+                     cooking = { 88, 150 } } },
     },
 }

@@ -730,6 +730,7 @@ L["Hunter"] = true
 L["Warrior"] = true
 L["Mage"] = true
 L["Paladin"] = true
+L["Rogue"] = true
 -- ---- END T5.2 ----
 
 -- ---- BEGIN M5 integration (the settings stubs and the Skin tab rows routed through L) ----

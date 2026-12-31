@@ -10,7 +10,7 @@
 -- the Warrior alt's stats (TS-3) and Bloodsail Buccaneers at war (TS-4).
 -- The `testsim 12-31` cases pin the 2026-12-31 re-look (docs/test-sim/2026-12-31/): the trip's level-up (TS-1),
 -- trained weapon skill (TS-2) and statistic (TS-3), and the alert toasts' own settings on sample and simulated
--- toasts (TS-4).
+-- toasts (TS-4). The `testsim 12-31b` case pins that day's second run (docs/test-sim/2026-12-31-2/): the Rogue alt.
 local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
@@ -1084,4 +1084,37 @@ test("testsim 12-31 TS-4: Toast scale sizes the test toasts at once; the trip's 
     NS.SetByPath("alerts.toastScale", scale)
     NS.SetByPath("alerts.capChat", chat)
     if not ok then error(err, 0) end
+end)
+
+-- ── 2026-12-31, second run: the class-only Other skills ─────────────────────────────────────────────
+
+-- red under: no Rogue among the sample's alts, or a Rogue without the two skills only that class learns
+test("testsim 12-31b TS-1: test mode's Alts tab shows Lockpicking and Poisons on a sample Rogue, and a dash elsewhere", function()
+    withTest(function()
+        local J, who = NS.Journal, nil
+        for _, item in ipairs(NS.Preview.Alts():List()) do
+            if item.record.class == "ROGUE" then who = item end
+        end
+        assertTrue(who ~= nil, "a Rogue among the sample's characters")
+        local row = M.LibStub("LibKa0s-Sim-1.0").SampleCrowd("forever", 3, 1)[3]
+        assertEqual(who.record.name, row.fullName, "the library's person (preview-mode, rule 6)")
+        assertEqual(row.classFile, "ROGUE", "whose class is the library's own")
+        J.Show()
+        J.SelectTab("alts")
+        J.SelectFilter("other")
+        local p, rogue, mine = J.Frame().altsPanel, nil, nil
+        for c, head in ipairs(p.heads) do
+            local item = p.list[c]
+            if item and item.key == who.key then rogue = c assertTrue(head:IsShown(), "in view at the default size") end
+            if item and item.isCurrent then mine = c end
+        end
+        local seen = {}
+        for i, key in ipairs(p.rows) do seen[key] = p.pool.active[i] end
+        assertEqual(table.concat(p.rows, ","), "defense,lockpicking,poisons,riding")
+        for key, want in pairs({ lockpicking = "96/140", poisons = "120/140" }) do
+            assertEqual(seen[key].cells[rogue].value:GetText(), want, key)
+            assertTrue(seen[key].cells[rogue].bar:IsShown(), key .. "'s bar")
+            assertTrue(seen[key].cells[mine].dash:IsShown(), "a Hunter cannot learn " .. key)
+        end
+    end)
 end)

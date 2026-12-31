@@ -716,8 +716,8 @@ In each check, the tooltip's words are what they were before this change.
   107 +25 with a lure timer near 4:12, Guns 105/110, no bonus (TS-9), Fist Weapons, Polearms, Thrown and Riding
   unlearned), the summary reads "Samplehunter Mockstride · Lv 22 · Dwarf Hunter" behind the Hunter
   icon and the strip says the data is sample data. `/cl test` again: your own character everywhere.
-- **SM-TEST-12** (new, AD-87-SM) `/cl test`, then the Journal's Alts tab: the columns are Samplehunter
-  Mockstride (this character, first), then Mockflame Samplewick (Mage), Mockshield Sampleforge
+- **SM-TEST-12** (amended, TS5-1) `/cl test`, then the Journal's Alts tab: the columns are Samplehunter
+  Mockstride (this character, first), then Mockcopper Samplecoin (Rogue), Mockflame Samplewick (Mage), Mockshield Sampleforge
   (Warrior) and Sampleblade Mockvale (Paladin). Every name starts `Sample` or `Mock`; hovering a
   name's header shows `Realm: Samplerealm` or `Realm: Mockrealm`, never a real realm.
 - **SM-TEST-2** (round 5, R5-1) With the main window and the Journal closed, `/cl test`: both open,
@@ -2650,6 +2650,17 @@ one client. Every row is new. The Alerts rows on sample and simulated toasts are
 - **SM-TS-25** (TS4-3, Forever) Open `/cl statistics` and unfold *Kills*, then play the trip past *Statistic: Total
   kills +1*: about a second later Total kills goes from 1,840 to 1,841. Stop: your own statistics are back. **Fail:** a
   number that does not move, or the sample's number left after the stop.
+  Result:
+
+## Test and sim mode re-look, second run (TS5, 2026-12-31)
+
+The same day's second look (`docs/test-sim/2026-12-31-2/`), after Poisons joined the skills: test mode had no character
+that could show it. Forever, the one client. The row is new.
+
+- **SM-TS-26** (TS5-1, Forever) `/cl test`, the Journal's Alts tab, Other: Defense, Lockpicking, Poisons and Riding are
+  listed. The Rogue, Mockcopper Samplecoin, reads 96/140 in Lockpicking and 120/140 in Poisons, each over a small bar;
+  every other character has a dash in both. All five characters fit the Journal's smallest size. `/cl test` off: your
+  own characters are back, and Poisons is listed only if one of them is a rogue. **Fail:** no Poisons row, or a bar under a character who is no rogue.
   Result:
 
 ## Seed run 2026-12-31 (SEED1231, 2026-12-31)

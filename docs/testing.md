@@ -23,7 +23,7 @@ under `tests/` and the kit's (`test_eol`, `test_prose`, `test_layout_cap`, `test
 `test_lizard_sighted`, `test_skin_values`, `test_skin_switch`, `test_client_globals`, and since kit
 revision 68 `test_toc_paths`: every `core/`, `modules/` or `settings/` path a TOC comment names exists;
 since kit revision 78 `test_foreverdb_loads`: no addon file loads ForeverDB itself) by
-directory. As measured on 2026-12-31 the suite runs 1515 passed, 0 failed, 1 skipped (1516 in all), 1515 being the
+directory. As measured on 2026-12-31 the suite runs 1516 passed, 0 failed, 1 skipped (1517 in all), 1516 being the
 [test-cases.md](test-cases.md) Total.
 `tests/wow_mock.lua` is a thin extender over the kit's base mock. Three suites are named by the
 rules that mandate them: `test_surface_parity` (testing-§8, every degradation stub against a real
@@ -46,7 +46,8 @@ explanation at level 41 (TS-3), and Bloodsail Buccaneers at war in test mode and
 Its `testsim 12-31` cases pin the 2026-12-31 re-look (`docs/test-sim/2026-12-31/`): the trip's level-up with its
 two weapon gap toasts and no trace of its level after the stop (TS-1), the weapon skill it trains (TS-2), the
 statistic it counts where the Statistics window shows it (TS-3), and the toast rows of Settings > Alerts reaching
-sample and simulated toasts (TS-4).
+sample and simulated toasts (TS-4). Its `testsim 12-31b` case pins that day's second run
+(`docs/test-sim/2026-12-31-2/`): the sample Rogue's Lockpicking and Poisons in the Alts tab (TS-1).
 `test_statmeaning`'s TS-5 case pins a stat row's live explanation in a session, its secret case runs on the kit's
 secret simulator (TS-7), and `test_minimize`'s TS-6 cases pin the fold's markers in a session and on every band (since FF-3 the
 family windows' and the Journal's word is the library fold's own marker, read through `Fold():Marker()` and

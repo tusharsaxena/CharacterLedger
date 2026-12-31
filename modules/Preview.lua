@@ -100,10 +100,17 @@ function P.People()
     return {}
 end
 
+-- A person beyond the shared five: row `n` of the library's crowd, the same one on every call (seed 1).
+local function crowdPerson(n)
+    if SimLib and type(SimLib.SampleCrowd) == "function" then return SimLib.SampleCrowd("forever", n, 1)[n] end
+    return nil
+end
+
 --- A fixture entry with its shared row's name (the whole two-word name, as Forever's store keys
 --- it, forever-quirks-§4) and realm; the fixture's own fields are kept.
 local function person(entry, people)
-    local row = people[entry.sample] or people[1]
+    local row
+    if entry.crowd then row = crowdPerson(entry.crowd) else row = people[entry.sample] or people[1] end
     if not row then return nil end
     local out = {}
     for k, v in pairs(entry) do out[k] = v end

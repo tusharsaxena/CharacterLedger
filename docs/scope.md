@@ -29,7 +29,8 @@ player's), the border and the font, block order, docking, one or two columns, an
 the detached blocks' frame strata. Test mode shows a sample character (`/cl test`), or the same
 character with nothing recorded so every surface draws its empty view (`/cl test empty`), or with
 Leatherworking at a specialization's gate under its level (`/cl test specs`); its alts hold a
-specialization and weapon skills at their own level, and the Warrior its stats. Its weapons read its
+specialization and weapon skills at their own level, and the Warrior its stats, and a Rogue fills Lockpicking
+and Poisons in the Alts tab (docs/test-sim/2026-12-31-2/). The sample's weapons read its
 own crit, its reputation and currency tooltips its own session gains, and one faction is at war
 (docs/test-sim/2026-12-16/). The simulator plays a scripted session on the sample: skill-ups, one
 to Cooking's cap, a lure, a mount, a level-up that leaves two weapons behind their caps, a weapon skill

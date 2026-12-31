@@ -147,7 +147,9 @@ return function(NS, mocks, framesMade)
         treeFold            = { bytes = 179600, api = 463, frames = 0, widgets = 0, rows = 11 },
         repsExpandAll       = { bytes = 183600, api = 463, frames = 0, widgets = 0, rows = 11 },
         journalOpen         = { bytes = 1599900, api = 1275, frames = 87, widgets = 0, rows = 0 },
-        journalTab          = { bytes = 178600, api = 298, frames = 0, widgets = 0, rows = 0 },
+        -- journalTab's api again on 2026-12-31 (docs/test-sim/2026-12-31-2/, TS-1): test mode's fifth sample character,
+        -- a Rogue, is one more column to fill, 8 calls (measured 303, about 2% over it).
+        journalTab          = { bytes = 178600, api = 309, frames = 0, widgets = 0, rows = 0 },
         journalChip         = { bytes = 311000, api = 622, frames = 1, widgets = 0, rows = 0 },
         journalWheel        = { bytes = 36400, api = 186, frames = 0, widgets = 0, rows = 0 },
         journalRange        = { bytes = 38400, api = 187, frames = 0, widgets = 0, rows = 0 },
