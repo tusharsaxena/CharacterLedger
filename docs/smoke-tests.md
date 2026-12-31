@@ -2,8 +2,8 @@
 
 In-game checks on **WoW Forever** (client 1.60.1). The owner runs them; an agent never marks one
 passed (clients-§6, testing). Each check names what to do and what you should see. Every check
-runs on WoW Forever, the one client this addon ships on, except SM-LOAD-2, the not-listed-on-Retail
-check (clients-§9).
+runs on WoW Forever, the one client this addon ships on, except SM-LOAD-2 and SM-FDB-6, the
+not-listed-on-Retail checks (clients-§9).
 
 ## Design §9 coverage
 
@@ -2741,8 +2741,8 @@ type `/cl debug on` first and read the console (`/cl debug`).
 
 ## Release load check
 
-- **REL-LOAD-1. The release build loads clean on each client (releasing-§2.B7).** With Lua errors on
-  (`/console scriptErrors 1`, or BugSack), log in to the world on Retail, then `/reload`; repeat on WoW
-  Forever. No Lua error and no taint warning at login or after the reload, on either client. **Fail:**
-  any Lua error naming this addon or LibKa0s, at login or after the reload.
-  Result: Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)
+- **REL-LOAD-1. The release build loads clean on WoW Forever (releasing-§2.B7).** With Lua errors on
+  (`/console scriptErrors 1`, or BugSack), log in to the world on WoW Forever, then `/reload`. No Lua
+  error and no taint warning at login or after the reload. **Fail:** any Lua error naming this addon or
+  LibKa0s, at login or after the reload.
+  Result:

@@ -1568,6 +1568,22 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": true
+    },
+    {
+      "id": "DOCS:defaults/Trainers_Forever.lua:modules/Waypoints.lua",
+      "asked_by": "docs",
+      "apply_in": "docs",
+      "kind": "docs",
+      "question": "Should two code comments that point at lines which have since moved name the thing they mean instead of a line number?",
+      "evidence": "defaults/Trainers_Forever.lua:20",
+      "before": "defaults/Trainers_Forever.lua:20: \"-- shows no mark for it (modules/Waypoints.lua:61).\" (the note is at line 90 now); tests/test_surface_looks.lua:1068: \"-- red under: RowTooltip.lua:314's tree.values(entry) with no \\\"rowTooltip\\\"\" (the call is at line 660 now)",
+      "after": "defaults/Trainers_Forever.lua:20: \"-- shows no mark for it (modules/Waypoints.lua, the note after Wp:Blocked).\"; tests/test_surface_looks.lua:1068: \"-- red under: RowTooltip.lua's tree.values(entry) with no \\\"rowTooltip\\\"\"",
+      "recommendation": "Yes: drop the line numbers. Only the comment text changes, and it cannot go stale the next time either file grows.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
