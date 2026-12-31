@@ -192,7 +192,9 @@ return function(NS, mocks, framesMade)
         -- DC-16 (the owner's yes, 2026-12-31): seven `lists` lines for the shared lists, statistics, pins, alerts,
         -- waypoint and Journal. Measured 196601 bytes against 190600, api 103 against 96, lines 96 against 90.
         report_diagnostics  = { bytes = 200600, api = 106, frames = 1, widgets = 0, rows = 0, lines = 97 },
-        report_list         = { bytes = 383100, api = 0, frames = 0, widgets = 0, rows = 0, lines = 634 },
+        -- The owner's yes, 2026-12-31: Poisons' two hide settings (its window's and its LDB tooltip's) are two more
+        -- lines of `/cl list`. Measured 636 lines against 634; bytes 382076, their ceiling unchanged.
+        report_list         = { bytes = 383100, api = 0, frames = 0, widgets = 0, rows = 0, lines = 648 },
     }
     local function spec(name, extra)
         local s = extra or {}
