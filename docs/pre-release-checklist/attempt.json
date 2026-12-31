@@ -1424,6 +1424,38 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "README:bring back a hidden row",
+      "asked_by": "readme",
+      "apply_in": "readme",
+      "kind": "readme",
+      "question": "Should Usage say how to bring back a row hidden from the row menu, since the README never mentions the Rows page?",
+      "evidence": "README.md:73 (settings/Rows.lua:204)",
+      "before": "Right-click opens the row menu, where you can hide a skill or stat, or pin the row to its window's broker feed. Nothing says where a hidden row went.",
+      "after": "One sentence after that one, in Rows and the waypoint arrow: \"The Rows page lists every skill and stat with an eye for the windows and one for the broker tooltip, so a hidden row comes back from there.\"",
+      "recommendation": "Yes: a player who hides a row by mistake has no other pointer to the way back.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "README:Reset position",
+      "asked_by": "readme",
+      "apply_in": "readme",
+      "kind": "readme",
+      "question": "Should Usage mention the Reset position button, which since this release also moves the Journal and the alert toasts back?",
+      "evidence": "README.md:65 (settings/General.lua, onResetPosition)",
+      "before": "The README names only the waypoint arrow's own reset. Windows that end up out of reach are not covered.",
+      "after": "One sentence in The window frame, after the one on /cl lock and /cl unlock: \"If a window ends up somewhere you can't reach, Reset position under General → Master controls moves every window, the Journal and the alert toasts back to where they started; a detached block stays where you put it.\"",
+      "recommendation": "Yes: it is the fix for a lost window, and it does more in this release.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
