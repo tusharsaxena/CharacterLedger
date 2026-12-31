@@ -476,11 +476,12 @@ local function flush()
     if watching then SD:Refresh() end
 end
 
+-- A waiting re-read is a handle with time left (the StatData idiom): one CancelAllTimers dropped has none.
 local function onCriteria()
-    if NS.IsStoodDown() or timer then return end
+    if NS.IsStoodDown() or (timer and NS.addon:TimeLeft(timer) > 0) then return end
     timer = NS.addon:ScheduleTimer(flush, SD.DEBOUNCE)
 end
-SD.OnCriteria = onCriteria   -- the suites
+SD.OnCriteria = onCriteria   -- NS.StandUp asks for one re-read; the suites
 
 --- Register or unregister CRITERIA_UPDATE as SD.Wanted says. Answers whether it is registered.
 function SD:Watch()
@@ -494,6 +495,14 @@ function SD:Watch()
         if timer then NS.addon:CancelTimer(timer) timer = nil end
     end
     return watching
+end
+
+--- The stand-down (NS.StandDown): the stepped read, the waiting re-read and the watch all go (SM-35). The queue
+--- is kept, so an open window's next draw goes on from it.
+function SD:StandDown()
+    if stepper then stepper:Cancel() end   -- on the library's timer, which addon:CancelAllTimers cannot reach
+    if timer then NS.addon:CancelTimer(timer) timer = nil end
+    if watching then SD.watch:UnregisterEvent(SD.EVENT) watching = false end
 end
 
 SD.watch = NS.NewBusTarget()   -- CRITERIA_UPDATE alone, registered and unregistered by SD:Watch

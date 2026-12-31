@@ -145,6 +145,7 @@ function NS.StandDown()
     if NS.Alerts then NS.Alerts.StandDown() end   -- T4.2: no toast stays up or waits
     -- The feed's tooltip (SM-28): its leave check is a timer, canceled below, so nothing later would hide it.
     if NS.Broker then NS.Broker.HideTooltip() end
+    if NS.StatisticsData then NS.StatisticsData:StandDown() end   -- SM-35: its timers and its watch
     NS.HideSkinPicker()
     addon:UnregisterAllEvents()
     NS.UnitEvents.StandDown()
@@ -167,7 +168,8 @@ function NS.StandUp()
     if NS.CurrencyData then NS.CurrencyData:Request(true) end
     -- SMW-10: a window hidden by the stand-down unregistered CRITERIA_UPDATE (the latch read down), and the Bus
     -- replays only what is still recorded: ask again who shows the Statistics, or holds a pin, now.
-    if NS.StatisticsData then NS.StatisticsData:Watch() end
+    -- Watched, one re-read: a counter that moved while down was never heard (SM-35).
+    if NS.StatisticsData and NS.StatisticsData:Watch() then NS.StatisticsData.OnCriteria() end
     -- A full layout on every window, hidden too (the next open lays it): a look or size write made while
     -- stood down was never laid, and W.Show draws in place when the row set is the same (F4).
     if NS.MainWindow then NS.MainWindow.Refresh(true) end

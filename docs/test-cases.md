@@ -1586,10 +1586,11 @@ Total.
 - lintconfig: .luacheckrc has no top-level ignore; a per-file stanza ignores only 212/self
 - lintconfig: the check is falsifiable, a planted top-level or wide ignore is reported
 
-### test_pending_timers.lua (3)
+### test_pending_timers.lua (4)
 
 - pending timers: SecureOverlay's next-frame re-level arms again after CancelAllTimers dropped it
 - pending timers: a bulk's LAYOUT_CHANGED still lands after CancelAllTimers dropped the last one
+- pending timers: a statistic's re-read arms again after CancelAllTimers dropped the last one
 - pending timers: the Rows page's bulk render still lands after CancelAllTimers dropped the last one
 
 ### test_note_gaps.lua (3)
@@ -1702,11 +1703,12 @@ Total.
 - sf ccn: LearnDetail joins the cost and the requirement, and needs both halves of a skill
 - sf ccn: the tree rows of the Statistics feed's tooltip, headers and leaves
 
-### test_disabled.lua (11)
+### test_disabled.lua (13)
 
 - disabled 1: the enabled addon registers something to stand down from
 - disabled 2-3: writing `enabled` through the seam leaves NOTHING registered
 - disabled 4: no timer is left armed
+- disabled 4: a stepped Statistics read leaves no timer armed, under either hold
 - disabled 5: every frame that was on screen is hidden, and Show refuses
 - disabled 5: a performance capture's hold hides every frame too, the feed's tooltip in both styles
 - disabled 5: the stand-down leaves the shared GameTooltip alone once another frame has taken it
@@ -1714,6 +1716,7 @@ Total.
 - disabled 7: every live verb answers, and each feature verb refuses on one line
 - disabled 8: the launcher's clicks and the key bindings while disabled
 - disabled 9: re-enabling restores the registration set from current state
+- disabled 9: a pinned statistic moves again after a stand-down that dropped its waiting re-read
 - disabled 10: releasing ONE hold does not resurrect an addon the other holds down
 
 ### test_diagnostics.lua (10)
@@ -1958,13 +1961,13 @@ Total.
 | test_surface_parity.lua | 12 |
 | test_vendor_sync.lua | 3 |
 | test_lintconfig.lua | 2 |
-| test_pending_timers.lua | 3 |
+| test_pending_timers.lua | 4 |
 | test_note_gaps.lua | 3 |
 | test_settings_rework.lua | 8 |
 | test_settings_review.lua | 29 |
 | test_testsim.lua | 44 |
 | test_sf_ccn.lua | 11 |
-| test_disabled.lua | 11 |
+| test_disabled.lua | 13 |
 | test_diagnostics.lua | 10 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
@@ -1977,4 +1980,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1483** |
+| **Total** | **1486** |

@@ -703,6 +703,11 @@ In each check, the tooltip's words are what they were before this change.
   on its tooltip. Type `/cl disable`: the tooltip closes at once. `/cl enable`, set Broker → Tooltip → Tooltip style
   to Classic and repeat: it closes again. **Fail:** the tooltip stays on screen after `/cl disable`.
   Result:
+- **SM-OFF-3** (SM-35, 2026-12-31) Pin a statistic you can move (Total kills: right-click its row in `/cl statistics`,
+  Pin), close the window and `/reload`; leave the Statistics window closed from here on. Kill a mob and type
+  `/cl disable` within a second of the kill, then `/cl enable`: within about a second the feed's pinned text shows the
+  new count. Kill another mob: it moves again. **Fail:** the text keeps the old count until `/reload`.
+  Result:
 
 ## Test mode and the simulator
 

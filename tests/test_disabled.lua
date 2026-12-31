@@ -62,6 +62,32 @@ end
 local function disable() NS.SetByPath("enabled", false) end
 local function enable() NS.SetByPath("enabled", true) end
 
+-- The latch's two holds, for the cases that stand down under each.
+local HOLDS = {
+    { name = "disabled", down = disable, up = enable },
+    { name = "perf", down = function() NS.Lifecycle:Hold(NS.HOLD_PERF) end,
+      up = function() NS.Lifecycle:Release(NS.HOLD_PERF) end },
+}
+
+--- Run fn(spy, SD) over a Statistics tab of the fixture's `tree` (its small one when nil), on fresh folds and pins.
+local fx = dofile("tests/fixture_statistics.lua")
+local function withStatistics(tree, fn)
+    local SD, char = NS.StatisticsData, NS.db.char
+    local savedFold, savedPins = char.fold, char.pins
+    char.fold, char.pins = {}, {}
+    SD:Reset()
+    M.__fireTimers()
+    local spy, restore = fx.install(M, tree)
+    local ok, err = pcall(fn, spy, SD)
+    for _, hold in ipairs(HOLDS) do hold.up() end
+    NS.Windows.HideAll()
+    restore()
+    char.fold, char.pins = savedFold, savedPins
+    SD:Reset()
+    M.__fireTimers()
+    if not ok then error(err, 0) end
+end
+
 local function bringUp()
     -- The skin library's EllesmereUI retry frame waits on PLAYER_LOGIN; the client fires it once.
     local skinLib = M.LibStub("LibKa0s-Skin-1.0", true)
@@ -112,6 +138,26 @@ test("disabled 4: no timer is left armed", function()
     disable()
     assertEqual(#M.__timers(), 0, "timers left armed on a stood-down addon")
     enable()
+end)
+
+test("disabled 4: a stepped Statistics read leaves no timer armed, under either hold", function()
+    -- red under: drop stepper:Cancel() from SD:StandDown (modules/StatisticsData.lua): the read runs on the
+    -- library's own timer, which addon:CancelAllTimers() cannot reach (SM-35a).
+    bringUp()
+    withStatistics(fx.large(40, 25), function(_, SD)
+        for _, hold in ipairs(HOLDS) do
+            SD:Reset()
+            for c = 1, 40 do NS.Tree.SetFolded("statistics", 1000 + c, false) end
+            NS.Windows.Get("statistics").Show()
+            assertTrue(#SD:Pending() > 0, "precondition: a stepped read is queued, " .. hold.name)
+            hold.down()
+            assertEqual(#M.__timers(), 0, "timers left armed under the hold " .. hold.name)
+            hold.up()
+            NS.Windows.Get("statistics").Show()
+            for _ = 1, 10 do M.__fireTimers() end
+            assertEqual(#SD:Pending(), 0, "the next show reads the rest, " .. hold.name)
+        end
+    end)
 end)
 
 --- Every surface up, the feed's tooltip in `style`, then `down()`: nothing of it stays on screen.
@@ -388,6 +434,39 @@ test("disabled 9: re-enabling restores the registration set from current state",
     assertEqual(scale, 1.25, "the rebuilt window reads the setting changed while disabled")
     NS.MainWindow.Hide()
     NS.SetByPath("scale", 1)
+end)
+
+test("disabled 9: a pinned statistic moves again after a stand-down that dropped its waiting re-read", function()
+    -- red under: drop NS.StatisticsData.OnCriteria() from NS.StandUp (core/CharacterLedger.lua): a counter that
+    -- moved while down waits for the next one. Red too with SD:StandDown's call dropped from NS.StandDown and
+    -- onCriteria asking only for a handle, as it shipped: the canceled timer's handle drops every later event.
+    bringUp()
+    withStatistics(nil, function(spy, SD)
+        local KEY = "130:9001"
+        NS.Pins.Toggle("statistics", KEY)
+        SD:Use()
+        local W = NS.Windows.Get("statistics")
+        local realDown = W.StandDown
+        W.StandDown = function() end   -- a window not opened this session has no frame, so its hide says nothing
+        local ok, err = pcall(function()
+            for i, hold in ipairs(HOLDS) do
+                assertTrue(SD:Watch(), "precondition: the pin is watched")
+                M.__fire(SD.EVENT)   -- a re-read is waiting when the addon goes down
+                hold.down()
+                assertFalse(SD:IsWatching(), "nothing is watched while down, " .. hold.name)
+                spy.stat[9001] = 100 * i
+                hold.up()
+                M.__fireTimers()
+                assertEqual(SD.ValueText(SD:Get(KEY)), tostring(100 * i), "the count moved while down, " .. hold.name)
+                spy.stat[9001] = 100 * i + 1
+                M.__fire(SD.EVENT)
+                M.__fireTimers()
+                assertEqual(SD.ValueText(SD:Get(KEY)), tostring(100 * i + 1), "and moves again, " .. hold.name)
+            end
+        end)
+        W.StandDown = realDown
+        if not ok then error(err, 0) end
+    end)
 end)
 
 test("disabled 10: releasing ONE hold does not resurrect an addon the other holds down", function()

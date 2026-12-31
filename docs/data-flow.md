@@ -131,8 +131,10 @@ the session log keeps as a Log row per change (R5-SM-10) and the cap alert check
 (`modules/BlockProviders.lua`) asks `SD:Open(store)` as it lays the rows, with the folds it draws under (the window's
 `char.fold`, or the LDB tooltip's own), so only an unfolded category's rows are read. `SD:Watch` registers
 `CRITERIA_UPDATE` while the Statistics show (`WINDOW_TOGGLED`, `FEED_TOOLTIP_TOGGLED`, `LAYOUT_CHANGED`) or one is
-pinned, and the stand-up calls it again (the stand-down's window hide dropped the watch, F-001); the event starts a one-shot 1 s timer whose `SD:Refresh` re-reads the unfolded categories and the pinned rows
-and sends `STATISTICS_UPDATED`.
+pinned; the event starts a one-shot 1 s timer whose `SD:Refresh` re-reads the unfolded categories and the pinned rows
+and sends `STATISTICS_UPDATED`. `SD:StandDown` cancels a stepped read and a waiting re-read and drops the watch; the
+stand-up calls `SD:Watch` again (F-001) and, where it registers, asks for one re-read, so a counter that moved
+meanwhile shows (SM-35).
 
 Every tree window draws through `NS.Tree` (`Tree.Rows`: a header row's chevron folds it in `char.fold`, never the
 client's state), and `modules/Blocks.lua` and `modules/Broker.lua` hear each family's model message.
