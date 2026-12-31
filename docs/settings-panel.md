@@ -145,7 +145,7 @@ row linking on a shift-click and opening the row menu on a right-click; the row 
 hint says which). *Row tooltip* (the settings review of 2026-12-30) holds *Show row tooltips* and *Show click
 hints* (`tooltips.row.show`, `.hints`, both on; the second needs the first): they reach every window, the detached
 blocks and the Journal's Alts cells, never the LDB tooltip's Classic style. `modules/RowTooltip.lua` keeps both in a
-record that each `LAYOUT_CHANGED` drops, so a hover reads no setting for them. With the tooltip off, a row still
+record that each `LAYOUT_CHANGED` and each stand-up (`RT.ForgetLook`, SM-37) drops, so a hover reads no setting for them. With the tooltip off, a row still
 lights and still opens on a click. *Detached block strata* (`layout.detachedStrata`) is on the Detached windows tab
 (round 5, same path, nothing migrated). The two strata rows offer
 Background, Low, Medium and High (`NS.Constants.LAYERS.STRATA_CHOICES`, frame-layering-§1) and
@@ -358,7 +358,7 @@ What the settings review of 2026-12-30 found a player might ask to change, and t
 | Distances at which windows merge and split | modules/GroupsSnap.lua:41 | 24 and 128 px | the pair works only while the second is well above the first | windows merge when a player did not mean it | 2026-12-31, settings/2026-12-30 |
 | Session, next rank, trainer, specialization and cap lines | modules/RowTooltip.lua:141-192 | shown when known | they are the tooltip's purpose; without them only the name and the bar are left | a player asks to drop one | 2026-12-31, settings/2026-12-30 |
 | When a weapon reads low or far below | modules/RowTooltip.lua:189 | more than 10, and 25 or more, points under the cap | a word beside the exact number, apart from the alert's own gap | a player expects it to follow *Weapon skill gap* | 2026-12-31, settings/2026-12-30 |
-| Row tooltip's least width, columns and insets | modules/RowTooltip.lua:69, 444-447 | 310 px, 360 px with the table | geometry inside a tooltip | a translated line does not fit | 2026-12-31, settings/2026-12-30 |
+| Row tooltip's least width, columns and insets | modules/RowTooltip.lua:69, 449-452 | 310 px, 360 px with the table | geometry inside a tooltip | a translated line does not fit | 2026-12-31, settings/2026-12-30 |
 | Most pins on one feed | modules/Pins.lua:27 | 5 | the owner's ruling; more than five do not fit a broker cell | a broker display offers wider cells | 2026-12-31, settings/2026-12-30 |
 | LDB tooltip's padding, scroll bar and wheel step | modules/BrokerPanel.lua:45 | 10, 8 and 40 px | geometry inside a tooltip | the panel's layout changes | 2026-12-31, settings/2026-12-30 |
 | Which sound a toast plays | modules/Alerts.lua:515 | the library's alert sound | each alert has its own switch, and the sound is shared by every Ka0s toast | a player asks for another sound | 2026-12-31, settings/2026-12-30 |

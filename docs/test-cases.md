@@ -1707,7 +1707,7 @@ Total.
 - sf ccn: LearnDetail joins the cost and the requirement, and needs both halves of a skill
 - sf ccn: the tree rows of the Statistics feed's tooltip, headers and leaves
 
-### test_disabled.lua (13)
+### test_disabled.lua (14)
 
 - disabled 1: the enabled addon registers something to stand down from
 - disabled 2-3: writing `enabled` through the seam leaves NOTHING registered
@@ -1721,6 +1721,7 @@ Total.
 - disabled 8: the launcher's clicks and the key bindings while disabled
 - disabled 9: re-enabling restores the registration set from current state
 - disabled 9: a pinned statistic moves again after a stand-down that dropped its waiting re-read
+- disabled 9: a row tooltip switch written while stood down reads as it is after the stand-up
 - disabled 10: releasing ONE hold does not resurrect an addon the other holds down
 
 ### test_diagnostics.lua (11)
@@ -2000,7 +2001,7 @@ Total.
 | test_settings_review.lua | 29 |
 | test_testsim.lua | 45 |
 | test_sf_ccn.lua | 11 |
-| test_disabled.lua | 13 |
+| test_disabled.lua | 14 |
 | test_diagnostics.lua | 11 |
 | test_debug_trace.lua | 25 |
 | test_diagnostics_contract.lua | 8 |
@@ -2014,4 +2015,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1516** |
+| **Total** | **1517** |

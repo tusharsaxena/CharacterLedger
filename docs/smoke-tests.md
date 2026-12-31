@@ -708,6 +708,10 @@ In each check, the tooltip's words are what they were before this change.
   `/cl disable` within a second of the kill, then `/cl enable`: within about a second the feed's pinned text shows the
   new count. Kill another mob: it moves again. **Fail:** the text keeps the old count until `/reload`.
   Result:
+- **SM-OFF-4** (SM-37, 2026-12-31) Hover a profession in its window: its tooltip shows. Type `/cl disable`, untick
+  Settings > Layout > All windows > *Show row tooltips*, type `/cl enable`, open the window and hover the same row: no
+  tooltip. Tick it again while disabled and enable: the tooltip is back. **Fail:** the tooltip does not follow the box.
+  Result:
 
 ## Test mode and the simulator
 

@@ -275,7 +275,7 @@ local NO_LINK = { trainer = true }
 
 -- What the tooltip shows (Layout > All windows > Row tooltip; the settings review of 2026-12-30, D-4): { show,
 -- hints }, read at the first hover after a change. Every write, profile switch and reset sends LAYOUT_CHANGED,
--- which drops the record, so a hover reads no setting for it (options-ui-§29).
+-- which drops the record, so a hover reads no setting for it (options-ui-§29); NS.StandUp drops it too.
 local shows
 local function look()
     if not shows then
@@ -283,9 +283,14 @@ local function look()
     end
     return shows
 end
+
+--- Forget the kept switches; the next hover reads them again. LAYOUT_CHANGED does it on a write, and NS.StandUp
+--- for a write or a profile switch made while stood down, which sends and hears no message (SM-37).
+function RT.ForgetLook() shows = nil end
+
 if NS.NewBusTarget then
     RT.events = NS.NewBusTarget()
-    if RT.events then RT.events:RegisterMessage(NS.MSG.LAYOUT_CHANGED, function() shows = nil end) end
+    if RT.events then RT.events:RegisterMessage(NS.MSG.LAYOUT_CHANGED, RT.ForgetLook) end
 end
 
 --- Draw `pairs` ({ key, action } each) after a divider: one double line each (option A: the key in the emphasis

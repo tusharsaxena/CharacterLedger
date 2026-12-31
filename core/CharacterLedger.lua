@@ -161,6 +161,7 @@ function NS.StandUp()
     -- A setting written while stood down was stored but not applied (NS.ApplyLook returns early),
     -- and a simulation's stand-down cleanup skips its re-read: both come back from current state.
     if NS.MainWindow then NS.MainWindow.ApplySettings() end
+    if NS.RowTooltip then NS.RowTooltip.ForgetLook() end   -- SM-37: its kept switches heard no write while down
     if NS.Bonuses then NS.Bonuses.Refresh() end
     if NS.StatData then NS.StatData:Request() end
     if NS.RepData then NS.RepData:Request(false) end   -- SMW-08: by id, or the first full read

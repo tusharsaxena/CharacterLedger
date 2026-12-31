@@ -469,6 +469,45 @@ test("disabled 9: a pinned statistic moves again after a stand-down that dropped
     end)
 end)
 
+test("disabled 9: a row tooltip switch written while stood down reads as it is after the stand-up", function()
+    -- red under: drop NS.RowTooltip.ForgetLook() from NS.StandUp (core/CharacterLedger.lua): the write's
+    -- LAYOUT_CHANGED is neither sent nor heard while down, so the kept switches outlive it (SM-37).
+    bringUp()
+    local RT, tooltip, owned = NS.RowTooltip, M.GameTooltip, 0
+    M.GameTooltip = setmetatable({ SetOwner = function(_, ...) owned = owned + 1 return tooltip:SetOwner(...) end },
+        { __index = tooltip })
+    local host = M.CreateFrame("Frame", nil, M.UIParent)
+    local entry = { key = "mining", name = "Mining", category = "primary", rank = 80, max = 150, modifier = 0,
+                    tempPoints = 0, learned = true }
+    local function opens()
+        local before = owned
+        RT.ShowEntry(host, entry, "skill")
+        return owned > before
+    end
+    local function hinted()
+        for _, l in ipairs(RT.Lines(entry, "skill", "row")) do if l.hints then return true end end
+        return false
+    end
+    local ok, err = pcall(function()
+        for _, hold in ipairs(HOLDS) do
+            assertTrue(opens() and hinted(), "precondition: both switches on and kept, " .. hold.name)
+            hold.down()
+            NS.SetByPath("tooltips.row.show", false)
+            NS.SetByPath("tooltips.row.hints", false)
+            hold.up()
+            assertFalse(opens(), "Show row tooltips off opens none, " .. hold.name)
+            assertFalse(hinted(), "Show click hints off draws none, " .. hold.name)
+            NS.SetByPath("tooltips.row.show", true)
+            NS.SetByPath("tooltips.row.hints", true)
+        end
+    end)
+    for _, hold in ipairs(HOLDS) do hold.up() end
+    NS.SetByPath("tooltips.row.show", true)
+    NS.SetByPath("tooltips.row.hints", true)
+    M.GameTooltip = tooltip
+    if not ok then error(err, 0) end
+end)
+
 test("disabled 10: releasing ONE hold does not resurrect an addon the other holds down", function()
     -- red under: an enable path, or a perf resume, that calls NS.StandUp() directly instead of
     -- releasing its hold - the registration set comes back non-empty under the other hold.
