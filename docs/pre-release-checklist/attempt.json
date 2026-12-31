@@ -1552,6 +1552,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "DEBUG:missing:modules/StatData.lua:read:raised",
+      "asked_by": "debug",
+      "apply_in": "debug",
+      "kind": "debug",
+      "question": "Log a stat that is missing because the game's own function for it failed?",
+      "evidence": "modules/StatData.lua:219",
+      "before": "No line. If a game function raises an error, for example after a patch changes it, its stat leaves the window and nothing says why.",
+      "after": "[Stats] spellHit unreadable: bad argument #1, once per stat and error in a session.",
+      "recommendation": "Yes. It is one line behind the logging check, and a missing row has no other clue.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
