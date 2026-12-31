@@ -209,3 +209,123 @@ test("settings review D-13: the rows under an alert gray while it is off, and sa
     assertEqual(tip("alerts.weaponMuted.bows"),
         "Never alert for this weapon, whatever its gap. Default: off. Needs Weapon skill alert. (Alerts > Alerts)")
 end)
+
+-- ── D-2: the Journal window's scale, opacity and strata ──────────────────────────────────────
+
+local JOURNAL_KEYS = { "journal.scale", "journal.alpha", "journal.strata" }
+
+--- Run fn(J, f, calls) with the Journal up, its scale recorded and its SetPoint calls in `calls`.
+local function withJournal(fn)
+    local J, j = NS.Journal, NS.db.profile.journal
+    local point, size = j.point, j.size
+    j.point, j.size = false, false
+    J.Show()
+    local f, calls = scaled(J.Frame()), {}
+    rawset(f, "SetPoint", function(_, ...) calls[#calls + 1] = { ... } end)
+    local ok, err = pcall(restoring, JOURNAL_KEYS, function() fn(J, f, calls) end)
+    for _, k in ipairs({ "SetPoint", "GetPoint", "GetLeft", "GetTop", "SetScale", "GetScale", "SetResizeBounds", "SetSize" }) do rawset(f, k, nil) end
+    j.point, j.size = point, size
+    J.ResetPosition()
+    J.Hide()
+    if not ok then error(err, 0) end
+end
+
+test("settings review D-2: the Journal's look defaults to what it was before the rows", function()
+    -- red under: a default that changes the Journal for a player who touched nothing
+    local d = NS.defaults.profile.journal
+    assertEqual(d.scale, 1)
+    assertEqual(d.alpha, 1)
+    assertEqual(d.strata, NS.Constants.LAYERS.STRATA.WINDOW)
+    withJournal(function(J, f, calls)
+        J.ApplyGeometry()
+        assertEqual(f:GetScale(), 1)
+        assertEqual(f:GetFrameStrata(), "MEDIUM")
+        assertEqual(calls[#calls][1], "CENTER")
+    end)
+end)
+
+test("settings review D-2: scale, opacity and strata reach the open Journal; opacity rests through the fade", function()
+    -- red under: a row whose write waits for the next show, or SetAlpha on the frame past its fader
+    withJournal(function(_, f)
+        local rested
+        local set = NS.Fade.SetAlpha
+        NS.Fade.SetAlpha = function(frame, a) if frame == f then rested = a end set(frame, a) end
+        local ok, err = pcall(function()
+            NS.SetByPath("journal.scale", 1.3)
+            NS.SetByPath("journal.alpha", 0.5)
+            NS.SetByPath("journal.strata", "HIGH")
+        end)
+        NS.Fade.SetAlpha = set
+        assertTrue(ok, tostring(err))
+        assertEqual(f:GetScale(), 1.3)
+        assertEqual(rested, 0.5)
+        assertEqual(f:GetFrameStrata(), "HIGH")
+        NS.db.profile.journal.strata = "TOOLTIP"
+        NS.Journal.ApplyGeometry()
+        assertEqual(f:GetFrameStrata(), "MEDIUM", "a value the row never offers reads as the default")
+    end)
+end)
+
+test("settings review D-2: a drag at another scale is saved in the screen's units and comes back where it was", function()
+    -- red under: the point stored in the frame's own units, so the next scale moves the Journal
+    withJournal(function(J, f, calls)
+        NS.SetByPath("journal.scale", 2)
+        rawset(f, "GetPoint", function() return "TOPLEFT", M.UIParent, "BOTTOMLEFT", 150, 350 end)
+        f:GetScript("OnDragStop")(f)
+        local p = NS.db.profile.journal.point
+        assertEqual(p.x .. "," .. p.y, "300,700", "its top left corner on the screen")
+        J.ApplyGeometry()
+        local at = calls[#calls]
+        assertEqual(at[4] .. "," .. at[5], "150,350", "back where it was at the same scale")
+        NS.SetByPath("journal.scale", 1)
+        at = calls[#calls]
+        assertEqual(at[4] .. "," .. at[5], "300,700", "and the same corner at another")
+    end)
+end)
+
+test("settings review D-2: the grip and a saved size stop at the screen, in the window's own units", function()
+    -- red under: a screen cap in UIParent's units, which lets the Journal at scale 2 grow past it
+    withJournal(function(J, f)
+        M.UIParent:__setGeom(2400, 1200)
+        local bounds, size
+        rawset(f, "SetResizeBounds", function(_, ...) bounds = { ... } end)
+        rawset(f, "SetSize", function(_, w, h) size = w .. "x" .. h end)
+        NS.db.profile.journal.size = { w = 2000, h = 1000 }
+        NS.SetByPath("journal.scale", 2)
+        M.UIParent.__geomLive = nil
+        assertEqual(bounds and (bounds[3] .. "x" .. bounds[4]), "1200x600", "the grip's most")
+        assertEqual(size, "1200x600", "the saved size, held on the screen")
+        assertEqual(NS.db.profile.journal.size.w, 2000, "the stored size is the player's still")
+        assertEqual(J.MIN_W, bounds[1], "the least is unchanged")
+    end)
+end)
+
+test("settings review D-2: the Journal page's two sections, their bounds and their words", function()
+    -- red under: the three rows of before left unheaded beside the new section (options-ui-§7)
+    local log, win = section("journal", L["Journal"], L["Log and alts"]), section("journal", L["Journal"], L["Window"])
+    assertEqual(#log, 3)
+    assertEqual(#win, 3)
+    assertEqual(win[1].path .. " " .. win[2].path .. " " .. win[3].path, "journal.scale journal.alpha journal.strata")
+    assertTrue(win[2].isPercent, "an opacity reads out in percent")
+    assertEqual(#win[3].values, #NS.Constants.LAYERS.STRATA_CHOICES)
+    restoring(JOURNAL_KEYS, function()
+        NS.Slash:OnSlash("set journal.scale 9")
+        assertTrue(NS.GetSetting("journal.scale") <= 2)
+        NS.Slash:OnSlash("set journal.strata TOOLTIP")
+        assertEqual(NS.GetSetting("journal.strata"), "MEDIUM", "a layer the row does not offer is refused")
+    end)
+    assertEqual(tip("journal.scale"), "Scales the Journal window. Master scale does not reach it. Default: 1.")
+    assertEqual(tip("journal.alpha"), "Opacity of the Journal window. Master opacity does not reach it. Default: 100%.")
+    local strata = tip("journal.strata")
+    assertEqual(strata:find("Which layer the Journal draws in. A higher layer draws over a lower one. ", 1, true), 1)
+    assertEqual(strata:sub(-16), "Default: Medium.")
+    assertTrue(strata:find(NS.Helpers.StrataTooltip(NS.Constants.LAYERS.STRATA_CHOICES), 1, true) ~= nil,
+        "the library's list of layers (frame-layering-§1)")
+end)
+
+test("settings review D-14: every Journal row says its default", function()
+    -- red under: a page registered past NS.SayDefaults
+    assertTrue(tip("journal.keep"):sub(-13) == "Default: 500.", tip("journal.keep"))
+    assertTrue(tip("journal.range"):find("Default: All time.", 1, true) ~= nil, tip("journal.range"))
+    assertTrue(tip("journal.filter"):find("Default: Primary", 1, true) ~= nil, tip("journal.filter"))
+end)

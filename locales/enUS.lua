@@ -665,7 +665,7 @@ L["Restore every Alerts setting on this profile to its default: every alert, its
 L["Journal"] = true
 L["Skill-ups to keep"] = true
 L["Alts tab opens on"] = true
-L["Restore every Journal setting on this profile to its default. The log itself is kept."] = true
+L["Restore every Journal setting on this profile to its default: the log's length and range, the Alts tab's first block, and the window's scale, opacity and strata. The log itself is kept."] = true
 L["Trainers"] = true
 L["Waypoints"] = true
 L["Block width (px)"] = true
@@ -1024,6 +1024,13 @@ L["Skill-up toast duration (seconds)"] = true
 L["How long a skill-up toast lasts."] = true
 L["Toast scale"] = true
 L["Scales every alert toast."] = true
+L["Log and alts"] = true
+L["Journal scale"] = true
+L["Scales the Journal window. Master scale does not reach it."] = true
+L["Journal opacity"] = true
+L["Opacity of the Journal window. Master opacity does not reach it."] = true
+L["Journal strata"] = true
+L["Which layer the Journal draws in. A higher layer draws over a lower one."] = true
 
 -- The metatable answers the key itself; `true` above only documents the key. Replace each `true`
 -- with the key so a lookup never answers a boolean.

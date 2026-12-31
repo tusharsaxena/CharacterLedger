@@ -2597,6 +2597,13 @@ one client. Every row is new.
   a sound on skill up* and *Skill-up toast duration (seconds)* gray. Hover *Weapon skill gap (points)*: the tooltip ends
   "Default: 25. Needs Weapon skill alert." Tick both back. **Fail:** a row that stays live, or one still gray after.
   Result:
+- **SET-5** (D-2, Forever) `/cl journal` and drag it toward a corner. Settings > Journal, *Window*: drag *Journal scale* to
+  1.3: it grows while its top left corner stays put, or about its middle if you never dragged it. Drag it, resize it by
+  its corner, `/reload`, open it: same place, same size. At 2 the grip stops at the screen's edge. *Journal opacity* at
+  60%: it fades in to 60%. *Journal strata* on **High**: it draws over the Professions window. The Professions window
+  changes in none of these. Defaults puts all three back and keeps the log. **Fail:** a Journal that jumps, a grip that
+  drags past the screen, or a Lua error.
+  Result:
 
 ## Release load check
 

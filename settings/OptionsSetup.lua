@@ -75,6 +75,24 @@ function NS.ClosesLdb(rows)
     return rows
 end
 
+-- The player's strata (frame-layering-§1): four values, and the library's one tooltip over them after what the
+-- row's own frame is.
+local STRATA_TEXT = { BACKGROUND = NS.L["Background"], LOW = NS.L["Low"], MEDIUM = NS.L["Medium"], HIGH = NS.L["High"] }
+
+--- A strata row's values: { { value, text } ... }, lowest first.
+function NS.StrataValues()
+    local out = {}
+    for i, s in ipairs(NS.Constants.LAYERS.STRATA_CHOICES) do out[i] = { value = s, text = STRATA_TEXT[s] } end
+    return out
+end
+
+--- A strata row's tooltip: `what`, then the library's list of layers.
+function NS.StrataDesc(what)
+    local H = NS.Helpers
+    local layers = H.StrataTooltip and H.StrataTooltip(NS.Constants.LAYERS.STRATA_CHOICES) or ""
+    return layers ~= "" and (what .. " " .. layers) or what
+end
+
 --- `list` as prose: "a", "a and b", "a, b and c" (the last pair joined by L["%s and %s"]).
 function NS.JoinList(list)
     local n = #list

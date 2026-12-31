@@ -217,6 +217,8 @@ modules\SessionLog.lua
 modules\Alts.lua
 # T4.3: the Journal window; reads NS.SessionLog and NS.Alts at call time.
 modules\JournalFilters.lua
+# The settings review of 2026-12-30 (D-2): the Journal's scale, opacity, strata and place; read at CALL time.
+modules\JournalLook.lua
 # LOAD-BEARING: reads NS.BLOCKS and NS.BlockDefs (modules\Blocks.lua), NS.Chrome (modules\Chrome.lua) and
 # NS.JournalFilters (modules\JournalFilters.lua) at FILE SCOPE.
 modules\Journal.lua

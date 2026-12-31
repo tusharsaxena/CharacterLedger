@@ -1610,7 +1610,7 @@ Total.
 - settings rework: Trainers and Waypoints head every row; Show all trainers leads the popup, solo
 - settings rework: the dependent rows name their parent, the moved rows their new place (options-ui-§21)
 
-### test_settings_review.lua (6)
+### test_settings_review.lua (12)
 
 - settings review D-7: one section holds the six feed texts, each row named for its feed
 - settings review D-1: the toast rows default to what a toast did before them
@@ -1618,6 +1618,12 @@ Total.
 - settings review D-1: Print rank cap alerts in chat off keeps the toast and drops the line
 - settings review D-1: the rows, their bounds, their place and their words
 - settings review D-13: the rows under an alert gray while it is off, and say so last
+- settings review D-2: the Journal's look defaults to what it was before the rows
+- settings review D-2: scale, opacity and strata reach the open Journal; opacity rests through the fade
+- settings review D-2: a drag at another scale is saved in the screen's units and comes back where it was
+- settings review D-2: the grip and a saved size stop at the screen, in the window's own units
+- settings review D-2: the Journal page's two sections, their bounds and their words
+- settings review D-14: every Journal row says its default
 
 ### test_testsim.lua (40)
 
@@ -1935,7 +1941,7 @@ Total.
 | test_pending_timers.lua | 3 |
 | test_note_gaps.lua | 3 |
 | test_settings_rework.lua | 8 |
-| test_settings_review.lua | 6 |
+| test_settings_review.lua | 12 |
 | test_testsim.lua | 40 |
 | test_sf_ccn.lua | 11 |
 | test_disabled.lua | 11 |
@@ -1951,4 +1957,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1457** |
+| **Total** | **1463** |

@@ -202,7 +202,10 @@ NS.defaults = {
         -- The Journal window: its drop point and size ({ w, h }, from its resize grip; the same rule:
         -- written by modules/Journal.lua alone), the log's length per character, the Log tab's
         -- range (FB-32) and the Alts sub-tab on open (a block id, NS.BLOCKS; FB-33).
-        journal = { point = false, size = false, minimized = false, keep = 500, range = "all", filter = "primary" },   -- range: All time (round 4)
+        -- scale, alpha, strata (the settings review of 2026-12-30, D-2): the Journal's own; Master scale and
+        -- Master opacity never reached it, and still do not.
+        journal = { point = false, size = false, minimized = false, keep = 500, range = "all", filter = "primary",
+                    scale = 1, alpha = 1, strata = "MEDIUM" },   -- range: All time (round 4)
         -- Owner feedback round 4 (rows on Bars > <tooltip> > Size since 2026-12-09): each tooltip's own
         -- bar width and font size. Its
         -- bar and row heights stay at bars.tooltipHeight / tooltipRowHeight (the main window's) and

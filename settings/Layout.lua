@@ -46,15 +46,7 @@ local rows = NS.Live({
           desc = L["What a left click on a row of the main window, a detached window or a merged window opens from. Full row: anywhere on the row does what its go icon does (a profession window, the character panel, the trainers). Go icon only: the go icon alone opens it, and the rest of the row only links (shift-click) and opens the row menu (right-click)."] }),
 })
 
--- The player's strata (frame-layering-§1): four values, and the library's one tooltip over them.
-local STRATA = NS.Constants.LAYERS.STRATA_CHOICES
-local STRATA_TEXT = { BACKGROUND = L["Background"], LOW = L["Low"], MEDIUM = L["Medium"], HIGH = L["High"] }
-local strataValues = {}
-for i, s in ipairs(STRATA) do strataValues[i] = { value = s, text = STRATA_TEXT[s] } end
-local function strataDesc(what)
-    local tip = H.StrataTooltip and H.StrataTooltip(STRATA) or ""
-    return tip ~= "" and (what .. " " .. tip) or what
-end
+local strataValues, strataDesc = NS.StrataValues(), NS.StrataDesc   -- settings/OptionsSetup.lua
 -- A window's own apply re-reads every stored look and re-syncs the crafting overlays.
 local function applyWindow()
     if NS.Windows then NS.Windows.ApplyAll() end

@@ -228,10 +228,7 @@ local function savePoint()
     -- Folded (MIN-CL), saved by the top-left: the client's anchor after a drag is the folded frame's nearest
     -- corner, which fold:Place and a /reload would read at the expanded height.
     if fold and fold:Laid() then NS.Chrome.PinTopLeft(frame) end
-    local point, _, relPoint, x, y = frame:GetPoint(1)
-    if type(point) ~= "string" then return end
-    -- The Journal's drag-only geometry: this module is its one writer (docs/schema.md, Writers).
-    NS.db.profile.journal.point = { point = point, relPoint = relPoint or point, x = x or 0, y = y or 0 }
+    NS.JournalLook.SavePoint(frame)   -- in the screen's units, whatever the Journal's scale
 end
 
 -- The Journal's size: geometry only the grip sets, written on release by this one writer.
@@ -240,15 +237,7 @@ local function saveSize(w, h)
     NS.db.profile.journal.size = { w = floor(w + 0.5), h = floor(h + 0.5) }
 end
 
-local function applyPoint()
-    local p = NS.db and NS.db.profile.journal and NS.db.profile.journal.point
-    frame:ClearAllPoints()
-    if type(p) == "table" then
-        frame:SetPoint(p.point, UIParent, p.relPoint, p.x, p.y)
-    else
-        frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
-    end
-end
+local function applyPoint() NS.JournalLook.ApplyPoint(frame) end
 
 --- Pin the frame by its top-left corner where it stands (FB-33; NS.Chrome.PinTopLeft).
 local function pinTopLeft() NS.Chrome.PinTopLeft(frame) end
@@ -1239,23 +1228,13 @@ function J.VisibleLogRows() return state.logRows end
 function J.VisibleAltRows() return state.altRows end
 function J.VisibleAltCols() return state.altCols end
 
--- The screen's size, the grip's own maximum (LibKa0s MakeResizable: UIParent's), or nil unknown.
-local function screenMax()
-    local w = UIParent and tonumber(UIParent:GetWidth())
-    local h = UIParent and tonumber(UIParent:GetHeight())
-    if not (w and h and w > 0 and h > 0) then return nil end
-    return w, h
-end
-
 --- Re-apply the saved size, never below the default and never beyond the screen (a size saved
 --- while the grip leapt, FB-33, comes back on the screen).
 function J.ApplySize()
     if not frame then return end
     local s = NS.db and NS.db.profile.journal and NS.db.profile.journal.size
     if type(s) ~= "table" then return end
-    local w, h = max(tonumber(s.w) or WIDTH, WIDTH), max(tonumber(s.h) or HEIGHT, HEIGHT)
-    local sw, sh = screenMax()
-    if sw then w, h = max(min(w, sw), WIDTH), max(min(h, sh), HEIGHT) end
+    local w, h = NS.JournalLook.ClampSize(s.w, s.h, WIDTH, HEIGHT)
     frame:SetSize(w, h)
     if fold and fold:Laid() then fold.expanded = h; frame:SetHeight(NS.WindowFold.HeaderHeight(frame)) end
     J.Relayout(w, h)
@@ -1285,7 +1264,7 @@ local function build()
     if frame then return frame end
     frame = CreateFrame("Frame", J.FRAME_NAME, UIParent, "BackdropTemplate")
     frame:SetSize(WIDTH, HEIGHT)
-    frame:SetFrameStrata(LAYERS.STRATA.WINDOW)
+    NS.JournalLook.Apply(frame)   -- its strata, scale and opacity (Journal > Window)
     frame:SetToplevel(true)
     frame:SetClampedToScreen(true)
     frame:EnableMouse(true)
@@ -1319,6 +1298,7 @@ local function build()
     applyPoint()
     makeResizable()
     fold.spec.grip = frame.resizeGrip
+    NS.JournalLook.ApplyBounds(frame, WIDTH, HEIGHT)
     J.ApplySize()
     return frame
 end
@@ -1464,10 +1444,12 @@ end
 function J.IsFolded() return fold ~= nil and fold:Laid() end
 function J.Fold() return fold end
 
---- Re-apply the active profile's drop point and size (a profile switch, copy or reset): the
---- default place and size where the profile stores none.
+--- Re-apply the active profile's look (scale, opacity, strata), drop point and size (a profile switch, copy
+--- or reset, and each Journal > Window row): the default place and size where the profile stores none.
 function J.ApplyGeometry()
     if not frame then return end
+    NS.JournalLook.Apply(frame)
+    NS.JournalLook.ApplyBounds(frame, WIDTH, HEIGHT)
     fold:Sync()
     local s = NS.db and NS.db.profile.journal and NS.db.profile.journal.size
     if type(s) == "table" then J.ApplySize() else

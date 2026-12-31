@@ -228,13 +228,18 @@ CharacterLedgerDB
                                      -- nodes[family][nodeKey] a tree header's; never the window's.
                                      -- `openFrom` (round 7) is retired: schemaVersion 16
     }
-    journal = { point = false, size = false, minimized = false, keep = 500, range = "all", filter = "primary" }
+    journal = { point = false, size = false, minimized = false, keep = 500, range = "all", filter = "primary",
+                scale = 1, alpha = 1, strata = "MEDIUM" }
+                                 -- scale 0.5 .. 2, alpha 0 .. 1, strata BACKGROUND | LOW | MEDIUM | HIGH: the
+                                 -- window's own (Journal > Window; the settings review of 2026-12-30, D-2):
+                                 -- additive, no migration; Master scale and Master opacity do not reach it
                                  -- range: session | 1d | 3d | 7d | 30d | all (the Log tab, FB-32;
                                  -- all time by default, round 4);
                                  -- filter: an NS.BLOCKS id (the Alts sub-tab on open, FB-33; a stored
                                  -- "professions" / "weapons" reads as primary / weapon)
-                                 -- point and size ({ w, h }, the resize grip): drag state, written
-                                 -- only by modules/Journal.lua; minimized: folded to its title bar
+                                 -- point (in UIParent's units, whatever the scale) and size ({ w, h }, the
+                                 -- resize grip, in the window's): drag state, written only by
+                                 -- modules/JournalLook.lua and modules/Journal.lua; minimized: folded to its title bar
                                  -- (MIN-CL), written only by modules/Journal.lua, no row; keep and filter: the Journal page
     waypoints = { announce = true,
                   provider = "auto",                   -- LibKa0s#141, Show waypoints with: the shared
@@ -327,7 +332,7 @@ settings…* (GitHub issue #1): it writes the target tab's copy rows (`surfaces.
 writers: `profile.windows.<family>.point`, owned by `modules/Window.lua` (each window's `savePoint` on drag
 stop, `W.ResetPosition`) and `profile.windows.<family>.minimized`, also owned by `modules/Window.lua` (its fold's
 `set`, the title bar's minimize mark; MIN-CL); `profile.journal.point`, `profile.journal.size` and
-`profile.journal.minimized`, owned by `modules/Journal.lua` (`savePoint` on drag stop and `J.ResetPosition`;
+`profile.journal.minimized`, owned by `modules/Journal.lua` (`savePoint` on drag stop, through `NS.JournalLook.SavePoint` in `modules/JournalLook.lua`, and `J.ResetPosition`;
 `saveSize` on the resize grip's release; the fold's `set`, the minimize mark); `global.characters`, owned by `modules/Alts.lua` (`Snapshot`, `Forget`), whose `specs` field `modules/Specs.lua`
 also writes (`SetManual`, `Clear`: `/cl spec`, GitHub issue #12);
 `char.log`, owned by `modules/SessionLog.lua` (`Add`, `Clear`); `profile.alerts.point`, owned by
