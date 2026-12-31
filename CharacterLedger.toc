@@ -91,7 +91,8 @@ core\DebugLogSetup.lua
 # LOAD-BEARING: NewAddon(NS, ...) and the NS.Print reclaim at FILE SCOPE, so it follows core\CoreSetup.lua.
 core\CharacterLedger.lua
 core\Database.lua
-# Conventional: builds the launcher object at load; Register() runs from OnEnable.
+# LOAD-BEARING: reads NS.Constants (core\Constants.lua) at FILE SCOPE to build the launcher object; Register()
+# runs from OnEnable.
 core\LauncherSetup.lua
 
 # Defaults (the only place a default is written -- savedvariables-§2)
