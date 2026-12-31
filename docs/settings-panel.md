@@ -74,7 +74,7 @@ Composed by `H.MasterControls` with General visibility omitted (the window is op
 | Minimap button | `global.minimap.shown` (inverts onto `global.minimap.hide`) |
 | Test mode | `state.testMode` (session) |
 | Sim mode | `state.sim` (session; composed from `NS.IsSimMode` / `NS.ToggleSim`) |
-| Reset position | button: `NS.MainWindow.ResetPosition` |
+| Reset position | button: `NS.MainWindow.ResetPosition` (the six windows), `NS.Journal.ResetPosition` and the alert toasts' `ResetPosition` (the settings review of 2026-12-30); a detached block and the waypoint arrow stay |
 | Reset all settings | button: the confirmation, then the profile reset; the press and the accept refuse in combat through `O.RefuseInCombat` (the `/cl resetall` popup keeps the slash verb's own rule) |
 
 ### Window

@@ -558,3 +558,54 @@ test("settings review D-9: the strata, opacity and spacing rows read as the glos
     assertEqual(tip("windows.skills.width"),
         "Width of this window. Default: 420 px. Multiplied by Master scale on General > Master controls.")
 end)
+
+-- ── D-5: Reset position reaches the Journal and the alert toasts ─────────────────────────────
+
+--- The General page's Reset position button, as its Master controls tail builds it.
+local function resetPositionButton()
+    local H, found = NS.Helpers, nil
+    local real = H.InlineButtonPair
+    H.InlineButtonPair = function(ctx, left, right)
+        if left and left.text == "Reset position" then found = left end
+        return real(ctx, left, right)
+    end
+    local panel = M.__subcategories["General"]
+    local ok, err = pcall(function()
+        panel:Show()
+        panel:__fire("OnShow")
+        NS.Helpers.SelectTab("general", NS.Helpers.MASTER_GROUP)
+        NS.Helpers.RefreshPanel(NS.Helpers.__panelFor("general"), true)
+    end)
+    H.InlineButtonPair = real
+    panel:Hide()
+    panel:__fire("OnHide")
+    if not ok then error(err, 0) end
+    return found
+end
+
+test("settings review D-5: Reset position moves the windows, the Journal and the toasts, and nothing else", function()
+    -- red under: a button that leaves a dragged Journal or toast where it is, or one that moves a detached block
+    local p = NS.db.profile
+    local button = resetPositionButton()
+    assertTrue(button ~= nil, "the General page draws the button")
+    assertEqual(button.tooltip, L["Move every window, the Journal and the alert toasts back to where they started. A detached block stays where you put it."])
+    local savedJ, savedA, savedW = p.journal.point, p.alerts.point, p.windows.skills.point
+    local block = p.layout.blocks.weapon
+    local savedB, x, y = block.point, p.waypoints.arrowX, p.waypoints.arrowY
+    p.journal.point = { point = "TOPLEFT", relPoint = "TOPLEFT", x = 10, y = -10 }
+    p.alerts.point = { "TOPLEFT", "TOPLEFT", 20, -20 }
+    p.windows.skills.point = { point = "TOPLEFT", relPoint = "TOPLEFT", x = 30, y = -30 }
+    block.point = { point = "TOPLEFT", relPoint = "TOPLEFT", x = 40, y = -40 }
+    p.waypoints.arrowX, p.waypoints.arrowY = 50, 60
+    local ok, err = pcall(function()
+        button.onClick()
+        assertEqual(p.journal.point, false, "the Journal")
+        assertEqual(p.alerts.point, false, "the toasts, with none shown yet")
+        assertTrue(not p.windows.skills.point, "the windows, as before")
+        assertEqual(block.point.x, 40, "a detached block keeps its place")
+        assertEqual(p.waypoints.arrowX .. "," .. p.waypoints.arrowY, "50,60", "so does the waypoint arrow")
+    end)
+    p.journal.point, p.alerts.point, p.windows.skills.point, block.point = savedJ, savedA, savedW, savedB
+    p.waypoints.arrowX, p.waypoints.arrowY = x, y
+    if not ok then error(err, 0) end
+end)

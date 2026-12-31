@@ -2623,6 +2623,11 @@ one client. Every row is new.
   and *Show border* on, and *Window opacity* reads 100%. Hover *Window strata* and *Window width (px)*: each says its
   default. **Fail:** a gray row that should be live, or a tooltip with its default in the middle of a sentence.
   Result:
+- **SET-9** (D-5, Forever) Drag the Professions window, the Journal and, with *Test mode* on, a sample toast each to a corner. Settings >
+  General > *Reset position*: all three go back to where they started, the open ones at once. A detached block and the
+  waypoint arrow stay where they were. **Fail:** a Journal or a toast that keeps its corner, or a detached block that
+  moves.
+  Result:
 
 ## Release load check
 

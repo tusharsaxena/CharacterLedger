@@ -66,7 +66,14 @@ local masterRows, masterTail = H.MasterControls({
         alpha  = L["Opacity of the Character Ledger window."],
         locked = L["Locks every Character Ledger window in place."],
     },
-    onResetPosition  = function() NS.MainWindow.ResetPosition() end,
+    -- Everything the player drags and no other button puts back (the settings review of 2026-12-30, D-5). Never a
+    -- detached block, whose place is part of an arrangement, nor the waypoint arrow, which has its own button.
+    resetPositionTooltip = L["Move every window, the Journal and the alert toasts back to where they started. A detached block stays where you put it."],
+    onResetPosition  = function()
+        NS.MainWindow.ResetPosition()
+        NS.Journal.ResetPosition()
+        NS.Alerts.toast:ResetPosition()
+    end,
     onResetAll       = confirmResetAll,
 })
 

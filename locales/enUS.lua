@@ -1042,6 +1042,7 @@ L["Show click hints"] = true
 L["Show what a click, a shift-click and a right-click do at the foot of the tooltip."] = true
 L["Needs Show row tooltips."] = true
 L["Not read while Dock in the window is on."] = true
+L["Move every window, the Journal and the alert toasts back to where they started. A detached block stays where you put it."] = true
 
 -- The metatable answers the key itself; `true` above only documents the key. Replace each `true`
 -- with the key so a lookup never answers a boolean.
