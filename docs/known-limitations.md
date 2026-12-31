@@ -43,8 +43,8 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
   `journal.keep` skill-ups (500 by default, at most 2000), so *Last 30 days* and *All time* show
   the newest that many, whatever their age.
 - The simulator plays one scenario (a fishing trip: six skill-ups around a lure on and off and a mount
-  up and down, a seventh to Cooking's cap, then a reputation gain across a standing and two currency
-  gains, the second to its cap) on test mode's sample character. Only the reads the simulated character needs go
+  up and down, a seventh to Cooking's cap, then a level-up, a weapon skill trained and a statistic counted,
+  then a reputation gain across a standing and two currency gains, the second to its cap) on test mode's sample character. Only the reads the simulated character needs go
   through the seam: the skill list, the player's level, class and race, the weapon enchant, the
   main hand's tooltip and the speed, and (SMW-11) the faction, currency and Statistics lists. The other stats,
   the buffs and the zone stay live during a session.

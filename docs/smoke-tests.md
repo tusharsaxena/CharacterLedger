@@ -2643,6 +2643,26 @@ one client. Every row is new.
   page that jumps to the top on each choice, or a swatch that stays live and does nothing.
   Result:
 
+## Test and sim mode re-look (TS4, 2026-12-31)
+
+The re-look before the release (`docs/test-sim/2026-12-31/`): three steps the fishing trip did not play. Forever, the
+one client. Every row is new. The Alerts rows on sample and simulated toasts are SET-2 and SET-3's to read.
+
+- **SM-TS-23** (TS4-1, Forever) `/cl sim`, let the fishing trip play past *Level up: 23* with the Skills window open:
+  every weapon's cap and Defense's goes from 110 to 115, and the alerts show a weapon gap toast for Bows and one for
+  Daggers, each starting SIM. Stop: your own level and weapon caps are back, also after your next real skill-up.
+  **Fail:** a cap still at 110, no gap toast with *Weapon skill alert* on, or your own weapon caps read too high after
+  the stop.
+  Result:
+- **SM-TS-24** (TS4-2, Forever) Same trip, at *New skill: Fist Weapons*: its row in the Skills window stops reading as
+  not learned and shows 1 / 115. No skill-up toast shows for it and the Journal's Log gains no row. **Fail:** a row
+  still gray, a second Fist Weapons row, or a toast.
+  Result:
+- **SM-TS-25** (TS4-3, Forever) Open `/cl statistics` and unfold *Kills*, then play the trip past *Statistic: Total
+  kills +1*: about a second later Total kills goes from 1,840 to 1,841. Stop: your own statistics are back. **Fail:** a
+  number that does not move, or the sample's number left after the stop.
+  Result:
+
 ## Release load check
 
 - **REL-LOAD-1. The release build loads clean on each client (releasing-§2.B7).** With Lua errors on

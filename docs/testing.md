@@ -43,6 +43,10 @@ Its `testsim 12-16` cases pin the 2026-12-16 re-look before the release (`docs/t
 reputation and currency tooltips' session line on the sample's log (TS-1), the weapon table's "Your crit chance" on
 the sample's own crit and a session still drawing "Crit chance lost" (TS-2), the Warrior alt's stat cells and their
 explanation at level 41 (TS-3), and Bloodsail Buccaneers at war in test mode and a session (TS-4).
+Its `testsim 12-31` cases pin the 2026-12-31 re-look (`docs/test-sim/2026-12-31/`): the trip's level-up with its
+two weapon gap toasts and no trace of its level after the stop (TS-1), the weapon skill it trains (TS-2), the
+statistic it counts where the Statistics window shows it (TS-3), and the toast rows of Settings > Alerts reaching
+sample and simulated toasts (TS-4).
 `test_statmeaning`'s TS-5 case pins a stat row's live explanation in a session, its secret case runs on the kit's
 secret simulator (TS-7), and `test_minimize`'s TS-6 cases pin the fold's markers in a session and on every band (since FF-3 the
 family windows' and the Journal's word is the library fold's own marker, read through `Fold():Marker()` and

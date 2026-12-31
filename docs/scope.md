@@ -32,8 +32,9 @@ Leatherworking at a specialization's gate under its level (`/cl test specs`); it
 specialization and weapon skills at their own level, and the Warrior its stats. Its weapons read its
 own crit, its reputation and currency tooltips its own session gains, and one faction is at war
 (docs/test-sim/2026-12-16/). The simulator plays a scripted session on the sample: skill-ups, one
-to Cooking's cap, a lure, a mount, a reputation crossing into Revered and two currency gains, the
-second to its cap. No step learns a specialization: the sample is under every
+to Cooking's cap, a lure, a mount, a level-up that leaves two weapons behind their caps, a weapon skill
+trained, a statistic counted (docs/test-sim/2026-12-31/), a reputation crossing into Revered and two
+currency gains, the second to its cap. No step learns a specialization: the sample is under every
 specialization's level gate, and a session writes nothing (docs/test-sim/2026-12-14/).
 
 ## What it deliberately does not do

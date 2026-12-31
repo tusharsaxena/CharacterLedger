@@ -162,8 +162,10 @@ return function(NS, mocks, framesMade)
         hover_statistics    = { bytes = 87000, api = 238, frames = 0, widgets = 0, rows = 5 },
         -- D-4 (the settings review of 2026-12-30): every Skills row's tooltip shown in turn, 15 fills.
         rowTooltip          = { bytes = 505700, api = 1396, frames = 1, widgets = 0, rows = 0 },
-        simStart            = { bytes = 937500, api = 210, frames = 42, widgets = 0, rows = 0 },
-        simStop             = { bytes = 184700, api = 12, frames = 0, widgets = 0, rows = 0 },
+        -- The trip's three new steps (docs/test-sim/2026-12-31/): three more rows in the step panel, each with its label.
+        -- Measured: simStart 913175 -> 980862 bytes, api 205 -> 220, frames 42 -> 45; simStop 181154 -> 196354 bytes.
+        simStart            = { bytes = 1000500, api = 224, frames = 46, widgets = 0, rows = 0 },
+        simStop             = { bytes = 200200, api = 12, frames = 0, widgets = 0, rows = 0 },
         -- The settings pages' boxed lists moved onto LibKa0s's pooled reorder list at FU-CL-BOX (the owner's call
         -- C6): each list's rows, their boxes and handles and their AceGUI widgets are made once and bound again.
         -- A first open now makes the pool's frames (a row, its box and its handle each) and fewer widgets; a tab

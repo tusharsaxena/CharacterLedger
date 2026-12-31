@@ -5,7 +5,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-1480%2F1480_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-1484%2F1484_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Character Ledger: Every skill and stat as bars](https://media.forgecdn.net/attachments/2505/622/characterledger-showcase-webp.webp)
 
@@ -80,7 +80,7 @@ The waypoint arrow can be dragged wherever you want it. Right-click it to clear 
 
 ### Test mode, Sim mode and skins
 
-Test mode fills everything with a sample character, a level 22 Dwarf Hunter, so you can try a layout before your own character has the skills to show it. Turn it on with `/cl test`, the minimap button's right-click menu or the Test mode box under General → Master controls. A band across each window and the sample arrow says you are looking at sample data, and each test alert starts with TEST. `/cl test empty` shows the same character with nothing recorded yet, as a fresh character's windows, Journal and feeds look, and `/cl test specs` shows its Leatherworking at 225, where the specializations open up. Sim mode plays a short fishing trip on the same character: a skill-up every few seconds (one takes Cooking to its cap), a lure going on and off, a mount changing your speed, a reputation crossing into Revered and two currency gains, the second filling it to its cap. Start it with `/cl sim` or the Sim mode box; its alerts start with SIM, and its step panel stays up until you stop it, which puts your own character back. Combat ends both, and neither saves anything.
+Test mode fills everything with a sample character, a level 22 Dwarf Hunter, so you can try a layout before your own character has the skills to show it. Turn it on with `/cl test`, the minimap button's right-click menu or the Test mode box under General → Master controls. A band across each window and the sample arrow says you are looking at sample data, and each test alert starts with TEST. `/cl test empty` shows the same character with nothing recorded yet, as a fresh character's windows, Journal and feeds look, and `/cl test specs` shows its Leatherworking at 225, where the specializations open up. Sim mode plays a short fishing trip on the same character: a skill-up every few seconds (one takes Cooking to its cap), a lure going on and off, a mount changing your speed, a level-up that leaves two weapons behind their caps, a new weapon skill, one more kill for the Statistics window, a reputation crossing into Revered and two currency gains, the second filling it to its cap. Start it with `/cl sim` or the Sim mode box; its alerts start with SIM, and its step panel stays up until you stop it, which puts your own character back. Combat ends both, and neither saves anything.
 
 `/cl skin` opens the skin picker. While it is open the windows show test mode's sample character, dressed in whichever skin you pick, and the eye button turns that preview off and on. Press Apply to keep the skin; closing the picker without applying puts everything back the way it was.
 

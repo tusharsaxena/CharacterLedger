@@ -1264,6 +1264,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "SIM:2026-12-14:TS-9",
+      "asked_by": "sim",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Should the Character Stats window show the sample character's stats while a simulation runs, instead of your own?",
+      "evidence": "docs/test-sim/2026-12-31/03_FIX_LIST.md:28",
+      "before": "During the fishing trip the Character Stats window keeps your own Strength, crit and armor, beside a summary line for the level-22 sample. Only the speed is simulated.",
+      "after": "It shows the sample's stats, as test mode already does, and its tooltips explain them at the sample's level. The 20 other stat reads in modules/StatData.lua go through NS.Compat first.",
+      "recommendation": "Leave it for this release. It is an old gap that nobody reported, test mode already shows the sample's stats, and the change touches how your stats are read outside a simulation too.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,

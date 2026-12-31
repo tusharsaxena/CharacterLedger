@@ -98,6 +98,9 @@ L["Category"] = true
 -- The simulator's tree steps (modules/Simulator.lua, SMW-11).
 L["Reputation: %s +%d"] = true
 L["Currency: %s +%d"] = true
+L["Level up: %d"] = true
+L["New skill: %s"] = true
+L["Statistic: %s +%d"] = true
 
 -- A tree window's Expand / Collapse all control folds and opens its headers (modules/Window.lua, SMW-REV).
 L["Expand all headers"] = true

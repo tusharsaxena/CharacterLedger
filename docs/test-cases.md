@@ -1642,7 +1642,7 @@ Total.
 - settings review D-10: a border's style and thickness need Show border, an icon's rows need Show icons
 - settings review D-10: every Bars row that has a default a sentence can carry says it, tails last
 
-### test_testsim.lua (40)
+### test_testsim.lua (44)
 
 - testsim TS-1: Reset all settings ends test mode (options-ui-§15)
 - testsim TS-1: Reset all settings stops a session and hides the step panel
@@ -1684,6 +1684,10 @@ Total.
 - testsim 12-16 TS-2: a session's weapon table still says Crit chance lost
 - testsim 12-16 TS-3: the sample Warrior's Defense stat explains at its level 41; the Mage's cell is a dash
 - testsim 12-16 TS-4: the sample's Bloodsail Buccaneers is at war, in test mode and in a session
+- testsim 12-31 TS-1: the trip's level-up toasts the two weapons left behind, and its level ends with the session
+- testsim 12-31 TS-2: the trip trains Fist Weapons, and its row stops reading as not learned
+- testsim 12-31 TS-3: the trip counts a kill where the Statistics window shows it, and reads nothing while it is shut
+- testsim 12-31 TS-4: Toast scale sizes the test toasts at once; the trip's cap alert keeps its chat line to its row
 
 ### test_sf_ccn.lua (11)
 
@@ -1959,7 +1963,7 @@ Total.
 | test_note_gaps.lua | 3 |
 | test_settings_rework.lua | 8 |
 | test_settings_review.lua | 29 |
-| test_testsim.lua | 40 |
+| test_testsim.lua | 44 |
 | test_sf_ccn.lua | 11 |
 | test_disabled.lua | 11 |
 | test_diagnostics.lua | 10 |
@@ -1974,4 +1978,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1480** |
+| **Total** | **1484** |

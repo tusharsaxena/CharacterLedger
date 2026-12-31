@@ -155,8 +155,10 @@ The simulator feeds the engine instead. `core/SimSetup.lua` wraps `NS.Compat`; w
 sample character), and each step fires the client's event into the module that registered it:
 `CHAT_MSG_SKILL` into SkillData (a scan, then `SKILL_UP`: the broker flash, the session log, the
 alerts), `UNIT_INVENTORY_CHANGED` and `SKILL_LINES_CHANGED` for the lure, `UNIT_AURA` and the speed
-ticker's read for the mount, `UPDATE_FACTION` and `CURRENCY_DISPLAY_UPDATE` for the trip's last two steps (a
-reputation and a currency gain, SMW-11), then `SIM_TICK`. The world also answers the faction, currency and
+ticker's read for the mount, `PLAYER_LEVEL_UP` for the level-up (the skill and stat scans it asks for, never
+SkillData's own handler, which would keep the simulated level after the stop), `CRITERIA_UPDATE` for the statistic
+(read only while something shows or pins a statistic), `UPDATE_FACTION` and `CURRENCY_DISPLAY_UPDATE` for the last
+three steps (a reputation and two currency gains, SMW-11), then `SIM_TICK`. The world also answers the faction, currency and
 Statistics reads. The session starts from an empty skills model (no `SKILL_UP` for the jump to the sample) and from
 empty tree models (`RepData:Adopt`, `CurrencyData:Adopt`, `StatisticsData:Adopt`, read afresh from the world),
 logs into a session-only list and takes no alt snapshot; the stop puts the live models, the alerts' and the
