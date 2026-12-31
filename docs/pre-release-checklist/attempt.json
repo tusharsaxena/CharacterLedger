@@ -365,8 +365,8 @@
       "recommendation": "Yes, as the last code step, after the other fixes have settled the figure.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -381,8 +381,8 @@
       "recommendation": "Yes, fix it before the release, in the same change as SM-28.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -397,8 +397,8 @@
       "recommendation": "Yes, together with the other fixes, which add cases.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -413,8 +413,8 @@
       "recommendation": "Keep: ForeverDB disagrees with itself, and the finer of its two values, the world spawn, is exactly the shipped point. The new point looks rounded. No earlier ruling covers her.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes: keep the shipped point",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -429,8 +429,8 @@
       "recommendation": "Yes, unless you saw Aedi Thriceforged train Mining in game: the reason for keeping Mining no longer holds, and only the older QuestieDB title still supports it.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -445,8 +445,8 @@
       "recommendation": "Yes, unless you saw Eaysaa Brightgust train Alchemy in game: the reason for keeping Alchemy no longer holds, and only the older QuestieDB title still supports it.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -461,8 +461,8 @@
       "recommendation": "Yes, unless you saw Nasalanna Windsinger train Skinning in game: the reason for keeping Skinning no longer holds, and only the older QuestieDB title still supports it.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -477,8 +477,8 @@
       "recommendation": "Yes, unless you saw Messana Crestwind train Leatherworking in game: the reason for keeping Leatherworking no longer holds, and only the older QuestieDB title still supports it.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -493,8 +493,8 @@
       "recommendation": "Yes, unless you saw Norzsh train Blacksmithing in game: the reason for keeping Blacksmithing no longer holds, and only the older QuestieDB title still supports it.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -509,8 +509,8 @@
       "recommendation": "Yes, unless you saw her train Skinning in game: she is in the same group of Zephras Isle ids whose titles moved, and Zephras Isle keeps two other Skinning trainers.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -525,8 +525,8 @@
       "recommendation": "Yes, leave it out: no source checked in this run gives a level, and a guessed one would mislead. Same as the 2026-11-15 ruling.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -541,8 +541,8 @@
       "recommendation": "Yes, leave it out: no source checked in this run gives a level, and a guessed one would mislead. Same as the 2026-11-15 ruling.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -557,8 +557,8 @@
       "recommendation": "Yes, leave it out: no source checked in this run gives a level, and a guessed one would mislead. Same as the 2026-11-15 ruling.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -573,8 +573,8 @@
       "recommendation": "Yes, leave it out: no source checked in this run gives a level, and a guessed one would mislead. Same as the 2026-11-15 ruling.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -589,8 +589,8 @@
       "recommendation": "Yes, leave it out: no source checked in this run gives a level, and a guessed one would mislead. Same as the 2026-11-15 ruling.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -605,8 +605,8 @@
       "recommendation": "Yes, leave it out: no source checked in this run gives a level, and a guessed one would mislead. Same as the 2026-11-15 ruling.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -621,8 +621,8 @@
       "recommendation": "Yes, leave it out: no source checked in this run gives a level, and a guessed one would mislead. Same as the 2026-11-15 ruling.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -637,8 +637,8 @@
       "recommendation": "Yes, leave it out: no source checked in this run gives a level, and a guessed one would mislead. Same as the 2026-11-15 ruling.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -653,8 +653,8 @@
       "recommendation": "Yes: the client data gives it the same shape as the eight lines already folded in.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -669,8 +669,8 @@
       "recommendation": "No, list it: it is a rogue skill that ranks like Lockpicking, which already has a row. This is a design choice.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "list it under Other, as Lockpicking is",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -685,8 +685,8 @@
       "recommendation": "Yes for this release: the design names no group for it, so it needs a decision on group and icon first.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -701,8 +701,8 @@
       "recommendation": "Yes for this release: nothing in this run shows that a druid's Skills tab lists it or that it ranks. Look at a druid before adding it.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -717,8 +717,8 @@
       "recommendation": "Yes: it is a label only and then matches the client. One answer fits all 14 Undercity labels.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -733,8 +733,8 @@
       "recommendation": "Yes: it is a label only and then matches the client. One answer fits all 14 Undercity labels.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -749,8 +749,8 @@
       "recommendation": "Yes: it is a label only and then matches the client. One answer fits all 14 Undercity labels.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -765,8 +765,8 @@
       "recommendation": "Yes: it is a label only and then matches the client. One answer fits all 14 Undercity labels.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -781,8 +781,8 @@
       "recommendation": "Yes: it is a label only and then matches the client. One answer fits all 14 Undercity labels.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -797,8 +797,8 @@
       "recommendation": "Yes: it is a label only and then matches the client. One answer fits all 14 Undercity labels.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -813,8 +813,8 @@
       "recommendation": "Yes: it is a label only and then matches the client. One answer fits all 14 Undercity labels.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -829,8 +829,8 @@
       "recommendation": "Yes: it is a label only and then matches the client. One answer fits all 14 Undercity labels.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -845,8 +845,8 @@
       "recommendation": "Yes: it is a label only and then matches the client. One answer fits all 14 Undercity labels.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -861,8 +861,8 @@
       "recommendation": "Yes: it is a label only and then matches the client. One answer fits all 14 Undercity labels.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -877,8 +877,8 @@
       "recommendation": "Yes: it is a label only and then matches the client. One answer fits all 14 Undercity labels.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -893,8 +893,8 @@
       "recommendation": "Yes: it is a label only and then matches the client. One answer fits all 14 Undercity labels.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -909,8 +909,8 @@
       "recommendation": "Yes: it is a label only and then matches the client. One answer fits all 14 Undercity labels.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -925,8 +925,8 @@
       "recommendation": "Yes: it is a label only and then matches the client. One answer fits all 14 Undercity labels.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -941,8 +941,8 @@
       "recommendation": "Yes. The standard allows no work for a line nobody will see.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -957,8 +957,8 @@
       "recommendation": "Yes. \"My skill-up is not in the Journal\" cannot be answered today, and it is the addon's main job.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -973,8 +973,8 @@
       "recommendation": "Yes. These rows feed the Journal, and a missing one leaves no trace.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -989,8 +989,8 @@
       "recommendation": "Yes. The window is missing a row at that moment and nothing says why.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1005,8 +1005,8 @@
       "recommendation": "Yes. \"My alt shows old numbers\" depends on this one act.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1021,8 +1021,8 @@
       "recommendation": "Yes. Lost data is the worst report to answer with no trace.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1037,8 +1037,8 @@
       "recommendation": "Yes. These are saved choices, and half of them already have a line.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1053,8 +1053,8 @@
       "recommendation": "Yes. \"A row is missing\" is the likeliest report, and this line answers it.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1069,8 +1069,8 @@
       "recommendation": "Yes. The usual report about alerts is that none came.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1085,8 +1085,8 @@
       "recommendation": "Yes. The line is there, and its value says nothing.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1101,8 +1101,8 @@
       "recommendation": "Yes. Two short lines finish a story the log already starts.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1117,8 +1117,8 @@
       "recommendation": "Yes. The reason is known at that moment and lost afterwards.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1133,8 +1133,8 @@
       "recommendation": "Yes. An old number on screen is hard to explain without it.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1149,8 +1149,8 @@
       "recommendation": "Yes. It is a change of one word.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1165,8 +1165,8 @@
       "recommendation": "Yes. A blank broker text has no other clue.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1181,8 +1181,8 @@
       "recommendation": "Yes. It costs little and covers half of the addon's windows. The report's byte limit moves up with it.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1197,8 +1197,8 @@
       "recommendation": "Yes. It is most of the repetition in the log.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1213,8 +1213,8 @@
       "recommendation": "Yes. The setting already has its own line.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1229,8 +1229,8 @@
       "recommendation": "Yes. The other three were for a problem that is solved.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1245,8 +1245,8 @@
       "recommendation": "Yes. Both lines say the same thing.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1261,8 +1261,8 @@
       "recommendation": "Yes. One line is enough to find it.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1277,8 +1277,8 @@
       "recommendation": "Leave it for this release. It is an old gap that nobody reported, test mode already shows the sample's stats, and the change touches how your stats are read outside a simulation too.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "leave",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1293,8 +1293,8 @@
       "recommendation": "Yes, with the other unused names in one change; it is tidying only, so leaving it for a later release is fine too.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1309,8 +1309,8 @@
       "recommendation": "Yes, with the other unused names in one change; it is tidying only, so leaving it for a later release is fine too.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1325,8 +1325,8 @@
       "recommendation": "Yes, with the other unused names in one change; it is tidying only, so leaving it for a later release is fine too.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1341,8 +1341,8 @@
       "recommendation": "Yes, with the other unused names in one change; it is tidying only, so leaving it for a later release is fine too.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1357,8 +1357,8 @@
       "recommendation": "Yes, with the other unused names in one change; it is tidying only, so leaving it for a later release is fine too.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1373,8 +1373,8 @@
       "recommendation": "Yes, with the other unused names in one change; it is tidying only, so leaving it for a later release is fine too.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1389,8 +1389,8 @@
       "recommendation": "Yes, with the other unused names in one change; it is tidying only, so leaving it for a later release is fine too.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1405,8 +1405,8 @@
       "recommendation": "Yes, with the other unused names in one change; it is tidying only, so leaving it for a later release is fine too.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1421,8 +1421,8 @@
       "recommendation": "Yes, with the other unused names in one change; it is tidying only, so leaving it for a later release is fine too.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1437,8 +1437,8 @@
       "recommendation": "Yes: a player who hides a row by mistake has no other pointer to the way back.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1453,8 +1453,8 @@
       "recommendation": "Yes: it is the fix for a lost window, and it does more in this release.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     }
   ],
