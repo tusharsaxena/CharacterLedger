@@ -2,9 +2,9 @@
   "schema": 1,
   "addon": "CharacterLedger",
   "date": "2027-01-02",
-  "moment": "check",
+  "moment": "after-bump",
   "verdict": "ready",
-  "evaluated_head": "10c7f3dfafa573f8af72ca0754368d750fdb63eb",
+  "evaluated_head": "946f7b9ad243631f31a990bc92a987a785bd023a",
   "standard_version": "2.154.0",
   "libka0s": "v1.152.0",
   "interface": {
@@ -25,9 +25,9 @@
     "B9": "pass",
     "B10": "n/a",
     "B11": "block",
-    "B12": "owed",
+    "B12": "pass",
     "B13": "pass",
-    "B14": "owed",
+    "B14": "pass",
     "B15": "pass",
     "B16": "pass",
     "B17": "pass",
@@ -1678,13 +1678,24 @@
   ],
   "steps": [
     {
-      "id": "docs",
+      "id": "bump",
       "status": "done",
-      "head": "10c7f3dfafa573f8af72ca0754368d750fdb63eb",
+      "head": "1977f46baf2defe6580419a8401f8a1c31f596f1",
       "commits": [
-        "10c7f3dfafa573f8af72ca0754368d750fdb63eb",
-        "05a58e6e2f7208e429ccf1a51351aa6bbd42ed42"
+        "1977f46baf2defe6580419a8401f8a1c31f596f1"
       ]
+    },
+    {
+      "id": "publish",
+      "status": "done",
+      "head": "946f7b9ad243631f31a990bc92a987a785bd023a",
+      "commits": []
+    },
+    {
+      "id": "curseforge",
+      "status": "done",
+      "head": "946f7b9ad243631f31a990bc92a987a785bd023a",
+      "commits": []
     }
   ]
 }
