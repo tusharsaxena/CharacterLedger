@@ -7,6 +7,9 @@
 
 | Commit | Level | Reason |
 |---|---|---|
+| f5654f1 Smoke tests: the open release checks passed, the owner's word 2027-01-01 | none | touches only paths .pkgmeta ignores |
+| b654a5f Pre-release: the owner waives the in-game capture for this release, 2027-01-01 | none | touches only paths .pkgmeta ignores |
+| c60b505 Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | 62025bb Record automated tests 20270101-114059 for 2.3.0 | none | touches only paths .pkgmeta ignores |
 | 0949188 Docs: two comments name the thing, not a line that moved | patch | two comments; the packaged one is in defaults/Trainers_Forever.lua |
 | 7a26295 Pre-release: the owner's answers to the last list, 2027-01-01 | none | touches only paths .pkgmeta ignores |
@@ -103,7 +106,7 @@
 - Added alert settings for how long toasts stay, their scale, the sound channel, and whether a rank cap alert also prints in chat<br>- Added scale, opacity and strata settings for the Journal, scale and maximum height for the trainer popup, and a Tool window scale for the debug console and other tool windows<br>- Added Show row tooltips and Show click hints (Layout > All windows), so you can turn off the row tooltips or just the hints at their foot<br>- Added a Poisons bar for Rogues, next to Lockpicking<br>- Corrected the trade of five trainers on Zephras Isle and in Durotar, added Skinning and Herbalism trainers in Durotar, and removed one wrong entry
 
 They trace to 03337e3; d989fc6, e0afc57 and 2a86511; ea9d59e; 2bd98c9; and 2bd98c9 with acaf660. The version step kept the
-morning's wording, checked it against the diffs again and read the cell once against the usual signs of generated writing. The one
-commit since, 62025bb, is the battery's record.
+morning's wording, checked it against the diffs again and read the cell once against the usual signs of generated writing. The commits since
+0949188 are records, the waiver and smoke results.
 
 No perf sentence: the addon ships `tests/perf.lua` and the suite ran.

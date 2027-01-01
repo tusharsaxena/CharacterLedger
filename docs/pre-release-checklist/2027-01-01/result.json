@@ -4,7 +4,7 @@
   "date": "2027-01-01",
   "moment": "check",
   "verdict": "blocked",
-  "evaluated_head": "62025bbfb938c146638447545067adbe8eeac7f5",
+  "evaluated_head": "f5654f1d9c6ea13cebf631bd30582610a56a8072",
   "standard_version": "2.154.0",
   "libka0s": "v1.152.0",
   "interface": {
@@ -17,11 +17,11 @@
     "B1": "pass",
     "B2": "pass",
     "B3": "pass",
-    "B4": "pass",
+    "B4": "not evaluated",
     "B5": "pass",
     "B6": "pass",
     "B7": "n/a",
-    "B8": "block",
+    "B8": "pass",
     "B9": "pass",
     "B10": "n/a",
     "B11": "block",
@@ -82,7 +82,14 @@
       "read_at": "modules/GroupsSnap.lua:128"
     }
   ],
-  "waivers": [],
+  "waivers": [
+    {
+      "id": "B11",
+      "by": "owner",
+      "date": "2027-01-01",
+      "reason": "Owner, 2027-01-01: \"skip perf\". No further reason given."
+    }
+  ],
   "questions": [
     {
       "id": "SM-28",
@@ -98,9 +105,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SM-29",
@@ -116,9 +121,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SM-30",
@@ -134,9 +137,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SM-31",
@@ -152,9 +153,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SM-32",
@@ -170,9 +169,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SM-33",
@@ -188,9 +185,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SETTINGS:gap:modules/Alerts.lua:toast",
@@ -206,9 +201,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SETTINGS:gap:modules/Journal.lua:window",
@@ -224,9 +217,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SETTINGS:gap:modules/TrainerPopup.lua:size",
@@ -242,9 +233,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SETTINGS:gap:modules/RowTooltip.lua:shown",
@@ -260,9 +249,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SETTINGS:gap:modules/Window.lua:reset-position",
@@ -278,9 +265,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SETTINGS:gap:docs/settings-panel.md:fixed-by-design",
@@ -296,9 +281,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SETTINGS:move:Broker/Feed",
@@ -314,9 +297,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SETTINGS:move:Bars/sections",
@@ -332,9 +313,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SETTINGS:words:Layout/all-tabs",
@@ -350,9 +329,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SETTINGS:words:Bars/all-tabs",
@@ -368,9 +345,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SETTINGS:words:Rows/all-tabs",
@@ -386,9 +361,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SETTINGS:words:Broker/all-tabs",
@@ -404,9 +377,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SETTINGS:words:Alerts/all-tabs",
@@ -422,9 +393,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SETTINGS:words:Journal/Journal",
@@ -440,9 +409,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SETTINGS:words:Trainers and Waypoints/all-tabs",
@@ -458,9 +425,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SETTINGS:words:LibKa0s/WaypointArrow-settings",
@@ -476,9 +441,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SM-34",
@@ -494,9 +457,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SM-35",
@@ -512,9 +473,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SM-36",
@@ -530,9 +489,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:fdb-spot:specNpcs:elemental.sarah_tanner",
@@ -548,9 +505,7 @@
       "blocks_release": false,
       "answer": "yes: keep the shipped point",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:fdb-role:trainers:aedi_thriceforged",
@@ -566,9 +521,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:fdb-role:trainers:eaysaa_brightgust",
@@ -584,9 +537,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:fdb-role:trainers:nasalanna_windsinger",
@@ -602,9 +553,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:fdb-role:trainers:messana_crestwind",
@@ -620,9 +569,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:fdb-role:trainers:norzsh",
@@ -638,9 +585,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:title:trainers:miriaan_mistblade",
@@ -656,9 +601,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:fishing:1418",
@@ -674,9 +617,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:fishing:1419",
@@ -692,9 +633,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:fishing:1427",
@@ -710,9 +649,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:fishing:2482",
@@ -728,9 +665,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:fishing:2521",
@@ -746,9 +681,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:fishing:2548",
@@ -764,9 +697,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:fishing:2652",
@@ -782,9 +713,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:fishing:2665",
@@ -800,9 +729,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:catalog:3011",
@@ -818,9 +745,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:catalog:40",
@@ -836,9 +761,7 @@
       "blocks_release": false,
       "answer": "list it under Other, as Lockpicking is",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:catalog:3012",
@@ -854,9 +777,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:catalog:3014",
@@ -872,9 +793,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:basil_frye",
@@ -890,9 +809,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:james_van_brunt",
@@ -908,9 +825,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:graham_van_talen",
@@ -926,9 +841,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:franklin_lloyd",
@@ -944,9 +857,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:dan_golthas",
@@ -962,9 +873,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:brom_killian",
@@ -980,9 +889,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:killian_hagey",
@@ -998,9 +905,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:victor_ward",
@@ -1016,9 +921,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:rhiannon_davis",
@@ -1034,9 +937,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:josef_gregorian",
@@ -1052,9 +953,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:eunice_burch",
@@ -1070,9 +969,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:mary_edras",
@@ -1088,9 +985,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:armand_cromwell",
@@ -1106,9 +1001,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:shipped:subzone:trainers:archibald",
@@ -1124,9 +1017,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEBUG:unsafe:modules/RepData.lua:Read",
@@ -1142,9 +1033,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/SkillData.lua:Scan",
@@ -1160,9 +1049,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/RepData.lua:publish",
@@ -1178,9 +1065,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/RepData.lua:readNow",
@@ -1196,9 +1081,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/Alts.lua:Snapshot",
@@ -1214,9 +1097,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/Journal.lua:ClearLog",
@@ -1232,9 +1113,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/Pins.lua:Remove",
@@ -1250,9 +1129,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/Window.lua:Render",
@@ -1268,9 +1145,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/Alerts.lua:CheckCap",
@@ -1286,9 +1161,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:settings/Schema.lua:SchemaRuntime:skills.hidden",
@@ -1304,9 +1177,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/SecureOverlay.lua:onCombatEnd",
@@ -1322,9 +1193,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/Waypoints.lua:Set",
@@ -1340,9 +1209,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/StatData.lua:read",
@@ -1358,9 +1225,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/Broker.lua:main",
@@ -1376,9 +1241,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/Template.lua:resolveToken",
@@ -1394,9 +1257,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:diagnostics:lists",
@@ -1412,9 +1273,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEBUG:noise:modules/SkillData.lua:Scan",
@@ -1430,9 +1289,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEBUG:noise:modules/Blocks.lua:relayout",
@@ -1448,9 +1305,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEBUG:noise:modules/SecureOverlay.lua:postClick",
@@ -1466,9 +1321,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEBUG:noise:modules/Preview.lua:Apply",
@@ -1484,9 +1337,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEBUG:noise:modules/Bonuses.lua:Compute",
@@ -1502,9 +1353,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SIM:2026-12-14:TS-9",
@@ -1520,9 +1369,7 @@
       "blocks_release": false,
       "answer": "leave",
       "date": "2026-12-31",
-      "applied": false,
-      "open": false,
-      "waiting": false
+      "applied": false
     },
     {
       "id": "DEAD:modules/BlockProviders.lua:B.TreeProvider",
@@ -1538,9 +1385,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEAD:core/Compat.lua:Compat.SKILL_SELECTORS",
@@ -1556,9 +1401,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEAD:modules/AltsTrees.lua:J.UnionByName",
@@ -1574,9 +1417,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEAD:settings/Layout.lua:NS.OptionsBlockOrder",
@@ -1592,9 +1433,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEAD:settings/Schema.lua:NS.ResolvePath",
@@ -1610,9 +1449,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEAD:modules/SubBlocks.lua:SB.DETACH_TIP",
@@ -1628,9 +1465,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEAD:modules/SecureOverlay.lua:SO.CharTarget",
@@ -1646,9 +1481,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEAD:modules/SecureOverlay.lua:SO.StrataOver",
@@ -1664,9 +1497,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEAD:modules/Blocks.lua:B:SetOrder",
@@ -1682,9 +1513,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "README:bring back a hidden row",
@@ -1700,9 +1529,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "README:Reset position",
@@ -1718,9 +1545,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SM-37",
@@ -1736,9 +1561,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SM-38",
@@ -1754,9 +1577,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SM-39",
@@ -1772,9 +1593,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:title:trainers:kagil",
@@ -1790,9 +1609,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "SEED:forever:title:trainers:zor_la",
@@ -1808,9 +1625,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "TEST:perf:report_list",
@@ -1826,9 +1641,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/StatData.lua:read:raised",
@@ -1844,9 +1657,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     },
     {
       "id": "DOCS:defaults/Trainers_Forever.lua:modules/Waypoints.lua",
@@ -1862,25 +1673,8 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2027-01-01",
-      "applied": true,
-      "open": false,
-      "waiting": false
+      "applied": true
     }
   ],
-  "steps": [
-    {
-      "id": "version",
-      "status": "done",
-      "head": "0949188812b2000f4e6c129937f1c2c12d4a57ea",
-      "commits": []
-    },
-    {
-      "id": "tests",
-      "status": "done",
-      "head": "62025bbfb938c146638447545067adbe8eeac7f5",
-      "commits": [
-        "62025bbfb938c146638447545067adbe8eeac7f5"
-      ]
-    }
-  ]
+  "steps": []
 }
