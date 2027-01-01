@@ -16,14 +16,12 @@ The attempt file has no open question.
 
 ## A command
 
-- **B4**: run the commit gate of `CLAUDE.md` at HEAD, which `/dev-copilot:wow-release-checklist commit` does unless told not to. It is
-  the only row that blocks.
 - W3, optional: `/dev-copilot:wow-screenshot-showcase`.
 - W5, optional: `/dev-copilot:wow-validate-seeds CharacterLedger forever`.
 
 ## The bump
 
-- B12: `/dev-copilot:bump-version 2.3.0`, once this check reads ready.
+- B12: `/dev-copilot:bump-version 2.3.0`, on the owner's yes to the version.
 
 ## After the bump is merged and pushed
 

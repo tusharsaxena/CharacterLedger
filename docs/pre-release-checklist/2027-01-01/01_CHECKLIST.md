@@ -1,13 +1,13 @@
 # CharacterLedger: checklist, 2027-01-01 (check, standard v2.154.0)
 
-Last release: 2.2.0-release (2026-12-26), 85 commits since. HEAD f5654f1 on feat/2026-12-30-pre-release.
+Last release: 2.2.0-release (2026-12-26), 86 commits since. HEAD a4fd8f0 on feat/2026-12-30-pre-release.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty; after `git fetch`, `git rev-list --count HEAD..origin/master` = 0; on feat/2026-12-30-pre-release |
-| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:44 v1.152.0 = newest remote tag v1.152.0; `test_vendor_sync` passed in the battery of B4, and `libs/` has not changed since |
+| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:44 v1.152.0 = newest remote tag v1.152.0; `test_vendor_sync` is part of the gate of B4, which passed at HEAD |
 | releasing-§2.B3 | Standard reference current | pass | three places present; docs/forever-quirks.md stamp 2.154.0 = current 2.154.0 |
-| releasing-§2.B4 | Four-suite battery | not evaluated | The battery half holds: docs/automated-tests/20270101-114059 (release 2.3.0, 0949188), four suites pass, tests.failed 0, complexity warnings 0, blindFiles 0, crashedFiles 0; `holds --step tests --version 2.3.0` prints holds. The commit gate was not run at HEAD f5654f1: this check was told to run no suite. It was last green earlier today at 62025bb (1521 passed, 0 failed, 1 skipped; luacheck 0/0; pytest 40 passed). Since then only docs/smoke-tests.md and docs/pre-release-checklist/ changed, but releasing-§2.B4 asks for the gate at HEAD on every run |
+| releasing-§2.B4 | Four-suite battery | pass | The commit gate, run at HEAD a4fd8f0 as CLAUDE.md lists it: `KA0S_KIT_CLIENT=forever lua tests/run.lua` (given `--jobs 1`, the runner's default) 1521 passed, 0 failed, 1 skipped (exit 0); the same in parallel, with `--jobs 4` in place of `--jobs auto` because the machine was shared, 1521 passed, 0 failed, 1 skipped (exit 0); `ka0s-bounded luacheck .` 0 warnings, 0 errors in 242 files; `python3 -m pytest -q -p no:cacheprovider tools/seeds` 40 passed. The one skip is the diagnostics contract's opt-out case, which does not apply here. The battery: docs/automated-tests/20270101-114059 (release 2.3.0, 0949188), four suites pass, tests.failed 0, complexity warnings 0, blindFiles 0, crashedFiles 0; `holds --step tests --version 2.3.0` prints holds |
 | releasing-§2.B5 | Interface number current | pass | CharacterLedger.toc:1 `16001`, Forever shape (lines 2 and 3) = clients-§1's table = the chain's `forever=16001`; README.md:3 badge 1.60.1, `badges_match` true. No Retail number is carried |
 | releasing-§2.B6 | Quirks catalogs current | pass | docs/forever-quirks.md present at 2.154.0; docs/midnight-quirks.md absent, as Clients forever asks |
 | releasing-§2.B7 | Dual-client loads clean | n/a | roster Clients is forever |
@@ -98,7 +98,7 @@ handlers gained a line built only while logging is on.
 
 ## B13: what was read
 
-Report-only, at 62025bb, and not repeated at f5654f1, where only Result text differs. By script over the live docs and the addon's own code comments: relative links, anchors, cited paths, line
+Report-only, at 62025bb, and not repeated at a4fd8f0, where only Result text and this record differ. By script over the live docs and the addon's own code comments: relative links, anchors, cited paths, line
 numbers past the end of a file, the documentation map against docs/, the 1500-line cap, the 30 slash commands against
 docs/slash-dispatch.md and the README, and the passed count in docs/testing.md:26 against docs/test-cases.md. The cited paths that
 are not in the tree name other repos, the game's own files, retired files or planned splits, and each says so.
