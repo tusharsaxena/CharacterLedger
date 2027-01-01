@@ -702,16 +702,16 @@ In each check, the tooltip's words are what they were before this change.
 - **SM-OFF-2** (SM-28, 2026-12-31) In a broker display, hover a Character Ledger feed and leave the pointer
   on its tooltip. Type `/cl disable`: the tooltip closes at once. `/cl enable`, set Broker → Tooltip → Tooltip style
   to Classic and repeat: it closes again. **Fail:** the tooltip stays on screen after `/cl disable`.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SM-OFF-3** (SM-35, 2026-12-31) Pin a statistic you can move (Total kills: right-click its row in `/cl statistics`,
   Pin), close the window and `/reload`; leave the Statistics window closed from here on. Kill a mob and type
   `/cl disable` within a second of the kill, then `/cl enable`: within about a second the feed's pinned text shows the
   new count. Kill another mob: it moves again. **Fail:** the text keeps the old count until `/reload`.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SM-OFF-4** (SM-37, 2026-12-31) Hover a profession in its window: its tooltip shows. Type `/cl disable`, untick
   Settings > Layout > All windows > *Show row tooltips*, type `/cl enable`, open the window and hover the same row: no
   tooltip. Tick it again while disabled and enable: the tooltip is back. **Fail:** the tooltip does not follow the box.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 
 ## Test mode and the simulator
 
@@ -723,7 +723,7 @@ In each check, the tooltip's words are what they were before this change.
 - **SM-TEST-12** (amended, TS5-1) `/cl test`, then the Journal's Alts tab: the columns are Samplehunter
   Mockstride (this character, first), then Mockcopper Samplecoin (Rogue), Mockflame Samplewick (Mage), Mockshield Sampleforge
   (Warrior) and Sampleblade Mockvale (Paladin). Every name starts `Sample` or `Mock`; hovering a
-  name's header shows `Realm: Samplerealm` or `Realm: Mockrealm`, never a real realm.
+  name's header shows `Realm: Samplerealm` or `Realm: Mockrealm`, never a real realm. Result: pass (the owner's word, 2027-01-01)
 - **SM-TEST-2** (round 5, R5-1) With the main window and the Journal closed, `/cl test`: both open,
   and three toasts stack: the Leatherworking 150 / 150 cap toast (its next rank and trainer), a weapon-gap
   toast for Daggers (red numbers) and a skill-up toast for Bows (green numbers). They stay up (no countdown) and drag as one
@@ -1182,7 +1182,7 @@ none is passed until you say so.
   *Professions feed text* to *Statistics feed text*, each with its own presets and Custom box; your old feed
   text is now the Professions feed's. Tooltip: each feed's section
   switches under its own name.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 
 ## Pins per broker (SMW-06, GitHub issue #11, 2026-11-26)
 
@@ -2017,7 +2017,7 @@ statistics, and it shows the states it used to leave out. These rows are new.
 - **SM-FADE-12** (a composed row's tooltip says its default, RV-CL, LibKa0s#168) Hover three rows the library composes: General → Master controls → Master scale ("Default: 1."), General → Window → Fade-in duration ("Default: 0.2 seconds.") and Bars → Main window → Font size ("Default: 11."). Each tooltip gives the default once, and before any "Needs ..." line. Fail: no default, the default twice, or a Lua error.
   Result: pass (owner-marked 2026-12-29)
 - **SM-FADE-13** (the scale tooltip names this addon's own windows, R2-CL, LibKa0s#179) Settings → General → Window → hover **Tool window scale**. The tooltip reads "Scales this addon's debug console, copy, simulator, performance and skin picker windows. Separate from Master scale. Default: 1." Fail: an export or an icon window named, one of those five missing, or a Lua error.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 
 Owed by the LibKa0s v1.148.0 re-vendor (2026-12-28; `docs/revendor/2026-12-28-v1.148.0/`, RV-CL of Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`): SM-FADE-11 and SM-FADE-12, new. Results blank.
 
@@ -2563,7 +2563,7 @@ the Journal's session card, and the ETA card under it matches. Forever, the one 
   cards are the size they were and nothing overlaps or leaves its card. Pick Last 30 days, then All time: the average
   still fits its card. Clear log and accept: the ETA card's note is centered and wraps inside the card. Switch skin:
   both cards follow. **Fail:** a gold label or figure, a line flush left (the ETA rows apart), or text past an edge.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 ## Settings review (SET, 2026-12-31)
 
 The settings panel review of 2026-12-30 (`docs/settings/2026-12-30/`), each decision taken as recommended. Forever, the
@@ -2573,68 +2573,68 @@ one client. Every row is new.
   dropdowns under the first, each named for its feed. Set *Skills feed text* to **Custom**: *Skills custom text* appears
   right under it and no other box does. Type `{equippedWeapon}`, Save: the Skills feed on your broker display follows and
   the other five do not. **Fail:** two rows that read alike, a box under the wrong feed, or a Lua error.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SET-2** (D-1, Forever) Settings > Alerts > Alerts, last section *Toasts*. `/cl test`, then drag *Toast scale* to 1.5:
   the three test toasts grow as you drag, their head where you placed it. At 0.5 the text is small, at 2 a toast is
   about 840 px wide; both still show their close mark. Put it back to 1 and turn test mode off. Set *Skill-up toast
   duration (seconds)* to 10 and gain a skill point: the green toast stays about 10 seconds. **Fail:** a toast that jumps
   away from its place, or one gone after 4 seconds.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SET-3** (D-1, Forever) Untick *Print rank cap alerts in chat*, then bring a profession to its rank's cap (or run
   `/cl sim`, whose trip reaches one): the toast shows and chat stays quiet. Tick it: the next cap also writes its line.
   Tick *Play a sound*, set *Sound channel* to **Dialog** and turn the game's Dialog volume to 0: the next alert is
   silent. Set it back to **Master**. **Fail:** a chat line with the row off, or a sound at Dialog volume 0.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SET-4** (D-13, Forever) Same tab: untick *Weapon skill alert*. *Weapons that alert* and *Weapon skill gap (points)*
   gray at once, and so do the sixteen *Mute* rows on Muted weapons. Untick *Skill-up alert*: *Skill-up alerts for*, *Play
   a sound on skill up* and *Skill-up toast duration (seconds)* gray. Hover *Weapon skill gap (points)*: the tooltip ends
   "Default: 25. Needs Weapon skill alert." Tick both back. **Fail:** a row that stays live, or one still gray after.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SET-5** (D-2, Forever) `/cl journal` and drag it toward a corner. Settings > Journal, *Window*: drag *Journal scale* to
   1.3: it grows while its top left corner stays put, or about its middle if you never dragged it. Drag it, resize it by
   its corner, `/reload`, open it: same place, same size. At 2 the grip stops at the screen's edge. *Journal opacity* at
   60%: it fades in to 60%. *Journal strata* on **High**: it draws over the Professions window. The Professions window
   changes in none of these. Defaults puts all three back and keeps the log. **Fail:** a Journal that jumps, a grip that
   drags past the screen, or a Lua error.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SET-6** (D-3, Forever) Settings > Trainers and Waypoints > Trainers: tick *Show all trainers*, then click a
   profession's row so its trainer popup opens beside the settings. Drag *Maximum popup height (px)* down to 300: the open
   popup shortens and its list scrolls with the wheel and the bar. Drag *Popup scale* to 1.3: it grows and its top left
   corner stays put. Close it and open another profession's: the same scale and height, a little above the middle of the
   screen. *Trainer name color* and *Use class color* still sit side by side. Defaults puts both sliders back. **Fail:** a
   popup that jumps, a list cut off with no scroll bar, or a Lua error.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SET-7** (D-4, Forever) Settings > Layout > All windows > *Row tooltip*: untick *Show click hints* and hover a profession in
   its window: the tooltip has no click lines and no loose rule at its foot. Untick *Show row tooltips*: hovering shows
   none, the row still lights, and a click still opens the profession; *Show click hints* is gray. Hover a cell on the
   Journal's Alts tab: none there either. Tick both again. **Fail:** a click that stops working, or a tooltip with an
   empty foot.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SET-8** (D-9, Forever) Settings > Layout > Skills: with *Weapons* docked, its *Lock this block*, *Block scale*, *Block
   width (px)* and *Equipped and below cap only* are gray and their tooltips say why. Untick *Dock in the window*: all four
   come live. On Detached windows, *Border style* and *Border thickness (px)* are gray until *Use the skin's border* is off
   and *Show border* on, and *Window opacity* reads 100%. Hover *Window strata* and *Window width (px)*: each says its
   default. **Fail:** a gray row that should be live, or a tooltip with its default in the middle of a sentence.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SET-9** (D-5, Forever) Drag the Professions window, the Journal and, with *Test mode* on, a sample toast each to a corner. Settings >
   General > *Reset position*: all three go back to where they started, the open ones at once. A detached block and the
   waypoint arrow stay where they were. **Fail:** a Journal or a toast that keeps its corner, or a detached block that
   moves.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SET-10** (D-11, Forever) Settings > Rows: the fourth tab reads *Other skills*, and Layout > Skills has a section of the same
   name. Hover the LDB tooltip's eye on any row: it speaks of the row's own feed. The Journal's Alts sub-tab still reads
   *Other*. **Fail:** a tab strip that wraps to a second line because of the longer name.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SET-11** (D-12, Forever) Settings > Broker: hover each row on Feed and Tooltip. Every tooltip ends with its default, a feed's
   text by its preset's name. **Fail:** a row with no default, or a sentence that runs off the tooltip.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SET-12** (D-10, Forever) Settings > Bars > Main window, *Colors*: step *Color mode* through its four choices. The five palette
   swatches show in *By category*, *Stats* alone in *By skill-up chance*, none in the other two; the two bonus swatches
   always show, and *Rank tier colors* (Marks) shows in *By category* alone. All seven swatches are gray until *Use the
   skin's colors* is off. Untick *Show icons*: Icon size, Icon zoom and the whole Icon border section gray. Untick *Show
   border* under Bar border: its style and thickness gray. Do the same on Detached windows with its link off. **Fail:** a
   page that jumps to the top on each choice, or a swatch that stays live and does nothing.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 
 ## Test and sim mode re-look (TS4, 2026-12-31)
 
@@ -2646,15 +2646,15 @@ one client. Every row is new. The Alerts rows on sample and simulated toasts are
   Daggers, each starting SIM. Stop: your own level and weapon caps are back, also after your next real skill-up.
   **Fail:** a cap still at 110, no gap toast with *Weapon skill alert* on, or your own weapon caps read too high after
   the stop.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SM-TS-24** (TS4-2, Forever) Same trip, at *New skill: Fist Weapons*: its row in the Skills window stops reading as
   not learned and shows 1 / 115. No skill-up toast shows for it and the Journal's Log gains no row. **Fail:** a row
   still gray, a second Fist Weapons row, or a toast.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SM-TS-25** (TS4-3, Forever) Open `/cl statistics` and unfold *Kills*, then play the trip past *Statistic: Total
   kills +1*: about a second later Total kills goes from 1,840 to 1,841. Stop: your own statistics are back. **Fail:** a
   number that does not move, or the sample's number left after the stop.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 
 ## Test and sim mode re-look, second run (TS5, 2026-12-31)
 
@@ -2665,7 +2665,7 @@ that could show it. Forever, the one client. The row is new.
   listed. The Rogue, Mockcopper Samplecoin, reads 96/140 in Lockpicking and 120/140 in Poisons, each over a small bar;
   every other character has a dash in both. All five characters fit the Journal's smallest size. `/cl test` off: your
   own characters are back, and Poisons is listed only if one of them is a rogue. **Fail:** no Poisons row, or a bar under a character who is no rogue.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 
 ## Seed run 2026-12-31 (SEED1231, 2026-12-31)
 
@@ -2677,28 +2677,28 @@ trainer gone, two skill lines and Undercity's district labels. Forever, the one 
   Crestwind (44.8, 44.6) Mining. In Durotar: Norzsh (40.5, 68.1) Mining, up to 75. With Show all trainers ticked, each
   profession's trainer popup lists them, and Mining, Alchemy, Skinning, Leatherworking and Blacksmithing no longer list
   the one they had. **Fail:** an NPC that trains something else, or a name still under its old profession.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SM-SEED1231-2** (Miriaan Mistblade) The Skinning trainer popup with Show all trainers ticked no longer lists her; it
   still lists Ishlee Breezewhisper and Mendalass Tattermend on Zephras Isle. If you can reach her (43.2, 43.3), she
   trains rogues, not Skinning. **Fail:** she is listed, or she does train Skinning.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SM-SEED1231-3** (Poisons) On a rogue who has learned Poisons, the Skills window's Other skills list Poisons after
   Lockpicking with its rank and cap and a poison icon, and a click opens the character panel's Skills tab. Settings >
   Rows > Other skills has a Poisons line with both eyes. The Journal's Alts tab, Other, shows a Poisons row only when a
   rogue is among your characters. **Fail:** no row, a question-mark icon, or a second Poisons row.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SM-SEED1231-4** (Galestrider Riding) On a character with Galestrider Riding, the Other skills show one Riding row at
   its rank, no separate Galestrider Riding row with a question mark. **Fail:** two riding rows.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SM-SEED1231-5** (Undercity's districts) On a Horde character, open the trainer popup for Blacksmithing, Engineering,
   Tailoring and Cooking and print chat directions to an Undercity trainer: the districts read War Quarter, Rogues'
   Quarter, Magic Quarter and Trade Quarter, as the minimap names them, with no "The". **Fail:** a "The" before a name.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SM-SEED1231-6** (Kagil and Zor'la) On a Horde character, open the Skinning trainer popup with Show all trainers
   ticked: Kagil is listed in Durotar at 40.8, 67.9. The Herbalism popup lists Zor'la in Durotar at 42.7, 67.4. Go there,
   beside Norzsh, and talk to each: Kagil trains Skinning and Zor'la Herbalism, up to 75. On an Alliance character neither
   popup lists them. **Fail:** a name missing, or an NPC who only sells goods.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 
 ## Debug trace (DBG1231, 2026-12-31)
 
@@ -2708,36 +2708,36 @@ type `/cl debug on` first and read the console (`/cl debug`).
 - **SM-DBG-1** (DC-2, DC-17) Gain a point in any skill. One `[Skills] up:` line names it with both ranks and "(in the
   Journal)", and the Journal's Log has the row. Mine, fish or cast on for a minute without a point: no new `[Skills]`
   line. **Fail:** a counts line at every event, or a skill-up with no line.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SM-DBG-2** (DC-3, DC-4, DC-17) Kill something that gives reputation: one `[Reps] changed:` line with the old and new
   standing. Go through two loading screens: no second `[Reps] full read` line. If you meet a new faction in combat, a
   `full read waits: combat` line comes first and a `full read` line follows as combat ends. **Fail:** a wait with no
   read after it, or a line per loading screen.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SM-DBG-3** (DC-1, DC-11, DC-19) Left-click a crafting mark: one `crafting overlay ... cast` line and the window opens.
   Right-click it: one line naming RightButton. In combat, click it: `refused: crafting window for ... (in combat)`.
   Detach or dock a section in combat: a `queued` line, then `ran 1 held action` as combat ends. **Fail:** four lines for
   one click, or a queued line with nothing after it.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SM-DBG-4** (DC-8, DC-18) Open the Skills window, fold a section, then hide a row. Each act gives one `[Window] skills:`
   line whose counts match what you see. Leave the window open through a fight: no further `[Window]` line unless a row
   came or went. Open the Journal and change tab and filter: one `[Journal]` line each. **Fail:** counts that do not
   match the window, or a line at every update.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SM-DBG-5** (DC-5, DC-6, DC-7, DC-9) Log in with logging turned on early: an `[Alts] saved this character` line. Clear
   the Journal's log: `log cleared` with the number of rows. Remove a pin on the Broker page: `[Set] pins... removed`. Gain
   a point in a weapon skill near its cap: one `no weapon alert for ...` line with the reason, and none at the next point.
   **Fail:** an act with no line, or an alert reason repeated.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SM-DBG-6** (DC-12, DC-13) Open a trainer popup and press Set waypoint: one `[Waypoint]` line names the trainer and who
   shows it. Clear the pin on the map: `arrow hidden: the pin was cleared`. Fight with the Character Stats window open: at
   most one `[Stats] ... hidden by the game` line when it starts and one `readable again` line after. **Fail:** a stat's
   value in a line, or a line at every update.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SM-DBG-7** (DC-16) Type `/cl diagnostics`. Seven `lists` lines give the reputations, currencies, statistics, pins,
   alerts, waypoint and Journal view, and they match what the windows show. Repeat with the addon disabled: the report
   still ends with its closing marker. **Fail:** a section that says `raised`, or counts that do not match.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 
 ## Release load check
 
@@ -2745,4 +2745,4 @@ type `/cl debug on` first and read the console (`/cl debug`).
   (`/console scriptErrors 1`, or BugSack), log in to the world on WoW Forever, then `/reload`. No Lua
   error and no taint warning at login or after the reload. **Fail:** any Lua error naming this addon or
   LibKa0s, at login or after the reload.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
