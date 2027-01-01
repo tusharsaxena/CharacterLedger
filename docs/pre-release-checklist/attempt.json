@@ -1581,8 +1581,8 @@
       "recommendation": "Yes: drop the line numbers. Only the comment text changes, and it cannot go stale the next time either file grows.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2027-01-01",
       "applied": false
     }
   ],
