@@ -363,3 +363,55 @@ test("statistics: a pinned statistic's CRITERIA_UPDATE watch is re-armed on stan
         NS.Pins.Toggle("statistics", "130:9001")
     end)
 end)
+
+test("statistics: docking the detached block drops the CRITERIA_UPDATE watch while its window still fades out", function()
+    -- red under: onScreen (modules/StatisticsData.lua) reading a frame's own IsShown, which stays true through
+    -- the fade-out, or dropping its `docked` read: the dock's LAYOUT_CHANGED may arrive before the frame is told
+    -- to hide, and nothing asks again (SM-29).
+    withClient(function()
+        local W = NS.Widgets
+        NS.Blocks:Detach(SD.BLOCK)
+        local f = NS.Detached.Frame(SD.BLOCK)
+        assertTrue(f and f:IsShown() and SD:IsWatching(), "precondition: detached, on screen and watched")
+        W.FadeMode("live")
+        local ok, err = pcall(function()
+            NS.Fade.Hide(f)
+            assertTrue(f:IsShown(), "precondition: still on screen while it fades")
+            assertFalse(SD.OnScreen(), "but logically hidden")
+            NS.Fade.Show(f)
+            assertTrue(SD.OnScreen(), "precondition: shown again")
+            NS.Blocks:Dock(SD.BLOCK)
+            assertTrue(f:IsShown(), "precondition: docked, still fading out")
+            assertFalse(SD:IsWatching(), "and nothing is watched")
+        end)
+        W.FadeFinish()
+        W.FadeMode(nil)
+        if not ok then error(err, 0) end
+        for _, r in ipairs(M.__registrations()) do
+            assertFalse(r.target == SD.watch and r.event == SD.EVENT, "no CRITERIA_UPDATE registration is left")
+        end
+    end)
+end)
+
+test("statistics: a detached category's window fading out reads as not shown", function()
+    -- red under: SB.Shown (modules/SubBlocks.lua) reading the frame's own IsShown (SM-29).
+    withClient(function()
+        local W, SB = NS.Widgets, NS.SubBlocks
+        NS.Windows.Get("statistics").Show()
+        windowRows()
+        SB.Detach("statistics", "130", "Character")
+        local id = SB.Id("statistics", "130")
+        local f = NS.Detached.Frame(id)
+        assertTrue(f ~= nil and SB.Shown("statistics"), "precondition: the category's own window is up")
+        W.FadeMode("live")
+        local ok, err = pcall(function()
+            NS.Fade.Hide(f)
+            assertTrue(f:IsShown(), "precondition: still on screen while it fades")
+            assertFalse(SB.Shown("statistics"), "but logically hidden")
+        end)
+        W.FadeFinish()
+        W.FadeMode(nil)
+        SB.Dock(id)
+        if not ok then error(err, 0) end
+    end)
+end)

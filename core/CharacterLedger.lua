@@ -143,6 +143,9 @@ function NS.StandDown()
     if NS.Widgets and NS.Widgets.CloseMenu then NS.Widgets.CloseMenu() end   -- the row menu closes with us
     if NS.Journal then NS.Journal.StandDown() end
     if NS.Alerts then NS.Alerts.StandDown() end   -- T4.2: no toast stays up or waits
+    -- The feed's tooltip (SM-28): its leave check is a timer, canceled below, so nothing later would hide it.
+    if NS.Broker then NS.Broker.HideTooltip() end
+    if NS.StatisticsData then NS.StatisticsData:StandDown() end   -- SM-35: its timers and its watch
     NS.HideSkinPicker()
     addon:UnregisterAllEvents()
     NS.UnitEvents.StandDown()
@@ -158,6 +161,7 @@ function NS.StandUp()
     -- A setting written while stood down was stored but not applied (NS.ApplyLook returns early),
     -- and a simulation's stand-down cleanup skips its re-read: both come back from current state.
     if NS.MainWindow then NS.MainWindow.ApplySettings() end
+    if NS.RowTooltip then NS.RowTooltip.ForgetLook() end   -- SM-37: its kept switches heard no write while down
     if NS.Bonuses then NS.Bonuses.Refresh() end
     if NS.StatData then NS.StatData:Request() end
     if NS.RepData then NS.RepData:Request(false) end   -- SMW-08: by id, or the first full read
@@ -165,7 +169,8 @@ function NS.StandUp()
     if NS.CurrencyData then NS.CurrencyData:Request(true) end
     -- SMW-10: a window hidden by the stand-down unregistered CRITERIA_UPDATE (the latch read down), and the Bus
     -- replays only what is still recorded: ask again who shows the Statistics, or holds a pin, now.
-    if NS.StatisticsData then NS.StatisticsData:Watch() end
+    -- Watched, one re-read: a counter that moved while down was never heard (SM-35).
+    if NS.StatisticsData and NS.StatisticsData:Watch() then NS.StatisticsData.OnCriteria() end
     -- A full layout on every window, hidden too (the next open lays it): a look or size write made while
     -- stood down was never laid, and W.Show draws in place when the row set is the same (F4).
     if NS.MainWindow then NS.MainWindow.Refresh(true) end

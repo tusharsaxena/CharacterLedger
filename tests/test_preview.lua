@@ -105,7 +105,7 @@ test("preview: the Journal's session log and alts are the sample's", function()
     assertEqual((log:Gains()), 14)
     assertTrue(type(log:ETA("leatherworking")) == "number", "the sample has an ETA")
     local alts = NS.Preview.Alts():List()
-    assertEqual(#alts, 4)
+    assertEqual(#alts, 5, "this character, three of the shared five and a Rogue from the crowd")
     assertEqual(alts[1].record.name, "Samplehunter Mockstride", "the Sim.Sample protagonist (AD-87-SM)")
     assertTrue(alts[1].isCurrent, "this character first")
     assertEqual(alts[1].record.skills.leatherworking.rank, 146)
@@ -146,7 +146,8 @@ test("preview: combat ends test mode and puts the live data back", function()
 end)
 
 -- #87 (AD-87-SM): the sample people are the collection's shared set, Sim.Sample("forever"): the
--- protagonist is row 1 and the three alts rows 5, 3 and 2, each keyed on its own sample realm.
+-- protagonist is row 1 and three alts rows 5, 3 and 2, each keyed on its own sample realm; the Rogue is the
+-- library's crowd (testsim 12-31b TS-1).
 test("preview: the sample character and its alts are Sim.Sample's Forever people", function()
     local Sim = M.LibStub("LibKa0s-Sim-1.0")
     local people = Sim.Sample("forever")

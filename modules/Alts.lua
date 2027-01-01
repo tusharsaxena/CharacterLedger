@@ -139,14 +139,29 @@ local function stampIdentity(rec)
     rec.level = UnitLevel("player")
 end
 
+local function sizeOf(set)
+    local n = 0
+    for _ in pairs(set or {}) do n = n + 1 end
+    return n
+end
+
+-- The debug lines of a snapshot, one key for both: a save is written when its counts change, or after a refusal.
+local function noteSaved(rec)
+    if not NS.State.debug then return end
+    NS.DebugChanged("alts", "Alts", "saved this character: %d skills, %d stats, %d reputations, %d currencies",
+        sizeOf(rec.skills), sizeOf(rec.stats), sizeOf(rec.reps), sizeOf(rec.currencies))
+end
+
+local function noteRefused(why) NS.DebugChanged("alts", "Alts", "not saved: %s", why) end
+
 --- Write this character's record now. Answers the record, or nil without a key.
 --- @param t number|nil epoch seconds (now)
 function A:Snapshot(t)
     -- A simulated character is never snapshotted: nothing a simulation does writes to
     -- SavedVariables (preview-mode, H4).
-    if NS.Sim and NS.Sim:IsActive() then return nil end
+    if NS.Sim and NS.Sim:IsActive() then return noteRefused("simulation running") end
     local key, chars = A:Key(), store()
-    if not (key and chars) then return nil end
+    if not (key and chars) then return noteRefused("this character is not known yet") end
     local rec = chars[key] or {}
     stampIdentity(rec)
     rec.updated = tonumber(t) or time()
@@ -155,6 +170,7 @@ function A:Snapshot(t)
     -- GitHub issue #12: the specializations the spellbook names, over the ones set by hand (modules/Specs.lua).
     if NS.Specs then rec.specs = NS.Specs.Merge(NS.Specs.Detect(), rec.specs) end
     chars[key] = rec
+    noteSaved(rec)
     return rec
 end
 
@@ -197,7 +213,7 @@ local pending
 --- One snapshot A.DEBOUNCE from now, unless one is waiting. A stand-down cancels every timer, so a
 --- handle that no longer has time left is a dropped one, not a waiting one.
 function A:RequestSnapshot()
-    if NS.Sim and NS.Sim:IsActive() then return end   -- a simulated pass asks for nothing (H4)
+    if NS.Sim and NS.Sim:IsActive() then return noteRefused("simulation running") end   -- a simulated pass asks for nothing (H4)
     if pending and NS.addon:TimeLeft(pending) > 0 then return end
     pending = NS.addon:ScheduleTimer(function()
         pending = nil

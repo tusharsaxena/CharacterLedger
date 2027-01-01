@@ -9,8 +9,7 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
 - The Main window style (round 7, R7-6) shows the window's row tooltip on the shared
   GameTooltip, placed beside the panel (AD-92-SM: `NS.Chrome.PlaceBeside` against the panel, the
   row's group; SM-TIP-6), so it no longer overlaps the panel. Both sit at TOOLTIP; if neither side
-  of the panel has room the tooltip falls back to centered below it. The overlay over a panel row is laid at the hover and re-laid on a scroll; the panel
-  never moves while it shows. Unverified in game.
+  of the panel has room the tooltip falls back to centered below it. Unverified in game.
 - The Skills tab's switch and redraw after the secure open (`NS.Interact.ShowSkillsTab`,
   `NS.Compat.RefreshSkillsTab`) run tainted: `SkillsFrame:OnShow` reads the skill list under the
   addon's taint. Unverified in game whether any of its reads come back secret. Ratified as an
@@ -36,15 +35,15 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
 - Two columns place each docked block in the shorter column so far, so the block order reads down
   the columns by height rather than strictly left to right.
 - Broker displays that only call a data object's `OnTooltipShow` show no feed tooltip: the feed
-  supplies `OnEnter` / `OnLeave` (its rows are clickable), not `OnTooltipShow`.
+  supplies `OnEnter` / `OnLeave` (its section headers take a click), not `OnTooltipShow`.
 - The Alts matrix shows five characters across at the default width (more as the window widens,
   up to twelve); Shift + mouse wheel pages through the rest, the wheel alone through the rows.
 - The Log's ranges reach only as far back as the stored log: `char.log` is a ring of the newest
   `journal.keep` skill-ups (500 by default, at most 2000), so *Last 30 days* and *All time* show
   the newest that many, whatever their age.
 - The simulator plays one scenario (a fishing trip: six skill-ups around a lure on and off and a mount
-  up and down, a seventh to Cooking's cap, then a reputation gain across a standing and two currency
-  gains, the second to its cap) on test mode's sample character. Only the reads the simulated character needs go
+  up and down, a seventh to Cooking's cap, then a level-up, a weapon skill trained and a statistic counted,
+  then a reputation gain across a standing and two currency gains, the second to its cap) on test mode's sample character. Only the reads the simulated character needs go
   through the seam: the skill list, the player's level, class and race, the weapon enchant, the
   main hand's tooltip and the speed, and (SMW-11) the faction, currency and Statistics lists. The other stats,
   the buffs and the zone stay live during a session.
@@ -54,8 +53,9 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
   window test mode opened. The first-run skin picker previews through test mode, so it shows them too.
   The toast stack holds three (`A.STACK`).
 - While test mode is on (round 6) every surface says so: the main window and the Journal carry the
-  amber test-mode strip under their titles (the Journal's tabs and body move down by its height), and
-  the LDB tooltip carries the same line in `sem.warn` right under its title (`NS.Broker.AddTestModeLine`).
+  amber test-mode strip under their titles (the Journal's tabs and body move down by its height), as do
+  the detached and merged windows and the LDB tooltip's Main window style; the Classic style carries the
+  same words in `sem.warn` right under its title (`NS.Broker.AddTestModeLine`).
 - Test mode's lure timer counts from when test mode turned on and is redrawn on the next repaint,
   not every second (the live ticker follows only live temp bonuses).
 - On a client that is not enUS, the skill lines are matched on their skill-line ID, which every
@@ -83,7 +83,7 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
 - The trainer popup's "Also teaches" line (round 5, R5-14) wraps to four lines and the card grows by
   the line's measured height (`GetStringHeight`); a measure the client answers secret, nil or zero
   reads as one line. The card's tooltip always carries the whole list. Past
-  `NS.TrainerPopup.MAX_HEIGHT` (600) the window stops growing and the cards scroll inside it (round
+  *Maximum popup height (px)* (`trainers.popupMaxHeight`, 600 by default) the window stops growing and the cards scroll inside it (round
   6, R6-7, part of GitHub issue #4): a scroll frame, the mouse wheel (40 units a notch) and the
   Journal's skin scroll bar (`NS.Journal.MakeScrollBar`, resolved when the popup is first built),
   the cards narrowed by the bar's width while it shows; the wrap is kept.
@@ -102,7 +102,7 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
   selected. Computed here, not by another addon (the owner's call). Unverified in game.
 - The trainer popup's Set waypoint button (round 6, R6-6) reads `Set waypoint` alone and is disabled
   whenever a waypoint could only go to chat (`NS.Waypoints:Blocked`): the data has no coordinates for
-  the trainer (every profession trainer today), Show waypoints with is Chat only, or neither the native
+  the trainer (none since 2026-11-24), Show waypoints with is Chat only, or neither the native
   pin API nor a usable TomTom is there (Character Ledger's arrow never uses TomTom). Its tooltip says which; Print to chat always works. A disabled button's
   tooltip needs `SetMotionScriptsWhileDisabled`, called when the client has it. Unverified in game.
 - Character Ledger's waypoint arrow (round 6, R6-11) shows only with a native pin set
@@ -147,9 +147,11 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
 - Every client API the data modules use is assumed until `/cl probe` confirms it
   ([forever-quirks.md](forever-quirks.md), the addon's own section). The kit's Forever API set
   already lists the skill list as `C_SkillInfo.*` rather than the 1.12 globals.
-- **Trainer data (GitHub issue #3).** Since round 3: 145 of the 201 records are confirmed
-  (`docs/trainer-probe/2026-11-23-r5/report.md`); the 55 Forever-only trainers ship unverified ("Forever-only,
-  from QuestieDB spawn, not yet seen in game") with ranks read from their titles (a plain craft title as
+- **Trainer data (GitHub issue #3).** Since round 3: the probe confirms 145 of the 202 records
+  (`docs/trainer-probe/2026-12-31-r2/report.md`). It holds back the 56 Forever-only trainers ("Forever-only,
+  from QuestieDB spawn, not yet seen in game"); since GitHub issue #10 those and the one other record it does
+  not confirm carry the seeds run's ForeverDB evidence as `verified` (`defaults/TrainerEvidence_Forever.lua`),
+  so all 202 are verified from sources, none by sight. The 56 ship with ranks read from their titles (a plain craft title as
   Journeyman; Melbin Powderfuse keeps that reading and is also labeled a Goblin Engineering trainer, GitHub
   issue #12), and Linzy Blackbolt and Patricia Egan
   stand on one point in QuestieDB. The capitals' "Artisan" trainers train Expert, and a craft's Artisan is
@@ -179,10 +181,11 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
   levels and skill gates agree with the evidence tag `foreverdb@v2026.11.27.57` (QuestieDB data); the 18 NPCs'
   places are vanilla's, each within 1.0 map-% of that tag's spawn, and none is seen in game yet. Forever's own
   re-issues of the Blacksmithing quests (82662, 85712, 85713, with no skill gate in that data) are not modeled.
-  Unlearning is vanilla's (only by unlearning the profession), not checked on Forever. Norzsh stays a
-  Journeyman Blacksmithing trainer and is not relabeled: the evidence's newest tag names him a Junior Mining
-  Trainer (its older tag said Weaponsmith), a level-11 NPC in Durotar, so what he trains waits on the owner's
-  look (SM-SPEC-8). No Tailoring or Alchemy specialization exists on Forever (their spells are no SpellName row).
+  Unlearning is vanilla's (only by unlearning the profession), not checked on Forever. Norzsh is a
+  Junior Mining Trainer (to 75) since the owner's ruling of 2026-12-31, as the evidence's newer tags name him
+  (QuestieDB's older title is Weaponsmith); SM-SEED1231-1 is the look in game. Kagil (Skinning) and Zor'la
+  (Herbalism), his neighbors, joined the list the same day on the same evidence, against QuestieDB's merchant titles
+  (SM-SEED1231-6). No Tailoring or Alchemy specialization exists on Forever (their spells are no SpellName row).
 - The Reputations, Currencies and Statistics windows are built on the shapes Blizzard's Forever UI source uses,
   not on a measurement (docs/forever-quirks.md, "Reputations, currencies and Statistics"): which currencies Forever
   lists, whether friendship or major-faction bars occur, whether `GetFactionDataByID` answers under a collapsed
@@ -193,7 +196,7 @@ Split out of [ARCHITECTURE.md](ARCHITECTURE.md) under documentation-§3 (Tier 2:
   the window then too; the ones already listed stay meanwhile (SMW-REV).
 - The minimap and broker launcher menu reaches two of the six windows: Show window opens Professions, and the
   Journal has its own row. The spec ("A window factory") gives every family a launcher menu entry, but LibKa0s's
-  Launcher takes at most two host rows (`MAX_EXTRAS` in `libs/LibKa0s/Launcher.lua`, minor 11), and Show
+  Launcher takes at most two host rows (`MAX_EXTRAS` in `libs/LibKa0s/Launcher.lua`, minor 12), and Show
   window and the Journal hold them. The Skills, Character Stats, Currencies, Reputations and Statistics windows
   open from their slash verbs (`/cl skills`, `stats`, `currencies`, `reputations`, `statistics`) and their key
   bindings until LibKa0s raises the limit or lets a row open a submenu (not yet filed; the run's lead files it).

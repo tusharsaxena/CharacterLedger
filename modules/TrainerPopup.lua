@@ -22,7 +22,7 @@ local _, NS = ...
 -- Round 6, R6-7: a learned skill's popup lists the trainers of its next rank and of every higher
 -- rank (an Artisan trainer trains Expert too; NS.Trainers:NextRank's groups), each rank under its
 -- heading ("Expert (225)"), the next rank first, nearest first inside a rank, a trainer once under
--- the lowest rank it trains. Past P.MAX_HEIGHT the cards scroll inside the window (the wheel and a
+-- the lowest rank it trains. Past trainers.popupMaxHeight the cards scroll inside the window (the wheel and a
 -- skin scroll bar, the Journal's NS.Journal.MakeScrollBar) instead of clipping (GitHub issue #4).
 --
 -- Round 6, R6-6: the Set waypoint button always reads "Set waypoint" (no provider in brackets) and
@@ -52,8 +52,14 @@ local WIDTH, TITLE_H, PAD, CARD_H, BUTTON_H = 380, 26, 10, 54, 26
 -- scroll bar's width and gap, and the wheel's step.
 local LINE_H, ALSO_LINES, HEAD_H = 12, 4, 18
 local SCROLL_W, SCROLL_GAP, WHEEL_STEP = 8, 4, 40
---- The popup's tallest: past it, the cards scroll inside the window (R6-7).
-P.MAX_HEIGHT = 600
+
+-- Its scale and its tallest, past which the cards scroll inside the window (R6-7): Trainers and Waypoints >
+-- Trainers > Trainer popup (the settings review of 2026-12-30, D-3).
+local function popupScale()
+    local s = tonumber(NS.GetSetting("trainers.popupScale"))
+    return s and s > 0 and s or 1
+end
+local function maxHeight() return tonumber(NS.GetSetting("trainers.popupMaxHeight")) or 600 end
 
 local frame, cardPool, ticker
 local stopTicker, startTicker   -- defined with the distances below; the frame's OnHide / OnShow call them
@@ -362,7 +368,9 @@ local function build()
     frame:RegisterForDrag("LeftButton")
     frame:SetScript("OnDragStart", function(self) self:StartMoving() end)
     frame:SetScript("OnDragStop", function(self) self:StopMovingOrSizing() end)
-    frame:SetPoint("CENTER", UIParent, "CENTER", 0, 60)
+    state.scale = popupScale()
+    frame:SetScale(state.scale)
+    frame:SetPoint("CENTER", UIParent, "CENTER", 0, 60 / state.scale)   -- 60 px of the screen, not of the popup
     frame.title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     NS.Skin.Shell(frame)
     NS.Skin.Text(frame.title, "title")
@@ -518,7 +526,20 @@ function setScroll(offset)
 end
 P.SetScroll = function(offset) setScroll(offset) end
 
+--- The popup at a new scale, its top left corner where it stands on the screen (it keeps no saved place).
+local function applyScale()
+    local s, was = popupScale(), state.scale or 1
+    if s == was then return end
+    local left, top = tonumber(frame:GetLeft()), tonumber(frame:GetTop())
+    frame:SetScale(s)
+    state.scale = s
+    if not (left and top) then return end
+    frame:ClearAllPoints()
+    frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left * was / s, top * was / s)
+end
+
 local function layout()
+    state.maxHeight = maxHeight()
     local top = TITLE_H + 8 + math.ceil(P.TextHeight(frame.intro)) + 8
     if frame.showAll:IsShown() then
         frame.showAll:ClearAllPoints()
@@ -527,7 +548,7 @@ local function layout()
     end
     local full = WIDTH - 2 * PAD
     local listH = placeList(full)
-    local room = P.MAX_HEIGHT - top - BUTTON_H - PAD
+    local room = state.maxHeight - top - BUTTON_H - PAD
     local scrolls = listH > room and frame.scrollBar ~= nil
     if scrolls then listH = placeList(full - SCROLL_W - SCROLL_GAP) end
     local viewH = math.max(1, scrolls and room or listH)
@@ -759,6 +780,7 @@ end
 
 function P.Show(key)
     build()
+    applyScale()
     frame:SetFrameStrata(P.Strata())   -- at each open: the openers' strata are the player's
     local groups, title, intro, nextCap = resolve(key)
     local all = {}
@@ -776,6 +798,7 @@ function P.Show(key)
     refreshActions()
     NS.Fade.Show(frame)
     startTicker()
+    if NS.State.debug and #all == 0 then NS.Debug("Trainers", "%s: none recorded for %s", key, NS.Trainers.PlayerFaction()) end
 end
 
 --- Lay the open popup out again (its cards' text re-measured); a no-op while it is hidden.
@@ -797,10 +820,12 @@ function P.Hide()
     if frame then NS.Fade.Hide(frame) end
 end
 
--- A changed name color (a Trainers-page row), a Bars-page row (Rank tier colors, the palette, the
--- color mode) or a skin switch reaches an open popup at once.
+-- A changed name color, scale or maximum height (Trainers-page rows), a Bars-page row (Rank tier colors, the
+-- palette, the color mode), a skin or a profile switch reaches an open popup at once.
 local function repaintNames()
     if not P.IsShown() then return end
+    applyScale()
+    if state.maxHeight ~= maxHeight() then layout() end
     for _, c in ipairs(P.Cards()) do paintName(c.name) end
     for _, h in ipairs(P.Headings()) do paintHeading(h) end
 end

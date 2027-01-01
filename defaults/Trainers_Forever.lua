@@ -17,7 +17,7 @@ local _, NS = ...
 -- against QuestieDB's Forever NPC table and writes defaults/TrainerProvenance_Forever.lua. A record
 -- it confirmed carries `verified` = the run's tag (NS.DataMeta.Trainers_Forever.verified); every
 -- other record is `verified = false` with the probe's `unverified` reason; the popup
--- shows no mark for it (modules/Waypoints.lua:61).
+-- shows no mark for it (modules/Waypoints.lua, the note after Wp:Blocked).
 -- Coordinates are given only where a source printed them: since the probe, QuestieDB's spawn (one
 -- standing point, rounded to 0.1 map-%), which replaced the weapon masters' Era-frame points; a
 -- record with no single point keeps x and y nil and the waypoint falls back to chat. npcID is the
@@ -238,22 +238,22 @@ city({ name = "Undercity", faction = "Horde", mapID = 1458, news = "23149528" },
     { "Doctor Martin Felben", "The Apothecarium", "alchemy", JT, 11044, 46.6, 74.1 },
     { "Doctor Marsh", "The Apothecarium", "alchemy", ET, 4609, 50.9, 74.6 },
     { "Doctor Herbert Halsey", "The Apothecarium", "alchemy", E, 4611, 47.8, 73.3 },
-    { "Basil Frye", "The War Quarter", "blacksmithing", JT, 4605, 60.2, 29.1 },
-    { "James Van Brunt", "The War Quarter", "blacksmithing", ET, 4596, 61.3, 30.6 },
+    { "Basil Frye", "War Quarter", "blacksmithing", JT, 4605, 60.2, 29.1 },
+    { "James Van Brunt", "War Quarter", "blacksmithing", ET, 4596, 61.3, 30.6 },
     { "Malcomb Wynn", "The Apothecarium", "enchanting", JT, 11067, 62.5, 60.4 },
     { "Lavinia Crowe", "The Apothecarium", "enchanting", ET, 4616, 62.5, 61.8 },
-    { "Graham Van Talen", "The Rogues' Quarter", "engineering", JT, 4586, 75.3, 73.1 },
-    { "Franklin Lloyd", "The Rogues' Quarter", "engineering", ET, 11031, 76.1, 74.0 },
+    { "Graham Van Talen", "Rogues' Quarter", "engineering", JT, 4586, 75.3, 73.1 },
+    { "Franklin Lloyd", "Rogues' Quarter", "engineering", ET, 11031, 76.1, 74.0 },
     { "Martha Alliestar", "The Apothecarium", "herbalism", G, 4614, 54.0, 49.6 },
-    { "Dan Golthas", "The Rogues' Quarter", "leatherworking", JT, 223, 70.9, 58.4 },
-    { "Brom Killian", "The War Quarter", "mining", G, 4598, 56.0, 37.5 },
-    { "Killian Hagey", "The Rogues' Quarter", "skinning", G, 7087, 70.2, 59.2 },
-    { "Victor Ward", "The Magic Quarter", "tailoring", JT, 11048, 70.1, 29.8 },
-    { "Rhiannon Davis", "The Magic Quarter", "tailoring", ET, 11049, 70.0, 30.6 },
-    { "Josef Gregorian", "The Magic Quarter", "tailoring", E, 4576, 70.8, 30.7 },
-    { "Eunice Burch", "The Trade Quarter", "cooking", S, 4552, 62.1, 44.9 },
-    { "Mary Edras", "The Rogues' Quarter", "firstAid", S, 4591, 73.2, 55.2 },
-    { "Armand Cromwell", "The Magic Quarter", "fishing", S, 4573, 80.7, 31.3 },
+    { "Dan Golthas", "Rogues' Quarter", "leatherworking", JT, 223, 70.9, 58.4 },
+    { "Brom Killian", "War Quarter", "mining", G, 4598, 56.0, 37.5 },
+    { "Killian Hagey", "Rogues' Quarter", "skinning", G, 7087, 70.2, 59.2 },
+    { "Victor Ward", "Magic Quarter", "tailoring", JT, 11048, 70.1, 29.8 },
+    { "Rhiannon Davis", "Magic Quarter", "tailoring", ET, 11049, 70.0, 30.6 },
+    { "Josef Gregorian", "Magic Quarter", "tailoring", E, 4576, 70.8, 30.7 },
+    { "Eunice Burch", "Trade Quarter", "cooking", S, 4552, 62.1, 44.9 },
+    { "Mary Edras", "Rogues' Quarter", "firstAid", S, 4591, 73.2, 55.2 },
+    { "Armand Cromwell", "Magic Quarter", "fishing", S, 4573, 80.7, 31.3 },
 })
 
 -- The Expert and Artisan teachers outside the capitals. Expert Cooking, First Aid and Fishing are
@@ -317,7 +317,7 @@ for _, r in ipairs({
       { "axes", "twoHandedAxes", "bows", "staves", "thrown" } },
     { "Ansekhwa", "Horde", "Thunder Bluff", "Lower Rise", 1456, 40.9, 62.7, 11869,
       { "maces", "twoHandedMaces", "guns", "staves" } },
-    { "Archibald", "Horde", "Undercity", "The War Quarter", 1458, 57.3, 32.8, 11870,
+    { "Archibald", "Horde", "Undercity", "War Quarter", 1458, 57.3, 32.8, 11870,
       { "swords", "twoHandedSwords", "crossbows", "daggers", "polearms" } },
 }) do
     local polearms = false
@@ -354,10 +354,13 @@ end
 -- Expert for Alard Schmied and Vanessa Sellers (Method.gg's Forever guides). Melbin Powderfuse,
 -- "Master Goblin Engineer", is read as a plain Engineering trainer (Journeyman), not an Artisan one;
 -- defaults/Specializations_Forever.lua lists him as a Goblin Engineering trainer, and the popup and the
--- row tooltip say so (GitHub issue #12). Norzsh, "Weaponsmith" in QuestieDB, is read as a Blacksmithing
--- trainer (Journeyman) and not relabeled: the newest evidence tag names him a Junior Mining Trainer
--- (docs/known-limitations.md). Rows: { name, faction, mapName, mapID, key, ranks,
--- npcID, x, y } (city = the zone: QuestieDB names no subzone).
+-- row tooltip say so (GitHub issue #12). The owner's rulings of 2026-12-31 (docs/seed-research/
+-- 2026-12-31-forever): five rows marked (ForeverDB) take ForeverDB's title and trainer table over QuestieDB's
+-- older title (Aedi Thriceforged, Eaysaa Brightgust, Nasalanna Windsinger, Messana Crestwind, Norzsh), and
+-- Miriaan Mistblade, whom ForeverDB titles Rogue Trainer, is gone, so 54 of the 55 ship. Two more join them
+-- (the owner, 2026-12-31; docs/seed-research/2026-12-31-r2-forever): Kagil and Zor'la, Norzsh's neighbors, whom
+-- ForeverDB titles and tables as trainers and QuestieDB still as merchants. Rows: { name, faction, mapName,
+-- mapID, key, ranks, npcID, x, y } (city = the zone: QuestieDB names no subzone).
 local FOREVER_ONLY = "Forever-only, from QuestieDB spawn, not yet seen in game"
 local SRC_FOREVER = "QuestieDB data/Forever (NS.DataMeta.Trainers_Forever); Zephras Isle and Riverglades sides: "
     .. "the owner, 2026-11-23"
@@ -369,7 +372,7 @@ for _, r in ipairs({
     { "Kelsey Fargo", "Alliance", "Elwynn Forest", 1429, "mining", JR, 247226, 47.2, 32.2 },   -- Junior Mining Trainer
     { "Riley Peltskinner", "Alliance", "Elwynn Forest", 1429, "skinning", JR, 247227, 47.0, 39.9 },   -- Junior Skinning Trainer
     { "Zerril Softbreeze", "Neutral", "Zephras Isle", 2521, "cooking", S, 251905, 43.9, 43.8 },   -- Cook
-    { "Aedi Thriceforged", "Neutral", "Zephras Isle", 2521, "mining", G, 251913, 44.9, 44.4 },   -- Miner
+    { "Aedi Thriceforged", "Neutral", "Zephras Isle", 2521, "blacksmithing", J, 251913, 44.9, 44.4 },   -- Blacksmith (ForeverDB)
     { "Charles Worth", "Alliance", "Alterac Mountains", 1416, "tailoring", ET, 251972, 17.7, 60.3 },   -- Expert Tailor
     { "Angelique Butler", "Alliance", "Alterac Mountains", 1416, "firstAid", S, 251977, 17.2, 61.1 },   -- First Aid Trainer
     { "Vanessa Sellers", "Alliance", "Alterac Mountains", 1416, "enchanting", E, 251978, 16.8, 62.3 },   -- Enchanting Trainer
@@ -381,19 +384,18 @@ for _, r in ipairs({
     { "Halavuul Cragwind", "Neutral", "Zephras Isle", 2521, "mining", G, 252388, 65.4, 80.5 },   -- Mining Trainer
     { "Daeann Steelwind", "Neutral", "Zephras Isle", 2521, "blacksmithing", J, 252479, 65.5, 80.3 },   -- Blacksmith
     { "Iaadaria Bitterwind", "Neutral", "Zephras Isle", 2521, "alchemy", J, 253004, 66.3, 79.5 },   -- Alchemist
-    { "Miriaan Mistblade", "Neutral", "Zephras Isle", 2521, "skinning", G, 254087, 43.2, 43.3 },   -- Skinner
     { "Syriel Nightrain", "Neutral", "Zephras Isle", 2521, "herbalism", G, 254345, 57.9, 75.5 },   -- Herbalist
     { "Hunter Moore", "Alliance", "Hillsbrad Foothills", 1424, "fishing", S, 255877, 54.2, 80.3 },   -- Fisherman
     { "Grungle", "Neutral", "Riverglades", 2548, "mining", G, 255891, 77.7, 51.9 },   -- Miner
     { "Gorg", "Neutral", "Riverglades", 2548, "cooking", S, 256655, 58.7, 44.6 },   -- Cook
     { "Gur'dok", "Neutral", "Riverglades", 2548, "blacksmithing", JT, 256658, 60.0, 46.3 },   -- Journeyman Blacksmith
     { "Ishlee Breezewhisper", "Neutral", "Zephras Isle", 2521, "skinning", G, 257003, 59.6, 76.1 },   -- Skinner
-    { "Eaysaa Brightgust", "Neutral", "Zephras Isle", 2521, "alchemy", J, 257004, 59.2, 76.4 },   -- Alchemist
+    { "Eaysaa Brightgust", "Neutral", "Zephras Isle", 2521, "enchanting", J, 257004, 59.2, 76.4 },   -- Enchanter (ForeverDB)
     { "Nyalah Brightfire", "Neutral", "Zephras Isle", 2521, "cooking", S, 257006, 60.6, 72.7 },   -- Cook
     { "Nyassa Swiftdraught", "Neutral", "Zephras Isle", 2521, "alchemy", J, 257019, 43.7, 43.4 },   -- Alchemist
-    { "Nasalanna Windsinger", "Neutral", "Zephras Isle", 2521, "skinning", G, 257020, 43.2, 43.2 },   -- Skinner
+    { "Nasalanna Windsinger", "Neutral", "Zephras Isle", 2521, "enchanting", J, 257020, 43.2, 43.2 },   -- Enchanter (ForeverDB)
     { "Halassa Fernbreeze", "Neutral", "Zephras Isle", 2521, "herbalism", G, 257021, 43.0, 43.5 },   -- Herbalist
-    { "Messana Crestwind", "Neutral", "Zephras Isle", 2521, "leatherworking", J, 257022, 44.8, 44.6 },   -- Leatherworker
+    { "Messana Crestwind", "Neutral", "Zephras Isle", 2521, "mining", G, 257022, 44.8, 44.6 },   -- Miner (ForeverDB)
     { "Mendalass Tattermend", "Neutral", "Zephras Isle", 2521, "skinning", G, 257024, 43.3, 43.4 },   -- Skinner
     { "Alphonse Dumas", "Neutral", "Riverglades", 2548, "blacksmithing", JT, 259250, 64.5, 82.0 },   -- Journeyman Blacksmith
     { "Krix", "Neutral", "Riverglades", 2548, "fishing", S, 260558, 79.3, 54.8 },   -- Superior Fisherman
@@ -403,7 +405,9 @@ for _, r in ipairs({
     { "Margaret Weaver", "Horde", "Tirisfal Glades", 1420, "skinning", JR, 267324, 32.6, 65.8 },   -- Junior Skinning Trainer
     { "Walter Mason", "Horde", "Tirisfal Glades", 1420, "mining", JR, 267325, 32.2, 65.8 },   -- Junior Mining Trainer
     { "Florence Nightshade", "Horde", "Tirisfal Glades", 1420, "herbalism", JR, 267326, 32.5, 65.1 },   -- Junior Herbalism Trainer
-    { "Norzsh", "Horde", "Durotar", 1411, "blacksmithing", J, 267328, 40.5, 68.1 },   -- Weaponsmith
+    { "Kagil", "Horde", "Durotar", 1411, "skinning", JR, 267327, 40.8, 67.9 },   -- Junior Skinning Trainer (ForeverDB)
+    { "Norzsh", "Horde", "Durotar", 1411, "mining", JR, 267328, 40.5, 68.1 },   -- Junior Mining Trainer (ForeverDB)
+    { "Zor'la", "Horde", "Durotar", 1411, "herbalism", JR, 267329, 42.7, 67.4 },   -- Junior Herbalism Trainer (ForeverDB)
     { "Nawka Wildsong", "Horde", "Mulgore", 1412, "skinning", JR, 267330, 44.5, 76.7 },   -- Junior Skinning Trainer
     { "Vartha Rockmane", "Horde", "Mulgore", 1412, "mining", JR, 267331, 44.3, 78.4 },   -- Junior Mining Trainer
     { "Garan Sunstrider", "Horde", "Mulgore", 1412, "herbalism", JR, 267332, 44.1, 78.0 },   -- Junior Herbalism Trainer

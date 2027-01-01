@@ -76,7 +76,7 @@ end
 function I.SelectSkillLine(key)
     local i = key and I.SkillLineIndex(key)
     local ran = i and NS.Compat.SelectSkillLine(i)
-    NS.Debug("Click", "Skills tab for %s: line %s, selected by %s", tostring(key), tostring(i), tostring(ran))
+    NS.Debug("Click", "Skills tab for %s: line %s, selected by %s", key, i, ran)
     return i
 end
 
@@ -91,6 +91,7 @@ end
 -- The plain path's one line (CL-2): an insecure CharacterFrame show from addon code raised the tainted
 -- OnShow secret compare (docs/forever-quirks.md), so without the secure overlay the panel is the player's.
 local function refusePanel()
+    NS.Debug("Click", "refused: character panel (no secure button)")
     NS.Print(L["Open the character panel yourself: Character Ledger shows it only through its secure button."])
 end
 
@@ -109,7 +110,7 @@ end
 function I.OpenTradeSkill(key)
     local cat = NS.SkillCatalog[key]
     if cat and NS.Compat.OpenTradeSkill(cat.skillLineID) then return true end
-    NS.Debug("Click", "no profession window for %s: the Skills tab instead", tostring(key))
+    NS.Debug("Click", "no profession window for %s: the Skills tab instead", key)
     I.OpenSkills(key)
     return false
 end
@@ -124,11 +125,24 @@ end
 local function plainPanel(fn)
     return function(row)
         if InCombatLockdown() then
+            NS.Debug("Click", "refused: character panel (in combat)")
             NS.Print(L["The character panel opens from Character Ledger out of combat."])
             return
         end
         fn(row)
     end
+end
+
+-- A click found no armed crafting overlay: lay the overlays again. While logging is on, say what stood in the
+-- way; the descriptions are built for nobody else.
+local function resync(row)
+    local SO, key = NS.SecureOverlay, row.entry.key
+    if not NS.State.debug then return SO:Sync() end
+    NS.Debug("Click", "no armed crafting overlay under the click: re-synced")
+    NS.Debug("Click", "before: %s", SO.Describe(key, row))
+    NS.Debug("Click", "under the pointer: %s", SO.MouseFoci())
+    SO:Sync()
+    NS.Debug("Click", "after: %s", SO.Describe(key, row))
 end
 
 local OPEN = {
@@ -140,14 +154,10 @@ local OPEN = {
     secure = function(row)
         -- The overlay takes this click when it is armed; reaching here means it is not.
         if InCombatLockdown() then
+            NS.Debug("Click", "refused: crafting window for %s (in combat)", row.entry.key)
             NS.Print(L["Profession windows open from Character Ledger out of combat."])
         elseif NS.SecureOverlay then
-            local SO, key = NS.SecureOverlay, row.entry.key
-            NS.Debug("Click", "no armed crafting overlay under the click: re-synced")
-            NS.Debug("Click", "before: %s", SO.Describe(key, row))
-            NS.Debug("Click", "under the pointer: %s", SO.MouseFoci())
-            SO:Sync()
-            NS.Debug("Click", "after: %s", SO.Describe(key, row))
+            resync(row)
         end
     end,
 }

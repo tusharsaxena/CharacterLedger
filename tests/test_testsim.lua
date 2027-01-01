@@ -8,6 +8,9 @@
 -- The `testsim 12-16` cases pin the 2026-12-16 re-look (docs/test-sim/2026-12-16/) before the release: the tree
 -- tooltips' session line on the sample's log (TS-1), the weapon table's crit row on the sample's crit (TS-2) and
 -- the Warrior alt's stats (TS-3) and Bloodsail Buccaneers at war (TS-4).
+-- The `testsim 12-31` cases pin the 2026-12-31 re-look (docs/test-sim/2026-12-31/): the trip's level-up (TS-1),
+-- trained weapon skill (TS-2) and statistic (TS-3), and the alert toasts' own settings on sample and simulated
+-- toasts (TS-4). The `testsim 12-31b` case pins that day's second run (docs/test-sim/2026-12-31-2/): the Rogue alt.
 local T = _G.CL_TEST
 local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
@@ -361,7 +364,7 @@ end)
 -- ── TS-7, TS-8: the sample names Forever's own content ───────────────────────────────────────────
 
 -- Read from WoW Forever's DB2 at 1.60.1.71139 (wago.tools, `Achievement`, `Achievement_Category`, `Faction` and
--- `CurrencyTypes`) for docs/test-sim/2026-12-09/: each statistic's category, each faction id the sample may name,
+-- `CurrencyTypes`) for docs/test-sim/2026-12-09/, and again at 1.60.1.71619 for docs/test-sim/2026-12-31/, unchanged: each statistic's category, each faction id the sample may name,
 -- each currency's cap. An id the client lacks would draw a row the Statistics or Reputation tab cannot show.
 local FOREVER_STAT_CATEGORY = { [64222] = 130, [1149] = 130, [328] = 140, [329] = 140, [346] = 145, [344] = 145,
                                 [193] = 141, [1197] = 128, [60] = 122 }
@@ -964,4 +967,154 @@ test("testsim 12-16 TS-4: the sample's Bloodsail Buccaneers is at war, in test m
     end)
     stopAll()
     if not ok then error(err, 0) end
+end)
+
+-- ── 2026-12-31: the trip's level-up, trained skill and statistic; the toasts' own settings ───────────
+
+--- Start the trip and play it up to and including its first step of `kind`; `fn()` reads the state there. `before`,
+--- when given, runs just ahead of that step.
+local function playTo(kind, fn, before)
+    stopAll()
+    local ok, err = pcall(function()
+        start()
+        for _, s in ipairs(NS.Sim:Steps()) do
+            if s.kind == kind and before then before() end
+            NS.Sim:Step()
+            M.__fireTimers()
+            if s.kind == kind then fn() return end
+        end
+        error("no " .. kind .. " step in the trip", 0)
+    end)
+    stopAll()
+    if not ok then error(err, 0) end
+end
+
+--- The Bows cap a live scan reads for a level-10 character, on a skill list of its own; the live model put back.
+local function liveBowsCap()
+    local info, level = M.C_SkillInfo, M.UnitLevel
+    M.C_SkillInfo = { GetNumSkillLines = function() return 1 end,
+                      GetSkillLineInfo = function()
+                          return { skillName = "Bows", isHeader = false, skillRank = 40, skillMaxRank = 50 }
+                      end }
+    M.UnitLevel = function() return 10 end
+    local ok, cap = pcall(function() return NS.SkillData:Scan().byKey.bows.max end)
+    M.C_SkillInfo, M.UnitLevel = info, level
+    NS.SkillData:Adopt(nil)
+    if not ok then error(cap, 0) end
+    return cap
+end
+
+-- red under: no level step, or the step delivered through SkillData's own PLAYER_LEVEL_UP handler (its level
+-- outlives the session, and a lower character's weapon caps rise with it)
+test("testsim 12-31 TS-1: the trip's level-up toasts the two weapons left behind, and its level ends with the session", function()
+    NS.SkillData:Reset()
+    assertEqual(liveBowsCap(), 50, "precondition: a level-10 character's cap")
+    playTrip(function(keys)
+        local shown = "," .. table.concat(keys, ",") .. ","
+        assertTrue(shown:find(",weapon:bows,", 1, true) ~= nil, "Bows' gap toast: " .. shown)
+        assertTrue(shown:find(",weapon:daggers,", 1, true) ~= nil, "Daggers' gap toast: " .. shown)
+        assertTrue(shown:find(",weapon:guns,", 1, true) == nil, "Guns is close to its cap: no toast")
+        assertEqual(NS.SkillData:Get("bows").max, 115, "the cap at level 23")
+        assertEqual(NS.Preview.Character().level, 23, "the level every display reads")
+    end)
+    assertEqual(liveBowsCap(), 50, "the simulated 23 raises no live cap after the stop")
+end)
+
+-- red under: no train step, or a line outside the weapon group
+test("testsim 12-31 TS-2: the trip trains Fist Weapons, and its row stops reading as not learned", function()
+    playTo("train", function()
+        local e = NS.SkillData:Get("fistWeapons")
+        assertTrue(e.learned, "learned")
+        assertEqual(e.rank .. "/" .. e.max, "1/115")
+        assertEqual(e.category, "weapon")
+        for _, row in ipairs(NS.SessionLog:Entries()) do
+            assertTrue(row.key ~= "fistWeapons", "a trained skill is no skill-up in the Log")
+        end
+    end, function()
+        assertFalse(NS.SkillData:Get("fistWeapons").learned, "not learned before the step")
+    end)
+end)
+
+-- red under: no statistic step, or a step that never reaches the Statistics model's own debounce
+test("testsim 12-31 TS-3: the trip counts a kill where the Statistics window shows it, and reads nothing while it is shut", function()
+    assertEqual(FOREVER_STAT_CATEGORY[H.STAT_STEP.stat], H.STAT_STEP.category, "a statistic Forever has, in its category")
+    local W, key = NS.Windows.Get("statistics"), H.STAT_STEP.category .. ":" .. H.STAT_STEP.stat
+    local ok, err = pcall(function()
+        playTo("statistic", function()
+            assertEqual(NS.StatisticsData:Get(key).quantity, 1841, "the open window follows")
+        end, function()
+            W.Show()
+            NS.Tree.SetFolded("statistics", H.STAT_STEP.category, false)
+            W.Refresh()
+            assertEqual(NS.StatisticsData:Get(key).quantity, 1840, "the sample's own first")
+        end)
+    end)
+    W.Hide()
+    NS.Tree.SetFolded("statistics", H.STAT_STEP.category, true)
+    if not ok then error(err, 0) end
+    playTo("statistic", function() end, function()
+        assertFalse(NS.StatisticsData:IsWatching(), "shut and unpinned: not watched")
+        assertEqual(H.Deliver("CRITERIA_UPDATE"), 0, "no handler runs, as live")
+    end)
+end)
+
+-- red under: Toast scale missing test mode's toasts, or the trip printing the cap line whatever its row says
+test("testsim 12-31 TS-4: Toast scale sizes the test toasts at once; the trip's cap alert keeps its chat line to its row", function()
+    local a = NS.db.profile.alerts
+    local scale, chat = a.toastScale, a.capChat
+    local ok, err = pcall(function()
+        withTest(function()
+            local f = NS.Alerts.toast:FrameFor("test:cap")
+            local got
+            rawset(f, "SetScale", function(_, s) got = s end)
+            local fine, why = pcall(NS.SetByPath, "alerts.toastScale", 1.5)
+            rawset(f, "SetScale", nil)
+            if not fine then error(why, 0) end
+            assertEqual(got, 1.5, "the sample cap toast")
+        end)
+        NS.SetByPath("alerts.capChat", false)
+        local before = #M.__printed()
+        playTrip(function(keys)
+            assertTrue(table.concat(keys, ","):find("cap:cooking:150", 1, true) ~= nil, "the toast still shows")
+            for i = before + 1, #M.__printed() do
+                assertTrue(tostring(M.__printed()[i]):find("Journeyman cap", 1, true) == nil, "no cap line in chat")
+            end
+        end)
+    end)
+    NS.SetByPath("alerts.toastScale", scale)
+    NS.SetByPath("alerts.capChat", chat)
+    if not ok then error(err, 0) end
+end)
+
+-- ── 2026-12-31, second run: the class-only Other skills ─────────────────────────────────────────────
+
+-- red under: no Rogue among the sample's alts, or a Rogue without the two skills only that class learns
+test("testsim 12-31b TS-1: test mode's Alts tab shows Lockpicking and Poisons on a sample Rogue, and a dash elsewhere", function()
+    withTest(function()
+        local J, who = NS.Journal, nil
+        for _, item in ipairs(NS.Preview.Alts():List()) do
+            if item.record.class == "ROGUE" then who = item end
+        end
+        assertTrue(who ~= nil, "a Rogue among the sample's characters")
+        local row = M.LibStub("LibKa0s-Sim-1.0").SampleCrowd("forever", 3, 1)[3]
+        assertEqual(who.record.name, row.fullName, "the library's person (preview-mode, rule 6)")
+        assertEqual(row.classFile, "ROGUE", "whose class is the library's own")
+        J.Show()
+        J.SelectTab("alts")
+        J.SelectFilter("other")
+        local p, rogue, mine = J.Frame().altsPanel, nil, nil
+        for c, head in ipairs(p.heads) do
+            local item = p.list[c]
+            if item and item.key == who.key then rogue = c assertTrue(head:IsShown(), "in view at the default size") end
+            if item and item.isCurrent then mine = c end
+        end
+        local seen = {}
+        for i, key in ipairs(p.rows) do seen[key] = p.pool.active[i] end
+        assertEqual(table.concat(p.rows, ","), "defense,lockpicking,poisons,riding")
+        for key, want in pairs({ lockpicking = "96/140", poisons = "120/140" }) do
+            assertEqual(seen[key].cells[rogue].value:GetText(), want, key)
+            assertTrue(seen[key].cells[rogue].bar:IsShown(), key .. "'s bar")
+            assertTrue(seen[key].cells[mine].dash:IsShown(), "a Hunter cannot learn " .. key)
+        end
+    end)
 end)

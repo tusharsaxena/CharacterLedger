@@ -98,7 +98,7 @@ function Tree.SetFolded(family, key, folded, store)
     if key == nil then return nil end
     local s = store or Tree.Store(family)
     s[tostring(key)] = folded and true or false
-    NS.Debug("Click", "%s %s in %s", folded and "folded" or "opened", tostring(key), family)
+    NS.Debug("Click", "%s %s in %s", folded and "folded" or "opened", key, family)
     changed(family)
     return folded and true or false
 end

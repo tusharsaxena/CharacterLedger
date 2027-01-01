@@ -9,7 +9,7 @@ local addonName, NS = ...
 --   owning family's id, defaults/Families.lua, SMW-02)
 -- profile.layout.blocks[id] = { docked, order, collapsed, point, scale, locked }
 -- NS.Blocks:Detach(id) / :Dock(id) / :SetCollapsed(id, v) / :ToggleCollapsed(id) / :SetAllCollapsed(v) /
---   :Move(from, to) / :SetOrder(id, n) / .Ordered() (every block, shown or not, in its order) /
+--   :Move(from, to) / .Ordered() (every block, shown or not, in its order) /
 --   :SetCollapsedFor(ids, v) / :DockAll(ids) (a merged window's Collapse all and Dock all, round 5)
 -- NS.Blocks.Docked() / .Undocked() / .Entries(id) / .Settings(id)
 -- NS.Blocks.SortOf(id) / :SetSort(id, mode) / .SortEntries(id, items, entryOf) / .SortMenu(id, anchor) /
@@ -289,14 +289,6 @@ function B:Move(from, to)
     if not ok then error(err, 0) end
     B.Changed()
     return true
-end
-
---- Give block `id` the order `n` (through the seam: the CLI's write of layout.blocks.<id>.order).
---- Another block may share the number for a moment; ties sort by id.
-function B:SetOrder(id, n)
-    n = tonumber(n)
-    if not (B.Settings(id) and n) then return false end
-    return seam(path(id, "order"), math.floor(n))
 end
 
 --- Collapse (true) or expand (false) every docked block, each through the seam as its chevron's
@@ -899,7 +891,7 @@ local function utilityHostShown(s)
     -- Its own frame, or its merged window's (round 5).
     local gid = NS.Groups and NS.Groups.Of("stats_utility")
     local f = gid and NS.Groups.Frame(gid) or (NS.Detached and NS.Detached.Frame("stats_utility"))
-    return f and f:IsShown()
+    return NS.Fade.Shown(f)   -- logical: fading out reads hidden
 end
 
 --- Whether any shown surface draws the utility stats (the speed ticker runs only then).
@@ -993,7 +985,8 @@ local function relayout(_, scope)
         if NS.Windows then
             for _, win in NS.Windows.Each() do n = n + #win.Rows() end
         end
-        NS.Debug("Set", "relayout: %d window rows restyled, bar height %s", n, tostring(NS.BarStyle.Resolve("row").height))
+        NS.DebugChanged("relayout", "Window", "relayout: %d window rows restyled, bar height %s", n,
+            NS.BarStyle.Resolve("row").height)
     end
 end
 

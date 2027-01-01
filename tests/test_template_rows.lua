@@ -62,6 +62,15 @@ local function drawnOnce(name)
     hidePage(showPage(name))
 end
 
+--- The live widgets of `kind` on the Broker page's Feed tab whose label is `form` over a feed's name, in the family order.
+local function feedWidgets(from, kind, form)
+    local out = {}
+    for _, fid in ipairs(NS.FAMILY_ORDER) do
+        for _, w in ipairs(widgets(from, kind, NS.L[form]:format(NS.Families[fid].short))) do out[#out + 1] = w end
+    end
+    return out
+end
+
 local function restoreBroker()
     NS.ForgetCustomTemplates()
     NS.SetByPath("broker.feeds.professions.template", NS.defaults.profile.broker.feeds.professions.template)
@@ -88,13 +97,13 @@ test("templates: the Broker page renders with no empty-dropdown line, one dropdo
     local from = #aceGUI().__created
     local panel = showPage("Broker")
     assertEqual(#emptyDropdownLines(), 0, table.concat(emptyDropdownLines(), " | "))
-    for _, label in ipairs({ "Feed text" }) do
-        local dd = widgets(from, "Dropdown", label)
+    for _, label in ipairs({ "%s feed text" }) do
+        local dd = feedWidgets(from, "Dropdown", label)
         assertEqual(#dd, #NS.FAMILY_ORDER, label .. ": one presets dropdown per feed")
         assertTrue(next(dd[1].list) ~= nil, label .. ": the dropdown lists its presets")
         assertTrue(dd[1].list[CUSTOM] ~= nil, label .. ": and Custom")
     end
-    assertEqual(#widgets(from, "EditBox", "Custom text"), 0, "a preset shows no text box")
+    assertEqual(#feedWidgets(from, "EditBox", "%s custom text"), 0, "a preset shows no text box")
     hidePage(panel)
 end)
 
@@ -132,7 +141,7 @@ test("templates: a stored string matching no preset reads as Custom, its text in
     assertEqual(NS.GetSetting("broker.feeds.professions.preset"), CUSTOM)
     local from = #aceGUI().__created
     local panel = showPage("Broker")
-    local boxes = widgets(from, "EditBox", "Custom text")
+    local boxes = feedWidgets(from, "EditBox", "%s custom text")
     assertEqual(#boxes, 1, "one box: the feed's")
     assertEqual(boxes[1].text, "{stat:armor} / {stat:dodge}")
     -- The box commits on Enter, through the write seam.
@@ -146,20 +155,20 @@ test("templates: choosing Custom in the dropdown reveals the box; a preset hides
     restoreBroker()
     local from = #aceGUI().__created
     local panel = showPage("Broker")
-    local dd = widgets(from, "Dropdown", "Feed text")[1]
+    local dd = feedWidgets(from, "Dropdown", "%s feed text")[1]
     from = #aceGUI().__created
     dd:__fire("OnValueChanged", CUSTOM)
     M.__fireTimers()   -- the switched section re-renders on the next frame
-    local boxes = widgets(from, "EditBox", "Custom text")
+    local boxes = feedWidgets(from, "EditBox", "%s custom text")
     assertEqual(#boxes, 1, "Custom shows the box")
     assertEqual(boxes[1].text, NS.defaults.profile.broker.feeds.professions.template, "holding the current text")
-    dd = widgets(from, "Dropdown", "Feed text")[1]
+    dd = feedWidgets(from, "Dropdown", "%s feed text")[1]
     from = #aceGUI().__created
     dd:__fire("OnValueChanged", "{pinned}")
     M.__fireTimers()
     assertEqual(NS.db.profile.broker.feeds.professions.template, "{pinned}")
-    assertEqual(#widgets(from, "Dropdown", "Feed text"), #NS.FAMILY_ORDER, "the page drew again, a dropdown per feed")
-    assertEqual(#widgets(from, "EditBox", "Custom text"), 0, "a preset hides it")
+    assertEqual(#feedWidgets(from, "Dropdown", "%s feed text"), #NS.FAMILY_ORDER, "the page drew again, a dropdown per feed")
+    assertEqual(#feedWidgets(from, "EditBox", "%s custom text"), 0, "a preset hides it")
     hidePage(panel)
     restoreBroker()
 end)

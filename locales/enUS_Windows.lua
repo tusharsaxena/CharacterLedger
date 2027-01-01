@@ -46,9 +46,10 @@ L["Character Stats"] = true
 L["Currencies"] = true
 L["Reputations"] = true
 L["Statistics"] = true
-L["Width of this window. Multiplied by Master scale on General > Master controls."] = true
+L["Width of this window."] = true
+L["Multiplied by Master scale on General > Master controls."] = true
 L["Height of this window; the rows scroll inside it."] = true
-L["This window's layer."] = true
+L["Which layer this window draws in. A higher layer draws over a lower one."] = true
 
 -- The broker feeds (modules/Broker.lua, settings/Broker.lua, SMW-05): the presets' names.
 L["Pinned stat"] = true
@@ -97,6 +98,9 @@ L["Category"] = true
 -- The simulator's tree steps (modules/Simulator.lua, SMW-11).
 L["Reputation: %s +%d"] = true
 L["Currency: %s +%d"] = true
+L["Level up: %d"] = true
+L["New skill: %s"] = true
+L["Statistic: %s +%d"] = true
 
 -- A tree window's Expand / Collapse all control folds and opens its headers (modules/Window.lua, SMW-REV).
 L["Expand all headers"] = true

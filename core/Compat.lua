@@ -141,7 +141,6 @@ end
 local SELECTORS = {
     { "C_SkillInfo.SetSelectedSkill", function() return C_SkillInfo and C_SkillInfo.SetSelectedSkill end },
 }
-Compat.SKILL_SELECTORS = SELECTORS
 
 --- Select line `i` in Character -> Skills.
 --- @return string|nil the name of the call that ran

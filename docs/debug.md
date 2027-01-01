@@ -5,13 +5,38 @@
 LibKa0s-DebugLog-1.0's console (`core/DebugLogSetup.lua`). `/cl debug` toggles the window;
 `/cl debug on` and `/cl debug off` turn logging on and off. The flag is session-only
 (`NS.State.debug`, off at every login and `/reload`, never saved) and independent of the window, so a
-bug can be reproduced with the console closed and read afterwards. Lines are tag-first:
-`[Set]` (the write seam), `[Test]` (test mode and its sample data), `[Sim]` (the simulator and its
-seam), `[Migrate]`, `[Bus]`, `[Click]` (a crafting overlay's cast, a click that found no armed
-overlay, a pin to the broker feed), `[Skills]` (a scan's line and row counts), `[Reps]` (a full reputation read: its rows, and why one was partial), `[Currencies]` (the same for the currency list), `[Statistics]` (the category tree's first build), `[Bonus]`,
-`[Alerts]`, `[Broker]`, `[Probe]`, `[Layout]` (a merge, split or snap drop), `[Combat]` (an action
-queued until combat ends) and `[Arrow]` (the waypoint arrow's library lines), plus the library's own
-`[Cmd]`, `[Cfg]`, `[Launcher]` and `[Lifecycle]` lines.
+bug can be reproduced with the console closed and read afterwards. Lines are tag-first.
+
+| Tag | What its lines say |
+|---|---|
+| `[Set]` | a setting written (the library, at the write seam; a list or a color with its values), a profile switched, copied or reset, a broker pin removed, moved or refused, a specialization set or cleared by hand or refused |
+| `[Test]` | test mode on, off, refused, ended by combat |
+| `[Sim]` | the simulator and its seam |
+| `[Migrate]` | the schema's old and new version, held until logging is turned on |
+| `[Bus]` | events refused as the addon stands up again |
+| `[Click]` | one line a click on a crafting mark: the cast, or the button that did something else; a click that found no armed button, with what stood in the way; a click refused, and why; a fold; a broker pin set from the row menu |
+| `[Skills]` | a scan's line and row counts when they change, or an empty list; every skill that rose, with its ranks and whether the Journal has it |
+| `[Reps]`, `[Currencies]` | a full read's rows when they change, and why one was partial; a full read that waits, once per reason; what moved, up to three named and the rest counted |
+| `[Statistics]` | the category tree's first build |
+| `[Bonus]` | more bonus found than a skill has, once until the numbers change; the game hiding the buffs, and when they can be read again |
+| `[Stats]` | how many stats the game hides, when that changes, and when all can be read again; a count, never a value; a stat whose game function raised, with the error, once per stat and error |
+| `[Waypoint]` | who shows a waypoint (TomTom, the map pin, chat) and why it was not a better one; why the arrow went away |
+| `[Trainers]` | a trainer popup with no trainer recorded for the faction |
+| `[Alerts]` | an alert shown, and the toast's queue; why one did not show, once per skill and reason a session |
+| `[Alts]` | this character saved for the Alts tab, when its counts change, or why it was not |
+| `[Journal]` | what the open tab lists, when that changes; the log cleared or trimmed, a character forgotten, a new session |
+| `[Window]` | what a window shows (rows, sections, and the rows hidden, filtered out or folded away), at each opening and when it changes; how many rows a layout change drew again |
+| `[Broker]` | the broker library missing, held until logging is turned on; a token of the text that raised, once per token and error |
+| `[Probe]` | the probe's counts |
+| `[Layout]` | a merge, a split, a snap drop, a section detached, docked or resized |
+| `[Combat]` | an action held until combat ends, and what ran when it did |
+| `[Arrow]` | the waypoint arrow's library lines |
+| `[TIMING]` | each timed open (`modules/OpenTimers.lua`), a stepped read, a long frame |
+| `[Cmd]`, `[Cfg]`, `[Launcher]`, `[Lifecycle]` | the library's own: a refused command, the settings panel, the launcher, enable and disable |
+
+A line about a repeating pass is written only when it says something else than last time; clearing the console or turning
+logging on starts that comparison again. No line is built while logging is off. A skill-up or a change made by a
+simulation says so in its line.
 
 ## Reports
 
@@ -46,7 +71,8 @@ section. This addon writes the sections, in `modules/Diagnostics.lua`:
 | `settings` | every setting that differs from its default, plus `enabled`, `skin.source`, `skin.skin` always |
 | `state` | whether the window is shown, test mode is on and Sim mode is on (`simMode`); or "stood down: runtime state released" |
 | `skin` | the skin engine's minor, the stored and the applied choice |
-| `model` | the live skill model's counts (total, learned, unlearned, rows per category), the stat count, the session log's entries and gains, the alts, whether test mode's preview source is on; stood down, a note that the last scan is kept |
+| `model` | the live skill model's counts (total, learned, unlearned, rows per category), the stat count and how many the game hides (`hidden`), the session log's entries and gains, the alts, whether test mode's preview source is on; stood down, a note that the last scan is kept |
+| `lists` | the reputations and the currencies (rows, read, complete, and what a full read waits for), the statistics, the pins stored per broker, the alerts shown this session, the waypoint choice and target, the Journal's tab, range and filter |
 | `probe` | the probe's read-only half: the skill-list API (`C_SkillInfo`, `global` or `none`) and its visible line count, how many probed globals are present and the missing ones (capped) |
 | `bonuses` | each learned skill with a modifier as `key=+N (temp N)`, then the bonus cache as it stands (sources, items, buffs, whether the temp ticker runs) and each cached source; "bonus cache empty" before the first collect |
 | `layout` | the window's stored scale, opacity, lock, point, max height, summary strip, column count and strata, and the detached blocks' strata; each block's docked, order, collapsed, scale, lock, point, detached-frame state and merged-window group; the docked order and the detached blocks; then the merged windows (their count, and each one's columns, point and frame state) |

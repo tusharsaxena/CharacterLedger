@@ -8,7 +8,8 @@ local addonName, NS = ...
 -- reputations, currencies and Statistics tab are the world's, read through the seam as the live client is read,
 -- and a step raises a reputation (UPDATE_FACTION) and a currency (CURRENCY_DISPLAY_UPDATE). The 2026-12-09 re-look
 -- (docs/test-sim/2026-12-09/) added a skill-up to Cooking's cap (the cap toast and its chat line, TS-15), a
--- reputation gain that crosses into Revered and a currency gain to its cap (TS-17).
+-- reputation gain that crosses into Revered and a currency gain to its cap (TS-17). The 2026-12-31 re-look
+-- (docs/test-sim/2026-12-31/) added a level-up (the weapon gap toasts), a trained weapon skill and a statistic.
 --
 -- The world answers through the seam (core/SimSetup.lua): the skill list, the player's level, class
 -- and race, the weapon enchant, the main hand's tooltip, the speed and a known spell (no specialization's
@@ -38,6 +39,10 @@ H.REP_STEP = { faction = 72, amount = 8500 }       -- Stormwind, the sample's pi
 H.CURRENCY_STEP = { currency = 1792, amount = 150 } -- Honor Points (Forever's 1792), the sample's pinned currency
 H.CAP_STEP = { currency = 3469, amount = 15, from = 150 }   -- Tarnished Undermine Real from 150 to its 165 cap
 H.CAP_SKILL = { skill = "cooking", rank = 149 }    -- one point below its 150 cap: the trip's skill-up reaches it
+
+H.LEVEL_STEP = 23                                   -- the level-up: every weapon cap 5 higher, Bows and Daggers behind it
+H.TRAIN_SKILL = "fistWeapons"                       -- a weapon the sample Hunter has not trained
+H.STAT_STEP = { category = 128, stat = 1197, amount = 1 }   -- Total kills, under Kills
 
 -- ── the simulated world ───────────────────────────────────────────────────────────────────────
 
@@ -205,6 +210,20 @@ end
 
 local function skillEvent(event, ...) return NS.SkillData.OnEvent(event, ...) end
 local function bonusEvent(event, unit) NS.addon:OnBonusesUnitChanged(event, unit) return 1 end
+-- A simulated level-up asks for the two scans the client's event asks for, but not through SkillData's own
+-- handler: that one keeps the event's level for the rest of the login, and a simulated 23 would raise a lower
+-- character's weapon caps after the stop (H4). The world answers PlayerLevel with the new level instead.
+local function levelEvent()
+    NS.SkillData:RequestScan()
+    NS.StatData:Request()
+    return 1
+end
+-- CRITERIA_UPDATE reaches the Statistics model only while something shows or pins a statistic, as live.
+local function statisticEvent()
+    if not NS.StatisticsData:IsWatching() then return 0 end
+    NS.StatisticsData.OnCriteria()
+    return 1
+end
 
 H.HANDLERS = {
     CHAT_MSG_SKILL         = { skillEvent },
@@ -215,6 +234,8 @@ H.HANDLERS = {
     ["hook:speedTick"]     = { function() NS.StatData:Request() return 1 end },
     UPDATE_FACTION         = { function(event, ...) return NS.RepData.OnEvent(event, ...) end },
     CURRENCY_DISPLAY_UPDATE = { function(event, ...) return NS.CurrencyData.OnEvent(event, ...) end },
+    PLAYER_LEVEL_UP        = { levelEvent },
+    CRITERIA_UPDATE        = { statisticEvent },
 }
 
 local function rejected(event)
@@ -237,11 +258,10 @@ end
 local function skillUp(key) return { kind = "skillUp", skill = key } end
 
 --- The steps, in order: six skill-ups around a lure on and off and a mount up and down, a seventh to Cooking's cap,
---- then a reputation gain across a standing and two currency gains, the second to its cap (SMW-11, TS-15, TS-17).
---- Three event-driven features have no step, for cost (docs/test-sim/2026-12-09/04_PLAN.md D3, preview-mode's
---- coverage rule): E4, a weapon falling behind a raised cap (its gap toast), needs a level step that also moves
---- every weapon's max, and test mode already draws that toast; E8, a skill being trained, needs a new step kind
---- and a new learned line; E12, a statistic changing, is read only while its Statistics category is open. E16, a
+--- then a level-up that leaves two weapons behind their new cap (the gap toasts), a weapon skill trained and a
+--- statistic counted (docs/test-sim/2026-12-31/, TS-1 to TS-3), then a reputation gain across a standing and two
+--- currency gains, the second to its cap (SMW-11, TS-15, TS-17). The statistic draws only where the Statistics
+--- window shows its category unfolded, or a feed pins it. One event-driven feature has no step: E16, a
 --- specialization learned (LEARNED_SPELL_IN_SKILL_LINE, GitHub issue #12), cannot draw: the world is the level-22
 --- sample, under every specialization's level gate (30 or 40), and a session's snapshot writes nothing (H4);
 --- `/cl test specs` draws the gate instead (docs/test-sim/2026-12-14/).
@@ -258,6 +278,9 @@ function H.Timeline()
         { kind = "lure", on = false },
         skillUp("skinning"),
         skillUp(H.CAP_SKILL.skill),
+        { kind = "level", level = H.LEVEL_STEP },
+        { kind = "train", skill = H.TRAIN_SKILL },
+        { kind = "statistic", category = H.STAT_STEP.category, stat = H.STAT_STEP.stat, amount = H.STAT_STEP.amount },
         { kind = "rep", faction = H.REP_STEP.faction, amount = H.REP_STEP.amount },
         { kind = "currency", currency = H.CURRENCY_STEP.currency, amount = H.CURRENCY_STEP.amount },
         { kind = "currency", currency = H.CAP_STEP.currency, amount = H.CAP_STEP.amount },
@@ -274,7 +297,16 @@ local function treeName(list, field, id)
     return r and r.name or tostring(id)
 end
 
+local function statisticName(step)
+    local c = byField(NS.Preview.StatisticsList(), "id", step.category)
+    local r = byField(c and c.rows, "statID", step.stat)
+    return r and r.name or tostring(step.stat)
+end
+
 local STEP_LABEL = {
+    level = function(step) return L["Level up: %d"]:format(step.level) end,
+    train = function(step) return L["New skill: %s"]:format(skillName(step.skill)) end,
+    statistic = function(step) return L["Statistic: %s +%d"]:format(statisticName(step), step.amount) end,
     rep = function(step)
         return L["Reputation: %s +%d"]:format(treeName(NS.Preview.FactionRows, "factionID", step.faction), step.amount)
     end,
@@ -293,6 +325,16 @@ function H.StepLabel(step)
     return step.kind
 end
 
+-- Where a newly trained weapon joins the list: after its last weapon line.
+local function afterWeapons(w)
+    local at = #w.lines
+    for i, r in ipairs(w.lines) do
+        local cat = not r.isHeader and NS.SkillCatalog[NS.SkillNameToKey[r.name]]
+        if cat and cat.category == "weapon" then at = i end
+    end
+    return at + 1
+end
+
 local PLAY = {
     skillUp = function(step, w, sim)
         local r = lineOf(w, step.skill)
@@ -307,6 +349,29 @@ local PLAY = {
         sim:Fire("UNIT_INVENTORY_CHANGED", "player")
         sim:Fire("SKILL_LINES_CHANGED")
         return step.on and "+25" or "0"
+    end,
+    -- A level-up (E4): the weapon and Defense caps follow the level (5 a level), so a weapon can fall behind.
+    level = function(step, w, sim)
+        w.level = step.level
+        sim:Fire("PLAYER_LEVEL_UP", step.level)
+        return tostring(step.level)
+    end,
+    -- A weapon master's lesson (E8): the skill joins the list at 1, and its row stops reading as not learned.
+    train = function(step, w, sim)
+        if lineOf(w, step.skill) then return "absent" end
+        table.insert(w.lines, afterWeapons(w), { name = skillName(step.skill), isHeader = false, isExpanded = false,
+                                                 rank = 1, tempPoints = 0, modifier = 0, max = 5 * w.level })
+        sim:Fire("SKILL_LINES_CHANGED")
+        return skillName(step.skill)
+    end,
+    -- A statistic counted (E12): the client says only that some criterion moved.
+    statistic = function(step, w, sim)
+        local c = category(w, step.category)
+        local r = c and byField(c.rows, "statID", step.stat)
+        if not r then return "absent" end
+        r.quantity = r.quantity + step.amount
+        sim:Fire("CRITERIA_UPDATE")
+        return ("%s +%d"):format(r.name, step.amount)
     end,
     -- A reputation gain (SMW-11): the faction's standing moves, across a standing's threshold into the next
     -- (TS-17, its bar starting again); the client says so with UPDATE_FACTION.
@@ -452,6 +517,10 @@ local function mainFrame()
     return nil
 end
 
+local function refreshScalars()
+    if NS.Helpers and NS.Helpers.RefreshScalars then NS.Helpers.RefreshScalars() end
+end
+
 --- The descriptor (LibKa0s-Sim-1.0, `Sim:New(d)`).
 function H.Descriptor()
     return {
@@ -483,6 +552,9 @@ function H.Descriptor()
             -- panel is its one mark and keeps no close mark or Escape close (Sim 7's d.panel.close, TS-6).
             -- It hides by the toggle verb, the Sim mode box, the launcher entry or the stop.
             close = false,
+            -- The checkbox and the launcher entry follow every show and hide of the step panel too, which no
+            -- session transition reports (options-ui-§15): the library's own notification of it.
+            onShown = refreshScalars,
         },
     }
 end
@@ -497,22 +569,7 @@ end
 
 -- ── the one handler the launcher entry and the Master-controls checkbox share ─────────────────
 
-local function refreshScalars()
-    if NS.Helpers and NS.Helpers.RefreshScalars then NS.Helpers.RefreshScalars() end
-end
-
--- The checkbox and the launcher entry follow every show and hide of the step panel too, which no
--- session transition reports (options-ui-§15): hook the panel's frame once it exists.
-local function hookPanel()
-    local f = _G[addonName .. "SimPanel"]
-    if H.hooked or type(f) ~= "table" or type(f.HookScript) ~= "function" then return end
-    H.hooked = true
-    f:HookScript("OnShow", refreshScalars)
-    f:HookScript("OnHide", refreshScalars)
-end
-
 NS.Sim:AddListener(function()
-    hookPanel()
     refreshScalars()
     if NS.IsStoodDown() then return end
     if NS.MainWindow then NS.MainWindow.Refresh() end
@@ -537,7 +594,6 @@ function NS.ToggleSim()
         local refusal = NS.StoodDownRefusal()
         if refusal then NS.Print(refusal) return false end
         NS.Sim:RunVerb("")
-        hookPanel()
     end
     refreshScalars()
     return NS.IsSimMode()

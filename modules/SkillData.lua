@@ -228,6 +228,28 @@ local function liveContext()
     return { classFile = classFile, level = math.max(Compat.PlayerLevel(), levelHint or 0) }
 end
 
+-- Send every rise as SKILL_UP; while logging is on, name them all in one line with where the Journal put each.
+local function announceUps(ups)
+    local noted = NS.State.debug and #ups > 0 and {} or nil
+    for _, up in ipairs(ups) do
+        NS.bus:SendMessage(NS.MSG.SKILL_UP, up[1], up[2], up[3])
+        if noted then
+            noted[#noted + 1] = ("%s %d -> %d (%s)"):format(up[1], up[2], up[3], NS.SessionLog:WhereIs(up[1], up[3]))
+        end
+    end
+    if noted then NS.Debug("Skills", "up: %s", table.concat(noted, ", ")) end
+end
+
+-- What the scan found, written when it says something else than the last one.
+local function noteScan(lines, m)
+    if #lines == 0 then
+        NS.DebugChanged("skills.scan", "Skills", "the client's list is empty, nothing read")
+        return
+    end
+    NS.DebugChanged("skills.scan", "Skills", "%d lines, %d rows", #lines, #m.order.primary + #m.order.secondary
+        + #m.order.weapon + #m.order.other)
+end
+
 function SD:Scan()
     local t0 = Perf.on and debugprofilestop()
     local lines = readLines()
@@ -235,10 +257,9 @@ function SD:Scan()
     if t0 then Perf.Note("skillScan", debugprofilestop() - t0) end
     local old = model
     model = m
-    for _, up in ipairs(skillUps(old, m)) do NS.bus:SendMessage(NS.MSG.SKILL_UP, up[1], up[2], up[3]) end
+    announceUps(skillUps(old, m))
     NS.bus:SendMessage(NS.MSG.SKILLS_UPDATED, m)
-    NS.Debug("Skills", "%d lines, %d rows", #lines, #m.order.primary + #m.order.secondary
-        + #m.order.weapon + #m.order.other)
+    noteScan(lines, m)
     return m
 end
 

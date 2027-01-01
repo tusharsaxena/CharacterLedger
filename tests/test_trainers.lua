@@ -515,13 +515,13 @@ test("round2 show all: quest givers sit in their rank's group, an unlearned skil
 end)
 
 -- ---------------------------------------------------------------------------------------------
--- Round 2: the 55 Forever-only trainers (the owner, 2026-11-23: "Go ahead and ship these 55 forever
+-- Round 2: the Forever-only trainers, 55 then and 56 since 2026-12-31 (the owner, 2026-11-23: "Go ahead and ship these 55 forever
 -- only trainers"), held unverified until seen in game, then verified from the sources by GitHub issue #10
 -- ---------------------------------------------------------------------------------------------
 
 local FOREVER_ONLY = "Forever-only, from QuestieDB spawn, not yet seen in game"
 
-test("round2 forever-only: the 55 ship, each verified by the seeds evidence, with the probe's hold, an npcID and a point", function()
+test("round2 forever-only: the 56 ship, each verified by the seeds evidence, with the probe's hold, an npcID and a point", function()
     local n = 0
     for _, t in ipairs(NS.Trainers_Forever) do
         if t.probe == FOREVER_ONLY then
@@ -532,7 +532,7 @@ test("round2 forever-only: the 55 ship, each verified by the seeds evidence, wit
             assertTrue(#t.teaches == 1 and type(t.ranks) == "table" and #t.ranks > 0, t.id .. " skill and ranks")
         end
     end
-    assertEqual(n, 55)
+    assertEqual(n, 56)
 end)
 
 test("round2 forever-only: Zephras Isle and Riverglades trainers serve both factions (the owner's ruling)", function()
@@ -548,6 +548,42 @@ test("round2 forever-only: Zephras Isle and Riverglades trainers serve both fact
     assertTrue(has(NS.Trainers:For("alchemy", "Horde", "Orc"), "Nyassa Swiftdraught"), "Horde list")
     assertTrue(has(NS.Trainers:For("mining", "Horde", "Orc"), "Grungle"), "Riverglades on the Horde list")
     assertTrue(not has(NS.Trainers:For("mining", "Horde", "Orc"), "Kelsey Fargo"), "an Alliance village trainer stays Alliance")
+end)
+
+test("seeds 2026-12-31: five Forever-only trainers teach what the seeds evidence says, and Miriaan Mistblade is gone", function()
+    -- red under: the roles read from QuestieDB's older titles, which the evidence no longer carries
+    local want = { ["Aedi Thriceforged"] = { "blacksmithing", 150 }, ["Eaysaa Brightgust"] = { "enchanting", 150 },
+                   ["Nasalanna Windsinger"] = { "enchanting", 150 }, ["Messana Crestwind"] = { "mining", 300 },
+                   ["Norzsh"] = { "mining", 75 } }
+    for name, w in pairs(want) do
+        local t = record(name)
+        assertEqual(table.concat(t.teaches, ","), w[1], name)
+        assertEqual(t.ranks[#t.ranks], w[2], name .. ": the last rank it trains")
+    end
+    assertNil(record("Miriaan Mistblade"), "the evidence titles her Rogue Trainer")
+end)
+
+test("seeds 2026-12-31: Durotar's junior trio is whole, Kagil for Skinning and Zor'la for Herbalism, Horde only", function()
+    -- red under: Norzsh the one junior trainer listed in Durotar, where every other starting zone lists three
+    for name, w in pairs({ ["Kagil"] = { "skinning", 267327 }, ["Zor'la"] = { "herbalism", 267329 } }) do
+        local t = record(name)
+        assertTrue(t ~= nil, name .. " ships")
+        assertEqual(table.concat(t.teaches, ","), w[1], name)
+        assertEqual(table.concat(t.ranks, ","), "75", name .. ": Apprentice only")
+        assertEqual(t.npcID, w[2], name)
+        assertEqual(t.mapID, 1411, name .. ": Durotar")
+        assertTrue(has(NS.Trainers:For(w[1], "Horde", "Orc"), name), name .. " on the Horde list")
+        assertTrue(not has(NS.Trainers:For(w[1], "Alliance", "Human"), name), name .. " not on the Alliance list")
+    end
+end)
+
+test("seeds 2026-12-31: Undercity's districts read as the client spells them", function()
+    for _, t in ipairs(NS.Trainers_Forever) do
+        if t.city == "Undercity" and t.subzone and t.subzone:find("Quarter", 1, true) then
+            assertNil(t.subzone:match("^The "), t.id .. ": " .. t.subzone)
+        end
+    end
+    assertEqual(record("Archibald").subzone, "War Quarter")
 end)
 
 test("round2 forever-only: a Junior trainer trains Apprentice only; riding's Forever instructors join", function()

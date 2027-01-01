@@ -445,17 +445,20 @@ end
 -- Watching CRITERIA_UPDATE: only while a surface shows the Statistics, or a statistic is pinned
 -- ---------------------------------------------------------------------------------------------
 
--- Whether the Statistics block shows on screen: in its window, detached, or in a merged window.
+-- Whether the Statistics block shows on screen: in its window, detached, or in a merged window. Logical reads
+-- (NS.Fade.Shown): a window fading out no longer shows it.
 local function onScreen()
     local W = NS.Windows and NS.Windows.Get(SD.FAMILY)
     if W and W.IsShown() then return true end
     local D = NS.Detached
     local f = D and D.Frame(SD.BLOCK)
-    if f and f:IsShown() then return true end
+    -- The setting too: a dock's LAYOUT_CHANGED can reach this module before the one that hides the frame.
+    local s = NS.Blocks and NS.Blocks.Settings(SD.BLOCK)
+    if s and s.docked == false and NS.Fade.Shown(f) then return true end
     local G = NS.Groups
     local gid = G and G.Of and G.Of(SD.BLOCK)
     local g = gid and G.Frame(gid)
-    if g ~= nil and g:IsShown() == true then return true end
+    if NS.Fade.Shown(g) then return true end
     -- A detached category's window (R5-SM-09), or a merged window holding one.
     return NS.SubBlocks ~= nil and NS.SubBlocks.Shown(SD.FAMILY)
 end
@@ -473,11 +476,12 @@ local function flush()
     if watching then SD:Refresh() end
 end
 
+-- A waiting re-read is a handle with time left (the StatData idiom): one CancelAllTimers dropped has none.
 local function onCriteria()
-    if NS.IsStoodDown() or timer then return end
+    if NS.IsStoodDown() or (timer and NS.addon:TimeLeft(timer) > 0) then return end
     timer = NS.addon:ScheduleTimer(flush, SD.DEBOUNCE)
 end
-SD.OnCriteria = onCriteria   -- the suites
+SD.OnCriteria = onCriteria   -- NS.StandUp asks for one re-read; the suites
 
 --- Register or unregister CRITERIA_UPDATE as SD.Wanted says. Answers whether it is registered.
 function SD:Watch()
@@ -491,6 +495,14 @@ function SD:Watch()
         if timer then NS.addon:CancelTimer(timer) timer = nil end
     end
     return watching
+end
+
+--- The stand-down (NS.StandDown): the stepped read, the waiting re-read and the watch all go (SM-35). The queue
+--- is kept, so an open window's next draw goes on from it.
+function SD:StandDown()
+    if stepper then stepper:Cancel() end   -- on the library's timer, which addon:CancelAllTimers cannot reach
+    if timer then NS.addon:CancelTimer(timer) timer = nil end
+    if watching then SD.watch:UnregisterEvent(SD.EVENT) watching = false end
 end
 
 SD.watch = NS.NewBusTarget()   -- CRITERIA_UPDATE alone, registered and unregistered by SD:Watch

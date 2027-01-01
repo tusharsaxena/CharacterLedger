@@ -52,6 +52,26 @@ test("pending timers: a bulk's LAYOUT_CHANGED still lands after CancelAllTimers 
     assertEqual(seen, 1, "the next bulk's one LAYOUT_CHANGED")
 end)
 
+test("pending timers: a statistic's re-read arms again after CancelAllTimers dropped the last one", function()
+    -- red under: onCriteria (modules/StatisticsData.lua) asking only whether it holds a handle, which its
+    -- callback alone clears (SM-35)
+    M.__fireTimers()
+    local SD = NS.StatisticsData
+    local real, watched = SD.Watch, 0
+    SD.Watch = function() watched = watched + 1 end   -- the re-read's first step; nothing is shown here
+    local ok, err = pcall(function()
+        SD.OnCriteria()
+        NS.addon:CancelAllTimers()
+        SD.OnCriteria()
+        watched = 0
+        M.__fireTimers()
+        assertEqual(watched, 1, "the second event's re-read ran")
+    end)
+    SD.Watch = real
+    SD:Reset()
+    if not ok then error(err, 0) end
+end)
+
 test("pending timers: the Rows page's bulk render still lands after CancelAllTimers dropped the last one", function()
     -- red under: a boolean `pending` in settings/Rows.lua that only render clears
     M.__fireTimers()

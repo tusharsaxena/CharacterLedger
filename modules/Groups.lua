@@ -419,7 +419,7 @@ function G.Merge(dragged, target, side, opts)
                 or false
         end
         result = groups[gid] and gid or nil
-        NS.Debug("Layout", "merged %s into %s (%s): %s", tostring(dragged), tostring(gid), side, G.Title(gid))
+        if NS.State.debug then NS.Debug("Layout", "merged %s into %s (%s): %s", dragged, gid, side, G.Title(gid)) end
         changed()
     end)
     if not ran then return false end

@@ -46,6 +46,23 @@ test("sim start panel: the bare /cl sim shows the panel", function()
     reset()
 end)
 
+test("sim start panel: showing or hiding the panel alone refreshes the Sim mode box", function()
+    -- red under: `onShown` dropped from the descriptor's panel (modules/Simulator.lua). No session starts or
+    -- stops here, so no listener runs: only the library's shown edge tells the settings page (SM-31).
+    reset()
+    local real, refreshes = NS.Helpers.RefreshScalars, 0
+    NS.Helpers.RefreshScalars = function() refreshes = refreshes + 1 end
+    local ok, err = pcall(function()
+        NS.Sim:ShowPanel()
+        assertTrue(refreshes == 1, "one refresh on the show: " .. refreshes)
+        NS.Sim:HidePanel()
+        assertTrue(refreshes == 2, "one refresh on the hide: " .. refreshes)
+    end)
+    NS.Helpers.RefreshScalars = real
+    if not ok then error(err, 0) end
+    reset()
+end)
+
 test("sim start panel: a Restart with the panel closed shows it again", function()
     -- red under Sim minor 4: Restart's Start never showed the panel, so a player who closed it
     -- mid-session restarted into a hidden stepper.

@@ -242,13 +242,13 @@ local function armGeometry()
 end
 
 local function withPopup(fn)
-    local savedMax = TP.MAX_HEIGHT
+    local savedMax = NS.db.profile.trainers.popupMaxHeight
     TP.Show("fistWeapons")
     armGeometry()
     local ok, err = pcall(fn)
     for _, c in ipairs(TP.Cards()) do c.also.GetStringHeight, c.SetHeight, c.__geomLive = nil, nil, nil end
     TP.Frame().SetHeight, TP.Frame().__geomLive = nil, nil
-    TP.MAX_HEIGHT = savedMax
+    NS.db.profile.trainers.popupMaxHeight = savedMax
     TP.Hide()
     if not ok then error(err, 0) end
 end
@@ -281,11 +281,11 @@ test("round5 trainer popup: a secret or zero measure keeps the one-line card, an
         assertTrue(ok, "a secret height must not raise: " .. tostring(err))
         assertEqual(c:GetHeight(), baseCard, "a secret measure reads as one line")
         measureAlso(3)
-        TP.MAX_HEIGHT = baseFrame + 10
+        NS.db.profile.trainers.popupMaxHeight = baseFrame + 10
         TP.Relayout()
         -- Round 6 (R6-7, issue #4): past the cap the cards scroll; the wrap is kept.
         assertTrue(c.also:GetMaxLines() > 1, "past the cap the line still wraps")
-        assertEqual(TP.Frame():GetHeight(), TP.MAX_HEIGHT, "the window stops at the cap")
+        assertEqual(TP.Frame():GetHeight(), NS.db.profile.trainers.popupMaxHeight, "the window stops at the cap")
         local _, most = TP.Scroll()
         assertTrue(most > 0, "and the cards scroll")
     end)
@@ -763,7 +763,7 @@ test("round9 rows: one tab per block in the default block order, each drawing on
     end
     assertEqual(#tabs, #want, "a tab per block with rows")
     for i, id in ipairs(want) do
-        assertEqual(tabs[i].key, NS.BlockDefs[id].short, "tab " .. i)
+        assertEqual(tabs[i].key, NS.BlockWord(id), "tab " .. i)
         assertEqual(tabs[i].tooltip, NS.BlockDefs[id].title)
     end
     for _, row in ipairs(NS.SchemaForPage("rows")) do

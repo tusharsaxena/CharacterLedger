@@ -6,7 +6,7 @@ Documentation map lists; this file keeps a summary and one link per topic.
 ## Overview
 
 Ka0s Character Ledger shows a vanilla-era character's weapon skills, professions, Defense, Lockpicking,
-Riding and character stats as skinnable data bars, with bonuses, trainer directions, broker feeds,
+Poisons, Riding and character stats as skinnable data bars, with bonuses, trainer directions, broker feeds,
 alerts, a session log, an alt overview and gathering helpers. Since the six-windows run
 (`docs/superpowers/specs/2026-11-26-skillmaster-windows-design.md`) it also shows the character panel's other
 tabs: reputations (GitHub issue #6), currencies (#7) and the Statistics tab, in six windows, one per family
@@ -20,7 +20,7 @@ Defense, level-tied skill caps and weapon-master trainers do not exist on Retail
 professions are a different system, so the addon's core has nothing to show there. The TOC carries
 `## Interface: 16001` with `## AllowLoadGameType: camelot` and `## ExcludeLoadGameType: standard`.
 
-The build (TOC `2.2.0`; the README's Version History carries the 2.2.0
+The build (TOC `2.3.0`; the README's Version History carries the 2.3.0
 row) holds the whole v1 design: the Ace3 substrate and one LibKa0s setup file per major, each with
 its degradation stub; the data layer (skills, bonuses, stats, trainers, helpers); the display (the
 bar widget, the blocks and rows in one or two columns, the detached frames and the merged windows
@@ -166,6 +166,7 @@ one chat pointer; acknowledgments, refusals, `help` and `list` stay in chat
 The bus subscribers on their own targets: `modules/Blocks.lua` hears `SKILLS_UPDATED`,
 `STATS_UPDATED`, `BONUSES_UPDATED`, `LAYOUT_CHANGED` and `SKILL_UP` (repaint, revalue, relayout,
 session gains); `modules/TrainerPopup.lua` hears `LAYOUT_CHANGED` (the names' color while shown);
+`modules/RowTooltip.lua` hears it too (its record of *Show row tooltips* and *Show click hints* is dropped, as the stand-up drops it, `RT.ForgetLook`);
 `modules/SessionLog.lua` hears `SKILL_UP` (one log entry,
 with the zone); `modules/Alts.lua` hears `SKILLS_UPDATED` (one snapshot 2 s after a burst);
 `modules/Journal.lua` hears `SKILLS_UPDATED`, `REPS_UPDATED`, `CURRENCIES_UPDATED` and `LAYOUT_CHANGED` (a
@@ -293,14 +294,18 @@ Frozen and generated material is out of the map and named once per directory (do
 `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`, `docs/perf-analysis/<run>/`,
 `docs/revendor/<date>-v<tag>/`, `docs/test-sim/<date>/` (a `/dev-copilot:wow-test-sim-mode-data` re-look of the test
 mode and simulator data: inventory, coverage, fix list and plan), `docs/settings-rework/<date>/` (a
-`/dev-copilot:wow-settings-rework` run: the settings inventory, the proposal and its approval), `docs/seed-research/<date>-<flavor>/` (a seed-validation run's frozen
+`/dev-copilot:wow-settings-rework` run: the settings inventory, the proposal and its approval), `docs/settings/<date>/` (a `/dev-copilot:wow-settings` review of the panel: what has no
+setting, what sits in the wrong place, what is badly worded, and the rulings), `docs/debug-coverage/<date>/` (a
+`/dev-copilot:wow-debug-coverage` check of the debug trace and the diagnostics report: flows, counts, fix list and plan), `docs/seed-research/<date>-<flavor>/` (a seed-validation run's frozen
 bundle, [validate-seeds.md](validate-seeds.md)), `docs/trainer-probe/<date>[-<run>]/` (a trainer probe
 run's report, JSON and suggested patch, [trainer-provenance.md](trainer-provenance.md)), `docs/superpowers/` (dated design specs under `specs/`, with the v1 mockup
 sources, and build plans under `plans/`, with the v1 status ledger; the 2026-11-28 and 2026-11-29 plans and spec have
-no same-topic partner and stay unrenamed; the next spec and its plan share one `<topic>`: `specs/<date>-<topic>-design.md` beside `plans/<date>-<topic>.md`, documentation-§3)
+no same-topic partner and stay unrenamed; the next spec and its plan share one `<topic>`: `specs/<date>-<topic>-design.md` beside `plans/<date>-<topic>.md`, documentation-§3),
+`docs/pre-release-checklist/<date>/` (a `/dev-copilot:wow-release-checklist` run's record; `attempt.json` beside the
+dated folders is living: the questions and answers of the release in progress)
 and `docs/investigations/`. Of these, `docs/audits/`,
-`docs/reviews/`, `docs/revendor/`, `docs/test-sim/`, `docs/settings-rework/`, `docs/seed-research/`, `docs/trainer-probe/`,
-`docs/superpowers/`, `docs/automated-tests/<run>/` and `docs/perf-analysis/<run>/` exist today.
+`docs/reviews/`, `docs/revendor/`, `docs/test-sim/`, `docs/settings-rework/`, `docs/settings/`, `docs/debug-coverage/`, `docs/seed-research/`, `docs/trainer-probe/`,
+`docs/superpowers/`, `docs/pre-release-checklist/`, `docs/automated-tests/<run>/` and `docs/perf-analysis/<run>/` exist today.
 
 ## Documented deviations
 
@@ -314,14 +319,15 @@ and `docs/investigations/`. Of these, `docs/audits/`,
 | standalone-windows (*Which marks a window owes*, v2.115.0) | A merged (group) window, a secondary window, carries no close mark in its header: its band is built through the same `NS.Detached.BandMarks` (called from the merged window's band build in `modules/Groups.lua`), `close = false`, so its marks are the settings mark, the stock minimize mark over Collapse all (MIN-CL) and Dock all. | Dock all is the designed way back, as for a detached block: it returns every merged block to the main window, which carries the close. | Owner waiver of 2026-11-19 (Ka0sAddonsCommonTasks `docs/2026-11-19-ADOPTION_FEEDBACK/`, its owner rulings; item AF-WVR-SM), named in the bullet's waiver list | A merged window gains state Dock all cannot restore, or the standard drops the waiver |
 | launcher-§6 | The `toggle` verb shows or hides every family window (`NS.Windows.ToggleAll`: all six hidden while any shows, else all six shown). The launcher's *Show window* entry and the Show window key binding toggle the Professions window, through the handler `/cl professions` runs, so the menu entry, a verb and the key still share one handler; a press while stood down answers the line `toggle` answers. | Owner's round 5 ("Rename /cl toggle to /cl professions. /cl toggle should open all windows."); the key binding stays on Professions (the lead's call), and the launcher menu has room for one Show window row. | 2026-11-26 (owner, round 5, R5-SM-05) | The standard rules on an addon with several primary windows, or the owner asks for the Show window entry or its binding to open every window. |
 | slash-commands-§8 | `/cl lock` and `/cl unlock` lock the windows only; the waypoint arrow has its own Lock (`waypoints.arrowLock`, on Trainers and Waypoints › Arrow position and in the arrow's right-click menu), which `/cl lock` does not reach. | Owner decision (round 9): the arrow is moved and locked on its own, apart from the windows, and the library widget owns that lock for every consumer. | 2026-11-14 (owner, round 9) | The standard rules on per-widget locks, or the owner asks for `/cl lock` to hold the arrow too. |
-| events-frames-taint-§10 | Insecure addon code still drives Blizzard `CharacterFrame` writers on the secure-overlay path: the overlay's insecure `PostClick` (`modules/SecureOverlay.lua`, `charPostClick`) calls `NS.Interact.ShowSkillsTab`, which runs `ToggleCharacter("SkillsFrame", true)` on the panel the micro button already showed (`modules/Interact.lua`, `toggleCharacter`), `NS.Compat.SelectSkillLine` (`SkillFrame_SetSelection`, `SkillFrame_UpdateSkills`) and `NS.Compat.RefreshSkillsTab` (`CharacterFrame:SetRightPaneCollapsed(false)`, `EventRegistry:TriggerEvent("SkillsFrame.NewSkillLineSelected")`; `core/Compat.lua`). The callees write Blizzard frame fields: wow-ui-source@e52e9b1 `Blizzard_UIPanels_Game/Camelot/CharacterFrame.lua:106-109` (`ShowSubFrame` sets `self.activeSubframe`) and `:279-285` (`SetRightPaneCollapsed` sets `self.rightPaneCollapsed` and calls `UpdateUIPanelPositions`). The plain fallback (no micro button, so no overlay) no longer shows the panel at all: `OPEN.skills` and `OPEN.paperdoll` print one line instead (CL-2). | No secure route reaches the Skills tab: its mode tabs are mouse-up frames, not buttons, so the switch after the micro button's untainted show is the only way to land a row's click on its line. The measured error (docs/forever-quirks.md, "The character panel and secret geometry") is on the panel's *show*, which the micro button now does securely; the tab switch and redraw have raised nothing recorded (docs/known-limitations.md). Audit 2026-12-08 SM-20. | 2026-12-08, owner ruling (collection sweep, CL-2: ratify) | A taint-log line or Lua error after a Skills-target mark click (SM-CS-CL-1); Camelot exposes a secure button or `/click` target for the Skills tab; or the `CharacterFrame.lua` lines above change |
+| events-frames-taint-§10 | Insecure addon code still drives Blizzard `CharacterFrame` writers on the secure-overlay path: the overlay's insecure `PostClick` (`modules/SecureOverlay.lua`, `charPostClick`) calls `NS.Interact.ShowSkillsTab`, which runs `ToggleCharacter("SkillsFrame", true)` on the panel the micro button already showed (`modules/Interact.lua`, `toggleCharacter`), `NS.Compat.SelectSkillLine` (`C_SkillInfo.SetSelectedSkill`) and `NS.Compat.RefreshSkillsTab` (`CharacterFrame:SetRightPaneCollapsed(false)`, `EventRegistry:TriggerEvent("SkillsFrame.NewSkillLineSelected")`; `core/Compat.lua`). The callees write Blizzard frame fields: wow-ui-source@e52e9b1 `Blizzard_UIPanels_Game/Camelot/CharacterFrame.lua:106-109` (`ShowSubFrame` sets `self.activeSubframe`) and `:279-285` (`SetRightPaneCollapsed` sets `self.rightPaneCollapsed` and calls `UpdateUIPanelPositions`). The plain fallback (no micro button, so no overlay) no longer shows the panel at all: `OPEN.skills` and `OPEN.paperdoll` print one line instead (CL-2). | No secure route reaches the Skills tab: its mode tabs are mouse-up frames, not buttons, so the switch after the micro button's untainted show is the only way to land a row's click on its line. The measured error (docs/forever-quirks.md, "The character panel and secret geometry") is on the panel's *show*, which the micro button now does securely; the tab switch and redraw have raised nothing recorded (docs/known-limitations.md). Audit 2026-12-08 SM-20. | 2026-12-08, owner ruling (collection sweep, CL-2: ratify) | A taint-log line or Lua error after a Skills-target mark click (SM-CS-CL-1); Camelot exposes a secure button or `/click` target for the Skills tab; or the `CharacterFrame.lua` lines above change |
+| performance-§13 (`W.LoadingState`) | While Statistics categories are read in steps, each queued category shows one row of the addon's own reading "Loading..." (`loadingEntry` in `modules/StatisticsData.lua`; the word is the library's `W.LOADING_STRINGS.LOADING` when it has one), not a `W.LoadingState`. | The wait belongs to single categories inside a list that is otherwise drawn. The row says which category waits; a pane-wide loading state would cover rows that are ready to read. Audit 2026-12-31 SM-32. | 2026-12-31 (owner, pre-release rulings) | LibKa0s offers a loading row for a list |
 
 ### Files over the 1500-line cap
 
-No authored file is over the cap today (as measured on 2026-12-25). The Forever seed generator
+No authored file is over the cap today (as measured on 2026-12-31). The Forever seed generator
 `tools/seeds/seeds.py` was (1584 lines) until GitHub issue #21 peeled its Lua readers into `lua_read.py` and its
-build fetch into `source.py`; the largest of the three is now `seeds.py` (1148, after GitHub issue #12's checks). Seven `.lua` files sit in layout-§1's 1000–1500
-band: `tests/test_round6.lua` (1491) closest, then `modules/Journal.lua` (1487), `tests/test_surface_looks.lua` (1229),
-`modules/Window.lua` (1222), `tests/test_surface_options.lua` (1139), `modules/Blocks.lua` (1021) and
-`locales/enUS.lua` (1005). The watch and its planned
+build fetch into `source.py`; the largest of the three is now `seeds.py` (1151). Eight `.lua` files sit in layout-§1's 1000–1500
+band: `tests/test_round6.lua` (1491) closest, then `modules/Journal.lua` (1478), `tests/test_surface_looks.lua` (1229),
+`modules/Window.lua` (1252), `tests/test_surface_options.lua` (1139), `tests/test_testsim.lua` (1120), `modules/Blocks.lua` (1014) and
+`locales/enUS.lua` (1055). The watch and its planned
 splits are in `module-map.md`, under *File-size watch*.

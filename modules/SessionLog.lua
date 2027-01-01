@@ -115,7 +115,9 @@ local function newLog(store, start, entryOf)
         local log = store()
         n = tonumber(n)
         if not (log and n) then return end
+        local had = #log
         trimTo(log, n, n)
+        if #log < had then NS.SessionLog.Note("kept %d rows of each sort, %d dropped", n, had - #log) end
         local skills, changes = sortCounts(log)
         floorS, floorC = math.min(floorS or skills, skills), math.min(floorC or changes, changes)
     end
@@ -294,6 +296,22 @@ function SL:Override(list, start)
 end
 
 function SL:IsOverridden() return override ~= nil end
+
+--- One [Journal] debug line for an act on the log or on a stored character; on the sample's (test mode, a
+--- simulation) it says so.
+function SL.Note(fmt, ...)
+    if not NS.State.debug then return end
+    local sample = NS.Preview.IsOn() or NS.Sim:IsActive()
+    NS.Debug("Journal", sample and (fmt .. " (sample data)") or fmt, ...)
+end
+
+--- Where the skill-up of `key` to `new` just sent went, for the debug line: the newest row says.
+function SL:WhereIs(key, new)
+    local log = SL:Entries()
+    local e = log[#log]
+    if not (e and e.key == key and e.new == new) then return "not stored" end
+    return override and "in the simulation's log" or "in the Journal"
+end
 
 -- The one subscription: SKILL_UP(key, old, new), stamped with the clock and the zone.
 local function onSkillUp(_, key, old, new)

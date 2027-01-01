@@ -117,7 +117,7 @@ test("surface looks (e): the Main window tab's descriptions name no retired tab 
     local function desc(path) return NS.FindSchemaRow(path).desc end
     -- The composer appends its class-color note to a color row's tooltip (OptionsCompose withTooltip).
     local tip = NS.FindSchemaRow("bars.barColor").tooltip or ""
-    local want = "The fill color while Color mode is Flat. Not read while Use the skin's color is on."
+    local want = "The color the bar is drawn in while Color mode is Flat, and a capped currency's bar in every mode. Not read while Use the skin's color is on."
     assertEqual(tip:sub(1, #want), want, "the Bar color tooltip")
     assertEqual(desc("bars.colorMode"),
         "How a bar's fill is colored: by its category, by progress to its cap, by the chance of a skill-up, or one flat color (Bar color).")

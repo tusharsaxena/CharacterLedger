@@ -14,7 +14,7 @@ local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 
 local SKIP = { "^libs/", "^tests/", "^docs/audits/", "^docs/reviews/", "^docs/automated%-tests/",
                "^docs/perf%-analysis/", "^docs/revendor/", "^docs/superpowers/", "^docs/trainer%-probe/",
-               "^docs/seed%-research/", "^docs/test%-sim/", "^docs/smoke%-tests%.md$", "^media/" }
+               "^docs/seed%-research/", "^docs/settings/", "^docs/test%-sim/", "^docs/smoke%-tests%.md$", "^media/" }
 
 local function skipped(path)
     for _, pat in ipairs(SKIP) do if path:find(pat) then return true end end

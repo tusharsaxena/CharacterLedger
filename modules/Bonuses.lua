@@ -177,9 +177,21 @@ local function readableBuffs()
     return B.__lastBuffs or {}
 end
 
+-- A buff read that starts or stops being blocked, once each (the trace; never what a buff holds).
+local function noteBlocked(was)
+    if B.buffsBlocked then
+        NS.DebugChanged("buffs", "Bonus", "buffs unreadable, last list kept")
+    elseif was then
+        NS.DebugChanged("buffs", "Bonus", "buffs readable again")
+    end
+end
+
 local function parseBuffs(list, pats)
+    local was = B.buffsBlocked
     B.buffsBlocked = false
-    for _, aura in ipairs(readableBuffs()) do
+    local auras = readableBuffs()
+    noteBlocked(was)
+    for _, aura in ipairs(auras) do
         for _, text in ipairs(aura.lines) do
             local amount, name = match(text, pats.line)
             addCandidate(list, amount, name, { label = aura.label or L["Buff"], kind = "temp",
@@ -306,7 +318,9 @@ function B.Compute(e, cands, race, raceFile)
     end
     local rest = modifier - attributed
     if rest ~= 0 then
-        if rest < 0 then NS.Debug("Bonus", "%s: %d attributed past a modifier of %d", key, attributed, modifier) end
+        if rest < 0 then
+            NS.DebugChanged(key, "Bonus", "%s: %d attributed past a modifier of %d", key, attributed, modifier)
+        end
         sources[#sources + 1] = { label = L["Other"], amount = rest, kind = "perm", source = "other" }
     end
     return out

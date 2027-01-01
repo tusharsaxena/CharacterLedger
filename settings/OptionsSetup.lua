@@ -48,6 +48,48 @@ function NS.Live(rows, onChange)
     return rows
 end
 
+--- Stamp every hand-written row of `rows` so its tooltip says its default: the library puts "Default: <value>."
+--- in at the hover, from the row as it is then (row.defaultAfter, LibKa0s#168), after the row's own words. A row's
+--- `tail` ("Needs Skill-up alert.") goes after that, the order options-ui-§32 fixes. A row a composer stamped
+--- keeps its stamp. Answers `rows`.
+function NS.SayDefaults(rows)
+    for _, r in ipairs(rows) do
+        local body = r.desc ~= nil and "desc" or "tooltip"   -- a composed row's words are its `tooltip`
+        if type(r[body]) == "string" and not r.skipRender then
+            if r.defaultAfter == nil then r.defaultAfter = r[body] end
+            if r.tail then r[body], r.tail = r[body] .. " " .. r.tail, nil end
+        end
+    end
+    return rows
+end
+
+-- What a row's own `disabledIf` says, in the library's two forms (OptionsWidgets isDisabled / readKey), spelled
+-- with if/else: an `a and b or c` would fall through to the settings path whenever a path-less row's own get
+-- answers false (design §4.4).
+local function priorDim(prior, self)
+    if prior == nil then return false end
+    if type(prior) == "function" then
+        local ok, v = pcall(prior, self)
+        return (ok and v) and true or false
+    end
+    if self.path == nil and type(self.get) == "function" then
+        return self.get(prior) and true or false   -- a path-less composed row reads its own record
+    end
+    return NS.GetSetting(prior) and true or false
+end
+
+--- Gray every row of `rows` while `when()` holds, keeping each row's own dim (a fromSkin companion, Show icons)
+--- the rest of the time. `tail` is the "Needs <label>." its tooltip closes on, after its default (NS.SayDefaults,
+--- options-ui-§32); a row whose words already say why takes none. Answers `rows`.
+function NS.GrayWhile(rows, when, tail)
+    for _, r in ipairs(rows) do
+        local prior = r.disabledIf
+        r.disabledIf = function(self) return (when() and true or false) or priorDim(prior, self) end
+        if tail then r.tail = r.tail and (r.tail .. " " .. tail) or tail end
+    end
+    return rows
+end
+
 --- Wrap every row of `rows` so its write also closes the open LDB tooltip (the next hover redraws it);
 --- answers `rows`. The one seam for Broker > Tooltip's style rows and the Bars page's LDB tab (issue #1, design 4.7).
 function NS.ClosesLdb(rows)
@@ -59,6 +101,31 @@ function NS.ClosesLdb(rows)
         end
     end
     return rows
+end
+
+-- The player's strata (frame-layering-§1): four values, and the library's one tooltip over them after what the
+-- row's own frame is.
+local STRATA_TEXT = { BACKGROUND = NS.L["Background"], LOW = NS.L["Low"], MEDIUM = NS.L["Medium"], HIGH = NS.L["High"] }
+
+--- A strata row's values: { { value, text } ... }, lowest first.
+function NS.StrataValues()
+    local out = {}
+    for i, s in ipairs(NS.Constants.LAYERS.STRATA_CHOICES) do out[i] = { value = s, text = STRATA_TEXT[s] } end
+    return out
+end
+
+--- A strata row's tooltip: `what`, then the library's list of layers.
+function NS.StrataDesc(what)
+    local H = NS.Helpers
+    local layers = H.StrataTooltip and H.StrataTooltip(NS.Constants.LAYERS.STRATA_CHOICES) or ""
+    return layers ~= "" and (what .. " " .. layers) or what
+end
+
+--- Block `id`'s name in the settings: its short name, but for the catch-all, which reads as its window block does
+--- (the settings review of 2026-12-30, D-11). The Journal's sub-tab and a merged title keep the short name.
+function NS.BlockWord(id)
+    local d = NS.BlockDefs[id]
+    return id == "other" and d.title or d.short
 end
 
 --- `list` as prose: "a", "a and b", "a, b and c" (the last pair joined by L["%s and %s"]).
@@ -124,14 +191,16 @@ local function presetPicker(spec)
 end
 
 --- The two rows of one template setting. `spec` = { path, presetPath, page, group, subgroup,
---- default, label, desc, boxDesc, presets = { { value = <template>, text = <label> }, ... } }; the
---- default must be one of the presets, so a fresh profile reads as that preset.
+--- default, label, desc, boxLabel, boxDesc, presets = { { value = <template>, text = <label> }, ... } };
+--- `boxLabel` names the box where several share a section (default "Custom text"). The default must be
+--- one of the presets, so a fresh profile reads as that preset.
 function NS.TemplateRows(spec)
     assert(presetOf(spec.presets, spec.default), "the default template is one of the presets: " .. spec.path)
     return {
         presetPicker(spec),
         { path = spec.path, page = spec.page, group = spec.group, subgroup = spec.subgroup, type = "string",
-          dialogControl = "EditBox", wide = true, default = spec.default, label = NS.L["Custom text"],
+          dialogControl = "EditBox", wide = true, default = spec.default,
+          label = spec.boxLabel or NS.L["Custom text"],
           desc = spec.boxDesc, shownWhen = { path = spec.presetPath, equals = NS.CUSTOM_PRESET } },
     }
 end

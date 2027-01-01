@@ -273,10 +273,30 @@ local ACTION = {
 }
 local NO_LINK = { trainer = true }
 
+-- What the tooltip shows (Layout > All windows > Row tooltip; the settings review of 2026-12-30, D-4): { show,
+-- hints }, read at the first hover after a change. Every write, profile switch and reset sends LAYOUT_CHANGED,
+-- which drops the record, so a hover reads no setting for it (options-ui-§29); NS.StandUp drops it too.
+local shows
+local function look()
+    if not shows then
+        shows = { show = NS.GetSetting("tooltips.row.show") ~= false, hints = NS.GetSetting("tooltips.row.hints") ~= false }
+    end
+    return shows
+end
+
+--- Forget the kept switches; the next hover reads them again. LAYOUT_CHANGED does it on a write, and NS.StandUp
+--- for a write or a profile switch made while stood down, which sends and hears no message (SM-37).
+function RT.ForgetLook() shows = nil end
+
+if NS.NewBusTarget then
+    RT.events = NS.NewBusTarget()
+    if RT.events then RT.events:RegisterMessage(NS.MSG.LAYOUT_CHANGED, RT.ForgetLook) end
+end
+
 --- Draw `pairs` ({ key, action } each) after a divider: one double line each (option A: the key in the emphasis
 --- color, the action muted, one size down), or option B's one line (`oneLine`), "Click Skills tab · ...".
 local function hintLines(out, list, oneLine)
-    if #list == 0 then return end
+    if #list == 0 or not look().hints then return end   -- Show click hints off: the divider goes with them
     out[#out + 1] = { divider = true }
     if oneLine then
         local words = {}
@@ -698,7 +718,7 @@ end
 --- { openFrom (the hint's wording; "none" for none), alt (RT.Lines), group (the window PlaceBeside sets it
 --- beside; nil, the owner's own group) }. The Journal's Alts cells call it with their character (R6-SM-04).
 function RT.ShowEntry(owner, entry, kind, opts)
-    if not (GameTooltip and owner and entry) then return end
+    if not (GameTooltip and owner and entry) or not look().show then return end
     opts = opts or {}
     hideBar()   -- shown again below only when this row's lines ask for it
     GameTooltip:SetOwner(owner, "ANCHOR_NONE")

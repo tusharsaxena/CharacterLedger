@@ -202,7 +202,10 @@ NS.defaults = {
         -- The Journal window: its drop point and size ({ w, h }, from its resize grip; the same rule:
         -- written by modules/Journal.lua alone), the log's length per character, the Log tab's
         -- range (FB-32) and the Alts sub-tab on open (a block id, NS.BLOCKS; FB-33).
-        journal = { point = false, size = false, minimized = false, keep = 500, range = "all", filter = "primary" },   -- range: All time (round 4)
+        -- scale, alpha, strata (the settings review of 2026-12-30, D-2): the Journal's own; Master scale and
+        -- Master opacity never reached it, and still do not.
+        journal = { point = false, size = false, minimized = false, keep = 500, range = "all", filter = "primary",
+                    scale = 1, alpha = 1, strata = "MEDIUM" },   -- range: All time (round 4)
         -- Owner feedback round 4 (rows on Bars > <tooltip> > Size since 2026-12-09): each tooltip's own
         -- bar width and font size. Its
         -- bar and row heights stay at bars.tooltipHeight / tooltipRowHeight (the main window's) and
@@ -210,7 +213,8 @@ NS.defaults = {
         tooltips = {
             -- The tooltip of a main window or detached row. explain (GitHub issue #20): what a stat or weapon-skill
             -- value does in game, with this character's numbers (modules/StatMeaning.lua).
-            row = { barWidth = 200, fontSize = 12, explain = true },
+            -- show, hints (the settings review of 2026-12-30, D-4): the tooltip itself, and the click hints at its foot.
+            row = { show = true, hints = true, barWidth = 200, fontSize = 12, explain = true },
             -- The LDB (broker) tooltip. style (round 6, R6-10): "window", drawn as the main window (its
             -- own frame, the window's headers, rows, bars and fonts; width and height its own, the main
             -- window's default size to start), or "classic", the tooltip lines with mini bars (barWidth,
@@ -277,6 +281,10 @@ NS.defaults = {
             nameColor         = { 0.788, 0.627, 0.478, 1 },
             useClassColorName = false,
             nameColorFromSkin = true,
+            -- The popup's own scale and its tallest, past which the trainers scroll (the settings review of
+            -- 2026-12-30, D-3). Master scale never reached it.
+            popupScale     = 1,
+            popupMaxHeight = 600,
         },
         skin = {
             source      = "ka0s",                     -- Ka0s skins, or EllesmereUI
@@ -308,6 +316,14 @@ NS.defaults = {
             -- A currency reaching its cap (SMW-09, GitHub issue #7): a toast, once per currency per session; off
             -- by default (the spec's call: an optional alert).
             currencyCap = false,
+            -- The toasts themselves (the settings review of 2026-12-30, D-1), each at the value it had when it
+            -- was fixed: the seconds a toast stays, a skill-up's own, the scale, the cap alert's chat line and
+            -- the sound's channel (one of the library's Master, SFX and Dialog).
+            toastSeconds   = 8,
+            skillUpSeconds = 4,
+            toastScale     = 1,
+            capChat        = true,
+            soundChannel   = "Master",
             point     = false,  -- the toast stack's drop point, in UIParent's units
         },
         -- The one broker data feed, "Character Ledger" (modules/Broker.lua, design §6.7; feedback round

@@ -39,7 +39,7 @@ function B.SetTipFolded(id, folded)
     local f = store()
     if not (f and id) then return nil end
     f.blocks[id] = folded and true or nil
-    NS.Debug("Click", "%s %s in the LDB tooltip", folded and "folded" or "opened", tostring(id))
+    NS.Debug("Click", "%s %s in the LDB tooltip", folded and "folded" or "opened", id)
     return folded and true or false
 end
 

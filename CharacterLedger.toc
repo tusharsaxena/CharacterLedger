@@ -4,7 +4,7 @@
 ## Title: Ka0s Character Ledger
 ## Notes: Skills, professions, stats, reputations and currencies as customizable bars, for WoW Forever.
 ## Author: add1kted2ka0s
-## Version: 2.2.0
+## Version: 2.3.0
 ## IconTexture: Interface\AddOns\CharacterLedger\media\logos\characterledger.logo.128.tga
 ## SavedVariables: CharacterLedgerDB, CharacterLedgerPerfDB
 ## OptionalDeps: Ace3, LibStub, CallbackHandler-1.0, LibSharedMedia-3.0, LibDataBroker-1.1, LibDBIcon-1.0, EllesmereUI
@@ -36,9 +36,10 @@ libs\LibDBIcon-1.0\lib.xml
 # Locales
 # LOAD-BEARING: creates NS.L, which core\DebugLogSetup.lua and every settings\ file read at FILE SCOPE.
 locales\enUS.lua
-# Conventional: the six windows' strings, a topic file of NS.L (after locales\enUS.lua, which creates it).
+# LOAD-BEARING: reads NS.L (locales\enUS.lua) at FILE SCOPE; the six windows' strings, a topic file of it.
 locales\enUS_Windows.lua
-# Conventional: the stat and weapon-skill explanations' strings (GitHub issue #20), a topic file of NS.L.
+# LOAD-BEARING: reads NS.L (locales\enUS.lua) at FILE SCOPE; the stat and weapon-skill explanations' strings
+# (GitHub issue #20), a topic file of it.
 locales\enUS_StatMeaning.lua
 # LOAD-BEARING: each translation fills NS.L (created by locales\enUS.lua) at FILE SCOPE, after every
 # enUS file; each is gated on its own GetLocale() (localization-§1) and is a stub until filled.
@@ -90,7 +91,8 @@ core\DebugLogSetup.lua
 # LOAD-BEARING: NewAddon(NS, ...) and the NS.Print reclaim at FILE SCOPE, so it follows core\CoreSetup.lua.
 core\CharacterLedger.lua
 core\Database.lua
-# Conventional: builds the launcher object at load; Register() runs from OnEnable.
+# LOAD-BEARING: reads NS.Constants (core\Constants.lua) at FILE SCOPE to build the launcher object; Register()
+# runs from OnEnable.
 core\LauncherSetup.lua
 
 # Defaults (the only place a default is written -- savedvariables-§2)
@@ -125,19 +127,20 @@ defaults\Preview_Forever.lua
 # at FILE SCOPE (after locales\enUS_Windows.lua).
 defaults\Families.lua
 
-# Modules -- each reaches the others at CALL time
+# Modules -- each reaches the others at CALL time, unless marked LOAD-BEARING
 # Conventional: NS.BarStyle, the bars' settings as a LibKa0s-Widgets-1.0 Bar style (AD-80-SM); reads
 # NS.Widgets, NS.Skin and the profile at CALL time.
 modules\BarStyle.lua
 # Conventional: NS.Chrome, the shared icon controls (T3.2); reads NS.Icon and NS.Skin at CALL time.
 modules\Chrome.lua
-# Conventional: NS.Rows, one skill or stat row (T3.2); reaches Bar, Trainers and Bonuses at CALL time.
+# LOAD-BEARING: reads NS.Chrome.SIZE (modules\Chrome.lua) at FILE SCOPE. NS.Rows, one skill or stat row (T3.2);
+# reaches Bar, Trainers and Bonuses at CALL time.
 modules\Rows.lua
 # Conventional: NS.Blocks (T3.2); declares NS.BLOCKS and NS.BlockDefs through NS.L at FILE SCOPE and
 # subscribes on its own bus target (after core\Bus.lua).
 modules\Blocks.lua
-# Conventional: NS.Blocks.PROVIDERS, the block engine's data providers (SMW-02); reads NS.Blocks at
-# FILE SCOPE, every model at CALL time.
+# LOAD-BEARING: reads NS.Blocks (modules\Blocks.lua) at FILE SCOPE. NS.Blocks.PROVIDERS, the block engine's data
+# providers (SMW-02); reads every model at CALL time.
 modules\BlockProviders.lua
 # Conventional: NS.Tree, the tree row model and its folds (SMW-03); reads NS.db, NS.Blocks and the
 # test-mode state at CALL time.
@@ -151,7 +154,7 @@ modules\Groups.lua
 # Conventional: NS.GroupsSnap, the merged windows' drags (round 5, R5-6b); reads NS.Groups and
 # NS.Detached at CALL time.
 modules\GroupsSnap.lua
-# T3.3, each conventional (reached at CALL time): the combat queue and the crafting rows' secure
+# T3.3, each conventional (reached at CALL time) unless marked: the combat queue and the crafting rows' secure
 # overlays (registers its two combat events on its own bus target at FILE SCOPE, after core\Bus.lua),
 # the click map, the row tooltip, the trainer popup and the waypoint providers.
 modules\SecureOverlay.lua
@@ -159,6 +162,7 @@ modules\Interact.lua
 # Conventional: NS.StatMeaning (GitHub issue #20), the row tooltip's explanations; reads NS.StatMeaning_Forever at
 # FILE SCOPE (a # Defaults file), NS.Preview and NS.StatData at CALL time.
 modules\StatMeaning.lua
+# LOAD-BEARING: reads NS.BarStyle (modules\BarStyle.lua) at FILE SCOPE.
 modules\RowTooltip.lua
 modules\TrainerPopup.lua
 modules\Waypoints.lua
@@ -180,7 +184,8 @@ modules\Window.lua
 modules\MainWindow.lua
 # Conventional: `/cl probe`; reads core\ members only at FILE SCOPE (NS.Widgets, NS.Constants).
 modules\Probe.lua
-# Conventional: the probe's factions, currencies and statistics sections; reads NS.Probe at FILE SCOPE.
+# LOAD-BEARING: reads NS.Probe (modules\Probe.lua) at FILE SCOPE; the probe's factions, currencies and
+# statistics sections.
 modules\ProbeSections.lua
 # Conventional: builds NS.SkillNameToKey from the catalog and NS.L at FILE SCOPE (both load earlier).
 modules\SkillData.lua
@@ -213,6 +218,10 @@ modules\SessionLog.lua
 modules\Alts.lua
 # T4.3: the Journal window; reads NS.SessionLog and NS.Alts at call time.
 modules\JournalFilters.lua
+# The settings review of 2026-12-30 (D-2): the Journal's scale, opacity, strata and place; read at CALL time.
+modules\JournalLook.lua
+# LOAD-BEARING: reads NS.BLOCKS and NS.BlockDefs (modules\Blocks.lua), NS.Chrome (modules\Chrome.lua) and
+# NS.JournalFilters (modules\JournalFilters.lua) at FILE SCOPE.
 modules\Journal.lua
 # SMW-08: the tree families' Alts sub-tabs; registers with NS.Journal at FILE SCOPE, so it follows modules\Journal.lua.
 modules\AltsTrees.lua
@@ -231,11 +240,12 @@ modules\Pins.lua
 # bus target at FILE SCOPE (after core\Bus.lua, core\PoolSetup.lua, the # Libraries block and defaults\Families.lua,
 # read at FILE SCOPE); reads NS.StatData.GROUPS at call time.
 modules\Broker.lua
-# Conventional: the feeds' tooltip content and the Classic lines (SMW-05, split out of modules\Broker.lua);
-# reads NS.Broker and NS.Pool at FILE SCOPE (both load earlier).
+# LOAD-BEARING: reads NS.Broker (modules\Broker.lua) and NS.Pool (core\PoolSetup.lua) at FILE SCOPE; the feeds'
+# tooltip content and the Classic lines (SMW-05, split out of modules\Broker.lua).
 modules\BrokerTooltip.lua
 # SMW-07: the LDB tooltip's own folds (tooltips.ldb.folds); reads NS.Broker at FILE SCOPE.
 modules\BrokerFolds.lua
+# LOAD-BEARING: reads NS.Chrome.TITLE_BOTTOM (modules\Chrome.lua) at FILE SCOPE.
 # R6-10: the LDB tooltip in the main window's style; reads NS.Broker, NS.Blocks, NS.Rows and NS.Journal at CALL time.
 modules\BrokerPanel.lua
 # T5.2: test mode's data swap; builds its models through SkillData, StatData and Bonuses at CALL time.
@@ -251,7 +261,8 @@ settings\Schema.lua
 settings\Slash.lua
 # LOAD-BEARING: NS.Helpers and NS.RegisterOptionsPage, called at FILE SCOPE by every page below.
 settings\OptionsSetup.lua
-# NS.OptionsList, the boxed list row the Layout and Rows pages draw at RENDER time.
+# LOAD-BEARING: NS.OptionsList, the boxed list row the Layout and Rows pages draw at RENDER time; settings\Rows.lua
+# and settings\Broker.lua read it at FILE SCOPE.
 settings\BoxList.lua
 # LOAD-BEARING: General registers FIRST and Profiles LAST; page order IS registration order.
 settings\General.lua
@@ -260,11 +271,14 @@ settings\General.lua
 settings\Layout.lua
 settings\Bars.lua
 settings\Skills.lua
-# R5-13 the Rows page: reads NS.SortedSkillKeys (Skills.lua) at FILE SCOPE.
+# LOAD-BEARING: reads NS.OptionsList (settings\BoxList.lua) and NS.SortedSkillKeys (settings\Skills.lua) at FILE
+# SCOPE. R5-13 the Rows page.
 settings\Rows.lua
 # SMW-06: the Broker page's Pins tab; read by settings\Broker.lua at FILE SCOPE.
 settings\BrokerPins.lua
+# LOAD-BEARING: reads NS.OptionsList (settings\BoxList.lua) at FILE SCOPE.
 settings\Broker.lua
+# LOAD-BEARING: reads NS.SortedSkillKeys (settings\Skills.lua) at FILE SCOPE.
 settings\Alerts.lua
 settings\Journal.lua
 settings\Trainers.lua

@@ -180,6 +180,8 @@ test("journal: the alts matrix has a column per character, a row per skill, a mi
     assertTrue(bows.cells[cq].unlearned:IsShown(), "the warrior can train Bows: Unlearned")
     J.SelectFilter("other")
     assertFalse(listsRow(p, "lockpicking"), "no Lockpicking without a rogue")
+    assertFalse(listsRow(p, "poisons"), "no Poisons without a rogue")
+    assertTrue(J.CanLearn({ class = "ROGUE" }, "poisons") and J.CanLearn({ class = "ROGUE" }, "lockpicking"), "a rogue learns both")
     assertFalse(J.SelectFilter("nope"))
     J.SelectFilter("primary")
     J.SelectTab("log")

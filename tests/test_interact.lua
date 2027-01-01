@@ -681,7 +681,8 @@ end)
 test("secure overlay: PostClick's tab switch, pass-through and cast trace per kind, button, press and shift", function()
     -- red under: a postClick that switches the tab on a press, a shift or a missing row; passes a
     -- plain left click through to the row; traces a cast for a kind that is not "spell"; keeps a
-    -- "char" overlay's switch after a release; or skips a row's own overlayClick (characterization).
+    -- "char" overlay's switch after a release; or skips a row's own overlayClick (characterization). DC-19: one
+    -- debug line a click, the cast's for a plain left one, else one that names the button ("say:").
     withWorld(function()
         W.Show()
         rowFor("tailoring"):__fire("OnEnter")
@@ -691,7 +692,7 @@ test("secure overlay: PostClick's tab switch, pass-through and cast trace per ki
         I.ShowSkillsTab = function(key) log[#log + 1] = "tab:" .. tostring(key) end
         I.OnRowClick = function(r, button) log[#log + 1] = "row:" .. tostring(r.entry.key) .. ":" .. button end
         NS.Debug = function(cat, fmt, ...)
-            if fmt:find("PostClick", 1, true) then log[#log + 1] = "trace"
+            if fmt == "overlay %s: %s%s" then log[#log + 1] = "say:" .. select(2, ...) .. select(3, ...)
             elseif fmt:find("crafting overlay", 1, true) then log[#log + 1] = cat .. ":cast:" .. table.concat({ ... }, ":") end
         end
         M.IsShiftKeyDown = function() return shift end
@@ -700,30 +701,30 @@ test("secure overlay: PostClick's tab switch, pass-through and cast trace per ki
         local L, R, MB = "LeftButton", "RightButton", "MiddleButton"
         -- { kind, row, switch, button, down, shift, expected log, switch after }
         local cases = {
-            { "char", plain, true, L, true, false, "trace", true },
-            { "char", plain, true, L, false, false, "trace,tab:guns", nil },
-            { "char", plain, true, L, false, true, "trace,row:guns:LeftButton", nil },
-            { "char", plain, nil, L, false, false, "trace", nil },
-            { "char", plain, true, R, false, false, "trace,row:guns:RightButton", nil },
-            { "char", plain, true, R, true, false, "trace", true },
-            { "char", nil, true, L, false, false, "trace", nil },
-            { "char", nil, true, R, false, false, "trace", nil },
-            { "char", own, true, R, false, false, "trace,own:own:RightButton", nil },
-            { "char", plain, true, MB, false, false, "trace", nil },
-            { "spell", plain, nil, L, true, false, "trace", nil },
-            { "spell", plain, nil, L, false, false, "trace,Click:cast:k:spell=spell", nil },
-            { "spell", plain, nil, L, false, true, "trace,Click:cast:k:spell=spell,row:guns:LeftButton", nil },
-            { "spell", plain, nil, R, false, false, "trace,row:guns:RightButton", nil },
-            { "spell", plain, nil, R, true, false, "trace", nil },
-            { "spell", nil, nil, R, false, false, "trace", nil },
-            { "spell", nil, nil, L, false, false, "trace", nil },
-            { "spell", own, nil, R, false, false, "trace,own:own:RightButton", nil },
-            { "spell", plain, true, L, false, false, "trace,Click:cast:k:spell=spell", true },
-            { "spell", plain, nil, MB, false, false, "trace", nil },
-            { nil, plain, true, L, false, false, "trace", true },
-            { nil, plain, nil, R, false, false, "trace,row:guns:RightButton", nil },
-            { nil, plain, nil, MB, false, true, "trace,row:guns:MiddleButton", nil },
-            { nil, nil, nil, R, false, false, "trace", nil },
+            { "char", plain, true, L, true, false, "", true },
+            { "char", plain, true, L, false, false, "tab:guns", nil },
+            { "char", plain, true, L, false, true, "say:shift-LeftButton,row:guns:LeftButton", nil },
+            { "char", plain, nil, L, false, false, "", nil },
+            { "char", plain, true, R, false, false, "say:RightButton,row:guns:RightButton", nil },
+            { "char", plain, true, R, true, false, "", true },
+            { "char", nil, true, L, false, false, "", nil },
+            { "char", nil, true, R, false, false, "", nil },
+            { "char", own, true, R, false, false, "say:RightButton,own:own:RightButton", nil },
+            { "char", plain, true, MB, false, false, "say:MiddleButton", nil },
+            { "spell", plain, nil, L, true, false, "", nil },
+            { "spell", plain, nil, L, false, false, "Click:cast:k:spell=spell", nil },
+            { "spell", plain, nil, L, false, true, "say:shift-LeftButton,row:guns:LeftButton", nil },
+            { "spell", plain, nil, R, false, false, "say:RightButton,row:guns:RightButton", nil },
+            { "spell", plain, nil, R, true, false, "", nil },
+            { "spell", nil, nil, R, false, false, "", nil },
+            { "spell", nil, nil, L, false, false, "", nil },
+            { "spell", own, nil, R, false, false, "say:RightButton,own:own:RightButton", nil },
+            { "spell", plain, true, L, false, false, "Click:cast:k:spell=spell", true },
+            { "spell", plain, nil, MB, false, false, "say:MiddleButton", nil },
+            { nil, plain, true, L, false, false, "", true },
+            { nil, plain, nil, R, false, false, "say:RightButton,row:guns:RightButton", nil },
+            { nil, plain, nil, MB, false, true, "say:shift-MiddleButton,row:guns:MiddleButton", nil },
+            { nil, nil, nil, R, false, false, "", nil },
         }
         local ok, err = pcall(function()
             for i, c in ipairs(cases) do

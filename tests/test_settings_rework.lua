@@ -49,9 +49,9 @@ test("settings rework: each Layout tab's subsections, in order, each one contigu
     -- red under: a block's rows split by another subsection, or a stem that restates its tab
     local rows = page("layout")
     local WANT = {
-        [L["All windows"]] = { L["Spacing and clicks"], L["Block order"] },
+        [L["All windows"]] = { L["Spacing and clicks"], L["Row tooltip"], L["Block order"] },
         [L["Professions"]] = { L["Window"], L["Primary"], L["Secondary"], L["Gathering hints"] },
-        [L["Skills"]] = { L["Window"], L["Weapons"], L["Other"] },
+        [L["Skills"]] = { L["Window"], L["Weapons"], L["Other skills"] },
         [L["Character Stats"]] = { L["Window"], L["Base and Combat"], L["Spell and Regen"], L["Defense and Resists"], L["Utility"] },
         [L["Currencies"]] = { L["Window"], L["Block"] },
         [L["Reputations"]] = { L["Window"], L["Block"] },
@@ -95,7 +95,7 @@ test("settings rework: All windows draws Spacing and clicks, then Block order's 
     panel:Hide()
     panel:__fire("OnHide")
     M.__fireTimers()
-    assertEqual(joined(heads), joined({ L["Spacing and clicks"], L["Block order"] }), "the tab's headings")
+    assertEqual(joined(heads), joined({ L["Spacing and clicks"], L["Row tooltip"], L["Block order"] }), "the tab's headings")
     assertEqual(labels, #NS.BLOCKS, "one boxed row per block")
 end)
 
@@ -103,6 +103,8 @@ test("settings rework: Broker > Tooltip opens on Style and size, then one subsec
     -- red under: the style rows registered after the section switches, or the three one-row tree subsections back
     local rows = page("broker")
     assertEqual(joined(groups(rows)), joined({ L["Feed"], L["Tooltip"] }), "the schema groups (Pins is a host tab)")
+    assertEqual(joined(subgroups(rows, L["Feed"])), joined({ L["What each feed shows"], L["Skill-up flash"] }),
+        "the Feed tab's subsections (settings review D-7)")
     local got, split = subgroups(rows, L["Tooltip"])
     assertEqual(joined(got), joined({ L["Style and size"], L["Professions"], L["Skills"], L["Character Stats"],
         L["Currencies, reputations and statistics"] }), "the Tooltip tab's subsections")
@@ -128,7 +130,7 @@ test("settings rework: the Alerts tab's four subjects, each under its heading", 
     local rows = page("alerts")
     assertEqual(joined(groups(rows)), joined({ L["Alerts"], L["Muted weapons"] }), "the strip")
     local got, split = subgroups(rows, L["Alerts"])
-    assertEqual(joined(got), joined({ L["Rank and currency caps"], L["Weapon skills"], L["Skill ups"], L["Sound"] }),
+    assertEqual(joined(got), joined({ L["Rank and currency caps"], L["Weapon skills"], L["Skill ups"], L["Sound"], L["Toasts"] }),
         "the subsections")
     assertTrue(split == nil, "no subsection split")
     for _, r in ipairs(rows) do

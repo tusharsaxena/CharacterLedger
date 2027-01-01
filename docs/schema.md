@@ -105,7 +105,8 @@ CharacterLedgerDB
                       point = false,    -- point: drag-only, written only by modules/Detached.lua
                       sort = "name" }   -- "name" | "value" | "valueAsc" | "progress" (round 3)
       blocks.weapon.belowCapOnly = false   -- the detached compact preset's filter (M5 polish)
-      blocks.<id>.width = 280              -- the detached window's width, 200 to 600 step 10 (FB-SM-04); its corner grip writes it
+      blocks.<id>.width = 280              -- the detached window's width, 200 to 600 step 10 (FB-SM-04); its corner grip writes it;
+                                           -- 320 on the tree families' one block each, which store no sort or filter
       blocks.<id>.filter = "all"           -- the header's filter mark, one of the block's set
                                            -- (NS.Blocks.FILTER_SETS): primary, secondary "all" |
                                            -- "belowCap" | "atCap"; weapon "all" | "learned" |
@@ -216,7 +217,9 @@ CharacterLedgerDB
       },
     }
     tooltips = {                 -- owner feedback round 4; rows on Bars > <tooltip> > Size and Broker > Tooltip (2026-12-09)
-      row = { barWidth = 200, fontSize = 12,   -- a main window or detached row's tooltip
+      row = { show = true, hints = true,   -- the tooltip itself, and its click hints (Layout > All windows >
+                                 -- Row tooltip; the settings review of 2026-12-30, D-4: additive, no migration)
+              barWidth = 200, fontSize = 12,   -- a main window or detached row's tooltip
               explain = true },   -- what a stat or weapon-skill value does (GitHub issue #20,
                                   -- modules/StatMeaning.lua); Layout > Character Stats > Window
       ldb = { style = "window",  -- "window" (modules/BrokerPanel.lua) | "classic" (round 6, R6-10;
@@ -228,13 +231,18 @@ CharacterLedgerDB
                                      -- nodes[family][nodeKey] a tree header's; never the window's.
                                      -- `openFrom` (round 7) is retired: schemaVersion 16
     }
-    journal = { point = false, size = false, minimized = false, keep = 500, range = "all", filter = "primary" }
+    journal = { point = false, size = false, minimized = false, keep = 500, range = "all", filter = "primary",
+                scale = 1, alpha = 1, strata = "MEDIUM" }
+                                 -- scale 0.5 .. 2, alpha 0 .. 1, strata BACKGROUND | LOW | MEDIUM | HIGH: the
+                                 -- window's own (Journal > Window; the settings review of 2026-12-30, D-2):
+                                 -- additive, no migration; Master scale and Master opacity do not reach it
                                  -- range: session | 1d | 3d | 7d | 30d | all (the Log tab, FB-32;
                                  -- all time by default, round 4);
                                  -- filter: an NS.BLOCKS id (the Alts sub-tab on open, FB-33; a stored
                                  -- "professions" / "weapons" reads as primary / weapon)
-                                 -- point and size ({ w, h }, the resize grip): drag state, written
-                                 -- only by modules/Journal.lua; minimized: folded to its title bar
+                                 -- point (in UIParent's units, whatever the scale) and size ({ w, h }, the
+                                 -- resize grip, in the window's): drag state, written only by
+                                 -- modules/JournalLook.lua and modules/Journal.lua; minimized: folded to its title bar
                                  -- (MIN-CL), written only by modules/Journal.lua, no row; keep and filter: the Journal page
     waypoints = { announce = true,
                   provider = "auto",                   -- LibKa0s#141, Show waypoints with: the shared
@@ -267,9 +275,12 @@ CharacterLedgerDB
                   arrowLock = false }                  -- the arrow's own lock (not /cl lock)
     trainers = { showAll = false,     -- the trainer popup lists every rank (GitHub issue #3, round 2)
                  nameColor = { r, g, b, a }, useClassColorName = false,   -- the trainer popup's
-                 nameColorFromSkin = true }   -- trainer name: the skin's accent while on (FB-11)
+                 nameColorFromSkin = true,   -- trainer name: the skin's accent while on (FB-11)
+                 popupScale = 1,             -- the trainer popup's scale, 0.5 .. 2; Master scale does not reach it
+                 popupMaxHeight = 600 }      -- px, 200 .. 1000; past it the trainers scroll (both the settings
+                                             -- review of 2026-12-30, D-3: additive, no migration)
     alerts = {                   -- modules/Alerts.lua (T4.2); the Alerts page (T5.1)
-      cap = true,                -- rank-cap toast + chat line
+      cap = true,                -- rank-cap toast (its chat line: capChat)
       weapon = true,             -- weapon-gap toast
       weaponGap = 25,            -- points below the weapon cap (5 x level) that count as behind
       weaponMode = "untrained",  -- "untrained" (skip 5 points or fewer) | "equipped" | "all"
@@ -279,15 +290,21 @@ CharacterLedgerDB
       skillUpScope = "all",      -- "all" | "professions" (primary and secondary) | "combat" (weapon and Other)
       skillUpSound = false,      -- the skill-up toast's own sound
       currencyCap = false,       -- a currency reaching its cap toasts, once per currency per session (SMW-09)
+      toastSeconds = 8,          -- seconds a rank cap, weapon skill or currency cap toast stays, 1 .. 30
+      skillUpSeconds = 4,        -- seconds a skill-up toast stays, 1 .. 30
+      toastScale = 1,            -- every toast's scale, 0.5 .. 2
+      capChat = true,            -- the rank cap alert's chat line
+      soundChannel = "Master",   -- "Master" | "SFX" | "Dialog": the game sound channel a toast's sound plays on
+                                 -- (the five are the settings review of 2026-12-30, D-1: additive, no migration)
       point = false,             -- toast drop point, written only by modules/Alerts.lua
     }
 ```
 
 Session-only rows (never stored): `state.debugConsole` (the console checkbox), `state.testMode` and
 `state.sim` (the Sim mode checkbox, T5.2), the template presets dropdowns `bars.textPreset`,
-`surfaces.detached.bars.textPreset`, `surfaces.broker.bars.textPreset` and `broker.preset`, which read
+`surfaces.detached.bars.textPreset`, `surfaces.broker.bars.textPreset` and each feed's `broker.feeds.<family>.preset`, which read
 the preset the stored template matches and write it to the template beside it (`bars.textTemplate`,
-`surfaces.<s>.bars.textTemplate`, `broker.template`; docs/settings-panel.md), and each surface tab's
+`surfaces.<s>.bars.textTemplate`, `broker.feeds.<family>.template`; docs/settings-panel.md), and each surface tab's
 *Source tab* picker `surfaces.<s>.copyFrom` (GitHub issue #1, Bars > <tab> > Copy settings from), a
 file-local choice in `settings/Bars.lua` that reads `main` until picked and that a page Defaults puts
 back. Neither picker is in the defaults tree; the library's `resolvesInDefaults` skips both. Nothing a simulation does is stored: its session log is a
@@ -321,7 +338,7 @@ settings…* (GitHub issue #1): it writes the target tab's copy rows (`surfaces.
 writers: `profile.windows.<family>.point`, owned by `modules/Window.lua` (each window's `savePoint` on drag
 stop, `W.ResetPosition`) and `profile.windows.<family>.minimized`, also owned by `modules/Window.lua` (its fold's
 `set`, the title bar's minimize mark; MIN-CL); `profile.journal.point`, `profile.journal.size` and
-`profile.journal.minimized`, owned by `modules/Journal.lua` (`savePoint` on drag stop and `J.ResetPosition`;
+`profile.journal.minimized`, owned by `modules/Journal.lua` (`savePoint` on drag stop, through `NS.JournalLook.SavePoint` in `modules/JournalLook.lua`, and `J.ResetPosition`;
 `saveSize` on the resize grip's release; the fold's `set`, the minimize mark); `global.characters`, owned by `modules/Alts.lua` (`Snapshot`, `Forget`), whose `specs` field `modules/Specs.lua`
 also writes (`SetManual`, `Clear`: `/cl spec`, GitHub issue #12);
 `char.log`, owned by `modules/SessionLog.lua` (`Add`, `Clear`); `profile.alerts.point`, owned by
@@ -470,8 +487,8 @@ Detached windows style through `NS.Detached.ApplyStyle`.
 | 18 → 19 | `logRowsKept`, every character | a Log row per reputation or currency change (R5-SM-10), with `oldReaction` and `newReaction` when a standing moved (new optional fields): every stored row of every character's `char.<key>.log` is kept, a merged session row from before as it was; a change row with no name names its key, and an amount stored as text reads back as a number |
 | 19 → 20 | `journalHeightSplit`, per profile | the Journal's Alts bars get their own height (GitHub issue #1), `bars.journalHeight`, whose default is `bars.miniHeight`'s; `miniHeight` stays the LDB tooltip's. A copy, not a move: a stored `miniHeight` other than its default is copied to `journalHeight`, unless a `journalHeight` other than its default is already stored (the guard compares to the default, never to presence, so a stored default is no choice); both literals are read from the defaults tree; a fresh profile passes through |
 | 20 → 21 | `specsCleaned`, global | each character's record gains `specs` (GitHub issue #12), a new optional field: nothing is copied; a stored `specs` that is not a table goes, and inside one every entry that names no specialization of `defaults/Specializations_Forever.lua` or whose value is neither `"spell"` nor `"manual"` goes; an emptied one goes |
-| 22 → 23 | `waypointProviderShared`, per profile | one shared waypoint list (LibKa0s#141, the owner's R14): `waypoints.provider` takes the library's words (`auto`, `tomtom`, `arrow`, `chat`) through `LibKa0s-WaypointArrow-1.0`'s `MigrateProvider(old, "CharacterLedger")` (an inline copy of its mapping without the library): a stored `method = "chat"` becomes `provider = "chat"`, R8-CL3's stored `"tomtom"` or `"arrow"` stays, any other stored provider answers `"auto"`, and nothing stored keeps the default `"auto"`; `waypoints.method` goes |
 | 21 → 22 | `titleBandRetired`, per profile | a window's title bar is never player-hideable (TB-CL, owner ruling D3; standalone-windows v2.132.0): Layout > Detached windows' Title band is retired, so a stored `layout.detached.titleBand` (`"always"`, `"hover"` or `"never"`) goes, whatever it holds, and every detached and merged window shows its band |
+| 22 → 23 | `waypointProviderShared`, per profile | one shared waypoint list (LibKa0s#141, the owner's R14): `waypoints.provider` takes the library's words (`auto`, `tomtom`, `arrow`, `chat`) through `LibKa0s-WaypointArrow-1.0`'s `MigrateProvider(old, "CharacterLedger")` (an inline copy of its mapping without the library): a stored `method = "chat"` becomes `provider = "chat"`, R8-CL3's stored `"tomtom"` or `"arrow"` stays, any other stored provider answers `"auto"`, and nothing stored keeps the default `"auto"`; `waypoints.method` goes |
 
 No step for the minimize mark's folded state (MIN-CL): `windows.<family>.minimized` and `journal.minimized` are
 new keys defaulting to `false`, so an existing profile opens every window expanded.

@@ -38,14 +38,17 @@ local function newShows(before, after)
     return out
 end
 --- Every addon surface that can be on screen while enabled: the window, a detached block, the
---- Journal, the trainer popup and the alert toast (the skin-switch list in tests/run.lua).
-local function showEverything()
+--- Journal, the trainer popup, the alert toast (the skin-switch list in tests/run.lua) and an LDB
+--- feed's tooltip in `style` ("window", the shipped one, when absent).
+local function showEverything(style)
     NS.MainWindow.Show()
     NS.Blocks:Detach("other")
     NS.Journal.Show()
     NS.TrainerPopup.Show("fistWeapons")
     NS.Alerts.toast:Preview({ kind = "cap", name = "Leatherworking",
         title = "Leatherworking 150 / 150", detail = "Train Expert (Lv 20)" })
+    NS.db.profile.tooltips.ldb.style = style or "window"
+    NS.Broker.OnEnter(M.UIParent)
 end
 local function hideEverything()
     NS.MainWindow.Hide()
@@ -53,9 +56,37 @@ local function hideEverything()
     NS.Journal.Hide()
     NS.TrainerPopup.Hide()
     NS.Alerts.toast:Clear()
+    NS.Broker.HideTooltip()
+    NS.db.profile.tooltips.ldb.style = NS.defaults.profile.tooltips.ldb.style
 end
 local function disable() NS.SetByPath("enabled", false) end
 local function enable() NS.SetByPath("enabled", true) end
+
+-- The latch's two holds, for the cases that stand down under each.
+local HOLDS = {
+    { name = "disabled", down = disable, up = enable },
+    { name = "perf", down = function() NS.Lifecycle:Hold(NS.HOLD_PERF) end,
+      up = function() NS.Lifecycle:Release(NS.HOLD_PERF) end },
+}
+
+--- Run fn(spy, SD) over a Statistics tab of the fixture's `tree` (its small one when nil), on fresh folds and pins.
+local fx = dofile("tests/fixture_statistics.lua")
+local function withStatistics(tree, fn)
+    local SD, char = NS.StatisticsData, NS.db.char
+    local savedFold, savedPins = char.fold, char.pins
+    char.fold, char.pins = {}, {}
+    SD:Reset()
+    M.__fireTimers()
+    local spy, restore = fx.install(M, tree)
+    local ok, err = pcall(fn, spy, SD)
+    for _, hold in ipairs(HOLDS) do hold.up() end
+    NS.Windows.HideAll()
+    restore()
+    char.fold, char.pins = savedFold, savedPins
+    SD:Reset()
+    M.__fireTimers()
+    if not ok then error(err, 0) end
+end
 
 local function bringUp()
     -- The skin library's EllesmereUI retry frame waits on PLAYER_LOGIN; the client fires it once.
@@ -87,7 +118,7 @@ test("disabled 1: the enabled addon registers something to stand down from", fun
     showEverything()
     local T_on, F_on = #M.__timers(), shownTop()
     assertTrue(T_on > 0, "the baseline armed-timer set is empty")
-    assertTrue(count(F_on) >= 5, "the baseline shown-frame set misses an addon surface")
+    assertTrue(count(F_on) >= 6, "the baseline shown-frame set misses an addon surface")
     for i = #M.__timers, 1, -1 do M.__timers[i] = nil end
     hideEverything()
 end)
@@ -109,23 +140,95 @@ test("disabled 4: no timer is left armed", function()
     enable()
 end)
 
-test("disabled 5: every frame that was on screen is hidden, and Show refuses", function()
+test("disabled 4: a stepped Statistics read leaves no timer armed, under either hold", function()
+    -- red under: drop stepper:Cancel() from SD:StandDown (modules/StatisticsData.lua): the read runs on the
+    -- library's own timer, which addon:CancelAllTimers() cannot reach (SM-35a).
     bringUp()
+    withStatistics(fx.large(40, 25), function(_, SD)
+        for _, hold in ipairs(HOLDS) do
+            SD:Reset()
+            for c = 1, 40 do NS.Tree.SetFolded("statistics", 1000 + c, false) end
+            NS.Windows.Get("statistics").Show()
+            assertTrue(#SD:Pending() > 0, "precondition: a stepped read is queued, " .. hold.name)
+            hold.down()
+            assertEqual(#M.__timers(), 0, "timers left armed under the hold " .. hold.name)
+            hold.up()
+            NS.Windows.Get("statistics").Show()
+            for _ = 1, 10 do M.__fireTimers() end
+            assertEqual(#SD:Pending(), 0, "the next show reads the rest, " .. hold.name)
+        end
+    end)
+end)
+
+--- Every surface up, the feed's tooltip in `style`, then `down()`: nothing of it stays on screen.
+local function assertAllHiddenBy(down, style)
     local before = shownTop()
-    showEverything()
+    showEverything(style)
+    local tip = NS.Broker.Tip()
     local F_on = {}
     for f in pairs(shownTop()) do if not before[f] then F_on[f] = true end end
     assertTrue(NS.MainWindow.IsShown(), "precondition: the window is up")
-    assertTrue(count(F_on) >= 5, "precondition: every addon surface is up")
-    disable()
+    assertTrue(F_on[tip], "precondition: the feed's tooltip is up, style " .. style)
+    assertTrue(count(F_on) >= 6, "precondition: every addon surface is up")
+    down()
     for f in pairs(F_on) do
-        assertFalse(f.__shown, tostring(f.GetName and f:GetName() or f) .. " survived the stand-down")
+        assertFalse(f.__shown, ("%s survived the stand-down, tooltip style %s"):format(
+            tostring(f.GetName and f:GetName() or f), style))
     end
+end
+
+test("disabled 5: every frame that was on screen is hidden, and Show refuses", function()
+    -- red under: drop NS.Broker.HideTooltip() from NS.StandDown (core/CharacterLedger.lua): the feed's
+    -- tooltip stays up in either style, and its leave check went with the timers (SM-28).
+    bringUp()
+    assertAllHiddenBy(disable, "classic")
+    enable()
+    hideEverything()
+    assertAllHiddenBy(disable, "window")
     M.__resetPrinted()
     NS.MainWindow.Show()
     assertFalse(NS.MainWindow.IsShown(), "Show let the window back while disabled")
     enable()
     hideEverything()
+end)
+
+test("disabled 5: a performance capture's hold hides every frame too, the feed's tooltip in both styles", function()
+    -- red under: the same line dropped from NS.StandDown.
+    bringUp()
+    for _, style in ipairs({ "window", "classic" }) do
+        assertAllHiddenBy(function() NS.Lifecycle:Hold(NS.HOLD_PERF) end, style)
+        NS.Lifecycle:Release(NS.HOLD_PERF)
+        hideEverything()
+    end
+end)
+
+test("disabled 5: the stand-down leaves the shared GameTooltip alone once another frame has taken it", function()
+    -- red under: NS.Broker.HideTooltip (modules/Broker.lua) hiding its frame without asking whose it is.
+    bringUp()
+    local tip, now = M.GameTooltip, nil
+    local savedSet, savedGet = rawget(tip, "SetOwner"), rawget(tip, "GetOwner")
+    rawset(tip, "SetOwner", function(_, f) now = f end)
+    rawset(tip, "GetOwner", function() return now end)
+    local ldb, look = NS.db.profile.tooltips.ldb, NS.db.profile.broker.tooltip
+    ldb.style, look.skin = "classic", false
+    local ok, err = pcall(function()
+        NS.Broker.OnEnter(M.UIParent)
+        assertTrue(tip:IsShown(), "precondition: the feed's lines are on the shared GameTooltip")
+        disable()
+        assertFalse(tip:IsShown(), "still the feed's: the stand-down hides it")
+        enable()
+        NS.Broker.OnEnter(M.UIParent)
+        tip:SetOwner(M.CreateFrame("Frame"), "ANCHOR_RIGHT")   -- another addon's tooltip now
+        disable()
+        assertTrue(tip:IsShown(), "another frame's tooltip stays up")
+        enable()
+    end)
+    tip:Hide()
+    enable()
+    ldb.style, look.skin = NS.defaults.profile.tooltips.ldb.style, NS.defaults.profile.broker.tooltip.skin
+    rawset(tip, "SetOwner", savedSet)
+    rawset(tip, "GetOwner", savedGet)
+    if not ok then error(err, 0) end
 end)
 
 test("disabled 6: firing every baseline event writes nothing, says nothing, shows nothing", function()
@@ -331,6 +434,78 @@ test("disabled 9: re-enabling restores the registration set from current state",
     assertEqual(scale, 1.25, "the rebuilt window reads the setting changed while disabled")
     NS.MainWindow.Hide()
     NS.SetByPath("scale", 1)
+end)
+
+test("disabled 9: a pinned statistic moves again after a stand-down that dropped its waiting re-read", function()
+    -- red under: drop NS.StatisticsData.OnCriteria() from NS.StandUp (core/CharacterLedger.lua): a counter that
+    -- moved while down waits for the next one. Red too with SD:StandDown's call dropped from NS.StandDown and
+    -- onCriteria asking only for a handle, as it shipped: the canceled timer's handle drops every later event.
+    bringUp()
+    withStatistics(nil, function(spy, SD)
+        local KEY = "130:9001"
+        NS.Pins.Toggle("statistics", KEY)
+        SD:Use()
+        local W = NS.Windows.Get("statistics")
+        local realDown = W.StandDown
+        W.StandDown = function() end   -- a window not opened this session has no frame, so its hide says nothing
+        local ok, err = pcall(function()
+            for i, hold in ipairs(HOLDS) do
+                assertTrue(SD:Watch(), "precondition: the pin is watched")
+                M.__fire(SD.EVENT)   -- a re-read is waiting when the addon goes down
+                hold.down()
+                assertFalse(SD:IsWatching(), "nothing is watched while down, " .. hold.name)
+                spy.stat[9001] = 100 * i
+                hold.up()
+                M.__fireTimers()
+                assertEqual(SD.ValueText(SD:Get(KEY)), tostring(100 * i), "the count moved while down, " .. hold.name)
+                spy.stat[9001] = 100 * i + 1
+                M.__fire(SD.EVENT)
+                M.__fireTimers()
+                assertEqual(SD.ValueText(SD:Get(KEY)), tostring(100 * i + 1), "and moves again, " .. hold.name)
+            end
+        end)
+        W.StandDown = realDown
+        if not ok then error(err, 0) end
+    end)
+end)
+
+test("disabled 9: a row tooltip switch written while stood down reads as it is after the stand-up", function()
+    -- red under: drop NS.RowTooltip.ForgetLook() from NS.StandUp (core/CharacterLedger.lua): the write's
+    -- LAYOUT_CHANGED is neither sent nor heard while down, so the kept switches outlive it (SM-37).
+    bringUp()
+    local RT, tooltip, owned = NS.RowTooltip, M.GameTooltip, 0
+    M.GameTooltip = setmetatable({ SetOwner = function(_, ...) owned = owned + 1 return tooltip:SetOwner(...) end },
+        { __index = tooltip })
+    local host = M.CreateFrame("Frame", nil, M.UIParent)
+    local entry = { key = "mining", name = "Mining", category = "primary", rank = 80, max = 150, modifier = 0,
+                    tempPoints = 0, learned = true }
+    local function opens()
+        local before = owned
+        RT.ShowEntry(host, entry, "skill")
+        return owned > before
+    end
+    local function hinted()
+        for _, l in ipairs(RT.Lines(entry, "skill", "row")) do if l.hints then return true end end
+        return false
+    end
+    local ok, err = pcall(function()
+        for _, hold in ipairs(HOLDS) do
+            assertTrue(opens() and hinted(), "precondition: both switches on and kept, " .. hold.name)
+            hold.down()
+            NS.SetByPath("tooltips.row.show", false)
+            NS.SetByPath("tooltips.row.hints", false)
+            hold.up()
+            assertFalse(opens(), "Show row tooltips off opens none, " .. hold.name)
+            assertFalse(hinted(), "Show click hints off draws none, " .. hold.name)
+            NS.SetByPath("tooltips.row.show", true)
+            NS.SetByPath("tooltips.row.hints", true)
+        end
+    end)
+    for _, hold in ipairs(HOLDS) do hold.up() end
+    NS.SetByPath("tooltips.row.show", true)
+    NS.SetByPath("tooltips.row.hints", true)
+    M.GameTooltip = tooltip
+    if not ok then error(err, 0) end
 end)
 
 test("disabled 10: releasing ONE hold does not resurrect an addon the other holds down", function()

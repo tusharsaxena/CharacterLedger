@@ -68,7 +68,8 @@ design mockups, and nothing in it mirrors a DB2 row.
       `fdb-quest-level`, `fdb-quest-skill`; list `specQuests`, its `minLevel` and `minSkill` the spec's gate),
       verdicts under `foreverdb.verdicts.specNpcs` and `specQuests` (GitHub issue #12). The first check,
       2026-12-14 against v2026.11.27.57 and the 2026-11-29 bundle's frozen tables, raised no flag.
-      The `need` values are not checked: ForeverDB's `oskill` is empty at v2026.11.24.46.
+      The `need` values are not checked: ForeverDB's `oskill` holds no mining node or herb (empty until
+      v2026.11.27.57, 53 locked chests at v2026.12.31.374).
     - ForeverDB is **evidence, not truth**: it never overrides a DB2 answer, and every disagreement
       is a flag that needs a ruling; nothing applies automatically.
     - **Its data is GPL-3.0.** No row goes into the repo, a fixture or a bundle: the bundle keeps
@@ -78,7 +79,8 @@ design mockups, and nothing in it mirrors a DB2 row.
       they compare. A replay re-fetches the pinned tag, which is immutable.
   - **The `verified` flags are not this tool's.** No seeds ruling changes them. Since GitHub issue
     #3 the trainers' flags come from the offline trainer probe (`tools/trainer_probe.lua`, its
-    generated `defaults/TrainerProvenance_Forever.lua`); the other seeds' stay the owner's
+    generated `defaults/TrainerProvenance_Forever.lua`), and since #10 a record the probe does not confirm
+    takes the tag `seeds.py evidence` writes (`defaults/TrainerEvidence_Forever.lua`); the other seeds' stay the owner's
     smoke-pass state.
 - **Trainer references beyond DB2** (issue #3, and #2's comment naming ItemTree). The client's DB2
   holds no trainer NPC, so names, roles and positions are checked by the trainer probe (and, since
@@ -141,7 +143,8 @@ python3 tools/seeds/seeds.py status --flavor forever --foreverdb-tag <foreverdb>
 The first prints the newest ForeverDB tag (`<foreverdb>`; `--foreverdb <tag>` on the command pins
 another). The second prints `CURRENT <build> (<bundle>)`, or `NEW <build> (...)`, comparing the live
 `wowf` build (the newest that is not a background download) and the tag with the newest
-`docs/seed-research/*-forever` bundle: either one moving means a run.
+`docs/seed-research/*-forever` bundle: either one moving means a run. A second run on one date takes the folder
+`<date>-r2-forever` (then `-r3`), which sorts after the first, so `status` reads it as the newest.
 
 ### Freeze and derive
 
@@ -212,6 +215,9 @@ endings and layout, and a second `apply` changes nothing.
   `docs/smoke-tests.md` (the trainer popup or the fishing helper, Forever) and its *Pending
   sign-off* note. A run that changes no shipped list adds none.
 - When a removal changes a trainer count a test pins (`tests/test_trainers.lua`), update the test.
+- `seeds.py evidence` reads the derive-time verdicts, so after a hand fix that removed a trainer run it over a
+  scratch copy of the bundle re-derived with `derive --replay` (the folder keeps the bundle's name): the frozen
+  `candidates.json` still lists the removed row and keeps the flags the rulings answer.
 - When a hand fix changed a trainer's `npcID`, `name`, `mapID`, `x` or `y` (the values the probe
   confirms), re-run the trainer probe with `--write-provenance` (`docs/testing.md`): the suite fails a
   confirmed record whose values changed. A side (`faction`) fix needs no probe run: the provenance

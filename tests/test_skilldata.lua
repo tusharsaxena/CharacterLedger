@@ -150,14 +150,14 @@ end
 -- The catalog
 -- ---------------------------------------------------------------------------------------------
 
-test("skillcatalog: every vanilla profession, the 16 weapon lines, Defense, Lockpicking and Riding", function()
+test("skillcatalog: every vanilla profession, the 16 weapon lines, Defense, Lockpicking, Poisons and Riding", function()
     local want = {
         primary = { "alchemy", "blacksmithing", "enchanting", "engineering", "herbalism", "leatherworking",
                     "mining", "skinning", "tailoring" },
         secondary = { "cooking", "firstAid", "fishing" },
         weapon = { "axes", "twoHandedAxes", "bows", "crossbows", "daggers", "fistWeapons", "guns", "maces",
                    "twoHandedMaces", "polearms", "staves", "swords", "twoHandedSwords", "thrown", "unarmed", "wands" },
-        other = { "defense", "lockpicking", "riding" },
+        other = { "defense", "lockpicking", "poisons", "riding" },
     }
     local n = 0
     for category, keys in pairs(want) do
@@ -194,6 +194,10 @@ test("skillcatalog: kinds, tiers and the window each row opens", function()
     assertTrue(C.fistWeapons.opensSkillsTab)
     assertEqual(C.defense.kind, "defense")
     assertEqual(C.lockpicking.kind, "lockpicking")
+    assertEqual(C.poisons.kind, "poisons")
+    assertEqual(C.poisons.skillLineID, 40)
+    assertTrue(C.poisons.opensSkillsTab, "Poisons opens the Skills tab, as Lockpicking does")
+    assertTrue(C.lockpicking.order < C.poisons.order and C.poisons.order < C.riding.order, "Poisons sits beside Lockpicking")
     assertEqual(C.riding.kind, "riding")
     assertEqual(table.concat(C.riding.tiers, ","), "75,150")
 end)
@@ -204,6 +208,9 @@ test("skillcatalog: the localized-name map answers each enUS name and the racial
     assertEqual(NS.SkillNameToKey["First Aid"], "firstAid")
     assertEqual(NS.SkillNameToKey["Ram Riding"], "riding")
     assertEqual(NS.SkillNameToKey["Mechanostrider Piloting"], "riding")
+    -- red under: Forever's Galestrider line (3011) read as an unknown "other:" row (the owner, 2026-12-31)
+    assertEqual(NS.SkillNameToKey["Galestrider Riding"], "riding")
+    assertEqual(NS.SkillLineIDToKey[3011], "riding")
     assertEqual(NS.SkillNameToKey["Language: Dwarven"], nil)
 end)
 
@@ -507,6 +514,20 @@ test("skilldata: two racial riding lines are one Riding row at the higher rank",
         for _, k in ipairs(m.order.other) do if k == "riding" then n = n + 1 end end
         assertEqual(n, 1, "one Riding row")
     end, DWARF_HUNTER)
+end)
+
+test("skilldata: a rogue's Poisons, under Class Skills, is a catalog row in Other", function()
+    -- red under: "Poisons" unknown to the catalog, so the line under Class Skills was left out
+    local spec = { { name = "Class Skills", expanded = true, lines = {
+        { "Lockpicking", 90, 0, 0, 110 }, { "Poisons", 100, 0, 0, 110 } } } }
+    withSkills(spec, "table", function()
+        local m = NS.SkillData:Scan()
+        local p = m.byKey.poisons
+        assertTrue(p and p.learned, "Poisons learned")
+        assertEqual(p.category, "other")
+        assertEqual(p.rank, 100)
+        assertEqual(m.byKey["other:Poisons"], nil)
+    end, { class = "Rogue", classToken = "ROGUE", level = 22 })
 end)
 
 test("compat: the 1.12 positional reader asks the client once per line", function()

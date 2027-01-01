@@ -1,7 +1,7 @@
 local addonName, NS = ...
 -- modules/Diagnostics.lua — this addon's sections of `/cl diagnostics` (debug-logging-§14). The
 -- library writes the markers, the identity header, a pcall per section and the cap. The domain
--- sections (model, probe, bonuses, layout) read the live models, the caches and the stored layout,
+-- sections (model, lists, probe, bonuses, layout) read the live models, the caches and the stored layout,
 -- and `sim` the simulator and test mode's sample data (state carries both mode flags); none scans,
 -- collects, expands a Skills-tab header or builds a frame.
 NS.Diagnostics = NS.Diagnostics or {}
@@ -77,10 +77,54 @@ local function model(out)
     for _, c in ipairs(NS.SkillData.CATEGORIES) do cats[#cats + 1] = c .. "=" .. #(order[c] or {}) end
     out:add(TAG, "model rows %s", table.concat(cats, " "))
     local stats = NS.StatData:Model()
-    out:add(TAG, "model stats=%s scanned=%s", statCount(stats), yesNo(stats))
+    out:add(TAG, "model stats=%s scanned=%s hidden=%s", statCount(stats), yesNo(stats), NS.StatData.hidden or 0)
     out:add(TAG, "%s", NS.Diagnostics.SessionLogLine())
     out:add(TAG, "model alts=%s preview source=%s", #NS.Alts:List(), NS.Blocks.source and "on" or "off")
     if NS.IsStoodDown() then out:add(TAG, "model stood down: the last scan is kept, nothing rescans") end
+end
+
+-- One shared list (reputations, currencies): its rows, whether it was read, and why the rest waits.
+local function sharedList(out, label, data)
+    local m = data:Model()
+    local complete = m ~= nil and m.complete
+    out:add(TAG, "lists %s rows=%s read=%s complete=%s waits=%s", label, #(m and m.order or {}), yesNo(m), yesNo(complete),
+        not complete and NS.SharedList.Blocked(data.LIST) or "-")
+end
+
+local function count(t)
+    local n = 0
+    for _ in pairs(t) do n = n + 1 end
+    return n
+end
+
+-- The pins as stored: read raw, because Pins.Stored folds the old fields in, which is a write.
+local function pins(out)
+    local stored = rawget(NS.db.char, "pins")
+    local parts = {}
+    for i, fid in ipairs(NS.FAMILY_ORDER) do
+        local list = type(stored) == "table" and stored[fid]
+        parts[i] = fid .. "=" .. (type(list) == "table" and #list or 0)
+    end
+    out:add(TAG, "lists pins %s", table.concat(parts, " "))
+end
+
+-- The rest of what the windows draw: the shared lists, the statistics, the pins, this session's alerts, the
+-- waypoint in use and the Journal's view.
+local function lists(out)
+    sharedList(out, "reputations", NS.RepData)
+    sharedList(out, "currencies", NS.CurrencyData)
+    local st = NS.StatisticsData:Model()
+    out:add(TAG, "lists statistics rows=%s read=%s watching=%s queued=%s", #(st and st.order or {}), yesNo(st),
+        NS.StatisticsData:IsWatching(), #NS.StatisticsData:Pending())
+    pins(out)
+    local shown = NS.Alerts.State()
+    out:add(TAG, "lists alerts shown caps=%s weapons=%s currencies=%s", count(shown.cap), count(shown.gap),
+        count(shown.currency))
+    local target = NS.WaypointArrow.Target()
+    out:add(TAG, "lists waypoint choice=%s tomtom=%s target=%s arrow=%s", NS.Waypoints:Provider(),
+        NS.Waypoints:UsesTomTom(), target and target.name or "none", NS.WaypointArrow.IsShown())
+    out:add(TAG, "lists journal tab=%s range=%s filtered=%s alts filter=%s", NS.Journal.SelectedTab(),
+        NS.Journal.SelectedRange(), yesNo(NS.JournalFilters.Active()), NS.Journal.SelectedFilter())
 end
 
 -- The probe's read-only half: which skill API this client has, and which probed globals.
@@ -202,6 +246,7 @@ function NS.Diagnostics.Sections()
         { "state",    state },
         { "skin",     skin },
         { "model",    model },
+        { "lists",    lists },
         { "probe",    probe },
         { "bonuses",  bonuses },
         { "layout",   layout },

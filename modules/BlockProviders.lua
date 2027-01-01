@@ -102,7 +102,6 @@ local function treeProvider(family, kind, modelOf)
         groupOf = function() return nil end,
     }
 end
-B.TreeProvider = treeProvider
 
 P.currencies = treeProvider("currencies", "currency", function()
     local CD = NS.CurrencyData

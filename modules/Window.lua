@@ -91,6 +91,34 @@ function Windows.HasLegend(fid)
 end
 
 -- ---------------------------------------------------------------------------------------------
+-- The trace (/cl debug): what a window ends up showing, written when it changes
+-- ---------------------------------------------------------------------------------------------
+
+-- Window `fid`'s rows after a render of `blocks` (its plan of `models`), with what is kept out of them: rows hidden
+-- by the player, rows a section's filter took, folded sections. A filter in force is asked again here, so the plan
+-- carries nothing for the trace.
+local function noteShown(fid, blocks, models)
+    if not NS.State.debug then return end
+    local key, ids = "window:" .. fid, NS.Blocks.DockedIn(fid)
+    if #ids == 0 then return NS.DebugChanged(key, "Window", "%s: empty, every section is detached", fid) end
+    local rows, open, folded, filtered, hid = 0, 0, 0, 0, 0
+    for _, b in ipairs(blocks) do
+        if b.collapsed then folded = folded + 1 else rows, open = rows + #b.entries, open + 1 end
+    end
+    for _, id in ipairs(ids) do
+        hid = hid + #NS.Blocks.HiddenKeys(id)
+        if NS.Blocks.FilterOf(id) ~= "all" then filtered = filtered + select(2, NS.Blocks.EntriesFrom(id, models)) end
+    end
+    NS.DebugChanged(key, "Window", "%s: %d rows in %d section%s, %d hidden, %d filtered out, %d folded", fid, rows,
+        open, open == 1 and "" or "s", hid, filtered, folded)
+end
+
+-- An opening says what it shows again, also when that is what the last one said.
+local function rearmNote(fid)
+    if NS.State.debug then NS.DebugLog.DebugForget("window:" .. fid) end
+end
+
+-- ---------------------------------------------------------------------------------------------
 -- One window
 -- ---------------------------------------------------------------------------------------------
 
@@ -1015,6 +1043,7 @@ function Windows.New(fid)
         frame.summaryAlert:SetText(alert)
         paintLegend()
         NS.Blocks.UpdateSpeedWatch()
+        noteShown(fid, blocks, models)
         if t0 then
             NS.Blocks.SetRenderBucket(outer)
             Perf.Note("windowRender", debugprofilestop() - t0)
@@ -1083,6 +1112,7 @@ function Windows.New(fid)
         local refusal = NS.StoodDownRefusal()
         if refusal then NS.Print(refusal) return false end
         NS.Fade.Show(build())
+        rearmNote(fid)
         -- No forced full layout (F4): a change that needs one while hidden (a layout or skin write, a fold)
         -- already cleared lastSig through W.Refresh(true); otherwise the render's signature finds the same row
         -- set and draws the values in place.

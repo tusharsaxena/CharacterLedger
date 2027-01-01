@@ -88,22 +88,24 @@ Defense row reads nothing either, but a Character Stats row is the player's own 
 
 `modules/Alerts.lua` listens on its own bus target. `SKILL_UP(key)` reads the new entry: a
 profession at its cap whose `NS.Trainers:NextRank` answers a rank toasts once per skill and cap
-(`cap:<key>:<max>`) and prints one chat line naming the first trainer; a weapon skill
+(`cap:<key>:<max>`) and, while `alerts.capChat` is on (the default), prints one chat line naming the first trainer; a weapon skill
 `alerts.weaponGap` (25) or more below `max(max, 5 x level)` toasts once per skill per session
 (`weapon:<key>`), when `A.WeaponWatched` reads it: never a muted weapon (`alerts.weaponMuted`), and
 as `alerts.weaponMode` says (skip one at 5 points or fewer, the default; only the equipped; all).
 Every `SKILL_UP` also toasts the skill-up itself (`alerts.skillUp`, on by default) for the skills
-`alerts.skillUpScope` names (all, professions, or combat), with its own sound (`alerts.skillUpSound`). `SKILLS_UPDATED(model)` checks every weapon whose cap rose since the previous model
+`alerts.skillUpScope` names (all, professions, or combat), with its own sound (`alerts.skillUpSound`). A toast stays
+`alerts.toastSeconds` (8), a skill-up's `alerts.skillUpSeconds` (4), at `alerts.toastScale`, its sound on
+`alerts.soundChannel` (Master, SFX or Dialog). `SKILLS_UPDATED(model)` checks every weapon whose cap rose since the previous model
 (a level-up); the first model only records the caps. A left-click on a cap toast hands its trainer
 to `NS.Waypoints:Set` when that module exists, else prints the directions. The stand-down clears
-the toast; a profile reload re-reads its position.
+the toast; a profile reload, or a write to the scale, re-reads its position and scale.
 
 ## Broker (T4.1)
 
 `modules/Broker.lua` keeps the last `SKILLS_UPDATED` and `STATS_UPDATED` models, counts the
-session's gains from `SKILL_UP`, and re-renders the one feed's template (`profile.broker.template`)
-on every message; an unchanged text is not re-assigned. Any `SKILL_UP` flashes "^ <name> <new>" on
-the feed for `profile.broker.flashSeconds` (one AceTimer, restarted by the next skill-up). The
+session's gains from `SKILL_UP`, and re-renders each feed's own template (`profile.broker.feeds.<family>.template`)
+on every message; an unchanged text is not re-assigned. A `SKILL_UP` flashes "^ <name> <new>" on
+its family's feed for `profile.broker.flashSeconds` (one AceTimer, restarted by the next skill-up). The
 tooltip is filled on hover from the same models: the sections `profile.broker.tooltip.sections`
 switches on, less the keys in `broker.tooltip.hiddenSkills` / `hiddenStats` (never the window's
 `skills.hidden` / `stats.hidden`), drawn on the feed's own skinned frame or, with
@@ -112,7 +114,8 @@ in test mode the context's `{pinned}` and `{equippedWeapon}` are the sample's ow
 broker source carries `pins` and `mainHand`), so a sample feed reads neither `db.char.pins` nor
 the live gear. Each family has its own feed (SMW-05): its text renders its own pins (`char.pins.<family>`, SMW-06),
 and a tree family's feed reads its model (`REPS_UPDATED`, `CURRENCIES_UPDATED`, `STATISTICS_UPDATED`).
-The stand-down shows "Off" on the feed; the stand-up re-renders.
+The stand-down shows "Off" on the feed and closes its open tooltip (`NS.Broker.HideTooltip`; a shared
+GameTooltip another frame has taken since stays up); the stand-up re-renders.
 
 ## The tree families: reputations, currencies, Statistics (SMW-08..10)
 
@@ -128,8 +131,10 @@ the session log keeps as a Log row per change (R5-SM-10) and the cap alert check
 (`modules/BlockProviders.lua`) asks `SD:Open(store)` as it lays the rows, with the folds it draws under (the window's
 `char.fold`, or the LDB tooltip's own), so only an unfolded category's rows are read. `SD:Watch` registers
 `CRITERIA_UPDATE` while the Statistics show (`WINDOW_TOGGLED`, `FEED_TOOLTIP_TOGGLED`, `LAYOUT_CHANGED`) or one is
-pinned, and the stand-up calls it again (the stand-down's window hide dropped the watch, F-001); the event starts a one-shot 1 s timer whose `SD:Refresh` re-reads the unfolded categories and the pinned rows
-and sends `STATISTICS_UPDATED`.
+pinned; the event starts a one-shot 1 s timer whose `SD:Refresh` re-reads the unfolded categories and the pinned rows
+and sends `STATISTICS_UPDATED`. `SD:StandDown` cancels a stepped read and a waiting re-read and drops the watch; the
+stand-up calls `SD:Watch` again (F-001) and, where it registers, asks for one re-read, so a counter that moved
+meanwhile shows (SM-35).
 
 Every tree window draws through `NS.Tree` (`Tree.Rows`: a header row's chevron folds it in `char.fold`, never the
 client's state), and `modules/Blocks.lua` and `modules/Broker.lua` hear each family's model message.
@@ -152,8 +157,10 @@ The simulator feeds the engine instead. `core/SimSetup.lua` wraps `NS.Compat`; w
 sample character), and each step fires the client's event into the module that registered it:
 `CHAT_MSG_SKILL` into SkillData (a scan, then `SKILL_UP`: the broker flash, the session log, the
 alerts), `UNIT_INVENTORY_CHANGED` and `SKILL_LINES_CHANGED` for the lure, `UNIT_AURA` and the speed
-ticker's read for the mount, `UPDATE_FACTION` and `CURRENCY_DISPLAY_UPDATE` for the trip's last two steps (a
-reputation and a currency gain, SMW-11), then `SIM_TICK`. The world also answers the faction, currency and
+ticker's read for the mount, `PLAYER_LEVEL_UP` for the level-up (the skill and stat scans it asks for, never
+SkillData's own handler, which would keep the simulated level after the stop), `CRITERIA_UPDATE` for the statistic
+(read only while something shows or pins a statistic), `UPDATE_FACTION` and `CURRENCY_DISPLAY_UPDATE` for the last
+three steps (a reputation and two currency gains, SMW-11), then `SIM_TICK`. The world also answers the faction, currency and
 Statistics reads. The session starts from an empty skills model (no `SKILL_UP` for the jump to the sample) and from
 empty tree models (`RepData:Adopt`, `CurrencyData:Adopt`, `StatisticsData:Adopt`, read afresh from the world),
 logs into a session-only list and takes no alt snapshot; the stop puts the live models, the alerts' and the
@@ -166,7 +173,7 @@ broker's session state and the live log back and repaints once.
 - `OnEnable` registers the launcher, moves the `disabled` hold to match `enabled`, registers the
   runtime events (Event Subscriptions in [ARCHITECTURE.md](ARCHITECTURE.md)) and shows the first-run
   skin picker once per profile.
-- The window lays its docked blocks into one or two columns (`layout.columns`, the shorter column
+- The window lays its docked blocks into one or two columns (`windows.<family>.columns`, the shorter column
   first) on every layout change and redraws values in place otherwise; a strata, scale or opacity
   write applies at once (`MainWindow.ApplySettings`) and re-syncs the crafting overlays.
 - `enabled = false` (or a perf capture) stands the addon down through the one latch: the window

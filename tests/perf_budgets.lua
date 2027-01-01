@@ -147,7 +147,9 @@ return function(NS, mocks, framesMade)
         treeFold            = { bytes = 179600, api = 463, frames = 0, widgets = 0, rows = 11 },
         repsExpandAll       = { bytes = 183600, api = 463, frames = 0, widgets = 0, rows = 11 },
         journalOpen         = { bytes = 1599900, api = 1275, frames = 87, widgets = 0, rows = 0 },
-        journalTab          = { bytes = 178600, api = 298, frames = 0, widgets = 0, rows = 0 },
+        -- journalTab's api again on 2026-12-31 (docs/test-sim/2026-12-31-2/, TS-1): test mode's fifth sample character,
+        -- a Rogue, is one more column to fill, 8 calls (measured 303, about 2% over it).
+        journalTab          = { bytes = 178600, api = 309, frames = 0, widgets = 0, rows = 0 },
         journalChip         = { bytes = 311000, api = 622, frames = 1, widgets = 0, rows = 0 },
         journalWheel        = { bytes = 36400, api = 186, frames = 0, widgets = 0, rows = 0 },
         journalRange        = { bytes = 38400, api = 187, frames = 0, widgets = 0, rows = 0 },
@@ -160,8 +162,12 @@ return function(NS, mocks, framesMade)
         hover_currencies    = { bytes = 276200, api = 394, frames = 12, widgets = 0, rows = 6 },
         hover_reputations   = { bytes = 400400, api = 631, frames = 12, widgets = 0, rows = 12 },
         hover_statistics    = { bytes = 87000, api = 238, frames = 0, widgets = 0, rows = 5 },
-        simStart            = { bytes = 937500, api = 210, frames = 42, widgets = 0, rows = 0 },
-        simStop             = { bytes = 184700, api = 12, frames = 0, widgets = 0, rows = 0 },
+        -- D-4 (the settings review of 2026-12-30): every Skills row's tooltip shown in turn, 15 fills.
+        rowTooltip          = { bytes = 505700, api = 1396, frames = 1, widgets = 0, rows = 0 },
+        -- The trip's three new steps (docs/test-sim/2026-12-31/): three more rows in the step panel, each with its label.
+        -- Measured: simStart 913175 -> 980862 bytes, api 205 -> 220, frames 42 -> 45; simStop 181154 -> 196354 bytes.
+        simStart            = { bytes = 1000500, api = 224, frames = 46, widgets = 0, rows = 0 },
+        simStop             = { bytes = 200200, api = 12, frames = 0, widgets = 0, rows = 0 },
         -- The settings pages' boxed lists moved onto LibKa0s's pooled reorder list at FU-CL-BOX (the owner's call
         -- C6): each list's rows, their boxes and handles and their AceGUI widgets are made once and bound again.
         -- A first open now makes the pool's frames (a row, its box and its handle each) and fewer widgets; a tab
@@ -172,15 +178,23 @@ return function(NS, mocks, framesMade)
         -- 717242, api 32 -> 53, frames 6 -> 25, widgets 50 -> 42. Ceilings by the rule above.
         page_rows           = { bytes = 1454400, api = 67, frames = 41, widgets = 38, rows = 0 },
         tab_rows            = { bytes = 153600, api = 3, frames = 0, widgets = 3, rows = 0 },
-        page_layout         = { bytes = 1504200, api = 72, frames = 43, widgets = 37, rows = 0 },
-        tab_layout          = { bytes = 413800, api = 3, frames = 0, widgets = 37, rows = 0 },
+        -- D-4 (the settings review of 2026-12-30) added All windows > Row tooltip, a heading and two check boxes:
+        -- page_layout 1474647 -> 1539743 bytes, widgets 37 -> 44; tab_layout 405643 -> 416531 bytes.
+        page_layout         = { bytes = 1570600, api = 72, frames = 43, widgets = 44, rows = 0 },
+        tab_layout          = { bytes = 424900, api = 3, frames = 0, widgets = 37, rows = 0 },
         page_broker         = { bytes = 517700, api = 8, frames = 4, widgets = 44, rows = 0 },
         tab_broker          = { bytes = 731600, api = 55, frames = 25, widgets = 42, rows = 0 },
         page_bars           = { bytes = 1716100, api = 24, frames = 6, widgets = 158, rows = 0 },
         tab_bars            = { bytes = 1717100, api = 17, frames = 0, widgets = 164, rows = 0 },
         report_probe        = { bytes = 263100, api = 78, frames = 16, widgets = 0, rows = 0, lines = 3 },
-        report_diagnostics  = { bytes = 186600, api = 96, frames = 1, widgets = 0, rows = 0, lines = 90 },
-        report_list         = { bytes = 383100, api = 0, frames = 0, widgets = 0, rows = 0, lines = 634 },
+        -- SM-34 (the owner's yes, 2026-12-31): the re-vendor of LibKa0s v1.151.0 put the report over its ceiling,
+        -- because it names two more library modules. Measured 186797 bytes against 186600; api and lines did not pass.
+        -- DC-16 (the owner's yes, 2026-12-31): seven `lists` lines for the shared lists, statistics, pins, alerts,
+        -- waypoint and Journal. Measured 196601 bytes against 190600, api 103 against 96, lines 96 against 90.
+        report_diagnostics  = { bytes = 200600, api = 106, frames = 1, widgets = 0, rows = 0, lines = 97 },
+        -- The owner's yes, 2026-12-31: Poisons' two hide settings (its window's and its LDB tooltip's) are two more
+        -- lines of `/cl list`. Measured 636 lines against 634; bytes 382076, their ceiling unchanged.
+        report_list         = { bytes = 383100, api = 0, frames = 0, widgets = 0, rows = 0, lines = 648 },
     }
     local function spec(name, extra)
         local s = extra or {}
@@ -316,6 +330,16 @@ return function(NS, mocks, framesMade)
             spec("hover_" .. fid, { iters = 3, setup = function() NS.Broker.HideTooltip() end }))
     end
     NS.Broker.HideTooltip()
+
+    -- ── A row's tooltip: each of the Skills window's rows hovered in turn (the settings review of 2026-12-30, D-4)
+    W.skills.Show()
+    mocks.__fireTimers()
+    Bud:frame("rowTooltip", function()
+        for _, row in ipairs(W.skills.Rows()) do NS.RowTooltip.Show(row) end
+    end, spec("rowTooltip", { iters = 4 }))
+    mocks.GameTooltip:Hide()
+    W.skills.Hide()
+    mocks.__fireTimers()
 
     -- Test mode's data off again: the simulator refuses a start while test mode is on.
     NS.Preview.Apply(false)

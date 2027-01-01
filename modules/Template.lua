@@ -116,13 +116,21 @@ end
 -- The tokens that take an argument; every other one refuses it.
 local TAKES_ARG = { skill = true, stat = true }
 
+-- A token that raised renders empty: its error, once per token and error a session.
+local function noteFailed(name, arg, err)
+    if not NS.State.debug then return end
+    local token = arg ~= "" and (name .. ":" .. arg) or name
+    NS.DebugOnce("token:" .. token .. ":" .. tostring(err), "Broker", "token {%s} failed: %s", token, err)
+end
+
 local function resolveToken(ctx, name, colon, arg)
     local fn = RESOLVE[name]
     if not fn then return "" end
     local hasArg = colon == ":"
     if hasArg ~= (TAKES_ARG[name] == true) or (not hasArg and arg ~= "") then return "" end
     local ok, out = pcall(fn, ctx, hasArg and arg or nil)
-    if not ok or out == nil then return "" end
+    if not ok then noteFailed(name, arg, out) return "" end
+    if out == nil then return "" end
     return tostring(out)
 end
 

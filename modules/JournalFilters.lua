@@ -103,6 +103,20 @@ function JF.Active(col)
     return false
 end
 
+--- What the Journal's tab now lists, as one debug line written when it changes: "log: 38 of 214 rows, range all,
+--- filtered", "alts: 12 rows for 3 characters, filter primary".
+function JF.NoteShown(frame, state)
+    if not NS.State.debug then return end
+    if state.tab == "log" then
+        NS.DebugChanged("journal", "Journal", "log: %d of %d rows, range %s%s", #(frame.logPanel.filtered or {}),
+            #NS.Preview.Log():Entries(), NS.Journal.SelectedRange(), JF.Active() and ", filtered" or "")
+        return
+    end
+    local p = frame.altsPanel
+    NS.DebugChanged("journal", "Journal", "alts: %d rows for %d characters, filter %s", #(p.rows or {}),
+        #(p.list or {}), state.filter)
+end
+
 --- A row's kind: "skill" for a skill-up, else its own ("reputation", "currency").
 function JF.KindOf(e) return e.kind or "skill" end
 

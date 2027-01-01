@@ -180,9 +180,9 @@ Total.
 - probe sections: statistics is the category tree with up to 3 raw rows each
 - probe sections: statistics records whether the Retail form GetStatistic(statID) answers, under pcall
 
-### test_skilldata.lua (28)
+### test_skilldata.lua (29)
 
-- skillcatalog: every vanilla profession, the 16 weapon lines, Defense, Lockpicking and Riding
+- skillcatalog: every vanilla profession, the 16 weapon lines, Defense, Lockpicking, Poisons and Riding
 - skillcatalog: kinds, tiers and the window each row opens
 - skillcatalog: the localized-name map answers each enUS name and the racial riding names
 - skillcatalog: both data tables record a source and are verified against Forever's DB2 (GitHub issue #10)
@@ -207,11 +207,12 @@ Total.
 - skilldata: PLAYER_LEVEL_UP lifts the weapon cap to 5 x the new level before the list catches up
 - skilldata: the scan's own header toggles do not schedule another scan
 - skilldata: two racial riding lines are one Riding row at the higher rank
+- skilldata: a rogue's Poisons, under Class Skills, is a catalog row in Other
 - compat: the 1.12 positional reader asks the client once per line
 - skills: WoW Forever's struct reads its real ranks, and a profession's child line is one row
 - skills: a child line with an unknown name still maps through its parent skill-line ID
 
-### test_trainers.lua (38)
+### test_trainers.lua (41)
 
 - test_trainers_fist_alliance: Alliance fist weapons are taught in Ironforge and Darnassus
 - test_trainers_fist_alliance: the home city of the player's race sorts first
@@ -246,8 +247,11 @@ Total.
 - round2 show all: AllRanks lists every rank, Artisan first, each trainer once under its highest
 - round2 show all: the popup's check box lists every rank and marks the next rank's trainers
 - round2 show all: quest givers sit in their rank's group, an unlearned skill marks Apprentice
-- round2 forever-only: the 55 ship, each verified by the seeds evidence, with the probe's hold, an npcID and a point
+- round2 forever-only: the 56 ship, each verified by the seeds evidence, with the probe's hold, an npcID and a point
 - round2 forever-only: Zephras Isle and Riverglades trainers serve both factions (the owner's ruling)
+- seeds 2026-12-31: five Forever-only trainers teach what the seeds evidence says, and Miriaan Mistblade is gone
+- seeds 2026-12-31: Durotar's junior trio is whole, Kagil for Skinning and Zor'la for Herbalism, Horde only
+- seeds 2026-12-31: Undercity's districts read as the client spells them
 - round2 forever-only: a Junior trainer trains Apprentice only; riding's Forever instructors join
 - source ranks: a capital's titled craft trainer trains one rank below its title (Wowhead: Fimble Finespindle)
 - source ranks: every profession's every rank has a teacher for each faction
@@ -548,7 +552,7 @@ Total.
 - round5 groups: schemaVersion 6 normalizes a stored layout.groups and drops a malformed one
 - round5 groups: the diagnostics' layout section names each group and each block's
 
-### test_round5_snap.lua (20)
+### test_round5_snap.lua (21)
 
 - round5 snap: each of the four sides is found where the dragged window's facing edge meets it
 - round5 snap: the radius is SNAP_RADIUS, inclusive; one unit past it is no candidate
@@ -557,6 +561,7 @@ Total.
 - round5 snap: a window is never its own target, by key or by a set
 - round5 snap: a top or bottom drop on a merged window stacks into the column under its center
 - round5 snap: a section inside DETACH_RADIUS holds, past it is out
+- round5 snap: a block just docked is no target while its window still fades out
 - round5 snap: a detached window dragged under another glows its bottom and merges there on the drop
 - round5 snap: the driver measures at most every THROTTLE seconds
 - round5 snap: a drop left of a window makes a second column, the target kept where it stood
@@ -1078,7 +1083,7 @@ Total.
 - currencies: an amount moved while the addon is down is read again on stand-up (F-001)
 - currencies: the panel tab hiding while the addon is stood down arms no read and moves no model (CL-1)
 
-### test_statistics.lua (16)
+### test_statistics.lua (18)
 
 - statistics: the category tree is depth first, a parent of -1 or one the list lacks a root, a cycle survives
 - statistics: a value shows as the tab shows it: the number, -- for none, a string verbatim
@@ -1096,6 +1101,8 @@ Total.
 - statistics: about 1000 rows read once each at two calls a row; a re-read costs one a row
 - statistics: the statisticsRead perf bucket is noted while a capture is on, and nothing while off
 - statistics: a pinned statistic's CRITERIA_UPDATE watch is re-armed on stand-up, windows hidden (F-001)
+- statistics: docking the detached block drops the CRITERIA_UPDATE watch while its window still fades out
+- statistics: a detached category's window fading out reads as not shown
 
 ### test_perf_loads.lua (19)
 
@@ -1270,7 +1277,7 @@ Total.
 - lk138: test mode's windows, journal and LDB tooltip never draw the player's real name
 - lk138: a sim session's every step never draws the player's real name
 
-### test_sim.lua (12)
+### test_sim.lua (13)
 
 - sim: the seam wraps every Compat member, and nothing escapes it (H2)
 - sim: the Sim and seam stubs carry the live surfaces (H9)
@@ -1284,11 +1291,13 @@ Total.
 - sim: the verb, the launcher entry and the checkbox are one handler
 - sim: combat stops a running session
 - sim: the window shows the simulation strip while a session runs
+- sim: the machine's clock stepping back mid-trip loses no row of the session's log
 
-### test_sim_start_panel.lua (5)
+### test_sim_start_panel.lua (6)
 
 - sim start panel: the panel's Start row is the typed start, and it shows the panel
 - sim start panel: the bare /cl sim shows the panel
+- sim start panel: showing or hiding the panel alone refreshes the Sim mode box
 - sim start panel: a Restart with the panel closed shows it again
 - sim start panel: the Master controls Sim box shows the panel
 - sim start panel: the launcher menu's Sim mode entry shows the panel
@@ -1583,10 +1592,11 @@ Total.
 - lintconfig: .luacheckrc has no top-level ignore; a per-file stanza ignores only 212/self
 - lintconfig: the check is falsifiable, a planted top-level or wide ignore is reported
 
-### test_pending_timers.lua (3)
+### test_pending_timers.lua (4)
 
 - pending timers: SecureOverlay's next-frame re-level arms again after CancelAllTimers dropped it
 - pending timers: a bulk's LAYOUT_CHANGED still lands after CancelAllTimers dropped the last one
+- pending timers: a statistic's re-read arms again after CancelAllTimers dropped the last one
 - pending timers: the Rows page's bulk render still lands after CancelAllTimers dropped the last one
 
 ### test_note_gaps.lua (3)
@@ -1606,7 +1616,39 @@ Total.
 - settings rework: Trainers and Waypoints head every row; Show all trainers leads the popup, solo
 - settings rework: the dependent rows name their parent, the moved rows their new place (options-ui-§21)
 
-### test_testsim.lua (40)
+### test_settings_review.lua (29)
+
+- settings review D-7: one section holds the six feed texts, each row named for its feed
+- settings review D-1: the toast rows default to what a toast did before them
+- settings review D-1: each duration, the scale and the channel reach the toast
+- settings review D-1: Print rank cap alerts in chat off keeps the toast and drops the line
+- settings review D-1: the rows, their bounds, their place and their words
+- settings review D-13: the rows under an alert gray while it is off, and say so last
+- settings review D-2: the Journal's look defaults to what it was before the rows
+- settings review D-2: scale, opacity and strata reach the open Journal; opacity rests through the fade
+- settings review D-2: a drag at another scale is saved in the screen's units and comes back where it was
+- settings review D-2: the grip and a saved size stop at the screen, in the window's own units
+- settings review D-2: the Journal page's two sections, their bounds and their words
+- settings review D-14: every Journal row says its default
+- settings review D-3: the popup opens at scale 1 and grows to 600 by default
+- settings review D-3: a lower maximum scrolls the open popup, and a new scale keeps its corner
+- settings review D-3, D-15: the Trainers tab's rows, their bounds and their words
+- settings review D-4: Show click hints off drops the hint lines and their divider alone
+- settings review D-4: Show row tooltips off opens none; a profile switch reads the new profile's
+- settings review D-4: with row tooltips off a hovered row still arms its click overlay
+- settings review D-4: the Row tooltip section, after Spacing and clicks, and its words
+- settings review D-9: a docked block's lock, scale and width gray, and say why
+- settings review D-9: the detached border's style and thickness gray while neither is read
+- settings review D-9: the strata, opacity and spacing rows read as the glossary has them
+- settings review D-5: Reset position moves the windows, the Journal and the toasts, and nothing else
+- settings review D-11: the settings read Other skills; the Journal and a merged window keep Other
+- settings review D-12: every Broker row says its default, a feed's text by its preset's name
+- settings review D-10: each palette swatch shows in the color modes that read it, the bonus pair always
+- settings review D-10: the palette grays while the skin's colors are drawn, and says so
+- settings review D-10: a border's style and thickness need Show border, an icon's rows need Show icons
+- settings review D-10: every Bars row that has a default a sentence can carry says it, tails last
+
+### test_testsim.lua (45)
 
 - testsim TS-1: Reset all settings ends test mode (options-ui-§15)
 - testsim TS-1: Reset all settings stops a session and hides the step panel
@@ -1648,6 +1690,11 @@ Total.
 - testsim 12-16 TS-2: a session's weapon table still says Crit chance lost
 - testsim 12-16 TS-3: the sample Warrior's Defense stat explains at its level 41; the Mage's cell is a dash
 - testsim 12-16 TS-4: the sample's Bloodsail Buccaneers is at war, in test mode and in a session
+- testsim 12-31 TS-1: the trip's level-up toasts the two weapons left behind, and its level ends with the session
+- testsim 12-31 TS-2: the trip trains Fist Weapons, and its row stops reading as not learned
+- testsim 12-31 TS-3: the trip counts a kill where the Statistics window shows it, and reads nothing while it is shut
+- testsim 12-31 TS-4: Toast scale sizes the test toasts at once; the trip's cap alert keeps its chat line to its row
+- testsim 12-31b TS-1: test mode's Alts tab shows Lockpicking and Poisons on a sample Rogue, and a dash elsewhere
 
 ### test_sf_ccn.lua (11)
 
@@ -1663,30 +1710,65 @@ Total.
 - sf ccn: LearnDetail joins the cost and the requirement, and needs both halves of a skill
 - sf ccn: the tree rows of the Statistics feed's tooltip, headers and leaves
 
-### test_disabled.lua (9)
+### test_disabled.lua (14)
 
 - disabled 1: the enabled addon registers something to stand down from
 - disabled 2-3: writing `enabled` through the seam leaves NOTHING registered
 - disabled 4: no timer is left armed
+- disabled 4: a stepped Statistics read leaves no timer armed, under either hold
 - disabled 5: every frame that was on screen is hidden, and Show refuses
+- disabled 5: a performance capture's hold hides every frame too, the feed's tooltip in both styles
+- disabled 5: the stand-down leaves the shared GameTooltip alone once another frame has taken it
 - disabled 6: firing every baseline event writes nothing, says nothing, shows nothing
 - disabled 7: every live verb answers, and each feature verb refuses on one line
 - disabled 8: the launcher's clicks and the key bindings while disabled
 - disabled 9: re-enabling restores the registration set from current state
+- disabled 9: a pinned statistic moves again after a stand-down that dropped its waiting re-read
+- disabled 9: a row tooltip switch written while stood down reads as it is after the stand-up
 - disabled 10: releasing ONE hold does not resurrect an addon the other holds down
 
-### test_diagnostics.lua (10)
+### test_diagnostics.lua (11)
 
-- diagnostics: the report carries this addon's ten sections and raises in none
+- diagnostics: the report carries this addon's sections and raises in none
 - diagnostics: stood down, the state section says so and reads nothing else
-- diagnostics: the section list is identity, settings, state, skin, the four domain sections, sim, rejected, timing
+- diagnostics: the section list is identity, settings, state, skin, the five domain sections, sim, rejected, timing
 - diagnostics: model counts the skills by category and learned state, the stats and the stores
+- diagnostics: lists covers the shared lists, statistics, pins, alerts, waypoint and Journal, reading only (DC-16)
 - diagnostics: probe summarizes the skill API and the probed globals without expanding a header
 - diagnostics: bonuses lists each skill's modifier and the cached sources, collecting none
 - diagnostics: bonuses says so when nothing is cached yet
 - diagnostics: layout prints the window and every block's stored state, detached ones flagged
 - diagnostics: the settings section lists only the rows off their default, with their values
 - diagnostics: the merged windows print each group's columns, point and frame, junk read as empty
+
+### test_debug_trace.lua (26)
+
+- trace: a skill-up names the skill, its ranks and whether the Journal has it, one line a scan (DC-2)
+- trace: a skill-up in a simulation says so (DC-2)
+- trace: 100 scans that found the same write one line, and none is built while logging is off (DC-17)
+- trace: a read names what moved, up to three and the rest counted (DC-3)
+- trace: a full read held by combat says so once, and the read that follows always writes (DC-4)
+- trace: 100 full reads of the same list write one line, a partial one says why, and nothing is built while off
+- trace: a click refused in combat, or for want of a secure button, says so (DC-11)
+- trace: a click with no armed overlay describes the button only while logging is on (DC-1)
+- trace: what combat held is named when it runs, and a combat that held nothing is silent (DC-11)
+- trace: the fold, tab and drop lines hand their values over as they are (DC-1)
+- trace: this character's save says its counts when they change, and why there was none (DC-5)
+- trace: a cleared or trimmed log, a forgotten character and a new session each have a line (DC-6)
+- trace: every change to a broker's pins and every refusal has a line (DC-7)
+- trace: a specialization set or cleared by hand, or refused, has a line (DC-7)
+- trace: a list or a color setting prints its value, built only while logging is on (DC-10)
+- trace: a window says what it shows when that changes, also when it is empty (DC-8, DC-18)
+- trace: the Journal says what its tab lists, once until it changes (DC-8)
+- trace: test mode writes one line on and one line off (DC-20)
+- trace: an alert that does not show says why, once per entry and reason (DC-9)
+- trace: a waypoint says who shows it, or why it went to chat (DC-12)
+- trace: the arrow says why it went away, and an empty trainer popup says so (DC-12)
+- trace: stats the game hides are counted when that starts and ends, never shown (DC-13)
+- trace: a stat whose game function raises names the stat and its error once (the second run's DC-1)
+- trace: buffs the game hides, and a bonus past its modifier, are one line each until they change (DC-13, DC-21)
+- trace: a broker token that raises names its error once (DC-15)
+- trace: a missing broker library is told when logging is turned on, not lost at load (DC-14)
 
 ### test_diagnostics_contract.lua (9)
 
@@ -1832,8 +1914,8 @@ Total.
 | test_perf.lua | 8 |
 | test_probe.lua | 10 |
 | test_probe_sections.lua | 11 |
-| test_skilldata.lua | 28 |
-| test_trainers.lua | 38 |
+| test_skilldata.lua | 29 |
+| test_trainers.lua | 41 |
 | test_trainer_probe.lua | 19 |
 | test_specs.lua | 12 |
 | test_helpers.lua | 8 |
@@ -1854,7 +1936,7 @@ Total.
 | test_round5.lua | 11 |
 | test_round5_style.lua | 8 |
 | test_round5_groups.lua | 30 |
-| test_round5_snap.lua | 20 |
+| test_round5_snap.lua | 21 |
 | test_round5_followups.lua | 27 |
 | test_round6.lua | 53 |
 | test_trainer_tiers.lua | 3 |
@@ -1881,7 +1963,7 @@ Total.
 | test_ldb_tooltip.lua | 6 |
 | test_reputations.lua | 15 |
 | test_currencies.lua | 11 |
-| test_statistics.lua | 16 |
+| test_statistics.lua | 18 |
 | test_perf_loads.lua | 19 |
 | test_smw_review.lua | 15 |
 | test_r5_feedback.lua | 16 |
@@ -1894,8 +1976,8 @@ Total.
 | test_polish.lua | 12 |
 | test_preview.lua | 9 |
 | test_sample_names.lua | 5 |
-| test_sim.lua | 12 |
-| test_sim_start_panel.lua | 5 |
+| test_sim.lua | 13 |
+| test_sim_start_panel.lua | 6 |
 | test_dropdown_selected.lua | 3 |
 | test_window_chrome.lua | 15 |
 | test_header_buttons.lua | 14 |
@@ -1917,13 +1999,15 @@ Total.
 | test_surface_parity.lua | 12 |
 | test_vendor_sync.lua | 3 |
 | test_lintconfig.lua | 2 |
-| test_pending_timers.lua | 3 |
+| test_pending_timers.lua | 4 |
 | test_note_gaps.lua | 3 |
 | test_settings_rework.lua | 8 |
-| test_testsim.lua | 40 |
+| test_settings_review.lua | 29 |
+| test_testsim.lua | 45 |
 | test_sf_ccn.lua | 11 |
-| test_disabled.lua | 9 |
-| test_diagnostics.lua | 10 |
+| test_disabled.lua | 14 |
+| test_diagnostics.lua | 11 |
+| test_debug_trace.lua | 26 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
 | test_prose.lua | 16 |
@@ -1935,4 +2019,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1445** |
+| **Total** | **1521** |

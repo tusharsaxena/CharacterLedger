@@ -219,7 +219,7 @@ function WA.Instance()
         -- The sample's test strip is the library's (WaypointArrow minor 4, LibKa0s v1.130.0; preview-mode,
         -- *Where the strip sits*): shown with the sample, hidden with it, on Suspend and under a real target.
         sampleStrip = L["Test mode: everything shown is sample data."],
-        debug = function(_, msg) if NS.Debug then NS.Debug("Arrow", "%s", tostring(msg)) end end,
+        debug = function(_, msg) if NS.Debug then NS.Debug("Arrow", "%s", msg) end end,
     })
     inst:ConfigureFrom(get, WA.PATHS)
     return inst
@@ -447,6 +447,12 @@ local function pinWorld()
     return world(point.uiMapID, x, y)
 end
 
+-- The pin the arrow followed is gone: hide, and say why in the trace.
+local function hideFor(why)
+    NS.Debug("Waypoint", "arrow hidden: %s", why)
+    WA.Hide()
+end
+
 --- USER_WAYPOINT_UPDATED: the native pin was cleared, or replaced elsewhere (the world map's own
 --- pin), so the arrow hides. A pin whose place the client cannot say keeps the arrow.
 function WA.OnWaypointUpdated()
@@ -454,12 +460,12 @@ function WA.OnWaypointUpdated()
     if not t or type(C_Map) ~= "table" then return end
     if type(C_Map.HasUserWaypoint) == "function" then
         local ok, has = pcall(C_Map.HasUserWaypoint)
-        if ok and has == false then return WA.Hide() end
+        if ok and has == false then return hideFor("the pin was cleared") end
     end
     local pin, w = pinWorld(), world(t.mapID, t.x / 100, t.y / 100)
     if pin and w then
         local d = NS.Trainers.Distance(pin, w)
-        if d == nil or d > 2 then WA.Hide() end
+        if d == nil or d > 2 then hideFor("the pin was moved") end
     end
 end
 
