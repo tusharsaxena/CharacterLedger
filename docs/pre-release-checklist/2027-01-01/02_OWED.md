@@ -6,7 +6,7 @@
   behind `UNIT_AURA` (modules/Bonuses.lua:189), `S:Scan` (modules/StatData.lua:300) and the window drag (modules/GroupsSnap.lua:281).
   With the Professions, Skills and Character Stats windows open, hover rows, drag a detached block and fight something; an arm of 30 to
   40 seconds is enough on Forever. Record it with `/dev-copilot:wow-perf-analysis`.
-- **36 smoke rows** (B8), each run on WoW Forever:
+- **37 smoke rows** (B8), each run on WoW Forever:
 
 | Check | At | State | Why it counts | What it looks at |
 |---|---|---|---|---|
@@ -46,6 +46,7 @@
 | SM-DBG-5 | docs/smoke-tests.md:2727 | blank | new since tag | alts, log, pins and alert reasons |
 | SM-DBG-6 | docs/smoke-tests.md:2732 | blank | new since tag | waypoint and hidden stat lines |
 | SM-DBG-7 | docs/smoke-tests.md:2737 | blank | new since tag | the lists section of the report |
+| REL-LOAD-1 | docs/smoke-tests.md:2744 | blank | id line changed since tag | no Lua error at login and after `/reload`; its text changed today, so the old pass no longer counts |
 
 ## The owner, a decision
 
@@ -62,9 +63,6 @@ The attempt file has no open question: 97 answers are applied and one is `leave`
 
 ## A command
 
-- B13: `/dev-copilot:sync-docs`, then commit: docs/smoke-tests.md:2744, defaults/Trainers_Forever.lua:20 and
-  tests/test_surface_looks.lua:1068. The two code comments need your yes. They touch files outside docs/, so the battery has to run
-  again after them: `/dev-copilot:wow-automated-tests release=2.3.0 commit`.
 - W3, optional: `/dev-copilot:wow-screenshot-showcase`.
 - W5, optional: `/dev-copilot:wow-validate-seeds CharacterLedger forever`.
 

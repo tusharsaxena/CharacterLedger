@@ -4,7 +4,7 @@
   "date": "2027-01-01",
   "moment": "check",
   "verdict": "blocked",
-  "evaluated_head": "e97176fc4a1ced7c33dfc40d726eb26b624471b3",
+  "evaluated_head": "62025bbfb938c146638447545067adbe8eeac7f5",
   "standard_version": "2.154.0",
   "libka0s": "v1.152.0",
   "interface": {
@@ -26,7 +26,7 @@
     "B10": "n/a",
     "B11": "block",
     "B12": "owed",
-    "B13": "block",
+    "B13": "pass",
     "B14": "owed",
     "B15": "pass",
     "B16": "pass",
@@ -56,8 +56,8 @@
     "perf_note": null
   },
   "battery": {
-    "bundle": "docs/automated-tests/20270101-040454",
-    "sha": "a3cb617de4afff19d46f240866cdd76414e0ce51",
+    "bundle": "docs/automated-tests/20270101-114059",
+    "sha": "0949188812b2000f4e6c129937f1c2c12d4a57ea",
     "release": "2.3.0"
   },
   "closed_deviations": [
@@ -1847,21 +1847,39 @@
       "applied": true,
       "open": false,
       "waiting": false
+    },
+    {
+      "id": "DOCS:defaults/Trainers_Forever.lua:modules/Waypoints.lua",
+      "asked_by": "docs",
+      "apply_in": "docs",
+      "kind": "docs",
+      "question": "Should two code comments that point at lines which have since moved name the thing they mean instead of a line number?",
+      "evidence": "defaults/Trainers_Forever.lua:20",
+      "before": "defaults/Trainers_Forever.lua:20: \"-- shows no mark for it (modules/Waypoints.lua:61).\" (the note is at line 90 now); tests/test_surface_looks.lua:1068: \"-- red under: RowTooltip.lua:314's tree.values(entry) with no \\\"rowTooltip\\\"\" (the call is at line 660 now)",
+      "after": "defaults/Trainers_Forever.lua:20: \"-- shows no mark for it (modules/Waypoints.lua, the note after Wp:Blocked).\"; tests/test_surface_looks.lua:1068: \"-- red under: RowTooltip.lua's tree.values(entry) with no \\\"rowTooltip\\\"\"",
+      "recommendation": "Yes: drop the line numbers. Only the comment text changes, and it cannot go stale the next time either file grows.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": "yes, as recommended",
+      "date": "2027-01-01",
+      "applied": true,
+      "open": false,
+      "waiting": false
     }
   ],
   "steps": [
     {
       "id": "version",
       "status": "done",
-      "head": "a3cb617de4afff19d46f240866cdd76414e0ce51",
+      "head": "0949188812b2000f4e6c129937f1c2c12d4a57ea",
       "commits": []
     },
     {
       "id": "tests",
       "status": "done",
-      "head": "e97176fc4a1ced7c33dfc40d726eb26b624471b3",
+      "head": "62025bbfb938c146638447545067adbe8eeac7f5",
       "commits": [
-        "e97176fc4a1ced7c33dfc40d726eb26b624471b3"
+        "62025bbfb938c146638447545067adbe8eeac7f5"
       ]
     }
   ]

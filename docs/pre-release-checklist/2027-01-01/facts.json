@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/CharacterLedger",
   "addon": "CharacterLedger",
-  "head": "e97176fc4a1ced7c33dfc40d726eb26b624471b3",
+  "head": "62025bbfb938c146638447545067adbe8eeac7f5",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 77,
+  "commits_since_tag": 82,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 468,
@@ -567,6 +567,20 @@
           }
         ],
         "why": "new since tag"
+      },
+      {
+        "id": "REL-LOAD-1",
+        "line": 2744,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "id line changed since tag"
       }
     ],
     "blocking": [
@@ -605,7 +619,8 @@
       "SM-DBG-4",
       "SM-DBG-5",
       "SM-DBG-6",
-      "SM-DBG-7"
+      "SM-DBG-7",
+      "REL-LOAD-1"
     ],
     "older_open": [
       "SM-LOAD-1",
@@ -942,6 +957,36 @@
       }
     ],
     "commits": [
+      {
+        "sha": "62025bbfb9",
+        "subject": "Record automated tests 20270101-114059 for 2.3.0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "0949188812",
+        "subject": "Docs: two comments name the thing, not a line that moved",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "7a26295bcc",
+        "subject": "Pre-release: the owner's answers to the last list, 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "dbcfb96e5e",
+        "subject": "Docs: the release load check runs on WoW Forever alone",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "b258b6fcf0",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "e97176fc4a",
         "subject": "Record automated tests 20270101-040454 for 2.3.0",
@@ -2085,6 +2130,11 @@
   "screenshots": {
     "last_commit_date": "2026-12-27",
     "visual_candidates": [
+      {
+        "sha": "0949188812",
+        "date": "2027-01-01",
+        "subject": "Docs: two comments name the thing, not a line that moved"
+      },
       {
         "sha": "ed2d5e0b64",
         "date": "2027-01-01",

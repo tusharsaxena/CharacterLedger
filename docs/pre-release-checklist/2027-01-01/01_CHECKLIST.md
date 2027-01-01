@@ -1,24 +1,24 @@
 # CharacterLedger: checklist, 2027-01-01 (check, standard v2.154.0)
 
-Last release: 2.2.0-release (2026-12-26), 77 commits since. HEAD e97176f on feat/2026-12-30-pre-release.
+Last release: 2.2.0-release (2026-12-26), 82 commits since. HEAD 62025bb on feat/2026-12-30-pre-release.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty; after `git fetch`, `git rev-list --count HEAD..origin/master` = 0; on feat/2026-12-30-pre-release |
 | releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:44 v1.152.0 = newest remote tag v1.152.0; `test_vendor_sync` runs in the green gate of B4 |
 | releasing-§2.B3 | Standard reference current | pass | three places present; docs/forever-quirks.md stamp 2.154.0 = current 2.154.0 |
-| releasing-§2.B4 | Four-suite battery | pass | Quick gate at HEAD: `KA0S_KIT_CLIENT=forever lua tests/run.lua` 1521 passed, 0 failed, 1 skipped of 1522, the same with `--jobs 4` (the run note caps jobs at 4); `luacheck .` 0/0 in 242 files; `pytest tools/seeds` 40 passed. Battery docs/automated-tests/20270101-040454 (release 2.3.0, a3cb617): four suites pass, tests.failed 0, complexity warnings 0, blindFiles 0, crashedFiles 0; `holds --step tests --version 2.3.0` prints holds |
+| releasing-§2.B4 | Four-suite battery | pass | Quick gate at HEAD: `KA0S_KIT_CLIENT=forever lua tests/run.lua` 1521 passed, 0 failed, 1 skipped of 1522, the same with `--jobs 4` (the run note caps jobs at 4); `luacheck .` 0/0 in 242 files; `pytest tools/seeds` 40 passed. Battery docs/automated-tests/20270101-114059 (release 2.3.0, 0949188): four suites pass, tests.failed 0, complexity warnings 0, blindFiles 0, crashedFiles 0; `holds --step tests --version 2.3.0` prints holds |
 | releasing-§2.B5 | Interface number current | pass | CharacterLedger.toc:1 `16001`, Forever shape (lines 2 and 3) = clients-§1's table = the chain's `forever=16001`; README.md:3 badge 1.60.1, `badges_match` true. No Retail number is carried |
 | releasing-§2.B6 | Quirks catalogs current | pass | docs/forever-quirks.md present at 2.154.0; docs/midnight-quirks.md absent, as Clients forever asks |
 | releasing-§2.B7 | Dual-client loads clean | n/a | roster Clients is forever |
-| releasing-§2.B8 | No smoke debt since the last release | block | 36 of the 39 checks new since 2.2.0-release are not cleared: 35 blank, and SM-TEST-12 has no Result line. Listed below |
+| releasing-§2.B8 | No smoke debt since the last release | block | 37 of the 40 checks new since 2.2.0-release are not cleared: 36 blank, and SM-TEST-12 has no Result line. Listed below |
 | releasing-§2.B9 | No open critical or high bug | pass | `gh issue list --repo tusharsaxena/CharacterLedger --state open --label bug` with severity:critical and severity:high: both empty, rc 0 |
 | releasing-§2.B10 | Changed schema has an upgrade test | n/a | `schema.changed` false: NS.SCHEMA_VERSION 23 at the tag and at HEAD (core/Database.lua:6), no migration step added |
 | releasing-§2.B11 | Changed hot paths have a fresh capture | block | A tooltip fill changed (`RT.ShowEntry`, modules/RowTooltip.lua:720, ea9d59e) and so did code behind `UNIT_AURA` (modules/Bonuses.lua:189, 86cd9ba). The newest capture, docs/perf-analysis/20261210-122441 (890bfea, 2026-12-10), is older than the tag. No waiver and no performance-§12 exemption. The change is small; see below |
 | releasing-§2.B12 | Version named everywhere | owed | read after the bump |
-| releasing-§2.B13 | No doc drift outside the README | block | 3 small findings, listed below: one smoke row that names Retail, and two comments citing lines that have moved |
+| releasing-§2.B13 | No doc drift outside the README | pass | no finding. The three of this morning's check are fixed: dbcfb96 (docs/smoke-tests.md:2744) and 0949188 (defaults/Trainers_Forever.lua:20, tests/test_surface_looks.lua:1068). What was read is below |
 | releasing-§2.B14 | CurseForge page matches the repo | owed | after the bump (`/dev-copilot:wow-update-curseforge-project apply`); docs/curseforge.json is at HEAD and the TOC carries project 1864857 |
-| releasing-§2.B15 | Test and sim data re-looked at | pass | docs/automated-tests/20270101-040454/ANALYSIS.md, *Preview and simulation data*: Deferred, for one P2 row the owner answered `leave` (SIM:2026-12-14:TS-9). docs/test-sim/2026-12-31-3/03_FIX_LIST.md: P1 none |
+| releasing-§2.B15 | Test and sim data re-looked at | pass | docs/automated-tests/20270101-114059/ANALYSIS.md, *Preview and simulation data*: Deferred, for one P2 row the owner answered `leave` (SIM:2026-12-14:TS-9). docs/test-sim/2026-12-31-3/03_FIX_LIST.md: P1 none. `holds --step sim` names 0949188 as a change since that look; its diff is two comment lines and touches no sample data, and no new look was made |
 | releasing-§2.B16 | README passes the README check | pass | README.md, 148 lines, no finding. Usage counter: lead 0, Getting started 120, The window frame 204, Blocks and categories 144, Rows and the waypoint arrow 197, The Journal 113, Test mode, Sim mode and skins 265, configuration line README.md:87 26, total 1069. Tests badge 1521 = docs/test-cases.md:2022 |
 | releasing-§2.B17 | No open MUST deviation at Medium or above | pass | docs/audits/2026-12-31-3 (standard v2.154.0) has one such row, SM-37. Closed by 17bde84: core/CharacterLedger.lua:164 calls `NS.RowTooltip.ForgetLook()` on the stand-up |
 | releasing-§2.B18 | The log can explain a bug, no unsafe debug line | pass | docs/debug-coverage/2026-12-31-3/03_FIX_LIST.md: nothing to fix; 04_PLAN.md: closed. `holds --step debug` prints holds |
@@ -26,7 +26,7 @@ Last release: 2.2.0-release (2026-12-26), 77 commits since. HEAD e97176f on feat
 | releasing-§2.W2 | Open lesser bugs and enhancements | pass | bug severity:medium 0, bug severity:low 0, enhancement 0; the repo has no open issue |
 | releasing-§2.W3 | Screenshots older than the look | warn | newest commit under media/screenshots/ 2026-12-27; later visual commits: 03337e3 (toast settings), d989fc6 (Journal settings), ea9d59e (Layout page), efce60c (Bars page), 2bd98c9 (Poisons row). Showcase: captured at c12c9c8 (2026-12-12), 93 UI commits since. Re-run /dev-copilot:wow-screenshot-showcase to refresh the screenshots. |
 | releasing-§2.W4 | Nothing for players changed | pass | `nothing_for_players` false: core/, defaults/, modules/, settings/ and libs/ changed |
-| releasing-§2.W5 | Seed lists checked against the current build | warn | `seeds.py status --flavor forever --foreverdb-tag v2026.12.31.378`: NEW. The game build has not moved (1.60.1.71619, the one last ruled); only the ForeverDB tag has, from v2026.12.31.377 |
+| releasing-§2.W5 | Seed lists checked against the current build | warn | `seeds.py status --flavor forever --foreverdb-tag v2027.01.01.380`: NEW. The game build has not moved (1.60.1.71619, the one last ruled); only the ForeverDB tag has, from v2026.12.31.377 |
 | releasing-§2.W6 | Open MUST deviations graded Low | pass | none open: SM-34, SM-38 and SM-39 were fixed (below) |
 | releasing-§2.W7 | Noisy debug output and small gaps | pass | no open row. Counts: 165 lines in a normal session, 3 in a steady state of 100 passes, 91 in the report (92 while disabled) |
 
@@ -75,6 +75,7 @@ No id is missing from or retired against the fetched list, and no description of
 | SM-DBG-5 | docs/smoke-tests.md:2727 | blank | new since tag |
 | SM-DBG-6 | docs/smoke-tests.md:2732 | blank | new since tag |
 | SM-DBG-7 | docs/smoke-tests.md:2737 | blank | new since tag |
+| REL-LOAD-1 | docs/smoke-tests.md:2744 | blank | id line changed since tag |
 
 ## B11: what changed
 
@@ -95,21 +96,17 @@ Not hot paths, read from their diffs: libs/LibKa0s/TooltipBlockRoles.lua adds me
 in libs/LibKa0s/OptionsSkinPicker.lua is outside the diff; no other vendored line adds an `OnUpdate`. modules/SecureOverlay.lua's combat
 handlers gained a line built only while logging is on.
 
-## B13: findings
+## B13: what was read
 
-| Where | Finding |
-|---|---|
-| docs/smoke-tests.md:2744 | REL-LOAD-1 asks for a login on Retail. The addon ships on WoW Forever alone and Retail does not list it (SM-LOAD-2, line 30), and line 5 of the same file says every check but SM-LOAD-2 runs on Forever. It dates from 2026-12-25 |
-| defaults/Trainers_Forever.lua:20 | a comment cites modules/Waypoints.lua:61 for the popup showing no unverified mark; that note is at line 90 now |
-| tests/test_surface_looks.lua:1068 | a comment cites RowTooltip.lua:314 for `tree.values(entry)`; that call is at line 660 now |
+Report-only, at 62025bb. By script over the live docs and the addon's own code comments: relative links, anchors, cited paths, line
+numbers past the end of a file, the documentation map against docs/, the 1500-line cap, the 30 slash commands against
+docs/slash-dispatch.md and the README, and the passed count in docs/testing.md:26 against docs/test-cases.md. The cited paths that
+are not in the tree name other repos, the game's own files, retired files or planned splits, and each says so.
 
-The first has one right answer in the code. The two comments need the owner's word before sync-docs edits them; no question about them
-was asked yet.
-
-This was a report-only read. Checked by script or by hand, with no other finding: the documentation map against docs/, relative links,
-paths and line numbers cited in the live docs and in comments, file sizes, the 30 slash commands, 13 messages and 40 shims, the case
-counts, the settings page's table of fixed values line by line, the new defaults in docs/schema.md, the debug tags, and names nothing
-uses. The last looked at names used once; some are used by the suites alone and are not counted.
+By hand: the three fixed findings, and the line each row of the settings page's fixed values cites. Since this morning's full read at
+e97176f the only live files that changed are docs/smoke-tests.md, docs/automated-tests/RESULTS.md and the two comments; their diffs
+were read. The dead-export search, the message and shim counts and the schema defaults rest on that read, because no line of code
+has changed since.
 
 ## B17 and W6: rows of docs/audits/2026-12-31-3
 
