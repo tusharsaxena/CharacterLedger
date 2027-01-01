@@ -1065,7 +1065,7 @@ test("surface looks (d): the row tooltip override reaches its bar's style, its f
 end)
 
 test("surface looks (d): a currency row's tooltip bar takes the rowTooltip surface's flat Bar color", function()
-    -- red under: RowTooltip.lua:314's tree.values(entry) with no "rowTooltip" (CD.BarValues then draws
+    -- red under: RowTooltip.lua's tree.values(entry) with no "rowTooltip" (CD.BarValues then draws
     -- main's Bar color on an unlinked row tooltip).
     local CD = NS.CurrencyData
     withWrites(function(put)
