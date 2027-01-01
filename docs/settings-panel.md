@@ -106,7 +106,8 @@ The library's Keybindings tab over `NS.BINDINGS`: Toggle Professions window, Tog
 Character Stats window, Toggle Currencies window, Toggle Reputations window, Toggle Statistics window (SMW-04) and
 Toggle journal. Keys stay the client's and are never stored in a profile (options-ui-§20).
 
-The launcher's right-click menu lists Enabled, Locked, Test mode, Sim mode, Show window and Journal; Show window
+The launcher's right-click menu lists Enabled, Locked, Test mode, Sim mode, Show window and Journal, then the
+library's Open settings and Open skin selector; Show window
 is the Professions window (SMW-04; the other five have no row while the library takes two extras at most) and
 shares its handler with `/cl professions` and its key binding (`/cl toggle` shows or hides every window, R5-SM-05), and Sim mode its handler (`NS.ToggleSim`)
 with the Master-controls Sim mode box and the bare `/cl sim`.
